@@ -1,54 +1,60 @@
-# SiteWeb4Cours
+# Site de cours
 
-This template should help get you started developing with Vue 3 in Vite.
+Site web statique de révision qui organise des cours rédigés en Markdown
+(informatique, mathématiques, mécanique, physique) par matière, chapitre et tags.
 
-## Recommended IDE Setup
+> Projet en construction : itération 0 (fondations).
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+## Fonctionnalités prévues
 
-## Recommended Browser Setup
+- Navigation matière / chapitre / cours, recherche par mots-clés et par tags
+- Lecture mobile first, thème sombre, accessibilité
+- Étude : favoris, annotations, surlignage, progression stockée localement
+- Exercices, quiz et flashcards avec niveaux de difficulté
+- Export PDF des cours et des exercices
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+## Stack
 
-## Type Support for `.vue` Imports in TS
+Vue 3, TypeScript strict, Vite, Vue Router, Vitest, ESLint et Oxlint, Prettier.
+CSS pur et le minimum de dépendances tierces.
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
+## Démarrage
 
-## Customize configuration
+Prérequis : Node.js (`^22.18` ou `>=24.12`) et Git.
 
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
-
-```sh
+```powershell
 npm install
-```
-
-### Compile and Hot-Reload for Development
-
-```sh
 npm run dev
 ```
 
-### Type-Check, Compile and Minify for Production
+## Commandes
 
-```sh
-npm run build
-```
+| Commande            | Rôle                                                |
+| ------------------- | --------------------------------------------------- |
+| `npm run dev`       | Serveur de développement                            |
+| `npm run check`     | Lint, formatage, types et tests (identique à la CI) |
+| `npm test`          | Tests une seule fois                                |
+| `npm run test:unit` | Tests en mode « watch »                             |
+| `npm run lint`      | Lint avec corrections automatiques                  |
+| `npm run format`    | Formatage avec Prettier                             |
+| `npm run build`     | Vérification des types et build de production       |
 
-### Run Unit Tests with [Vitest](https://vitest.dev/)
+## Architecture
 
-```sh
-npm run test:unit
-```
+Le code de `src/` est découpé en contextes métier (`catalog`, `study`, `exercises`),
+chacun avec les couches `domain`, `application`, `infrastructure` et `ui`.
+Les dépendances vont vers l'intérieur (`ui → application → domain`), et un contexte
+n'importe jamais depuis un autre : ESLint le vérifie automatiquement.
+Le vocabulaire est décrit dans [docs/glossary.md](docs/glossary.md).
 
-### Lint with [ESLint](https://eslint.org/)
+## Contribuer
 
-```sh
-npm run lint
-```
+- Les messages de commit suivent les [Conventional Commits](https://www.conventionalcommits.org/)
+  (`feat(catalog): add course search`).
+- `npm install` active les hooks Git du dossier `.githooks` : `npm run check` s'exécute
+  avant chaque commit.
+- La CI (GitHub Actions) refait les mêmes contrôles à chaque push.
+
+## Licence
+
+À définir.
