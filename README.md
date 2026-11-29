@@ -57,4 +57,5 @@ Le vocabulaire est décrit dans [docs/glossary.md](docs/glossary.md).
 
 ## Licence
 
-À définir.
+- Code source : [MIT](LICENSE)
+- Contenu des cours (dépôt séparé) : [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr)
