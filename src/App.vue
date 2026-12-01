@@ -20,6 +20,7 @@ watch(
 </script>
 
 <template>
+  <div class="site-backdrop" aria-hidden="true"></div>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
   <header class="site-header">
     <button
@@ -58,7 +59,25 @@ watch(
 </template>
 
 <style scoped>
+/* Glow and grid behind the top of the page; they fade out before the text gets long. */
+.site-backdrop {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 36rem;
+  pointer-events: none;
+  background:
+    radial-gradient(32rem 18rem at 80% -4rem, var(--color-glow-accent), transparent 70%),
+    radial-gradient(26rem 16rem at 15% 0, var(--color-glow-violet), transparent 70%),
+    linear-gradient(var(--color-grid) 1px, transparent 1px) 0 0 / 100% 2.5rem,
+    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px) 0 0 / 2.5rem 100%;
+  mask-image: linear-gradient(#000 0, #000 14rem, transparent 100%);
+}
+
 .site-header {
+  position: relative;
+  background: color-mix(in srgb, var(--color-background) 55%, transparent);
+  backdrop-filter: blur(8px);
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;

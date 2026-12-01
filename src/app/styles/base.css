@@ -21,6 +21,10 @@
   --color-yellow: #e5c07b;
   --color-pink: #ef8a91;
   --color-cyan: #56c2cf;
+  /* Glow at the top of the page: the background tinted by the accent and the violet. */
+  --color-glow-accent: #2b394c;
+  --color-glow-violet: #342c3f;
+  --color-grid: #262a31;
 }
 
 :root[data-theme='light'] {
@@ -37,6 +41,9 @@
   --color-yellow: #7d5600;
   --color-pink: #b3262f;
   --color-cyan: #0b6b78;
+  --color-glow-accent: #e2ebf5;
+  --color-glow-violet: #f4ebf7;
+  --color-grid: #eceef2;
 }
 
 :root {

@@ -46,6 +46,19 @@ describe('base style', () => {
     },
   )
 
+  it.each(THEMES)(
+    'keeps the text readable on the glow at the top of the page (%s theme)',
+    (theme) => {
+      const variables = themeVariables(baseCss, theme)
+      for (const glow of ['--color-glow-accent', '--color-glow-violet']) {
+        for (const foreground of FOREGROUNDS) {
+          const ratio = contrast(variables.get(foreground) ?? '', variables.get(glow) ?? '')
+          expect(ratio, `${foreground} on ${glow}`).toBeGreaterThanOrEqual(4.5)
+        }
+      }
+    },
+  )
+
   it('reads the text in Inter and the code in JetBrains Mono, served with the site', () => {
     expect(baseCss).toMatch(/--font-text:\s*'Inter Variable',/)
     expect(baseCss).toMatch(/--font-code:\s*'JetBrains Mono Variable',/)

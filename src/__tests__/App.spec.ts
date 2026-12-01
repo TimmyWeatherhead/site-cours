@@ -54,6 +54,13 @@ describe('App', () => {
     expect(search.attributes('aria-current')).toBe('page')
   })
 
+  it('draws the glow and the grid behind the top of the page, hidden from screen readers', async () => {
+    const { app } = await mountApp()
+    const backdrop = app.find('.site-backdrop')
+    expect(backdrop.attributes('aria-hidden')).toBe('true')
+    expect(backdrop.text()).toBe('')
+  })
+
   it('starts with a link that skips straight to the content', async () => {
     const { app } = await mountApp()
     const first = app.find('a, button')
