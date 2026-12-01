@@ -15,6 +15,7 @@ import {
 import { useContentRepository } from './contentRepository.ts'
 import { courseRouteOf, prepareCourseHtml } from './courseHtml.ts'
 import { currentSection } from './currentSection.ts'
+import { setPageTitle } from './pageTitle.ts'
 
 const props = defineProps<{
   /** Course id from the URL, e.g. `informatique/python/poo`. */
@@ -43,6 +44,7 @@ watch(
     // A newer id may have been asked while this one was loading.
     if (request !== lastRequest) return
     state.value = result
+    setPageTitle(result.status === 'found' ? result.summary.title : undefined)
     if (result.status === 'found') {
       await scrollToAnchor()
       followReading()
@@ -95,7 +97,10 @@ function followReading() {
 }
 
 onMounted(() => window.addEventListener('scroll', followReading, { passive: true }))
-onBeforeUnmount(() => window.removeEventListener('scroll', followReading))
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', followReading)
+  setPageTitle()
+})
 
 /** Opens a linked course inside the site, unless the visitor asked for a new tab or window. */
 function followCourseLink(event: MouseEvent) {

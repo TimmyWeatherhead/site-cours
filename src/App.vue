@@ -19,6 +19,7 @@ watch(
 </script>
 
 <template>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
   <header class="site-header">
     <button
       type="button"
@@ -36,7 +37,7 @@ watch(
     <aside id="catalogue" class="site-sidebar" :class="{ open: menuOpen }">
       <CatalogSidebar />
     </aside>
-    <div class="site-content">
+    <div id="contenu" class="site-content" tabindex="-1">
       <RouterView />
       <footer class="site-footer">
         <SiteCredits />
@@ -81,6 +82,25 @@ watch(
 
 .site-content {
   min-width: 0;
+}
+
+.site-content:focus {
+  outline: none;
+}
+
+/* Visible only when reached with the keyboard (2-7). */
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 10;
+  padding: 0.5rem 1rem;
+  background: var(--color-surface);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
 }
 
 .site-footer {

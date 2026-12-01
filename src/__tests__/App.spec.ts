@@ -36,6 +36,16 @@ describe('App', () => {
     expect(app.find('footer').exists()).toBe(true)
   })
 
+  it('starts with a link that skips straight to the content', async () => {
+    const { app } = await mountApp()
+    const first = app.find('a, button')
+    expect(first.text()).toBe('Aller au contenu')
+    expect(first.attributes('href')).toBe('#contenu')
+    const target = app.find('#contenu')
+    expect(target.attributes('tabindex')).toBe('-1')
+    expect(target.text()).toContain('Page')
+  })
+
   it('opens and closes the catalog menu on small screens', async () => {
     const { app } = await mountApp()
     const button = app.find('header button[aria-controls="catalogue"]')
