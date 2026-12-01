@@ -93,14 +93,45 @@ code {
   font-family: var(--font-code);
 }
 
+/* Long lines wrap inside the frame instead of running out of it. */
 pre {
   overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   padding: 0.75rem 1rem;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 0.75rem;
   /* Floating code: a soft accent glow under the block. */
   box-shadow: 0 0.625rem 1.875rem -0.75rem color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+
+/* A code block and its « Copier » button, in the top right corner. */
+.code-block {
+  position: relative;
+}
+
+.code-block pre {
+  padding-top: 2.5rem;
+}
+
+.copy-code {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-background);
+  color: var(--color-muted);
+  font: 500 0.8rem var(--font-code);
+  cursor: pointer;
+}
+
+.copy-code:hover,
+.copy-code:focus-visible {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
 }
 
 table {
