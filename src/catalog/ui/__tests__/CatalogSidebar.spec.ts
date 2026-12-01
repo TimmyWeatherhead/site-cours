@@ -74,10 +74,18 @@ describe('CatalogSidebar', () => {
     expect(nav.findAll('.subject-name').map((name) => name.text())).toEqual(['Informatique'])
     expect(nav.findAll('.chapter-name').map((name) => name.text())).toEqual(['Python', 'UML'])
     expect(nav.findAll('a').map((link) => [link.text(), link.attributes('href')])).toEqual([
+      ['Informatique', '/matiere/informatique'],
       ['Programmation objet', '/cours/informatique/python/poo'],
       ['Héritage', '/cours/informatique/python/heritage'],
       ['UML 2 par la pratique', '/cours/informatique/uml/uml2'],
     ])
+  })
+
+  it('leads from a subject to the list of its courses, marked while shown', async () => {
+    const sidebar = await mountSidebar(() => Promise.resolve(catalog), '/matiere/informatique')
+    const subject = sidebar.find('a.subject-name')
+    expect(subject.attributes('href')).toBe('/matiere/informatique')
+    expect(subject.attributes('aria-current')).toBe('page')
   })
 
   it('marks the course being read', async () => {

@@ -1,13 +1,14 @@
 <script setup lang="ts">
 /**
  * Side bar of the site (V01): every subject, chapter and course of the
- * catalog, in its order, with the course being read marked. Shown beside the
+ * catalog, in its order, with the course being read marked. A subject leads
+ * to the list of its courses. Shown beside the
  * page on wide screens, behind the « Menu » button on small ones (App.vue).
  */
 import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { browseCatalog, type BrowseCatalogResult } from '../application/browseCatalog.ts'
-import { COURSE_ROUTE } from '../application/contentPaths.ts'
+import { COURSE_ROUTE, SUBJECT_ROUTE } from '../application/contentPaths.ts'
 import { useContentRepository } from './contentRepository.ts'
 
 type SidebarState = BrowseCatalogResult | { status: 'loading' } | { status: 'error' }
@@ -25,7 +26,9 @@ browseCatalog(useContentRepository()).then(
 
     <ul v-else-if="state.status === 'found'" class="subjects">
       <li v-for="subject in state.catalog.subjects" :key="subject.id">
-        <span class="subject-name">{{ subject.name }}</span>
+        <RouterLink :to="`${SUBJECT_ROUTE}/${subject.id}`" class="subject-name">{{
+          subject.name
+        }}</RouterLink>
         <ul class="chapters">
           <li v-for="chapter in subject.chapters" :key="chapter.id">
             <span class="chapter-name">{{ chapter.name }}</span>
@@ -57,7 +60,20 @@ browseCatalog(useContentRepository()).then(
 .subject-name {
   display: block;
   margin-top: 1rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 0.5rem;
+  color: var(--color-text);
   font-weight: 700;
+  text-decoration: none;
+}
+
+.subject-name:hover {
+  color: var(--color-accent);
+}
+
+.subject-name[aria-current='page'] {
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  color: var(--color-accent);
 }
 
 .chapter-name {
