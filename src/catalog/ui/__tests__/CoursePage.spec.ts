@@ -1,0 +1,115 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { describe, expect, it } from 'vitest'
+import type { CatalogDocument, CourseDocument } from '../../application/contentDocuments.ts'
+import type { ContentRepository } from '../../application/ports/contentRepository.ts'
+import CoursePage from '../CoursePage.vue'
+import { contentRepositoryKey } from '../contentRepository.ts'
+
+const catalog: CatalogDocument = {
+  schemaVersion: 1,
+  generatedAt: '2026-12-01T10:00:00.000Z',
+  levels: [],
+  subjects: [
+    {
+      id: 'informatique',
+      name: 'Informatique',
+      description: null,
+      chapters: [
+        {
+          id: 'python',
+          name: 'Python',
+          description: null,
+          courses: [
+            {
+              id: 'informatique/python/poo',
+              title: 'Programmation objet',
+              summary: 'Classes et objets en Python',
+              tags: [],
+              level: null,
+              series: null,
+              contentPath: 'courses/informatique/python/poo.json',
+            },
+          ],
+        },
+      ],
+    },
+  ],
+}
+
+const document: CourseDocument = {
+  schemaVersion: 1,
+  id: 'informatique/python/poo',
+  toc: [
+    { number: '1', anchor: 'les-classes', text: 'Les classes', depth: 1 },
+    { number: '1.1', anchor: 'attributs', text: 'Attributs', depth: 2 },
+  ],
+  html: '<h2 id="les-classes">1 Les classes</h2><p>Une classe…</p>',
+}
+
+function mountPage(id: string, repository: Partial<ContentRepository> = {}) {
+  const full: ContentRepository = {
+    loadCatalog: () => Promise.resolve(catalog),
+    loadCourse: () => Promise.resolve(document),
+    ...repository,
+  }
+  return mount(CoursePage, {
+    props: { id },
+    global: { provide: { [contentRepositoryKey as symbol]: full } },
+  })
+}
+
+describe('CoursePage', () => {
+  it('says the course is loading, until it arrives', async () => {
+    const page = mountPage('informatique/python/poo')
+    expect(page.text()).toContain('Chargement du cours…')
+    await flushPromises()
+    expect(page.text()).not.toContain('Chargement du cours…')
+  })
+
+  it('shows the place, the title, the summary, the table of contents and the course', async () => {
+    const page = mountPage('informatique/python/poo')
+    await flushPromises()
+
+    expect(page.find('nav[aria-label="Fil d\'Ariane"]').text()).toBe('Informatique › Python')
+    expect(page.find('h1').text()).toBe('Programmation objet')
+    expect(page.text()).toContain('Classes et objets en Python')
+    const entries = page.findAll('nav[aria-label="Sommaire"] a')
+    expect(entries.map((entry) => [entry.text(), entry.attributes('href')])).toEqual([
+      ['1 Les classes', '#les-classes'],
+      ['1.1 Attributs', '#attributs'],
+    ])
+    expect(page.find('article').html()).toContain('<h2 id="les-classes">1 Les classes</h2>')
+  })
+
+  it('says when the course does not exist', async () => {
+    const page = mountPage('informatique/python/absent')
+    await flushPromises()
+    expect(page.find('h1').text()).toBe('Cours introuvable')
+  })
+
+  it('asks to reload when the content has a newer format', async () => {
+    const page = mountPage('informatique/python/poo', {
+      loadCatalog: () => Promise.resolve({ ...catalog, schemaVersion: 2 }),
+    })
+    await flushPromises()
+    expect(page.text()).toContain('Le site a été mis à jour : recharge la page.')
+  })
+
+  it('says when the course could not be loaded', async () => {
+    const page = mountPage('informatique/python/poo', {
+      loadCatalog: () => Promise.reject(new Error('réseau')),
+    })
+    await flushPromises()
+    expect(page.find('[role="alert"]').text()).toBe(
+      "Le cours n'a pas pu être chargé. Vérifie ta connexion puis recharge la page.",
+    )
+  })
+
+  it('loads the new course when the id changes', async () => {
+    const page = mountPage('informatique/python/absent')
+    await flushPromises()
+    await page.setProps({ id: 'informatique/python/poo' })
+    await flushPromises()
+    expect(page.find('h1').text()).toBe('Programmation objet')
+  })
+})
