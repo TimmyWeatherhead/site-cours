@@ -5,10 +5,10 @@ import { tmpdir } from 'node:os'
 import { join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { createFsCourseSource } from '../fsCourseSource.ts'
+import { createFsCourseSource } from '../../src/catalog/infrastructure/build/fsCourseSource.ts'
 
 const fixture = fileURLToPath(new URL('./fixtures/cours', import.meta.url))
-const script = fileURLToPath(new URL('../../../../../tools/build-content.ts', import.meta.url))
+const script = fileURLToPath(new URL('../build-content.ts', import.meta.url))
 
 async function listOutput(root: string): Promise<string[]> {
   const entries = await readdir(root, { recursive: true, withFileTypes: true })
