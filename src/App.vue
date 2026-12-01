@@ -31,7 +31,10 @@ watch(
     >
       Menu
     </button>
-    <RouterLink to="/">Tous les cours</RouterLink>
+    <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <RouterLink to="/" class="home-link"
+      ><span aria-hidden="true">~/</span>Tous les cours</RouterLink
+    >
     <RouterLink :to="SEARCH_ROUTE" class="search-link">
       <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" class="search-icon">
         <circle cx="10.5" cy="10.5" r="6.5" />
@@ -64,6 +67,49 @@ watch(
   border-bottom: 1px solid var(--color-border);
 }
 
+.window-dots {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+/* On a phone, the room goes to the search button. */
+@media (max-width: 40rem) {
+  .window-dots {
+    display: none;
+  }
+}
+
+.window-dots i {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--color-pink);
+}
+
+.window-dots i:nth-child(2) {
+  background: var(--color-yellow);
+}
+
+.window-dots i:nth-child(3) {
+  background: var(--color-green);
+}
+
+.home-link {
+  color: var(--color-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.home-link:hover {
+  color: var(--color-accent);
+}
+
+.home-link span {
+  color: var(--color-green);
+  font-family: var(--font-code);
+  font-weight: 500;
+}
+
 .site-header :deep(.display-settings) {
   margin-inline-start: auto;
 }
@@ -73,17 +119,18 @@ watch(
   gap: 0.375rem;
   align-items: center;
   padding: 0.25rem 0.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.375rem;
-  background: var(--color-surface);
-  color: var(--color-text);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+  color: var(--color-accent);
   text-decoration: none;
+  box-shadow: 0 0 1rem color-mix(in srgb, var(--color-accent) 30%, transparent);
 }
 
 .search-link:hover,
 .search-link[aria-current='page'] {
   border-color: var(--color-accent);
-  color: var(--color-accent);
+  box-shadow: 0 0 1.25rem color-mix(in srgb, var(--color-accent) 50%, transparent);
 }
 
 .search-icon {

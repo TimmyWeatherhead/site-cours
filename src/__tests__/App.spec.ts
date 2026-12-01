@@ -29,8 +29,12 @@ async function mountApp() {
 describe('App', () => {
   it('shows a link to all the courses, the settings, the catalog, then the current page', async () => {
     const { app } = await mountApp()
-    expect(app.find('header a').text()).toBe('Tous les cours')
-    expect(app.find('header a').attributes('href')).toBe('/')
+    const home = app.find('header a')
+    expect(home.attributes('href')).toBe('/')
+    // « ~/ » and the window dots are decoration, hidden from screen readers.
+    expect(home.find('[aria-hidden="true"]').text()).toBe('~/')
+    expect(home.text()).toBe('~/Tous les cours')
+    expect(app.find('header .window-dots').attributes('aria-hidden')).toBe('true')
     expect(app.find('header button[data-setting="theme"]').exists()).toBe(true)
     expect(app.find('aside nav[aria-label="Catalogue"]').exists()).toBe(true)
     expect(app.find('.site-content').text()).toBe('Page')
