@@ -14,6 +14,7 @@
     "test": "vitest run",
     "build-only": "vite build",
     "content": "node tools/build-content.ts ../Cours",
+    "favicon": "node tools/build-favicon.ts",
     "type-check": "vue-tsc --build",
     "lint": "run-s \"lint:*\"",
     "lint:oxlint": "oxlint . --fix",
