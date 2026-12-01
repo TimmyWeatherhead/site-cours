@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest'
+import { createHttpContentRepository } from '../httpContentRepository.ts'
+
+/** fetch that answers from a table of URL → JSON body, and records the URLs asked. */
+function fakeFetch(responses: Record<string, unknown>) {
+  const requested: string[] = []
+  const fetchJson = (url: string) => {
+    requested.push(url)
+    return Promise.resolve(
+      url in responses
+        ? new Response(JSON.stringify(responses[url]), { status: 200 })
+        : new Response('Not found', { status: 404, statusText: 'Not Found' }),
+    )
+  }
+  return { fetchJson, requested }
+}
+
+describe('createHttpContentRepository', () => {
+  it('reads catalog.json under the content URL of the site', async () => {
+    const { fetchJson, requested } = fakeFetch({ '/site-cours/content/catalog.json': { a: 1 } })
+    const repository = createHttpContentRepository('/site-cours/', fetchJson)
+
+    expect(await repository.loadCatalog()).toEqual({ a: 1 })
+    expect(requested).toEqual(['/site-cours/content/catalog.json'])
+  })
+
+  it('loads the catalog only once', async () => {
+    const { fetchJson, requested } = fakeFetch({ '/content/catalog.json': {} })
+    const repository = createHttpContentRepository('/', fetchJson)
+
+    await repository.loadCatalog()
+    await repository.loadCatalog()
+    expect(requested).toHaveLength(1)
+  })
+
+  it('reads a course from its contentPath, relative to catalog.json', async () => {
+    const { fetchJson } = fakeFetch({
+      '/content/courses/informatique/python/poo.json': { id: 'informatique/python/poo' },
+    })
+    const repository = createHttpContentRepository('/', fetchJson)
+
+    expect(await repository.loadCourse('courses/informatique/python/poo.json')).toEqual({
+      id: 'informatique/python/poo',
+    })
+  })
+
+  it('fails with the URL and the HTTP status when a file is missing', async () => {
+    const repository = createHttpContentRepository('/', fakeFetch({}).fetchJson)
+
+    await expect(repository.loadCourse('courses/x.json')).rejects.toThrow(
+      '/content/courses/x.json : 404 Not Found',
+    )
+  })
+
+  it('tries the catalog again after a failure', async () => {
+    let calls = 0
+    const repository = createHttpContentRepository('/', () => {
+      calls += 1
+      return calls === 1
+        ? Promise.reject(new Error('réseau'))
+        : Promise.resolve(new Response('{"ok":true}'))
+    })
+
+    await expect(repository.loadCatalog()).rejects.toThrow('réseau')
+    expect(await repository.loadCatalog()).toEqual({ ok: true })
+  })
+})

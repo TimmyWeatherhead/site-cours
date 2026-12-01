@@ -16,6 +16,12 @@ import type { RenderedCourse, TocEntry } from './ports/markdownRenderer.ts'
 
 export const CONTENT_SCHEMA_VERSION = 1
 
+/** Folder of the site, at its root, that holds the content written by the build. */
+export const CONTENT_FOLDER = 'content'
+
+/** Name of the catalog file, at the root of the content folder. */
+export const CATALOG_FILE = 'catalog.json'
+
 export interface LevelDocument {
   readonly id: string
   readonly label: string
