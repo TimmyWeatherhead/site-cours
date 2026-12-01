@@ -6,14 +6,20 @@
     "vitest.config.*",
     "cypress.config.*",
     "playwright.config.*",
-    "eslint.config.*"
+    "eslint.config.*",
+    "tools/**/*.ts",
+    "src/*/infrastructure/build/**/*.ts"
   ],
+  "exclude": ["src/**/__tests__/*"],
   "compilerOptions": {
     // Most tools use transpilation instead of Node.js's native type-stripping.
     // Bundler mode provides a smoother developer experience.
     "module": "preserve",
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
+    // tools/build-content.ts is run by Node directly, which only strips types.
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
 
     // Include Node.js types and avoid accidentally including other `@types/*` packages.
     "types": ["node"],
