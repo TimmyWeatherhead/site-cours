@@ -70,7 +70,7 @@ const fakeRenderer: MarkdownRenderer = {
       toc: [],
       images,
       warnings,
-      sections: [{ anchor: null, heading: null, text: body.trim() }],
+      sections: [{ anchor: null, heading: null, text: body.trim(), code: '' }],
     }
   },
 }
@@ -162,11 +162,11 @@ describe('buildContent', () => {
     expect(index.courses).toEqual([
       {
         id: 'informatique/python/zeta',
-        sections: [{ anchor: null, heading: null, text: 'Corps\nTexte alpha' }],
+        sections: [{ anchor: null, heading: null, text: 'Corps\nTexte alpha', code: '' }],
       },
       {
         id: 'informatique/python/alpha',
-        sections: [{ anchor: null, heading: null, text: 'Corps\nTexte zeta' }],
+        sections: [{ anchor: null, heading: null, text: 'Corps\nTexte zeta', code: '' }],
       },
     ])
   })

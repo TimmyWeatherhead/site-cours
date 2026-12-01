@@ -10,7 +10,7 @@ import type {
 } from '../../application/ports/textSearch.ts'
 
 /** Weight of each field in the score. */
-const BOOST = { title: 4, tags: 3, heading: 2, text: 1 }
+const BOOST = { title: 4, tags: 3, heading: 2, text: 1, code: 0.5 }
 /** Share of a word's letters that may differ (0.2: one letter in five). */
 const FUZZY = 0.2
 
@@ -26,7 +26,7 @@ export const createMiniSearchTextSearch: CreateTextSearch = (
   sections: readonly SearchableSection[],
 ): TextSearch => {
   const engine = new MiniSearch<SearchableSection>({
-    fields: ['title', 'tags', 'heading', 'text'],
+    fields: ['title', 'tags', 'heading', 'text', 'code'],
     extractField: (section, field) => {
       const value = section[field as keyof SearchableSection]
       return Array.isArray(value) ? value.join(' ') : ((value as string | null) ?? '')

@@ -13,6 +13,7 @@ const section = (
   tags: [],
   heading: null,
   text: '',
+  code: '',
   ...fields,
 })
 
@@ -22,6 +23,8 @@ const sections = [
   section('uml/uml2#classes', { title: 'UML 2', tags: ['uml'], text: 'Diagramme de classes.' }),
   section('patterns/gof#strategy', { title: 'Design Patterns', text: 'Le pattern Strategy.' }),
   section('python/types#intro', { title: 'Typage', text: 'Les design patterns en Python.' }),
+  section('python/poo#init', { text: 'Le constructeur.', code: 'def __init__(self): pass' }),
+  section('python/poo#self', { text: 'Le paramètre self désigne l’objet.' }),
 ]
 const ids = (query: string) =>
   createMiniSearchTextSearch(sections)
@@ -52,6 +55,11 @@ describe('miniSearchTextSearch', () => {
 
   it('finds every word asked, not any of them', () => {
     expect(ids('pattern python')).toEqual(['python/types#intro'])
+  })
+
+  it('finds a section by a word of its code, below a match in the text', () => {
+    expect(ids('__init__')).toEqual(['python/poo#init'])
+    expect(ids('self')).toEqual(['python/poo#self', 'python/poo#init'])
   })
 
   it('finds nothing for an empty query', () => {

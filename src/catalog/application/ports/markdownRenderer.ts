@@ -38,8 +38,10 @@ export interface SectionText {
   readonly anchor: string | null
   /** Plain text of the heading; null for the text before the first heading. */
   readonly heading: string | null
-  /** Plain text of the section, code included, without markup, on one line. */
+  /** Plain text of the section, without its code blocks or markup, on one line. */
   readonly text: string
+  /** Text of the section's code blocks, on one line: searched, never shown as an excerpt. */
+  readonly code: string
 }
 
 export interface RenderedCourse {

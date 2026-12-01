@@ -149,7 +149,7 @@ describe('markdownItRenderer', () => {
     })
   })
 
-  it('gives the plain text of each section, for the search index', () => {
+  it('gives the plain text of each section apart from its code, for the search index', () => {
     const result = render(
       md(
         'Avant le **premier** titre.',
@@ -171,19 +171,25 @@ describe('markdownItRenderer', () => {
       ),
     )
     expect(result.sections).toEqual([
-      { anchor: null, heading: null, text: 'Avant le premier titre.' },
+      { anchor: null, heading: null, text: 'Avant le premier titre.', code: '' },
       {
         anchor: 'les-classes',
         heading: 'Les classes',
-        text: 'Une classe regroupe des données. class Animal: pass',
+        text: 'Une classe regroupe des données.',
+        code: 'class Animal: pass',
       },
-      { anchor: 'attributs', heading: 'Attributs', text: 'Terme Sens attribut une donnée' },
+      {
+        anchor: 'attributs',
+        heading: 'Attributs',
+        text: 'Terme Sens attribut une donnée',
+        code: '',
+      },
     ])
   })
 
   it('gives no section before the first heading when the course starts with one', () => {
     expect(render(md('# Un', '', 'Texte.')).sections).toEqual([
-      { anchor: 'un', heading: 'Un', text: 'Texte.' },
+      { anchor: 'un', heading: 'Un', text: 'Texte.', code: '' },
     ])
   })
 })
