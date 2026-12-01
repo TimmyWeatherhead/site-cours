@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { cleanMarkdown, extractLocalImages, lintMarkdown } from '../lib/clean-markdown.mjs'
+import {
+  cleanMarkdown,
+  extractLocalImages,
+  isCourseFileName,
+  lintMarkdown,
+} from '../lib/clean-markdown.mjs'
 
 const clean = (text) => cleanMarkdown(text).text
 const codes = (text) => lintMarkdown(text).map((issue) => issue.code)
@@ -136,5 +141,23 @@ describe('title in the front matter', () => {
 
   it('strips a byte order mark so that the front matter is recognized', () => {
     expect(clean('\uFEFF---\ntitre: Cours\n---\n\n# A\n')).toBe('---\ntitre: Cours\n---\n\n# A\n')
+  })
+})
+
+describe('isCourseFileName', () => {
+  it('accepts Markdown files whatever their case', () => {
+    expect(isCourseFileName('poo.md')).toBe(true)
+    expect(isCourseFileName('Design-Patterns.MD')).toBe(true)
+  })
+
+  it('ignores other files', () => {
+    expect(isCourseFileName('notes.ipynb')).toBe(false)
+    expect(isCourseFileName('poo.md.bak')).toBe(false)
+  })
+
+  it('ignores README.md and the reserved index.md', () => {
+    expect(isCourseFileName('README.md')).toBe(false)
+    expect(isCourseFileName('index.md')).toBe(false)
+    expect(isCourseFileName('Index.MD')).toBe(false)
   })
 })

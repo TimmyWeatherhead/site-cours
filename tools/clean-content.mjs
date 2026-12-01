@@ -7,7 +7,12 @@
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
-import { cleanMarkdown, extractLocalImages, lintMarkdown } from './lib/clean-markdown.mjs'
+import {
+  cleanMarkdown,
+  extractLocalImages,
+  isCourseFileName,
+  lintMarkdown,
+} from './lib/clean-markdown.mjs'
 
 const STAT_LABELS = {
   tableOfContents: 'removed the hand-written table of contents',
@@ -22,9 +27,8 @@ function* findCourses(directory) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     if (entry.name.startsWith('.') || entry.name === 'node_modules') continue
     const path = join(directory, entry.name)
-    const name = entry.name.toLowerCase()
     if (entry.isDirectory()) yield* findCourses(path)
-    else if (name.endsWith('.md') && name !== 'readme.md') yield path
+    else if (isCourseFileName(entry.name)) yield path
   }
 }
 
