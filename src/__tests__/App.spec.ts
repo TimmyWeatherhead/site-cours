@@ -4,7 +4,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import App from '../App.vue'
 
 describe('App', () => {
-  it('shows the page of the current route', async () => {
+  it('shows a link to all the courses, then the page of the current route', async () => {
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [{ path: '/', component: { template: '<p>Page</p>' } }],
@@ -12,6 +12,8 @@ describe('App', () => {
     await router.push('/')
     const app = mount(App, { global: { plugins: [router] } })
     await flushPromises()
-    expect(app.text()).toBe('Page')
+    expect(app.find('header a').text()).toBe('Tous les cours')
+    expect(app.find('header a').attributes('href')).toBe('/')
+    expect(app.find('p').text()).toBe('Page')
   })
 })

@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest'
 import router from '../index.ts'
 
 describe('router', () => {
+  it('shows the home page at the root of the site', () => {
+    expect(router.resolve('/').name).toBe('home')
+  })
+
   it('gives the whole path after /cours/ to the course page as its id', () => {
     const route = router.resolve('/cours/informatique/python/poo')
     expect(route.name).toBe('course')
