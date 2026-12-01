@@ -4,7 +4,8 @@
  * its summary, its table of contents and its rendered content.
  */
 import { computed, nextTick, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { COURSE_ROUTE } from '../application/contentPaths.ts'
 import { openCourse, type OpenCourseResult } from '../application/openCourse.ts'
 import { useContentRepository } from './contentRepository.ts'
 import { courseRouteOf, prepareCourseHtml } from './courseHtml.ts'
@@ -42,6 +43,8 @@ watch(
 )
 
 const article = ref<HTMLElement | null>(null)
+
+const courseLink = (id: string) => `${COURSE_ROUTE}/${id}`
 
 const html = computed(() =>
   state.value.status === 'found' ? prepareCourseHtml(state.value.document.html, SITE_BASE) : '',
@@ -102,6 +105,36 @@ function followCourseLink(event: MouseEvent) {
         @click="followCourseLink"
         v-html="html"
       ></article>
+
+      <nav
+        v-if="
+          state.neighbours.previous || state.neighbours.next || state.neighbours.others.length > 0
+        "
+        aria-label="Pour aller plus loin"
+        class="neighbours"
+      >
+        <h2>Pour aller plus loin</h2>
+        <ul v-if="state.neighbours.previous || state.neighbours.next">
+          <li v-if="state.neighbours.previous">
+            <RouterLink :to="courseLink(state.neighbours.previous.id)">
+              Cours précédent : {{ state.neighbours.previous.title }}
+            </RouterLink>
+          </li>
+          <li v-if="state.neighbours.next">
+            <RouterLink :to="courseLink(state.neighbours.next.id)">
+              Cours suivant : {{ state.neighbours.next.title }}
+            </RouterLink>
+          </li>
+        </ul>
+        <template v-if="state.neighbours.others.length > 0">
+          <h3>Dans le même chapitre</h3>
+          <ul>
+            <li v-for="course in state.neighbours.others" :key="course.id">
+              <RouterLink :to="courseLink(course.id)">{{ course.title }}</RouterLink>
+            </li>
+          </ul>
+        </template>
+      </nav>
     </template>
 
     <template v-else-if="state.status === 'not-found'">
@@ -129,6 +162,11 @@ function followCourseLink(event: MouseEvent) {
 .breadcrumb,
 .summary {
   color: #555;
+}
+
+.neighbours {
+  margin-top: 3rem;
+  border-top: 1px solid #ccc;
 }
 
 .toc ul {

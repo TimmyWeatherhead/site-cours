@@ -30,6 +30,15 @@ const catalog: CatalogDocument = {
               series: null,
               contentPath: 'courses/informatique/python/poo.json',
             },
+            {
+              id: 'informatique/python/heritage',
+              title: 'Héritage',
+              summary: null,
+              tags: [],
+              level: null,
+              series: null,
+              contentPath: 'courses/informatique/python/heritage.json',
+            },
           ],
         },
       ],
@@ -132,6 +141,29 @@ describe('CoursePage', () => {
     await page.find('article a').trigger('click', { ctrlKey: true })
     await flushPromises()
     expect(router.currentRoute.value.fullPath).toBe(before)
+  })
+
+  it('ends with links to the neighbouring courses of the chapter', async () => {
+    const page = mountPage('informatique/python/poo')
+    await flushPromises()
+
+    const section = page.find('nav[aria-label="Pour aller plus loin"]')
+    expect(section.find('h2').text()).toBe('Pour aller plus loin')
+    expect(section.findAll('a').map((link) => [link.text(), link.attributes('href')])).toEqual([
+      ['Cours suivant : Héritage', '/cours/informatique/python/heritage'],
+    ])
+  })
+
+  it('has no such section when the course is alone in its chapter', async () => {
+    const chapter = catalog.subjects[0]!.chapters[0]!
+    const subject = catalog.subjects[0]!
+    const alone: CatalogDocument = {
+      ...catalog,
+      subjects: [{ ...subject, chapters: [{ ...chapter, courses: chapter.courses.slice(0, 1) }] }],
+    }
+    const page = mountPage('informatique/python/poo', { loadCatalog: () => Promise.resolve(alone) })
+    await flushPromises()
+    expect(page.find('nav[aria-label="Pour aller plus loin"]').exists()).toBe(false)
   })
 
   it('says when the course does not exist', async () => {
