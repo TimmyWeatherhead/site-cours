@@ -126,4 +126,92 @@ describe('assembleCatalog', () => {
       { file: 'info/b.md', code: 'unexpected-depth', line: 1, detail: 'info/b.md' },
     ])
   })
+
+  describe('series', () => {
+    const folders = {
+      info: { name: 'Info' },
+      'info/python': { name: 'Python' },
+      'info/uml': { name: 'UML' },
+    }
+    const scale = createLevelScale(['Débutant', 'Intermédiaire', 'Expert']).scale
+    const level = (id: string) => {
+      const found = scale.levels.find((l) => l.id === id)
+      if (!found) throw new Error(id)
+      return { from: found, to: found }
+    }
+
+    it('groups the courses of a chapter with the same series, by level then order', () => {
+      const { catalog, warnings } = assembleCatalog({
+        ...input(
+          [
+            [
+              'info/python/expert.md',
+              course('expert', 'POO expert', { series: 'poo', level: level('expert') }),
+            ],
+            [
+              'info/python/b2.md',
+              course('b2', 'POO débutant 2', { series: 'poo', level: level('debutant'), order: 2 }),
+            ],
+            [
+              'info/python/b1.md',
+              course('b1', 'POO débutant 1', { series: 'poo', level: level('debutant'), order: 1 }),
+            ],
+            ['info/python/seul.md', course('seul', 'Seul', { series: 'seul' })],
+            ['info/python/libre.md', course('libre', 'Libre')],
+          ],
+          folders,
+        ),
+        levels: scale,
+      })
+      expect(catalog.subjects[0]?.chapters[0]?.series).toEqual([
+        { id: 'poo', courseIds: ['info/python/b1', 'info/python/b2', 'info/python/expert'] },
+        { id: 'seul', courseIds: ['info/python/seul'] },
+      ])
+      expect(warnings).toEqual([])
+    })
+
+    it('keeps a series used in two chapters as two series, with a warning', () => {
+      const { catalog, warnings } = assembleCatalog(
+        input(
+          [
+            ['info/python/a.md', course('a', 'A', { series: 'modele' })],
+            ['info/uml/b.md', course('b', 'B', { series: 'modele' })],
+          ],
+          folders,
+        ),
+      )
+      const series = catalog.subjects[0]?.chapters.map((c) => c.series)
+      expect(series).toEqual([
+        [{ id: 'modele', courseIds: ['info/python/a'] }],
+        [{ id: 'modele', courseIds: ['info/uml/b'] }],
+      ])
+      expect(warnings).toEqual([
+        { file: 'info/uml/b.md', code: 'series-across-chapters', line: 1, detail: 'modele' },
+      ])
+    })
+  })
+
+  it('gives a duplicate course id a -2 suffix, with a warning', () => {
+    const { catalog, warnings } = assembleCatalog(
+      input(
+        [
+          ['info/python/poo.md', course('poo', 'A')],
+          ['maths/algebre/poo.md', course('poo', 'B', { subject: 'info', chapter: 'python' })],
+        ],
+        { info: { name: 'Info' }, 'info/python': { name: 'Python' } },
+      ),
+    )
+    expect(catalog.subjects[0]?.chapters[0]?.courses.map((c) => c.id)).toEqual([
+      'info/python/poo',
+      'info/python/poo-2',
+    ])
+    expect(warnings).toEqual([
+      {
+        file: 'maths/algebre/poo.md',
+        code: 'duplicate-course-id',
+        line: 1,
+        detail: 'info/python/poo',
+      },
+    ])
+  })
 })
