@@ -148,4 +148,48 @@ describe('markdownItRenderer', () => {
       expect(result.html).toContain('href="b.md"')
     })
   })
+
+  it('gives the plain text of each section apart from its code, for the search index', () => {
+    const result = render(
+      md(
+        'Avant le **premier** titre.',
+        '',
+        '# Les `classes`',
+        '',
+        'Une [classe](https://example.org) regroupe des données.',
+        '',
+        '```python',
+        'class Animal:',
+        '    pass',
+        '```',
+        '',
+        '## Attributs',
+        '',
+        '| Terme | Sens |',
+        '| --- | --- |',
+        '| attribut | une donnée |',
+      ),
+    )
+    expect(result.sections).toEqual([
+      { anchor: null, heading: null, text: 'Avant le premier titre.', code: '' },
+      {
+        anchor: 'les-classes',
+        heading: 'Les classes',
+        text: 'Une classe regroupe des données.',
+        code: 'class Animal: pass',
+      },
+      {
+        anchor: 'attributs',
+        heading: 'Attributs',
+        text: 'Terme Sens attribut une donnée',
+        code: '',
+      },
+    ])
+  })
+
+  it('gives no section before the first heading when the course starts with one', () => {
+    expect(render(md('# Un', '', 'Texte.')).sections).toEqual([
+      { anchor: 'un', heading: 'Un', text: 'Texte.', code: '' },
+    ])
+  })
 })

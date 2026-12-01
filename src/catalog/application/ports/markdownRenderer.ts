@@ -32,9 +32,23 @@ export interface ImageReference {
   readonly line: number
 }
 
+/** Plain text of one section of the course, for the search index. */
+export interface SectionText {
+  /** Anchor of the section's heading; null for the text before the first heading. */
+  readonly anchor: string | null
+  /** Plain text of the heading; null for the text before the first heading. */
+  readonly heading: string | null
+  /** Plain text of the section, without its code blocks or markup, on one line. */
+  readonly text: string
+  /** Text of the section's code blocks, on one line: searched, never shown as an excerpt. */
+  readonly code: string
+}
+
 export interface RenderedCourse {
   readonly html: string
   readonly toc: readonly TocEntry[]
+  /** Sections of the course in reading order, for the search index. */
+  readonly sections: readonly SectionText[]
   /** Local images rewritten by `resolveImage`, to check and copy. */
   readonly images: readonly ImageReference[]
   readonly warnings: readonly RenderWarning[]

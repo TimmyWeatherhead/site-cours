@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildContent } from '../buildContent.ts'
-import type { CourseDocument } from '../contentDocuments.ts'
+import type { CourseDocument, SearchIndexDocument } from '../contentDocuments.ts'
 import type { ContentWriter } from '../ports/contentWriter.ts'
 import type { CourseSource } from '../ports/courseSource.ts'
 import type {
@@ -65,7 +65,13 @@ const fakeRenderer: MarkdownRenderer = {
           })
       })
       .join('\n')
-    return { html, toc: [], images, warnings }
+    return {
+      html,
+      toc: [],
+      images,
+      warnings,
+      sections: [{ anchor: null, heading: null, text: body.trim(), code: '' }],
+    }
   },
 }
 
@@ -93,7 +99,11 @@ describe('buildContent', () => {
     })
 
     expect(warnings).toEqual([])
-    expect([...json.keys()]).toEqual(['courses/informatique/python/poo.json', 'catalog.json'])
+    expect([...json.keys()]).toEqual([
+      'courses/informatique/python/poo.json',
+      'catalog.json',
+      'search-index.json',
+    ])
     expect(json.get('catalog.json')).toMatchObject({
       generatedAt: '2026-12-01T10:00:00.000Z',
       author: 'Timmy Weatherhead',
@@ -140,6 +150,27 @@ describe('buildContent', () => {
     ])
   })
 
+  it('writes the search index of the published courses, in catalog order, without drafts', async () => {
+    const { json } = await build({
+      'informatique/python/index.md': '---\nnom: Python\n---\n',
+      'informatique/python/zeta.md': course('Alpha') + 'Texte alpha\n',
+      'informatique/python/alpha.md': course('Zeta') + 'Texte zeta\n',
+      'informatique/python/brouillon.md': course('Brouillon', 'brouillon: oui\n'),
+    })
+
+    const index = json.get('search-index.json') as SearchIndexDocument
+    expect(index.courses).toEqual([
+      {
+        id: 'informatique/python/zeta',
+        sections: [{ anchor: null, heading: null, text: 'Corps\nTexte alpha', code: '' }],
+      },
+      {
+        id: 'informatique/python/alpha',
+        sections: [{ anchor: null, heading: null, text: 'Corps\nTexte zeta', code: '' }],
+      },
+    ])
+  })
+
   it('ignores readme.md and files that are not Markdown', async () => {
     const { json, warnings } = await build({
       'README.md': '# Mes cours',
@@ -149,7 +180,11 @@ describe('buildContent', () => {
     })
 
     expect(warnings.filter((warning) => warning.code !== 'derived-name')).toEqual([])
-    expect([...json.keys()]).toEqual(['courses/informatique/python/poo.json', 'catalog.json'])
+    expect([...json.keys()]).toEqual([
+      'courses/informatique/python/poo.json',
+      'catalog.json',
+      'search-index.json',
+    ])
   })
 
   it('copies each image once to the media folder of its chapter and rewrites it', async () => {
@@ -223,7 +258,11 @@ describe('buildContent', () => {
       'informatique/python/poo.md': course('POO') + '[B](brouillon.md)\n',
     })
 
-    expect([...json.keys()]).toEqual(['courses/informatique/python/poo.json', 'catalog.json'])
+    expect([...json.keys()]).toEqual([
+      'courses/informatique/python/poo.json',
+      'catalog.json',
+      'search-index.json',
+    ])
     expect(copies).toEqual([])
     expect(warnings).toContainEqual({
       file: 'informatique/python/brouillon.md',
@@ -242,7 +281,7 @@ describe('buildContent', () => {
   it('leaves a course at the root out of the site and does not render it', async () => {
     const { json, warnings } = await build({ 'poo.md': course('POO') + '![](x.png)\n' })
 
-    expect([...json.keys()]).toEqual(['catalog.json'])
+    expect([...json.keys()]).toEqual(['catalog.json', 'search-index.json'])
     expect(warnings).toEqual([
       { file: 'poo.md', code: 'course-at-root', line: 1, detail: 'poo.md' },
     ])

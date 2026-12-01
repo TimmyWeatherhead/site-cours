@@ -16,6 +16,7 @@ import { useContentRepository } from './contentRepository.ts'
 import { courseRouteOf, prepareCourseHtml } from './courseHtml.ts'
 import { currentSection } from './currentSection.ts'
 import { setPageTitle } from './pageTitle.ts'
+import { searchAddress } from './searchAddress.ts'
 
 const props = defineProps<{
   /** Course id from the URL, e.g. `informatique/python/poo`. */
@@ -128,7 +129,9 @@ function followCourseLink(event: MouseEvent) {
         <p v-if="state.summary.summary" class="summary">{{ state.summary.summary }}</p>
         <p v-if="state.level" class="course-level">Niveau : {{ levelText(state.level) }}</p>
         <ul v-if="state.summary.tags.length > 0" aria-label="Étiquettes" class="tags">
-          <li v-for="tag in state.summary.tags" :key="tag">{{ tag }}</li>
+          <li v-for="tag in state.summary.tags" :key="tag">
+            <RouterLink :to="searchAddress('', { tag })">{{ tag }}</RouterLink>
+          </li>
         </ul>
         <nav v-if="state.versions.length > 0" aria-label="Versions de ce cours" class="versions">
           <ul>
@@ -293,12 +296,20 @@ function followCourseLink(event: MouseEvent) {
   padding: 0;
 }
 
-.tags li {
+.tags a {
+  display: inline-block;
   padding: 0.125rem 0.5rem;
   border: 1px solid var(--color-border);
   border-radius: 1rem;
   background: var(--color-surface);
+  color: var(--color-text);
   font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.tags a:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
 }
 
 .versions ul {
