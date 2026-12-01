@@ -17,6 +17,7 @@ import { courseRouteOf, prepareCourseHtml } from './courseHtml.ts'
 import { currentSection } from './currentSection.ts'
 import { setPageTitle } from './pageTitle.ts'
 import { searchAddress } from './searchAddress.ts'
+import { addCopyButtons } from './copyableCode.ts'
 import { letKeyboardScrollCode } from './scrollableCode.ts'
 
 const props = defineProps<{
@@ -71,9 +72,14 @@ const html = computed(() =>
   state.value.status === 'found' ? prepareCourseHtml(state.value.document.html, SITE_BASE) : '',
 )
 
-/** Code blocks too wide for the page can be scrolled with the keyboard (2-7). */
+/**
+ * Each code block gets its « Copier » button; one still too wide for the page
+ * (a word longer than a line) can be scrolled with the keyboard (2-7).
+ */
 function checkCodeBlocks() {
-  if (article.value) letKeyboardScrollCode(article.value)
+  if (!article.value) return
+  addCopyButtons(article.value)
+  letKeyboardScrollCode(article.value)
 }
 watch(html, checkCodeBlocks, { flush: 'post' })
 // The article changes size with the window and with the text size.
