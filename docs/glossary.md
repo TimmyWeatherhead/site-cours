@@ -2,18 +2,33 @@
 
 Le code est en anglais, l'interface en français. Ce tableau fait foi.
 
-| Français    | Anglais (code) | Définition                                          |
-| ----------- | -------------- | --------------------------------------------------- |
-| Matière     | Subject        | Domaine regroupant des chapitres (ex. informatique) |
-| Chapitre    | Chapter        | Regroupement de cours dans une matière              |
-| Cours       | Course         | Un fichier Markdown, unité de lecture               |
-| Tag         | Tag            | Mot-clé libre associé à un cours                    |
-| Niveau      | Level          | Difficulté : débutant à expert                      |
-| Favori      | Favorite       | Cours marqué par le lecteur                         |
-| Annotation  | Annotation     | Note personnelle attachée à un passage              |
-| Surlignage  | Highlight      | Passage mis en évidence par le lecteur              |
-| Progression | Progress       | Avancement du lecteur dans les cours                |
-| Exercice    | Exercise       | Question ou problème à résoudre                     |
-| Quiz        | Quiz           | Série de questions à choix                          |
-| Flashcard   | Flashcard      | Carte question / réponse de révision                |
-| Tentative   | Attempt        | Réponse d'un lecteur à un exercice                  |
+## Acteurs
+
+Deux acteurs seulement (cas d'utilisation validés le 1er décembre 2026).
+
+| Français          | Anglais (code) | Définition                                                                               |
+| ----------------- | -------------- | ---------------------------------------------------------------------------------------- |
+| Visiteur          | Visitor        | Personne qui lit le site, anonyme, sans compte ; ses données restent dans son navigateur |
+| Admin             | Admin          | L'auteur des cours ; il agit hors du site, par Git et la CI                              |
+| Cas d'utilisation | Use case       | Ce qu'un acteur fait avec le site ou ses outils (V01 à V16, A01 à A09)                   |
+
+## Domaine
+
+| Français           | Anglais (code) | Définition                                                       |
+| ------------------ | -------------- | ---------------------------------------------------------------- |
+| Matière            | Subject        | Domaine regroupant des chapitres (ex. informatique)              |
+| Chapitre           | Chapter        | Regroupement de cours dans une matière                           |
+| Cours              | Course         | Un fichier Markdown, unité de lecture                            |
+| Tag                | Tag            | Mot-clé libre associé à un cours                                 |
+| Série              | Series         | Versions d'un même cours dans un chapitre (ex. débutant, avancé) |
+| Brouillon          | Draft          | Cours présent dans le dossier des cours mais non publié          |
+| Rapport de contenu | Content report | Avertissements produits au build (fichier, ligne, code)          |
+| Niveau             | Level          | Difficulté : débutant à expert                                   |
+| Favori             | Favorite       | Cours marqué par le visiteur                                     |
+| Annotation         | Annotation     | Note personnelle attachée à un passage                           |
+| Surlignage         | Highlight      | Passage mis en évidence par le visiteur                          |
+| Progression        | Progress       | Avancement du visiteur dans les cours                            |
+| Exercice           | Exercise       | Question ou problème à résoudre                                  |
+| Quiz               | Quiz           | Série de questions à choix                                       |
+| Flashcard          | Flashcard      | Carte question / réponse de révision                             |
+| Tentative          | Attempt        | Réponse d'un visiteur à un exercice                              |
