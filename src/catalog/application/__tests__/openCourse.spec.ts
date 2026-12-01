@@ -34,6 +34,9 @@ const document: CourseDocument = {
   html: '<h2 id="les-classes">Les classes</h2>',
 }
 
+const subject = () => catalog.subjects[0]!
+const chapter = () => subject().chapters[0]!
+
 function fakeRepository(
   overrides: { catalog?: CatalogDocument; course?: CourseDocument } = {},
 ): ContentRepository & { loadedPaths: string[] } {
@@ -59,8 +62,39 @@ describe('openCourse', () => {
       summary: poo,
       document,
       neighbours: { previous: null, next: null, others: [] },
+      level: null,
     })
     expect(repository.loadedPaths).toEqual(['courses/informatique/python/poo.json'])
+  })
+
+  it('names the levels of the course from the level scale of the catalog', async () => {
+    const leveled = { ...poo, level: { min: 'debutant', max: 'avance' } }
+    const repository = fakeRepository({
+      catalog: {
+        ...catalog,
+        levels: [
+          { id: 'debutant', label: 'Débutant' },
+          { id: 'avance', label: 'Avancé' },
+        ],
+        subjects: [{ ...subject(), chapters: [{ ...chapter(), courses: [leveled] }] }],
+      },
+    })
+
+    const result = await openCourse(repository, 'informatique/python/poo')
+    expect(result.status === 'found' && result.level).toEqual({ from: 'Débutant', to: 'Avancé' })
+  })
+
+  it('keeps the id of a level missing from the scale, rather than hiding it', async () => {
+    const leveled = { ...poo, level: { min: 'expert', max: 'expert' } }
+    const repository = fakeRepository({
+      catalog: {
+        ...catalog,
+        subjects: [{ ...subject(), chapters: [{ ...chapter(), courses: [leveled] }] }],
+      },
+    })
+
+    const result = await openCourse(repository, 'informatique/python/poo')
+    expect(result.status === 'found' && result.level).toEqual({ from: 'expert', to: 'expert' })
   })
 
   it('answers not-found for an id missing from the catalog, without loading anything', async () => {

@@ -9,7 +9,10 @@ import { contentRepositoryKey } from '../contentRepository.ts'
 const catalog: CatalogDocument = {
   schemaVersion: 1,
   generatedAt: '2026-12-01T10:00:00.000Z',
-  levels: [],
+  levels: [
+    { id: 'debutant', label: 'Débutant' },
+    { id: 'avance', label: 'Avancé' },
+  ],
   subjects: [
     {
       id: 'informatique',
@@ -25,8 +28,8 @@ const catalog: CatalogDocument = {
               id: 'informatique/python/poo',
               title: 'Programmation objet',
               summary: 'Classes et objets en Python',
-              tags: [],
-              level: null,
+              tags: ['python', 'poo'],
+              level: { min: 'debutant', max: 'avance' },
               series: null,
               contentPath: 'courses/informatique/python/poo.json',
             },
@@ -99,6 +102,48 @@ describe('CoursePage', () => {
       ['1.1 Attributs', '#attributs'],
     ])
     expect(page.find('article').html()).toContain('<h2 id="les-classes">1 Les classes</h2>')
+  })
+
+  it('shows the levels and the tags of the course under its title', async () => {
+    const page = mountPage('informatique/python/poo')
+    await flushPromises()
+
+    expect(page.find('.course-level').text()).toBe('Niveau : Débutant à Avancé')
+    const tags = page.findAll('ul[aria-label="Étiquettes"] li')
+    expect(tags.map((tag) => tag.text())).toEqual(['python', 'poo'])
+  })
+
+  it('names a single level once', async () => {
+    const chapter = catalog.subjects[0]!.chapters[0]!
+    const [poo, ...others] = chapter.courses
+    const single: CatalogDocument = {
+      ...catalog,
+      subjects: [
+        {
+          ...catalog.subjects[0]!,
+          chapters: [
+            {
+              ...chapter,
+              courses: [{ ...poo!, level: { min: 'avance', max: 'avance' } }, ...others],
+            },
+          ],
+        },
+      ],
+    }
+    const page = mountPage('informatique/python/poo', {
+      loadCatalog: () => Promise.resolve(single),
+    })
+    await flushPromises()
+
+    expect(page.find('.course-level').text()).toBe('Niveau : Avancé')
+  })
+
+  it('shows no level and no tags for a course that has none', async () => {
+    const page = mountPage('informatique/python/heritage')
+    await flushPromises()
+
+    expect(page.find('.course-level').exists()).toBe(false)
+    expect(page.find('ul[aria-label="Étiquettes"]').exists()).toBe(false)
   })
 
   it('loads the images from the content folder of the site', async () => {

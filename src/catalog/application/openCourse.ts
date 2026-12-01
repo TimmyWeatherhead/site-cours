@@ -6,9 +6,12 @@
  * content is loaded only for a course that exists. Content written in a
  * format this version of the site cannot read gives `unsupported-format`,
  * so the page can ask to reload instead of showing a broken course.
+ * The course's levels are named from the catalog's level scale; a level
+ * missing from the scale keeps its id (tolerant reading).
  */
 import {
   CONTENT_SCHEMA_VERSION,
+  type CatalogDocument,
   type CourseDocument,
   type CourseSummaryDocument,
 } from './contentDocuments.ts'
@@ -20,6 +23,12 @@ export interface Place {
   readonly name: string
 }
 
+/** Names of the easiest and hardest levels of a course; equal for a single level. */
+export interface LevelNames {
+  readonly from: string
+  readonly to: string
+}
+
 export type OpenCourseResult =
   | {
       readonly status: 'found'
@@ -29,6 +38,8 @@ export type OpenCourseResult =
       readonly document: CourseDocument
       /** Courses to offer at the end of this one (V17). */
       readonly neighbours: Neighbours
+      /** Level range of the course, by name (2-3); null when it has none. */
+      readonly level: LevelNames | null
     }
   | { readonly status: 'not-found' }
   | { readonly status: 'unsupported-format' }
@@ -56,8 +67,15 @@ export async function openCourse(
         summary,
         document,
         neighbours: findNeighbours(chapter.courses, courseId),
+        level: levelNames(catalog, summary),
       }
     }
   }
   return { status: 'not-found' }
+}
+
+function levelNames(catalog: CatalogDocument, course: CourseSummaryDocument): LevelNames | null {
+  if (course.level === null) return null
+  const nameOf = (id: string) => catalog.levels.find((level) => level.id === id)?.label ?? id
+  return { from: nameOf(course.level.min), to: nameOf(course.level.max) }
 }
