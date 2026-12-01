@@ -20,11 +20,12 @@ import {
   createBuildReport,
   formatBuildReport,
 } from '../src/catalog/application/buildReport.ts'
+import { CONTENT_FOLDER } from '../src/catalog/application/contentDocuments.ts'
 import { createFsContentWriter } from '../src/catalog/infrastructure/build/fsContentWriter.ts'
 import { createFsCourseSource } from '../src/catalog/infrastructure/build/fsCourseSource.ts'
 import { createMarkdownItRenderer } from '../src/catalog/infrastructure/build/markdownItRenderer.ts'
 
-const DEFAULT_OUTPUT = 'public/content'
+const DEFAULT_OUTPUT = `public/${CONTENT_FOLDER}`
 const STRICT_OPTION = '--strict'
 
 const options = process.argv.slice(2)

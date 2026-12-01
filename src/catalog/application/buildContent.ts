@@ -16,6 +16,7 @@ import { createLevelScale, type LevelScale } from '../domain/levels.ts'
 import { locateCourse, type CourseLocation } from '../domain/location.ts'
 import { slugify } from '../domain/slug.ts'
 import {
+  CATALOG_FILE,
   courseContentPath,
   toCatalogDocument,
   toCourseDocument,
@@ -25,8 +26,6 @@ import { resolveCourseLink, resolveImage } from './contentPaths.ts'
 import type { ContentWriter } from './ports/contentWriter.ts'
 import type { CourseSource } from './ports/courseSource.ts'
 import type { MarkdownRenderer, RenderWarningCode } from './ports/markdownRenderer.ts'
-
-export const CATALOG_FILE = 'catalog.json'
 
 export type BuildWarningCode =
   | CourseWarningCode
