@@ -5,6 +5,12 @@
  * Also reads the search index (search-index.json) for the search page.
  * The catalog and the search index are loaded once and kept; after a failure the next call tries
  * again. A missing file or an HTTP error is thrown with its URL and status.
+ *
+ * The content files keep the same names from one publication to the next,
+ * and GitHub Pages lets browsers keep them 10 minutes. Each request is
+ * therefore sent with `cache: 'no-cache'`: the browser asks the server
+ * whether the file changed (a small 304 answer when it did not), so a reload
+ * shows the latest published courses.
  */
 import {
   CATALOG_FILE,
@@ -25,7 +31,7 @@ export type FetchJson = (url: string) => Promise<Response>
  */
 export function createHttpContentRepository(
   baseUrl: string,
-  fetchJson: FetchJson = (url) => fetch(url),
+  fetchJson: FetchJson = (url) => fetch(url, { cache: 'no-cache' }),
 ): ContentRepository & SearchIndexSource {
   const contentUrl = `${baseUrl}${CONTENT_FOLDER}/`
   let catalog: Promise<CatalogDocument> | undefined
