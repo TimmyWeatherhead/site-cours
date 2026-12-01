@@ -22,3 +22,21 @@ export function contrast(first: string, second: string): number {
   const [light, dark] = [luminance(first), luminance(second)].sort((a, b) => b - a)
   return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05)
 }
+
+/**
+ * Colours of a theme across several stylesheets, with each `var(--name)`
+ * replaced by the value it names (the last stylesheet wins on a clash).
+ */
+export function resolvedThemeColours(
+  sheets: readonly string[],
+  theme: string,
+): Map<string, string> {
+  const variables = new Map<string, string>()
+  for (const css of sheets)
+    for (const [name, value] of themeVariables(css, theme)) variables.set(name, value)
+  const resolve = (value: string, depth = 0): string => {
+    const reference = /^var\((--[\w-]+)\)$/.exec(value)?.[1]
+    return reference && depth < 10 ? resolve(variables.get(reference) ?? '', depth + 1) : value
+  }
+  return new Map([...variables].map(([name, value]) => [name, resolve(value)]))
+}

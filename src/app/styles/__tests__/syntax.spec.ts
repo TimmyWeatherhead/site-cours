@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { contrast, themeVariables } from './cssTokens.ts'
+import { contrast, resolvedThemeColours, themeVariables } from './cssTokens.ts'
 
 /**
  * Code colouring (2-2). The build marks code with highlight.js scope classes
@@ -58,13 +58,23 @@ describe('code colouring', () => {
   })
 
   it.each(THEMES)('defines every colour token in the %s theme', (theme) => {
-    const variables = themeVariables(syntaxCss, theme)
+    const variables = resolvedThemeColours([baseCss, syntaxCss], theme)
     for (const token of TOKENS) expect(variables.get(`--code-${token}`)).toMatch(/^#[0-9a-f]{6}$/)
+  })
+
+  it.each(THEMES)('colours the code with the palette of the site (%s theme)', (theme) => {
+    const variables = themeVariables(syntaxCss, theme)
+    expect(variables.get('--code-keyword')).toBe('var(--color-violet)')
+    expect(variables.get('--code-string')).toBe('var(--color-green)')
+    expect(variables.get('--code-number')).toBe('var(--color-orange)')
+    expect(variables.get('--code-type')).toBe('var(--color-yellow)')
+    expect(variables.get('--code-variable')).toBe('var(--color-pink)')
+    expect(variables.get('--code-meta')).toBe('var(--color-cyan)')
   })
 
   it.each(THEMES)('keeps every colour readable on the code background (%s theme)', (theme) => {
     const background = themeVariables(baseCss, theme).get('--color-surface') ?? ''
-    const variables = themeVariables(syntaxCss, theme)
+    const variables = resolvedThemeColours([baseCss, syntaxCss], theme)
     for (const token of TOKENS) {
       const colour = variables.get(`--code-${token}`) ?? ''
       expect(contrast(colour, background), `--code-${token}`).toBeGreaterThanOrEqual(4.5)

@@ -2,7 +2,9 @@
  * Base style of the site: colour tokens for the two themes (V06) and the
  * text size chosen by the visitor. The page root carries data-theme and
  * data-text-size (see app/display/displayPreferences.ts). Contrasts reach
- * at least 4.5:1 for text in both themes.
+ * at least 4.5:1 for text in both themes, the six palette colours included
+ * (violet to cyan, also used to colour the code). The fonts are served with
+ * the site (imported in main.ts), never fetched from another site.
  */
 :root,
 :root[data-theme='dark'] {
@@ -13,6 +15,12 @@
   --color-muted: #a8adb7;
   --color-border: #3a3f48;
   --color-accent: #7cb7ff;
+  --color-violet: #c792ea;
+  --color-green: #98c379;
+  --color-orange: #e5a46b;
+  --color-yellow: #e5c07b;
+  --color-pink: #ef8a91;
+  --color-cyan: #56c2cf;
 }
 
 :root[data-theme='light'] {
@@ -23,10 +31,18 @@
   --color-muted: #555b66;
   --color-border: #d0d4da;
   --color-accent: #0b5cad;
+  --color-violet: #8b2bb0;
+  --color-green: #2f6f16;
+  --color-orange: #9a4d00;
+  --color-yellow: #7d5600;
+  --color-pink: #b3262f;
+  --color-cyan: #0b6b78;
 }
 
 :root {
   font-size: 100%;
+  --font-text: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-code: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Code', Consolas, monospace;
 }
 
 :root[data-text-size='small'] {
@@ -41,12 +57,7 @@ body {
   margin: 0;
   background: var(--color-background);
   color: var(--color-text);
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
+  font-family: var(--font-text);
   line-height: 1.6;
 }
 
@@ -67,7 +78,7 @@ img {
 
 pre,
 code {
-  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-family: var(--font-code);
 }
 
 pre {
