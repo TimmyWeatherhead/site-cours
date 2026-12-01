@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   CYCLE_MS,
+  faviconShapes,
+  morphProgressWith,
   FRAME_STEPS,
   faviconSvg,
   frameFile,
@@ -74,5 +76,21 @@ describe('favicon morph (cube to sphere)', () => {
     expect(frameFile(FRAME_STEPS)).toBe(`favicon/morph-${FRAME_STEPS}.svg`)
     expect(stepAt(0)).toBe(0)
     expect(stepAt(CYCLE_MS * 0.6)).toBe(FRAME_STEPS)
+  })
+
+  it('can hold each shape longer, as the header logo does (45 s, then a short change)', () => {
+    const [hold, change] = [45_000, 600]
+    expect(morphProgressWith(44_000, hold, change)).toBe(0)
+    expect(morphProgressWith(hold + change / 2, hold, change)).toBeCloseTo(0.5)
+    expect(morphProgressWith(hold + change + 30_000, hold, change)).toBe(1)
+    expect(morphProgressWith(2 * (hold + change), hold, change)).toBe(0)
+  })
+
+  it('gives the shapes on their own, so that a page can draw them inline', () => {
+    const shapes = faviconShapes(1)
+    expect(faviconSvg(1)).toContain(`d="${shapes.outline}"`)
+    expect(faviconSvg(1)).toContain(`d="${shapes.meridianLow}"`)
+    expect(shapes.fade).toBe(1)
+    expect(faviconShapes(0).fade).toBe(0)
   })
 })
