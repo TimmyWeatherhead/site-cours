@@ -125,9 +125,12 @@ function plainText(inline: Token | undefined): string {
 
 /** Plain text of every section, split at the headings (after numberHeadings). */
 function sectionTexts(tokens: Token[]): SectionText[] {
-  const sections: { anchor: string | null; heading: string | null; parts: string[] }[] = [
-    { anchor: null, heading: null, parts: [] },
-  ]
+  const sections: {
+    anchor: string | null
+    heading: string | null
+    parts: string[]
+    code: string[]
+  }[] = [{ anchor: null, heading: null, parts: [], code: [] }]
   tokens.forEach((token, index) => {
     const current = sections[sections.length - 1]
     if (token.type === 'heading_open') {
@@ -135,20 +138,23 @@ function sectionTexts(tokens: Token[]): SectionText[] {
         anchor: token.attrGet('id'),
         heading: plainText(tokens[index + 1]),
         parts: [],
+        code: [],
       })
     } else if (token.type === 'inline' && tokens[index - 1]?.type !== 'heading_open') {
       current?.parts.push(inlineText(token))
     } else if (token.type === 'fence' || token.type === 'code_block') {
-      current?.parts.push(token.content)
+      current?.code.push(token.content)
     }
   })
+  const oneLine = (parts: string[]) => parts.join(' ').replace(/\s+/g, ' ').trim()
   return sections
-    .map(({ anchor, heading, parts }) => ({
+    .map(({ anchor, heading, parts, code }) => ({
       anchor,
       heading,
-      text: parts.join(' ').replace(/\s+/g, ' ').trim(),
+      text: oneLine(parts),
+      code: oneLine(code),
     }))
-    .filter((section) => section.anchor !== null || section.text !== '')
+    .filter((section) => section.anchor !== null || section.text !== '' || section.code !== '')
 }
 
 /** Whole text of an inline token: words, inline code, and a space for each line break. */

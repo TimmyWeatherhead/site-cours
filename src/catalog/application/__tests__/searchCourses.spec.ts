@@ -65,11 +65,21 @@ const index: SearchIndexDocument = {
     {
       id: poo.id,
       sections: [
-        { anchor: null, heading: null, text: 'Introduction.' },
-        { anchor: 'heritage', heading: 'Héritage', text: longText },
+        { anchor: null, heading: null, text: 'Introduction.', code: '' },
+        {
+          anchor: 'heritage',
+          heading: 'Héritage',
+          text: longText,
+          code: 'class Fille(Mere): pass',
+        },
       ],
     },
-    { id: uml.id, sections: [{ anchor: 'classes', heading: 'Classes', text: 'Héritage UML.' }] },
+    {
+      id: uml.id,
+      sections: [
+        { anchor: 'classes', heading: 'Classes', text: 'Héritage UML.', code: '┌───┐ │ Classe │' },
+      ],
+    },
   ],
 }
 
@@ -122,6 +132,7 @@ describe('createCourseSearch', () => {
         tags: ['python', 'poo'],
         heading: null,
         text: 'Introduction.',
+        code: '',
       },
       {
         id: 'informatique/python/poo#heritage',
@@ -131,6 +142,7 @@ describe('createCourseSearch', () => {
         tags: ['python', 'poo'],
         heading: 'Héritage',
         text: longText,
+        code: 'class Fille(Mere): pass',
       },
       {
         id: 'informatique/uml/uml2#classes',
@@ -140,6 +152,7 @@ describe('createCourseSearch', () => {
         tags: ['uml', 'poo'],
         heading: 'Classes',
         text: 'Héritage UML.',
+        code: '┌───┐ │ Classe │',
       },
     ])
   })
@@ -175,6 +188,32 @@ describe('createCourseSearch', () => {
     expect(excerpt.endsWith('…')).toBe(true)
     expect(excerpt.length).toBeLessThan(200)
     expect(result.results[1]?.excerpt).toBe('Héritage UML.')
+  })
+
+  it('takes the excerpt from the text, never from the code', async () => {
+    const { search } = setUp({
+      classe: { ids: ['informatique/uml/uml2#classes'], terms: ['classe'] },
+    })
+    const result = await search('classe')
+    expect(result.status === 'found' && result.results[0]?.excerpt).toBe('Héritage UML.')
+  })
+
+  it('takes the summary of the course as excerpt when the section has only code', async () => {
+    const { search } = setUp(
+      { compartiment: { ids: ['informatique/uml/uml2#schema'], terms: ['compartiment'] } },
+      {
+        courses: [
+          {
+            id: uml.id,
+            sections: [
+              { anchor: 'schema', heading: 'Schéma', text: '', code: '┌───┐ │ compartiment │' },
+            ],
+          },
+        ],
+      },
+    )
+    const result = await search('compartiment')
+    expect(result.status === 'found' && result.results[0]?.excerpt).toBe('Résumé de UML 2')
   })
 
   it('starts the excerpt at the beginning of the section when no matched word is found in it', async () => {

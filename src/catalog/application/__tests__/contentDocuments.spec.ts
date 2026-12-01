@@ -133,7 +133,7 @@ describe('courseContentPath', () => {
 
 describe('toSearchIndexDocument', () => {
   it('holds the text of every section of the published courses, by course id', () => {
-    const sections = [{ anchor: 'intro', heading: 'Intro', text: 'Les classes.' }]
+    const sections = [{ anchor: 'intro', heading: 'Intro', text: 'Les classes.', code: '' }]
     expect(toSearchIndexDocument([{ id: 'informatique/python/poo', sections }])).toEqual({
       schemaVersion: CONTENT_SCHEMA_VERSION,
       courses: [{ id: 'informatique/python/poo', sections }],

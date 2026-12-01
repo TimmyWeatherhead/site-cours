@@ -4,7 +4,7 @@
  * accents and case ignored, words found from their first letters, small
  * typos forgiven, every word asked must match, the course title weighs
  * more than its tags, its tags more than the section heading, the heading
- * more than the text.
+ * more than the text, the text more than the code.
  */
 export interface SearchableSection {
   /** `<course id>#<anchor>`, unique among the sections. */
@@ -15,6 +15,7 @@ export interface SearchableSection {
   readonly tags: readonly string[]
   readonly heading: string | null
   readonly text: string
+  readonly code: string
 }
 
 export interface TextSearchHit {

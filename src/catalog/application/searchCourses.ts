@@ -5,7 +5,8 @@
  * its sections is searched with the title and tags of its course (from the
  * catalog). The result gives one entry per course, at its best section, in
  * the order of the engine's score, with a short excerpt around the first
- * matched word, or the start of the section when none is found in it.
+ * matched word, or the start of the section when none is found in it. The
+ * code of a section is searched but never shown in an excerpt.
  *
  * Filters (V05) narrow the courses by subject, chapter, tag or level. With
  * filters and no words, every course within them is listed in the order of
@@ -133,6 +134,7 @@ export function createCourseSearch(dependencies: {
         tags: course.tags,
         heading: section.heading,
         text: section.text,
+        code: section.code,
       }))
     })
     return {
@@ -180,7 +182,9 @@ export function createCourseSearch(dependencies: {
       results.push({
         ...place,
         section: { anchor: section.anchor, heading: section.heading },
-        excerpt: excerptOf(section.text, hit.terms),
+        // A section of code only (a diagram, an example) is shown by the course summary.
+        excerpt:
+          section.text === '' ? (place.course.summary ?? '') : excerptOf(section.text, hit.terms),
       })
     }
     return { status: 'found', results }
