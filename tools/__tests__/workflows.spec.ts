@@ -1,0 +1,28 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+
+const FOLDER = '.github/workflows'
+const workflows = readdirSync(FOLDER)
+  .filter((name) => name.endsWith('.yml'))
+  .map((name) => ({ name, text: readFileSync(`${FOLDER}/${name}`, 'utf8') }))
+
+describe('GitHub workflows (ANSSI recommendations)', () => {
+  it('pins every action to the exact commit of a release, named in a comment', () => {
+    for (const { name, text } of workflows) {
+      const uses = [...text.matchAll(/uses:\s*(.+)$/gm)].map((match) => match[1]?.trim())
+      expect(uses.length, `${name}`).toBeGreaterThan(0)
+      for (const action of uses)
+        expect(action, `${name}: ${action}`).toMatch(
+          /^[\w.-]+\/[\w.-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/,
+        )
+    }
+  })
+
+  it('keeps the GitHub token out of every checked-out folder', () => {
+    for (const { name, text } of workflows) {
+      const checkouts = text.match(/uses:\s*actions\/checkout@/g)?.length ?? 0
+      const withoutToken = text.match(/persist-credentials:\s*false/g)?.length ?? 0
+      expect(withoutToken, `${name}`).toBe(checkouts)
+    }
+  })
+})
