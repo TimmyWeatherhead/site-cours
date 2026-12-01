@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Frame of the site: header (all courses, catalog menu, display settings),
+ * Frame of the site: header (all courses, search, catalog menu, display settings),
  * catalog side bar (V01), the current page and the credits of the courses (V16). On small screens the side bar
  * is hidden behind the « Menu » button and closes once a page is chosen.
  */
@@ -9,6 +9,7 @@ import { RouterLink, RouterView, useRoute } from 'vue-router'
 import DisplaySettings from './app/display/DisplaySettings.vue'
 import CatalogSidebar from './catalog/ui/CatalogSidebar.vue'
 import SiteCredits from './catalog/ui/SiteCredits.vue'
+import { SEARCH_ROUTE } from './catalog/application/contentPaths.ts'
 
 const menuOpen = ref(false)
 const route = useRoute()
@@ -31,6 +32,13 @@ watch(
       Menu
     </button>
     <RouterLink to="/">Tous les cours</RouterLink>
+    <RouterLink :to="SEARCH_ROUTE" class="search-link">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" class="search-icon">
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="m15.5 15.5 5 5" />
+      </svg>
+      Recherche
+    </RouterLink>
     <DisplaySettings />
   </header>
   <div class="site-body">
@@ -58,6 +66,31 @@ watch(
 
 .site-header :deep(.display-settings) {
   margin-inline-start: auto;
+}
+
+.search-link {
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.search-link:hover,
+.search-link[aria-current='page'] {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.search-icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
 }
 
 .menu-button {

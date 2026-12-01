@@ -121,6 +121,17 @@ describe('CoursePage', () => {
     expect(tags.map((tag) => tag.text())).toEqual(['python', 'poo'])
   })
 
+  it('links each tag to the courses that have it (V18)', async () => {
+    const page = mountPage('informatique/python/poo')
+    await flushPromises()
+
+    const links = page.findAll('ul[aria-label="Étiquettes"] a')
+    expect(links.map((link) => [link.text(), link.attributes('href')])).toEqual([
+      ['python', '/recherche?etiquette=python'],
+      ['poo', '/recherche?etiquette=poo'],
+    ])
+  })
+
   it('names a single level once', async () => {
     const chapter = catalog.subjects[0]!.chapters[0]!
     const [poo, ...others] = chapter.courses

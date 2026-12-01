@@ -6,6 +6,8 @@ import App from '../App.vue'
 import type { CatalogDocument, CourseDocument } from '../catalog/application/contentDocuments.ts'
 import type { ContentRepository } from '../catalog/application/ports/contentRepository.ts'
 import CoursePage from '../catalog/ui/CoursePage.vue'
+import SearchPage from '../catalog/ui/SearchPage.vue'
+import { courseSearchKey, type CourseSearch } from '../catalog/ui/courseSearch.ts'
 import HomePage from '../catalog/ui/HomePage.vue'
 import { contentRepositoryKey } from '../catalog/ui/contentRepository.ts'
 
@@ -66,6 +68,7 @@ async function violationsAt(path: string) {
     routes: [
       { path: '/', component: HomePage },
       { path: '/cours/:id(.*)', component: CoursePage, props: true },
+      { path: '/recherche', component: SearchPage, props: (route) => ({ query: route.query.q }) },
     ],
   })
   await router.push(path)
@@ -73,9 +76,28 @@ async function violationsAt(path: string) {
     loadCatalog: () => Promise.resolve(catalog),
     loadCourse: () => Promise.resolve(document_),
   }
+  const search: CourseSearch = () =>
+    Promise.resolve({
+      status: 'found',
+      results: [
+        {
+          course: catalog.subjects[0]!.chapters[0]!.courses[0]!,
+          subject: { id: 'informatique', name: 'Informatique' },
+          chapter: { id: 'python', name: 'Python' },
+          section: { anchor: 'les-classes', heading: 'Les classes' },
+          excerpt: 'Une classe…',
+        },
+      ],
+    })
   const app = mount(App, {
     attachTo: document.body,
-    global: { plugins: [router], provide: { [contentRepositoryKey as symbol]: repository } },
+    global: {
+      plugins: [router],
+      provide: {
+        [contentRepositoryKey as symbol]: repository,
+        [courseSearchKey as symbol]: search,
+      },
+    },
   })
   await flushPromises()
   const results = await axe.run(document.body, { rules: { 'color-contrast': { enabled: false } } })
@@ -90,6 +112,10 @@ describe('accessibility', () => {
 
   it('finds no problem on the home page', async () => {
     expect(await violationsAt('/')).toEqual([])
+  })
+
+  it('finds no problem on the search page with results', async () => {
+    expect(await violationsAt('/recherche?q=classe')).toEqual([])
   })
 
   it('finds no problem on a course page', async () => {

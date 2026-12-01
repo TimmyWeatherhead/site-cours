@@ -19,14 +19,16 @@ import { slugify } from '../domain/slug.ts'
 import {
   CATALOG_FILE,
   courseContentPath,
+  SEARCH_INDEX_FILE,
   toCatalogDocument,
   toCourseDocument,
+  toSearchIndexDocument,
   type CatalogDocument,
 } from './contentDocuments.ts'
 import { resolveCourseLink, resolveImage } from './contentPaths.ts'
 import type { ContentWriter } from './ports/contentWriter.ts'
 import type { CourseSource } from './ports/courseSource.ts'
-import type { MarkdownRenderer, RenderWarningCode } from './ports/markdownRenderer.ts'
+import type { MarkdownRenderer, RenderWarningCode, SectionText } from './ports/markdownRenderer.ts'
 
 export type BuildWarningCode =
   | CourseWarningCode
@@ -81,6 +83,7 @@ export async function buildContent(
   }
   const courseIdByFile = new Map([...published].map(([path, { entry }]) => [path, entry.id]))
   const copiedImages = new Map<string, string>()
+  const sectionsById = new Map<string, readonly SectionText[]>()
 
   for (const { path, course } of courses) {
     const target = published.get(path)
@@ -120,11 +123,18 @@ export async function buildContent(
         courseContentPath(target.entry.id),
         toCourseDocument(target.entry, rendered),
       )
+      sectionsById.set(target.entry.id, rendered.sections)
     }
   }
 
   const catalog = toCatalogDocument(assembled.catalog, input.generatedAt, credits)
   await writer.writeJson(CATALOG_FILE, catalog)
+  // Published courses only, in catalog order (the order of `published`).
+  const searchEntries = [...published.values()].map(({ entry }) => ({
+    id: entry.id,
+    sections: sectionsById.get(entry.id) ?? [],
+  }))
+  await writer.writeJson(SEARCH_INDEX_FILE, toSearchIndexDocument(searchEntries))
   return { catalog, warnings }
 }
 
