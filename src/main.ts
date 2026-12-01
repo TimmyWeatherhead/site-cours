@@ -2,13 +2,31 @@ import { createApp } from 'vue'
 import './app/styles/base.css'
 import './app/styles/syntax.css'
 import App from './App.vue'
+import { createCourseSearch } from './catalog/application/searchCourses.ts'
 import { contentRepositoryKey } from './catalog/ui/contentRepository.ts'
+import { courseSearchKey, type CourseSearch } from './catalog/ui/courseSearch.ts'
 import { createHttpContentRepository } from './catalog/infrastructure/http/httpContentRepository.ts'
 import router from './router/index.ts'
 
 const app = createApp(App)
+const content = createHttpContentRepository(import.meta.env.BASE_URL)
+
+// The search engine is downloaded at the first search only.
+let search: Promise<CourseSearch> | undefined
+const courseSearch: CourseSearch = async (query) => {
+  search ??= import('./catalog/infrastructure/search/miniSearchTextSearch.ts').then(
+    ({ createMiniSearchTextSearch }) =>
+      createCourseSearch({
+        repository: content,
+        source: content,
+        createTextSearch: createMiniSearchTextSearch,
+      }),
+  )
+  return (await search)(query)
+}
 
 app.use(router)
-app.provide(contentRepositoryKey, createHttpContentRepository(import.meta.env.BASE_URL))
+app.provide(contentRepositoryKey, content)
+app.provide(courseSearchKey, courseSearch)
 
 app.mount('#app')

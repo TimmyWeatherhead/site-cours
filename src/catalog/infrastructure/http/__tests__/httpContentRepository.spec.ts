@@ -64,4 +64,15 @@ describe('createHttpContentRepository', () => {
     await expect(repository.loadCatalog()).rejects.toThrow('réseau')
     expect(await repository.loadCatalog()).toEqual({ ok: true })
   })
+
+  it('reads the search index next to the catalog, once', async () => {
+    const { fetchJson, requested } = fakeFetch({
+      '/site-cours/content/search-index.json': { b: 2 },
+    })
+    const repository = createHttpContentRepository('/site-cours/', fetchJson)
+
+    expect(await repository.loadSearchIndex()).toEqual({ b: 2 })
+    await repository.loadSearchIndex()
+    expect(requested).toEqual(['/site-cours/content/search-index.json'])
+  })
 })
