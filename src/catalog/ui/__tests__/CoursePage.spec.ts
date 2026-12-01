@@ -62,7 +62,8 @@ const document: CourseDocument = {
     '<h2 id="les-classes">1 Les classes</h2><p>Une classe…</p>' +
     '<h3 id="attributs">1.1 Attributs</h3>' +
     '<p><img src="media/informatique/python/classe.svg" alt="Classe"></p>' +
-    '<p><a href="/cours/informatique/uml/uml2#acteurs">Voir UML</a></p>',
+    '<p><a href="/cours/informatique/uml/uml2#acteurs">Voir UML</a></p>' +
+    '<pre><code>print("une ligne de code très longue")</code></pre>',
 }
 
 function testRouter() {
@@ -117,6 +118,7 @@ describe('CoursePage', () => {
     await flushPromises()
 
     expect(page.find('.course-level').text()).toBe('Niveau : Débutant à Avancé')
+    expect(page.find('h1').classes()).toContain('aurora-title')
     const tags = page.findAll('ul[aria-label="Étiquettes"] li')
     expect(tags.map((tag) => tag.text())).toEqual(['python', 'poo'])
   })
@@ -188,6 +190,26 @@ describe('CoursePage', () => {
     page.unmount()
   })
 
+  it('places the reading line below the fixed header', async () => {
+    window.document.documentElement.style.setProperty('--header-height', '100px')
+    const tops: Record<string, number> = { 'les-classes': -200, attributs: 150 }
+    const spy = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        return { top: tops[this.id] ?? 0 } as DOMRect
+      })
+    const page = mountPage('informatique/python/poo')
+    await flushPromises()
+
+    window.dispatchEvent(new Event('scroll'))
+    await flushPromises()
+    const current = page.findAll('nav[aria-label="Sommaire"] a[aria-current="location"]')
+    expect(current.map((link) => link.text())).toEqual(['1.1 Attributs'])
+    spy.mockRestore()
+    page.unmount()
+    window.document.documentElement.style.removeProperty('--header-height')
+  })
+
   it('lets the visitor switch to another version of the course', async () => {
     const chapter = catalog.subjects[0]!.chapters[0]!
     const [poo, heritage] = chapter.courses
@@ -252,6 +274,16 @@ describe('CoursePage', () => {
     await page.find('article a').trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.fullPath).toBe('/cours/informatique/uml/uml2#acteurs')
+  })
+
+  it('lets the keyboard scroll a code block too wide for the page', async () => {
+    const wide = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(900)
+    const box = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(600)
+    const page = mountPage('informatique/python/poo')
+    await flushPromises()
+    expect(page.find('article pre').attributes('tabindex')).toBe('0')
+    wide.mockRestore()
+    box.mockRestore()
   })
 
   it('lands on the section named in the address', async () => {

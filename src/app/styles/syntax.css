@@ -3,29 +3,30 @@
  * (see catalog/infrastructure/build/markdownItRenderer.ts); the browser runs
  * no highlighting code. Each scope takes one colour token, and each theme
  * gives the tokens colours with a contrast of at least 4.5:1 on the code
- * block background (--color-surface).
+ * block background (--color-surface). Six of them are the palette colours
+ * of the site (base.css).
  */
 :root,
 :root[data-theme='dark'] {
-  --code-keyword: #c792ea;
-  --code-string: #98c379;
-  --code-number: #e5a46b;
+  --code-keyword: var(--color-violet);
+  --code-string: var(--color-green);
+  --code-number: var(--color-orange);
   --code-comment: #8f98a6;
   --code-title: #6cb6ff;
-  --code-type: #e5c07b;
-  --code-variable: #ef8a91;
-  --code-meta: #56c2cf;
+  --code-type: var(--color-yellow);
+  --code-variable: var(--color-pink);
+  --code-meta: var(--color-cyan);
 }
 
 :root[data-theme='light'] {
-  --code-keyword: #8b2bb0;
-  --code-string: #2f6f16;
-  --code-number: #9a4d00;
+  --code-keyword: var(--color-violet);
+  --code-string: var(--color-green);
+  --code-number: var(--color-orange);
   --code-comment: #5b6270;
   --code-title: #1f5bb8;
-  --code-type: #7d5600;
-  --code-variable: #b3262f;
-  --code-meta: #0b6b78;
+  --code-type: var(--color-yellow);
+  --code-variable: var(--color-pink);
+  --code-meta: var(--color-cyan);
 }
 
 .hljs-keyword,
