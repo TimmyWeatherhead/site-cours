@@ -1,0 +1,77 @@
+import { describe, expect, it } from 'vitest'
+import { createMarkdownItRenderer } from '../markdownItRenderer'
+
+const md = (...lines: string[]) => lines.join('\n')
+const render = (body: string, firstLine?: number) =>
+  createMarkdownItRenderer().render(body, firstLine)
+
+describe('markdownItRenderer', () => {
+  it('renders plain Markdown to HTML', () => {
+    const result = render('Du **gras** et un [lien](https://example.org).')
+    expect(result.html).toBe(
+      '<p>Du <strong>gras</strong> et un <a href="https://example.org">lien</a>.</p>\n',
+    )
+    expect(result.toc).toEqual([])
+    expect(result.warnings).toEqual([])
+  })
+
+  it('escapes raw HTML instead of rendering it', () => {
+    expect(render('<script>alert(1)</script>').html).toContain('&lt;script&gt;')
+  })
+
+  it('shifts headings one level down, so the course title stays the only h1', () => {
+    const html = render(md('# Introduction', '', '## Vocabulaire')).html
+    expect(html).toContain('<h2 id="introduction">')
+    expect(html).toContain('<h3 id="vocabulaire">')
+    expect(html).not.toContain('<h1')
+  })
+
+  it('numbers the headings and puts the number in the heading and in the table of contents', () => {
+    const result = render(md('# Un', '## Un-un', '## Un-deux', '# Deux', '## Deux-un'))
+    expect(result.toc.map((entry) => [entry.number, entry.text, entry.depth])).toEqual([
+      ['1', 'Un', 1],
+      ['1.1', 'Un-un', 2],
+      ['1.2', 'Un-deux', 2],
+      ['2', 'Deux', 1],
+      ['2.1', 'Deux-un', 2],
+    ])
+    expect(result.html).toContain(
+      '<h3 id="un-deux"><span class="heading-number">1.2</span> Un-deux</h3>',
+    )
+  })
+
+  it('builds readable anchors without accents or punctuation', () => {
+    const [entry] = render("# Qu'est-ce que la POO ?").toc
+    expect(entry?.anchor).toBe('qu-est-ce-que-la-poo')
+  })
+
+  it('makes anchors unique within the page', () => {
+    const anchors = render(md('# Exemple', '# Exemple', '# Exemple')).toc.map((e) => e.anchor)
+    expect(anchors).toEqual(['exemple', 'exemple-2', 'exemple-3'])
+  })
+
+  it('never reuses an anchor, even when a heading looks like a numbered duplicate', () => {
+    const anchors = render(md('# Exemple 2', '# Exemple', '# Exemple')).toc.map((e) => e.anchor)
+    expect(anchors).toEqual(['exemple-2', 'exemple', 'exemple-3'])
+  })
+
+  it('uses the plain text of a heading that contains inline code', () => {
+    const result = render('# La méthode `__init__`')
+    expect(result.toc[0]?.text).toBe('La méthode __init__')
+    expect(result.toc[0]?.anchor).toBe('la-methode-init')
+    expect(result.html).toContain('<code>__init__</code>')
+  })
+
+  it('warns about a skipped heading level and renders it one level below its parent', () => {
+    const result = render(md('# Patterns', '', '### Strategy'), 8)
+    expect(result.warnings).toEqual([{ code: 'heading-level-skip', line: 10, detail: 'Strategy' }])
+    expect(result.toc[1]).toMatchObject({ number: '1.1', depth: 2 })
+    expect(result.html).toContain('<h3 id="strategy">')
+  })
+
+  it('wraps tables so that they can scroll horizontally on small screens', () => {
+    const html = render(md('| a | b |', '| - | - |', '| 1 | 2 |')).html
+    expect(html.startsWith('<div class="table-scroll"><table>')).toBe(true)
+    expect(html.trimEnd().endsWith('</table></div>')).toBe(true)
+  })
+})
