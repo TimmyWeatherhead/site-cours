@@ -6,7 +6,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { COURSE_ROUTE } from '../application/contentPaths.ts'
-import { openCourse, type OpenCourseResult } from '../application/openCourse.ts'
+import { openCourse, type LevelNames, type OpenCourseResult } from '../application/openCourse.ts'
 import { useContentRepository } from './contentRepository.ts'
 import { courseRouteOf, prepareCourseHtml } from './courseHtml.ts'
 
@@ -46,6 +46,10 @@ const article = ref<HTMLElement | null>(null)
 
 const courseLink = (id: string) => `${COURSE_ROUTE}/${id}`
 
+/** « Avancé » for a single level, « Débutant à Avancé » for a range. */
+const levelText = (level: LevelNames) =>
+  level.from === level.to ? level.from : `${level.from} à ${level.to}`
+
 const html = computed(() =>
   state.value.status === 'found' ? prepareCourseHtml(state.value.document.html, SITE_BASE) : '',
 )
@@ -84,6 +88,10 @@ function followCourseLink(event: MouseEvent) {
       </nav>
       <h1>{{ state.summary.title }}</h1>
       <p v-if="state.summary.summary" class="summary">{{ state.summary.summary }}</p>
+      <p v-if="state.level" class="course-level">Niveau : {{ levelText(state.level) }}</p>
+      <ul v-if="state.summary.tags.length > 0" aria-label="Étiquettes" class="tags">
+        <li v-for="tag in state.summary.tags" :key="tag">{{ tag }}</li>
+      </ul>
 
       <nav v-if="state.document.toc.length > 0" aria-label="Sommaire" class="toc">
         <ul>
@@ -162,6 +170,26 @@ function followCourseLink(event: MouseEvent) {
 .breadcrumb,
 .summary {
   color: var(--color-muted);
+}
+
+.course-level {
+  margin: 0.25rem 0;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+}
+
+.tags li {
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background: var(--color-surface);
+  font-size: 0.875rem;
 }
 
 .neighbours {
