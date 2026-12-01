@@ -1,0 +1,176 @@
+<script setup lang="ts">
+/**
+ * Page of one course (visitor reads a course): where it sits, its title,
+ * its summary, its table of contents and its rendered content.
+ */
+import { computed, nextTick, ref, watch } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { COURSE_ROUTE } from '../application/contentPaths.ts'
+import { openCourse, type OpenCourseResult } from '../application/openCourse.ts'
+import { useContentRepository } from './contentRepository.ts'
+import { courseRouteOf, prepareCourseHtml } from './courseHtml.ts'
+
+const props = defineProps<{
+  /** Course id from the URL, e.g. `informatique/python/poo`. */
+  id: string
+}>()
+
+const SITE_BASE = import.meta.env.BASE_URL
+const repository = useContentRepository()
+const route = useRoute()
+const router = useRouter()
+type PageState = OpenCourseResult | { status: 'loading' } | { status: 'error' }
+const state = ref<PageState>({ status: 'loading' })
+
+let lastRequest = 0
+watch(
+  () => props.id,
+  async (id) => {
+    const request = ++lastRequest
+    state.value = { status: 'loading' }
+    let result: PageState
+    try {
+      result = await openCourse(repository, id)
+    } catch {
+      result = { status: 'error' }
+    }
+    // A newer id may have been asked while this one was loading.
+    if (request !== lastRequest) return
+    state.value = result
+    if (result.status === 'found') await scrollToAnchor()
+  },
+  { immediate: true },
+)
+
+const article = ref<HTMLElement | null>(null)
+
+const courseLink = (id: string) => `${COURSE_ROUTE}/${id}`
+
+const html = computed(() =>
+  state.value.status === 'found' ? prepareCourseHtml(state.value.document.html, SITE_BASE) : '',
+)
+
+/** A link to a section of a course (`/cours/<id>#acteurs`) lands on that section. */
+async function scrollToAnchor() {
+  if (route.hash === '') return
+  await nextTick()
+  const anchor = decodeURIComponent(route.hash.slice(1))
+  const sections = article.value?.querySelectorAll<HTMLElement>('[id]') ?? []
+  Array.from(sections)
+    .find((section) => section.id === anchor)
+    ?.scrollIntoView()
+}
+
+/** Opens a linked course inside the site, unless the visitor asked for a new tab or window. */
+function followCourseLink(event: MouseEvent) {
+  if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+    return
+  }
+  const link = (event.target as Element | null)?.closest('a')
+  const target = courseRouteOf(link?.getAttribute('href') ?? '', SITE_BASE)
+  if (target === undefined) return
+  event.preventDefault()
+  void router.push(target)
+}
+</script>
+
+<template>
+  <main class="course-page">
+    <p v-if="state.status === 'loading'" aria-live="polite">Chargement du cours…</p>
+
+    <template v-else-if="state.status === 'found'">
+      <nav aria-label="Fil d'Ariane" class="breadcrumb">
+        {{ state.subject.name }} › {{ state.chapter.name }}
+      </nav>
+      <h1>{{ state.summary.title }}</h1>
+      <p v-if="state.summary.summary" class="summary">{{ state.summary.summary }}</p>
+
+      <nav v-if="state.document.toc.length > 0" aria-label="Sommaire" class="toc">
+        <ul>
+          <li
+            v-for="entry in state.document.toc"
+            :key="entry.anchor"
+            :style="{ marginInlineStart: `${entry.depth - 1}em` }"
+          >
+            <a :href="`#${entry.anchor}`">{{ entry.number }} {{ entry.text }}</a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Built from Markdown with raw HTML disabled (html: false): no author HTML gets here. -->
+      <!-- eslint-disable-next-line vue/no-v-html -->
+      <article
+        ref="article"
+        class="course-content"
+        @click="followCourseLink"
+        v-html="html"
+      ></article>
+
+      <nav
+        v-if="
+          state.neighbours.previous || state.neighbours.next || state.neighbours.others.length > 0
+        "
+        aria-label="Pour aller plus loin"
+        class="neighbours"
+      >
+        <h2>Pour aller plus loin</h2>
+        <ul v-if="state.neighbours.previous || state.neighbours.next">
+          <li v-if="state.neighbours.previous">
+            <RouterLink :to="courseLink(state.neighbours.previous.id)">
+              Cours précédent : {{ state.neighbours.previous.title }}
+            </RouterLink>
+          </li>
+          <li v-if="state.neighbours.next">
+            <RouterLink :to="courseLink(state.neighbours.next.id)">
+              Cours suivant : {{ state.neighbours.next.title }}
+            </RouterLink>
+          </li>
+        </ul>
+        <template v-if="state.neighbours.others.length > 0">
+          <h3>Dans le même chapitre</h3>
+          <ul>
+            <li v-for="course in state.neighbours.others" :key="course.id">
+              <RouterLink :to="courseLink(course.id)">{{ course.title }}</RouterLink>
+            </li>
+          </ul>
+        </template>
+      </nav>
+    </template>
+
+    <template v-else-if="state.status === 'not-found'">
+      <h1>Cours introuvable</h1>
+      <p>Ce cours n'existe pas ou n'est plus publié.</p>
+    </template>
+
+    <p v-else-if="state.status === 'unsupported-format'" role="alert">
+      Le site a été mis à jour : recharge la page.
+    </p>
+
+    <p v-else role="alert">
+      Le cours n'a pas pu être chargé. Vérifie ta connexion puis recharge la page.
+    </p>
+  </main>
+</template>
+
+<style scoped>
+.course-page {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.breadcrumb,
+.summary {
+  color: #555;
+}
+
+.neighbours {
+  margin-top: 3rem;
+  border-top: 1px solid #ccc;
+}
+
+.toc ul {
+  list-style: none;
+  padding: 0;
+}
+</style>

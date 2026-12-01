@@ -37,3 +37,7 @@ __screenshots__/
 
 # Vite
 *.timestamp-*-*.mjs
+
+# Content built from the course directory (npm run content)
+public/content/
+build-report.json

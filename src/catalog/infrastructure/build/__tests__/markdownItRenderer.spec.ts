@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createMarkdownItRenderer } from '../markdownItRenderer'
+import { createMarkdownItRenderer } from '../markdownItRenderer.ts'
 
 const md = (...lines: string[]) => lines.join('\n')
 const render = (body: string, firstLine?: number) =>
@@ -96,6 +96,56 @@ describe('markdownItRenderer', () => {
 
     it('renders a block without language as plain text', () => {
       expect(render(md('```', 'x < y', '```')).html).toBe('<pre><code>x &lt; y\n</code></pre>\n')
+    })
+  })
+
+  describe('images and links', () => {
+    const context = {
+      resolveImage: (source: string) =>
+        source.startsWith('http') ? undefined : `media/info/python/${source.split('/').pop()}`,
+      resolveLink: (href: string) =>
+        href === 'autre.md'
+          ? '/cours/info/python/autre'
+          : href === 'absent.md'
+            ? ('unresolved' as const)
+            : undefined,
+    }
+    const renderWith = (body: string, firstLine = 1) =>
+      createMarkdownItRenderer().render(body, firstLine, context)
+
+    it('rewrites a local image and lists it with its line', () => {
+      const result = renderWith(md('# A', '', '![Une classe](./img/poo-classe.svg)'), 5)
+      expect(result.html).toContain('<img src="media/info/python/poo-classe.svg" alt="Une classe">')
+      expect(result.images).toEqual([{ source: './img/poo-classe.svg', line: 7 }])
+      expect(result.warnings).toEqual([])
+    })
+
+    it('leaves an external image as it is and does not list it', () => {
+      const result = renderWith('![Logo](https://x.org/logo.png)')
+      expect(result.html).toContain('src="https://x.org/logo.png"')
+      expect(result.images).toEqual([])
+    })
+
+    it('warns about an image without alternative text', () => {
+      const result = renderWith(md('Texte', '', '![](./img/a.svg)'))
+      expect(result.warnings).toEqual([{ code: 'empty-alt-text', line: 3, detail: './img/a.svg' }])
+    })
+
+    it('rewrites a link to another course and warns about a link to a missing one', () => {
+      const result = renderWith(
+        md('[Autre](autre.md) et [absent](absent.md) et [web](https://x.org)'),
+      )
+      expect(result.html).toContain('<a href="/cours/info/python/autre">Autre</a>')
+      expect(result.html).toContain('<a href="absent.md">absent</a>')
+      expect(result.html).toContain('<a href="https://x.org">web</a>')
+      expect(result.warnings).toEqual([{ code: 'unresolved-link', line: 1, detail: 'absent.md' }])
+    })
+
+    it('lists no images and changes no links without a context', () => {
+      const result = render('![a](./img/a.svg) [b](b.md)')
+      expect(result.images).toEqual([])
+      expect(result.html).toContain('src="./img/a.svg"')
+      expect(result.html).toContain('href="b.md"')
     })
   })
 })

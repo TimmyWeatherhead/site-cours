@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { displayNameFromSlug } from '../displayName'
+import { displayNameFromSlug } from '../displayName.ts'
 
 describe('displayNameFromSlug', () => {
   it('capitalises a single word', () => {

@@ -1,0 +1,185 @@
+/**
+ * Builds the content of the site from the course directory: reads the
+ * folders and courses, assembles the catalog, renders each course, copies
+ * its images, and writes `catalog.json` and `courses/<id>.json`.
+ *
+ * It never stops on an imperfect course: every problem becomes a warning
+ * with its file, and the warnings of reading, assembling and rendering are
+ * concatenated in that order. A draft is read and rendered, so its warnings
+ * show, but nothing of it is written.
+ */
+import { assembleCatalog, type CatalogWarning, type CourseEntry } from '../domain/catalog.ts'
+import { readCourse, type Course, type CourseWarningCode } from '../domain/course.ts'
+import { readFolderMetadata, type FolderMetadata } from '../domain/folderMetadata.ts'
+import { readFrontMatter } from '../domain/frontMatter.ts'
+import { createLevelScale, type LevelScale } from '../domain/levels.ts'
+import { locateCourse, type CourseLocation } from '../domain/location.ts'
+import { slugify } from '../domain/slug.ts'
+import {
+  CATALOG_FILE,
+  courseContentPath,
+  toCatalogDocument,
+  toCourseDocument,
+  type CatalogDocument,
+} from './contentDocuments.ts'
+import { resolveCourseLink, resolveImage } from './contentPaths.ts'
+import type { ContentWriter } from './ports/contentWriter.ts'
+import type { CourseSource } from './ports/courseSource.ts'
+import type { MarkdownRenderer, RenderWarningCode } from './ports/markdownRenderer.ts'
+
+export type BuildWarningCode =
+  | CourseWarningCode
+  | CatalogWarning['code']
+  | RenderWarningCode
+  | 'missing-image'
+  | 'duplicate-image-name'
+
+export interface BuildWarning {
+  /** File or folder concerned, relative to the content directory. */
+  readonly file: string
+  readonly code: BuildWarningCode
+  /** 1-based line in the file; 1 when the problem has no precise line. */
+  readonly line: number
+  readonly detail: string
+}
+
+export interface BuildContentInput {
+  readonly source: CourseSource
+  readonly renderer: MarkdownRenderer
+  readonly writer: ContentWriter
+  /** ISO 8601 date written in catalog.json, given so that tests are stable. */
+  readonly generatedAt: string
+}
+
+const FOLDER_FILE = 'index.md'
+const IGNORED_FILES = ['readme.md']
+const LEVELS_FIELD = 'niveaux'
+const MARKDOWN_FILE = /\.md$/i
+
+export async function buildContent(
+  input: BuildContentInput,
+): Promise<{ catalog: CatalogDocument; warnings: BuildWarning[] }> {
+  const { source, writer } = input
+  const warnings: BuildWarning[] = []
+  const markdownFiles = (await source.listFiles()).filter((path) => MARKDOWN_FILE.test(path)).sort()
+
+  const { folders, scale } = await readFolders(source, markdownFiles, warnings)
+  const read = await readCourses(source, markdownFiles, scale, warnings)
+  const courses = read.courses
+
+  const assembled = assembleCatalog({ courses, folders, levels: read.scale })
+  warnings.push(...assembled.warnings)
+
+  const published = new Map<string, { entry: CourseEntry; location: CourseLocation }>()
+  for (const subject of assembled.catalog.subjects) {
+    for (const chapter of subject.chapters) {
+      for (const entry of chapter.courses) {
+        published.set(entry.path, { entry, location: { subject: subject.id, chapter: chapter.id } })
+      }
+    }
+  }
+  const courseIdByFile = new Map([...published].map(([path, { entry }]) => [path, entry.id]))
+  const copiedImages = new Map<string, string>()
+
+  for (const { path, course } of courses) {
+    const target = published.get(path)
+    const location = target?.location ?? draftLocation(path, course)
+    if (location === undefined) continue
+
+    const rendered = input.renderer.render(course.body, course.bodyFirstLine, {
+      resolveImage: (src) => resolveImage(path, location, src)?.publishedPath,
+      resolveLink: (href) => {
+        const link = resolveCourseLink(path, href, courseIdByFile)
+        return typeof link === 'object' ? link.href : link
+      },
+    })
+    warnings.push(...rendered.warnings.map((warning) => ({ file: path, ...warning })))
+
+    for (const image of rendered.images) {
+      const resolved = resolveImage(path, location, image.source)
+      if (resolved === undefined) continue
+      const problem = (code: BuildWarningCode) =>
+        warnings.push({ file: path, code, line: image.line, detail: image.source })
+      if (!(await source.exists(resolved.sourceFile))) {
+        problem('missing-image')
+        continue
+      }
+      if (target === undefined) continue
+      const alreadyCopied = copiedImages.get(resolved.publishedPath)
+      if (alreadyCopied === undefined) {
+        copiedImages.set(resolved.publishedPath, resolved.sourceFile)
+        await writer.copyFile(resolved.sourceFile, resolved.publishedPath)
+      } else if (alreadyCopied !== resolved.sourceFile) {
+        problem('duplicate-image-name')
+      }
+    }
+
+    if (target !== undefined) {
+      await writer.writeJson(
+        courseContentPath(target.entry.id),
+        toCourseDocument(target.entry, rendered),
+      )
+    }
+  }
+
+  const catalog = toCatalogDocument(assembled.catalog, input.generatedAt)
+  await writer.writeJson(CATALOG_FILE, catalog)
+  return { catalog, warnings }
+}
+
+/** Reads the index.md files: the level scale at the root, the folder metadata elsewhere. */
+async function readFolders(
+  source: CourseSource,
+  markdownFiles: readonly string[],
+  warnings: BuildWarning[],
+): Promise<{ folders: Map<string, FolderMetadata>; scale: LevelScale }> {
+  const folders = new Map<string, FolderMetadata>()
+  let scale: LevelScale = { levels: [] }
+
+  for (const path of markdownFiles.filter((file) => fileName(file) === FOLDER_FILE)) {
+    const { fields, warnings: frontMatterWarnings } = readFrontMatter(await source.readText(path))
+    warnings.push(...frontMatterWarnings.map((warning) => ({ file: path, ...warning })))
+    const folder = path.split('/').slice(0, -1).map(slugify).join('/')
+    const isRoot = folder === ''
+
+    if (isRoot) {
+      const levels = createLevelScale(fields.get(LEVELS_FIELD))
+      scale = levels.scale
+      warnings.push(...levels.warnings.map((warning) => ({ file: path, line: 1, ...warning })))
+    }
+    const { metadata, warnings: metadataWarnings } = readFolderMetadata(fields, { isRoot })
+    warnings.push(...metadataWarnings.map((warning) => ({ file: path, line: 1, ...warning })))
+    if (!isRoot) folders.set(folder, metadata)
+  }
+  return { folders, scale }
+}
+
+/** Reads every course file; the scale grows with the unknown levels courses use. */
+async function readCourses(
+  source: CourseSource,
+  markdownFiles: readonly string[],
+  initialScale: LevelScale,
+  warnings: BuildWarning[],
+): Promise<{ courses: { path: string; course: Course }[]; scale: LevelScale }> {
+  const courses: { path: string; course: Course }[] = []
+  let scale = initialScale
+
+  for (const path of markdownFiles) {
+    const name = fileName(path)
+    if (name === FOLDER_FILE || IGNORED_FILES.includes(name)) continue
+    const read = readCourse(path.split('/').pop() ?? path, await source.readText(path), scale)
+    scale = read.scale
+    warnings.push(...read.warnings.map((warning) => ({ file: path, ...warning })))
+    if (read.course) courses.push({ path, course: read.course })
+  }
+  return { courses, scale }
+}
+
+/** Where a draft would go, so that its images resolve as they will once published. */
+function draftLocation(path: string, course: Course): CourseLocation | undefined {
+  return course.draft ? locateCourse(path, course).location : undefined
+}
+
+function fileName(path: string): string {
+  return (path.split('/').pop() ?? path).toLowerCase()
+}

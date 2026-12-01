@@ -1,13 +1,16 @@
 {
   "extends": "@vue/tsconfig/tsconfig.dom.json",
   "include": ["env.d.ts", "src/**/*", "src/**/*.vue"],
-  "exclude": ["src/**/__tests__/*"],
+  // Build-time code runs in Node (tsconfig.node.json), never in the browser.
+  "exclude": ["src/**/__tests__/*", "src/*/infrastructure/build/**"],
   "compilerOptions": {
     // Extra safety for array and object lookups, but may have false positives.
     "noUncheckedIndexedAccess": true,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true,
+    // Only syntax Node can strip, so tools/build-content.ts runs without a compiler.
+    "erasableSyntaxOnly": true,
 
     // Path mapping for cleaner imports.
     "paths": {

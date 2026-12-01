@@ -11,8 +11,8 @@
  * end of the scale with a warning. Because a dash separates the two ends of a
  * range, a level name must be a single word (no dash, no space).
  */
-import type { FrontMatterValue } from './frontMatter'
-import { slugify } from './slug'
+import type { FrontMatterValue } from './frontMatter.ts'
+import { slugify } from './slug.ts'
 
 export interface Level {
   /** Slug of the name, e.g. `avance`. */

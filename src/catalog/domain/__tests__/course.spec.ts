@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { readCourse } from '../course'
-import { createLevelScale } from '../levels'
+import { readCourse } from '../course.ts'
+import { createLevelScale } from '../levels.ts'
 
 const scale = createLevelScale(['Débutant', 'Intermédiaire', 'Avancé', 'Expert']).scale
 const doc = (...lines: string[]) => lines.join('\n')
