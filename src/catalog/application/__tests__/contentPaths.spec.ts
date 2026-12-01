@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { resolveCourseLink, resolveImage } from '../contentPaths'
+import { resolveCourseLink, resolveImage } from '../contentPaths.ts'
 
 const location = { subject: 'informatique', chapter: 'python' }
 

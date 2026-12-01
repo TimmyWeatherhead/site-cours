@@ -10,8 +10,8 @@
  * Every field is optional. Reading is tolerant: a wrong value or an unknown
  * field gives a warning and is ignored, the other fields are kept.
  */
-import type { FrontMatterValue } from './frontMatter'
-import { optional } from './optional'
+import type { FrontMatterValue } from './frontMatter.ts'
+import { optional } from './optional.ts'
 
 export interface FolderMetadata {
   readonly name?: string

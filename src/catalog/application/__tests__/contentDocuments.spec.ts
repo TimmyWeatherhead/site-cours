@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import type { Catalog, CourseEntry } from '../../domain/catalog'
-import { createLevelScale } from '../../domain/levels'
+import type { Catalog, CourseEntry } from '../../domain/catalog.ts'
+import { createLevelScale } from '../../domain/levels.ts'
 import {
   CONTENT_SCHEMA_VERSION,
   courseContentPath,
   toCatalogDocument,
   toCourseDocument,
-} from '../contentDocuments'
+} from '../contentDocuments.ts'
 
 const { scale } = createLevelScale(['Débutant', 'Avancé'])
 const [debutant, avance] = scale.levels

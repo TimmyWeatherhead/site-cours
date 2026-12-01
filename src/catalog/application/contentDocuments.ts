@@ -11,8 +11,8 @@
  * the same `series`, ordered by level. `schemaVersion` changes when the format changes in a way an
  * already deployed site could not read.
  */
-import type { Catalog, CourseEntry } from '../domain/catalog'
-import type { RenderedCourse, TocEntry } from './ports/markdownRenderer'
+import type { Catalog, CourseEntry } from '../domain/catalog.ts'
+import type { RenderedCourse, TocEntry } from './ports/markdownRenderer.ts'
 
 export const CONTENT_SCHEMA_VERSION = 1
 

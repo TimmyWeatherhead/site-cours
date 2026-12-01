@@ -12,7 +12,7 @@
  * Paths use `/` and are relative to the content directory. No `node:path`,
  * so this code stays usable outside Node.
  */
-import type { CourseLocation } from '../domain/location'
+import type { CourseLocation } from '../domain/location.ts'
 
 export const MEDIA_FOLDER = 'media'
 export const COURSE_ROUTE = '/cours'
