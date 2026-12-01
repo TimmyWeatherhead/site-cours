@@ -53,4 +53,13 @@ describe('readFolderMetadata', () => {
       { code: 'unknown-field', detail: 'niveaux' },
     ])
   })
+
+  it('accepts the author and licence fields only in the root index.md', () => {
+    const credits = fields({ auteur: 'Timmy Weatherhead', licence: 'CC BY-SA 4.0' })
+    expect(readFolderMetadata(credits, { isRoot: true }).warnings).toEqual([])
+    expect(readFolderMetadata(credits).warnings).toEqual([
+      { code: 'unknown-field', detail: 'auteur' },
+      { code: 'unknown-field', detail: 'licence' },
+    ])
+  })
 })
