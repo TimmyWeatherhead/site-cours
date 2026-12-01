@@ -130,7 +130,7 @@ function followCourseLink(event: MouseEvent) {
         <nav aria-label="Fil d'Ariane" class="breadcrumb">
           {{ state.subject.name }} › {{ state.chapter.name }}
         </nav>
-        <h1>{{ state.summary.title }}</h1>
+        <h1 class="aurora-title">{{ state.summary.title }}</h1>
         <p v-if="state.summary.summary" class="summary">{{ state.summary.summary }}</p>
         <p v-if="state.level" class="course-level">Niveau : {{ levelText(state.level) }}</p>
         <ul v-if="state.summary.tags.length > 0" aria-label="Étiquettes" class="tags">
@@ -299,30 +299,6 @@ function followCourseLink(event: MouseEvent) {
 .breadcrumb::before {
   content: '$ cd ' / '';
   color: var(--color-green);
-}
-
-/* Aurora title: every colour of the gradient is readable on the background. */
-.course-head h1 {
-  font-size: 2.25rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
-  background: linear-gradient(
-    100deg,
-    var(--color-text) 30%,
-    var(--color-accent) 70%,
-    var(--color-violet)
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-@media (forced-colors: active) {
-  .course-head h1 {
-    background: none;
-    color: CanvasText;
-  }
 }
 
 .course-content :deep(h2) {

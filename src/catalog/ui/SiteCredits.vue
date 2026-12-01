@@ -39,6 +39,12 @@ const text = computed(() => {
 .site-credits {
   margin: 0;
   color: var(--color-muted);
-  font-size: 0.875rem;
+  font-family: var(--font-code);
+  font-size: 0.8rem;
+}
+
+/* A code comment; the « / '' » alt text keeps it from screen readers. */
+.site-credits::before {
+  content: '// ' / '';
 }
 </style>

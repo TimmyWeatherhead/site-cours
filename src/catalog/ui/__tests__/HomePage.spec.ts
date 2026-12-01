@@ -74,6 +74,15 @@ describe('HomePage', () => {
     expect(page.text()).toContain('Classes et objets')
   })
 
+  it('shows each course as a card with its summary under the title', async () => {
+    const page = mountPage(() => Promise.resolve(catalog))
+    await flushPromises()
+    expect(page.find('h1').classes()).toContain('aurora-title')
+    expect(page.find('h2').classes()).toContain('section-mark')
+    const card = page.find('ul.course-cards li.card')
+    expect(card.find('p.summary').text()).toBe('Classes et objets')
+  })
+
   it('says when no course is published yet', async () => {
     const page = mountPage(() => Promise.resolve({ ...catalog, subjects: [] }))
     await flushPromises()

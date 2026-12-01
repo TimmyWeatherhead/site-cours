@@ -114,7 +114,7 @@ const placeOf = (found: CourseFound) =>
 
 <template>
   <main class="search-page">
-    <h1>Recherche</h1>
+    <h1 class="aurora-title">Recherche</h1>
     <form role="search" class="search-form" @submit.prevent="submit">
       <label for="search-words">Rechercher dans les cours</label>
       <input
@@ -181,7 +181,7 @@ const placeOf = (found: CourseFound) =>
         <template v-else>Aucun cours ne correspond à ces filtres.</template>
       </p>
       <ol v-else class="results">
-        <li v-for="found in state.results" :key="found.course.id">
+        <li v-for="found in state.results" :key="found.course.id" class="card">
           <RouterLink :to="linkTo(found)" class="result-title">{{ found.course.title }}</RouterLink>
           <p class="result-place">{{ placeOf(found) }}</p>
           <p class="result-excerpt">{{ found.excerpt }}</p>
@@ -222,20 +222,26 @@ const placeOf = (found: CourseFound) =>
   min-width: 12rem;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--color-border);
-  border-radius: 0.375rem;
+  border-radius: 0.6rem;
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
 }
 
+.search-form input:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 1rem color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+
 .search-form button {
   padding: 0.5rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.375rem;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
+  border-radius: 0.6rem;
   background: var(--color-surface);
-  color: var(--color-text);
+  color: var(--color-accent);
   font: inherit;
   cursor: pointer;
+  box-shadow: 0 0 1rem color-mix(in srgb, var(--color-accent) 25%, transparent);
 }
 
 .search-filters {
@@ -246,7 +252,8 @@ const placeOf = (found: CourseFound) =>
   margin: 0.5rem 0 0;
   padding: 0.75rem;
   border: 1px solid var(--color-border);
-  border-radius: 0.375rem;
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--color-surface) 50%, transparent);
 }
 
 .search-filters div {
@@ -265,18 +272,17 @@ const placeOf = (found: CourseFound) =>
 }
 
 .results {
+  display: grid;
+  gap: 0.75rem;
   list-style: none;
   padding: 0;
 }
 
-.results li {
-  padding: 1rem 0;
-  border-bottom: 1px solid var(--color-border);
-}
-
 .result-title {
+  color: var(--color-text);
   font-size: 1.125rem;
   font-weight: 600;
+  text-decoration: none;
 }
 
 .result-place,
@@ -284,8 +290,13 @@ const placeOf = (found: CourseFound) =>
   margin: 0.25rem 0 0;
 }
 
+.result-title:hover {
+  color: var(--color-accent);
+}
+
 .result-place {
   color: var(--color-muted);
-  font-size: 0.875rem;
+  font-family: var(--font-code);
+  font-size: 0.8rem;
 }
 </style>

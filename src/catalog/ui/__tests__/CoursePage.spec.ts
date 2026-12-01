@@ -117,6 +117,7 @@ describe('CoursePage', () => {
     await flushPromises()
 
     expect(page.find('.course-level').text()).toBe('Niveau : Débutant à Avancé')
+    expect(page.find('h1').classes()).toContain('aurora-title')
     const tags = page.findAll('ul[aria-label="Étiquettes"] li')
     expect(tags.map((tag) => tag.text())).toEqual(['python', 'poo'])
   })
