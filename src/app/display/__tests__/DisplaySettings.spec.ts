@@ -10,33 +10,69 @@ describe('DisplaySettings', () => {
     delete document.documentElement.dataset.textSize
   })
 
-  it('switches between the dark and the light theme, and remembers it', async () => {
+  it('switches between the dark and the light theme with a switch, and remembers it', async () => {
     const settings = mount(DisplaySettings)
-    const button = settings.get('button[data-setting="theme"]')
-    expect(button.text()).toBe('Thème clair')
+    const toggle = settings.get('button[data-setting="theme"]')
+    expect(toggle.attributes('role')).toBe('switch')
+    expect(toggle.attributes('aria-label')).toBe('Thème clair')
+    expect(toggle.attributes('aria-checked')).toBe('false')
+    expect(toggle.attributes('title')).toBe('Passer au thème clair')
+    expect(toggle.text()).toBe('')
+    expect(toggle.find('svg').attributes('aria-hidden')).toBe('true')
     expect(document.documentElement.dataset.theme).toBe('dark')
 
-    await button.trigger('click')
+    await toggle.trigger('click')
     expect(document.documentElement.dataset.theme).toBe('light')
-    expect(button.text()).toBe('Thème sombre')
+    expect(toggle.attributes('aria-checked')).toBe('true')
+    expect(toggle.attributes('title')).toBe('Passer au thème sombre')
     expect(JSON.parse(localStorage.getItem(DISPLAY_STORAGE_KEY) ?? '{}')).toMatchObject({
       theme: 'light',
     })
   })
 
-  it('offers three text sizes and marks the current one', async () => {
-    const settings = mount(DisplaySettings)
-    const sizes = settings.findAll('[role="group"] button')
-    expect(sizes.map((size) => size.attributes('aria-label'))).toEqual([
-      'Texte petit',
-      'Texte normal',
-      'Texte grand',
-    ])
-    expect(sizes.map((size) => size.attributes('aria-pressed'))).toEqual(['false', 'true', 'false'])
+  it('offers the three text sizes in a menu opened by the « Aa » button', async () => {
+    const settings = mount(DisplaySettings, { attachTo: document.body })
+    const button = settings.get('button[data-setting="text-size"]')
+    expect(button.text()).toBe('Aa')
+    expect(button.attributes('aria-label')).toBe('Taille du texte : Normale')
+    expect(button.attributes('aria-expanded')).toBe('false')
+    const menu = settings.get(`#${button.attributes('aria-controls')}`)
+    expect(menu.isVisible()).toBe(false)
 
-    await sizes[2]!.trigger('click')
+    await button.trigger('click')
+    expect(button.attributes('aria-expanded')).toBe('true')
+    expect(menu.isVisible()).toBe(true)
+    expect(menu.attributes('role')).toBe('radiogroup')
+    const choices = menu.findAll('input[type="radio"]')
+    expect(
+      choices.map((choice) =>
+        (choice.element as HTMLInputElement).labels?.[0]?.textContent?.trim(),
+      ),
+    ).toEqual(['Petite', 'Normale', 'Grande'])
+    expect(choices.map((choice) => (choice.element as HTMLInputElement).checked)).toEqual([
+      false,
+      true,
+      false,
+    ])
+
+    await choices[2]!.setValue(true)
     expect(document.documentElement.dataset.textSize).toBe('large')
-    expect(sizes[2]!.attributes('aria-pressed')).toBe('true')
+    expect(button.attributes('aria-label')).toBe('Taille du texte : Grande')
+
+    await menu.trigger('keydown', { key: 'Escape' })
+    expect(button.attributes('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(button.element)
+    settings.unmount()
+  })
+
+  it('closes the text size menu when a click lands elsewhere', async () => {
+    const settings = mount(DisplaySettings, { attachTo: document.body })
+    const button = settings.get('button[data-setting="text-size"]')
+    await button.trigger('click')
+    document.body.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }))
+    await settings.vm.$nextTick()
+    expect(button.attributes('aria-expanded')).toBe('false')
+    settings.unmount()
   })
 
   it('starts from the choice saved at the previous visit', () => {

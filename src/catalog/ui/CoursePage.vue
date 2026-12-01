@@ -17,6 +17,7 @@ import { courseRouteOf, prepareCourseHtml } from './courseHtml.ts'
 import { currentSection } from './currentSection.ts'
 import { setPageTitle } from './pageTitle.ts'
 import { searchAddress } from './searchAddress.ts'
+import { letKeyboardScrollCode } from './scrollableCode.ts'
 
 const props = defineProps<{
   /** Course id from the URL, e.g. `informatique/python/poo`. */
@@ -70,6 +71,14 @@ const html = computed(() =>
   state.value.status === 'found' ? prepareCourseHtml(state.value.document.html, SITE_BASE) : '',
 )
 
+/** Code blocks too wide for the page can be scrolled with the keyboard (2-7). */
+function checkCodeBlocks() {
+  if (article.value) letKeyboardScrollCode(article.value)
+}
+watch(html, checkCodeBlocks, { flush: 'post' })
+// The article changes size with the window and with the text size.
+let articleObserver: ResizeObserver | undefined
+
 /** A link to a section of a course (`/cours/<id>#acteurs`) lands on that section. */
 async function scrollToAnchor() {
   if (route.hash === '') return
@@ -81,8 +90,13 @@ async function scrollToAnchor() {
     ?.scrollIntoView()
 }
 
-/** Distance from the top of the window at which a section counts as being read. */
+/** Distance below the fixed header at which a section counts as being read. */
 const READING_LINE = 96
+
+/** Height of the fixed header, shared by the frame of the site (App.vue). */
+function headerHeight(): number {
+  return parseFloat(document.documentElement.style.getPropertyValue('--header-height')) || 0
+}
 const activeAnchor = ref<string | undefined>()
 
 /** Highlights in the table of contents the section being read (V03). */
@@ -94,12 +108,19 @@ function followReading() {
     const heading = headingById.get(entry.anchor)
     return heading ? [{ anchor: entry.anchor, top: heading.getBoundingClientRect().top }] : []
   })
-  activeAnchor.value = currentSection(headings, READING_LINE)
+  activeAnchor.value = currentSection(headings, headerHeight() + READING_LINE)
 }
 
-onMounted(() => window.addEventListener('scroll', followReading, { passive: true }))
+onMounted(() => {
+  window.addEventListener('scroll', followReading, { passive: true })
+  if (typeof ResizeObserver !== 'undefined' && article.value) {
+    articleObserver = new ResizeObserver(checkCodeBlocks)
+    articleObserver.observe(article.value)
+  }
+})
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', followReading)
+  articleObserver?.disconnect()
   setPageTitle()
 })
 
@@ -125,7 +146,7 @@ function followCourseLink(event: MouseEvent) {
         <nav aria-label="Fil d'Ariane" class="breadcrumb">
           {{ state.subject.name }} › {{ state.chapter.name }}
         </nav>
-        <h1>{{ state.summary.title }}</h1>
+        <h1 class="aurora-title">{{ state.summary.title }}</h1>
         <p v-if="state.summary.summary" class="summary">{{ state.summary.summary }}</p>
         <p v-if="state.level" class="course-level">Niveau : {{ levelText(state.level) }}</p>
         <ul v-if="state.summary.tags.length > 0" aria-label="Étiquettes" class="tags">
@@ -257,9 +278,9 @@ function followCourseLink(event: MouseEvent) {
   .toc {
     grid-area: toc;
     position: sticky;
-    top: 0;
+    top: var(--header-height, 0px);
     align-self: start;
-    max-height: 100vh;
+    max-height: calc(100vh - var(--header-height, 0px));
     overflow-y: auto;
     padding: 1rem 0;
     font-size: 0.875rem;
@@ -284,6 +305,29 @@ function followCourseLink(event: MouseEvent) {
   color: var(--color-muted);
 }
 
+/* Terminal touches: the path as a command, « ## » before sections, #tags.
+   The « / '' » alt text keeps these decorations away from screen readers. */
+.breadcrumb {
+  font-family: var(--font-code);
+  font-size: 0.85rem;
+}
+
+.breadcrumb::before {
+  content: '$ cd ' / '';
+  color: var(--color-green);
+}
+
+.course-content :deep(h2) {
+  letter-spacing: -0.02em;
+}
+
+.course-content :deep(h2)::before {
+  content: '## ' / '';
+  color: var(--color-violet);
+  font-family: var(--font-code);
+  font-weight: 400;
+}
+
 .course-level {
   margin: 0.25rem 0;
 }
@@ -299,17 +343,23 @@ function followCourseLink(event: MouseEvent) {
 .tags a {
   display: inline-block;
   padding: 0.125rem 0.5rem;
-  border: 1px solid var(--color-border);
-  border-radius: 1rem;
+  border: 1px solid color-mix(in srgb, var(--color-cyan) 45%, transparent);
+  border-radius: 0.4rem;
   background: var(--color-surface);
-  color: var(--color-text);
-  font-size: 0.875rem;
+  color: var(--color-cyan);
+  font-family: var(--font-code);
+  font-size: 0.8rem;
   text-decoration: none;
 }
 
+.tags a::before {
+  content: '#' / '';
+  opacity: 0.7;
+}
+
 .tags a:hover {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
+  border-color: var(--color-cyan);
+  box-shadow: 0 0 0.75rem color-mix(in srgb, var(--color-cyan) 35%, transparent);
 }
 
 .versions ul {

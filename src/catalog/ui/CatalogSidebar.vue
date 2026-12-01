@@ -64,15 +64,17 @@ browseCatalog(useContentRepository()).then(
   display: block;
   margin-top: 0.75rem;
   color: var(--color-muted);
-  font-size: 0.875rem;
+  font-family: var(--font-code);
+  font-size: 0.8rem;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
 }
 
 .courses a {
   display: block;
-  padding: 0.25rem 0.5rem;
-  border-inline-start: 2px solid transparent;
+  margin-top: 0.125rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.5rem;
   color: var(--color-text);
   text-decoration: none;
 }
@@ -82,7 +84,7 @@ browseCatalog(useContentRepository()).then(
 }
 
 .courses a[aria-current='page'] {
-  border-inline-start-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
   color: var(--color-accent);
   font-weight: 600;
 }

@@ -1,5 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import App from '../App.vue'
 import type { ContentRepository } from '../catalog/application/ports/contentRepository.ts'
@@ -29,8 +30,12 @@ async function mountApp() {
 describe('App', () => {
   it('shows a link to all the courses, the settings, the catalog, then the current page', async () => {
     const { app } = await mountApp()
-    expect(app.find('header a').text()).toBe('Tous les cours')
-    expect(app.find('header a').attributes('href')).toBe('/')
+    const home = app.find('header a')
+    expect(home.attributes('href')).toBe('/')
+    // « ~/ » and the window dots are decoration, hidden from screen readers.
+    expect(home.find('[aria-hidden="true"]').text()).toBe('~/')
+    expect(home.text()).toBe('~/Tous les cours')
+    expect(app.find('header .window-dots').attributes('aria-hidden')).toBe('true')
     expect(app.find('header button[data-setting="theme"]').exists()).toBe(true)
     expect(app.find('aside nav[aria-label="Catalogue"]').exists()).toBe(true)
     expect(app.find('.site-content').text()).toBe('Page')
@@ -48,6 +53,74 @@ describe('App', () => {
     await router.push('/recherche')
     await flushPromises()
     expect(search.attributes('aria-current')).toBe('page')
+  })
+
+  it('draws the glow and the grid behind the top of the page, hidden from screen readers', async () => {
+    const { app } = await mountApp()
+    const backdrop = app.find('.site-backdrop')
+    expect(backdrop.attributes('aria-hidden')).toBe('true')
+    expect(backdrop.text()).toBe('')
+  })
+
+  it('keeps the header at the top while the page scrolls, and shares its height', async () => {
+    const style = readFileSync('src/App.vue', 'utf8')
+    expect(style).toMatch(/\.site-header\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0;/)
+    const spy = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(64)
+    const { app } = await mountApp()
+    expect(document.documentElement.style.getPropertyValue('--header-height')).toBe('64px')
+    spy.mockRestore()
+    app.unmount()
+  })
+
+  it('tucks the header away on small screens when scrolling down, and brings it back when scrolling up', async () => {
+    const wide = { matches: false }
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      media: query,
+      get matches() {
+        return wide.matches
+      },
+      addEventListener() {},
+      removeEventListener() {},
+    }))
+    const { app } = await mountApp()
+    const header = app.find('header')
+    async function scrollTo(y: number) {
+      Object.defineProperty(window, 'scrollY', { value: y, configurable: true })
+      window.dispatchEvent(new Event('scroll'))
+      await flushPromises()
+    }
+
+    await scrollTo(400)
+    expect(header.classes()).toContain('tucked')
+    await scrollTo(380)
+    expect(header.classes()).not.toContain('tucked')
+
+    // A keyboard reader reaching a header link gets the header back.
+    await scrollTo(800)
+    await header.find('a').trigger('focusin')
+    expect(header.classes()).not.toContain('tucked')
+
+    wide.matches = true
+    await scrollTo(1600)
+    expect(header.classes()).not.toContain('tucked')
+
+    const style = readFileSync('src/App.vue', 'utf8')
+    expect(style).toMatch(/\.site-header\.tucked\s*\{[^}]*transform:\s*translateY\(-100%\)/)
+    expect(style).toMatch(
+      /prefers-reduced-motion: reduce\)\s*\{[^}]*\.site-header\s*\{[^}]*transition:\s*none/,
+    )
+    vi.unstubAllGlobals()
+    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true })
+    app.unmount()
+  })
+
+  it('frosts the header strongly enough to blur the text passing under it', () => {
+    const header =
+      /\.site-header\s*\{([^}]*)\}/.exec(readFileSync('src/App.vue', 'utf8'))?.[1] ?? ''
+    expect(header).toMatch(
+      /background:\s*color-mix\(in srgb, var\(--color-background\) 72%, transparent\)/,
+    )
+    expect(header).toMatch(/backdrop-filter:\s*blur\(16px\)/)
   })
 
   it('starts with a link that skips straight to the content', async () => {
