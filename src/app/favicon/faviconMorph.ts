@@ -5,7 +5,7 @@
  * (public/favicon/), written by `npm run favicon` from this drawing.
  */
 
-/** One loop: cube, change, sphere, change back (milliseconds). */
+/** One loop of the tab icon: cube, change, sphere, change back (milliseconds). */
 export const CYCLE_MS = 4000
 /** Images between the cube (0) and the sphere (FRAME_STEPS). */
 export const FRAME_STEPS = 12
@@ -18,30 +18,28 @@ const TILE = '#14161a'
 
 type Point = readonly [number, number]
 
-/** Moments of the loop (share of CYCLE_MS) and the progress reached there. */
-const KEYS: readonly (readonly [number, number])[] = [
-  [0, 0],
-  [0.35, 0],
-  [0.5, 1],
-  [0.85, 1],
-  [1, 0],
-]
+/** Tab icon: each shape is held 1.4 s, each change takes 0.6 s (a 4 s loop). */
+const TAB_HOLD_MS = 1400
+const TAB_CHANGE_MS = 600
 
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
 
-/** 0 for the cube, 1 for the sphere, at a moment of the loop. */
-export function morphProgress(timeMs: number): number {
-  const moment = (((timeMs % CYCLE_MS) + CYCLE_MS) % CYCLE_MS) / CYCLE_MS
-  for (let key = 1; key < KEYS.length; key++) {
-    const [endTime, endValue] = KEYS[key] ?? [1, 0]
-    const [startTime, startValue] = KEYS[key - 1] ?? [0, 0]
-    if (moment <= endTime) {
-      const t = endTime === startTime ? 1 : (moment - startTime) / (endTime - startTime)
-      return startValue + (endValue - startValue) * easeInOut(t)
-    }
-  }
-  return 0
+/**
+ * 0 for the cube, 1 for the sphere, at a moment of a loop that holds each
+ * shape `holdMs` and spends `changeMs` changing from one to the other.
+ */
+export function morphProgressWith(timeMs: number, holdMs: number, changeMs: number): number {
+  const loop = 2 * (holdMs + changeMs)
+  const moment = ((timeMs % loop) + loop) % loop
+  const half = holdMs + changeMs
+  const within = moment % half
+  const changed = within <= holdMs ? 0 : easeInOut((within - holdMs) / changeMs)
+  return moment < half ? changed : 1 - changed
 }
+
+/** Progress of the tab icon (its 4 s loop). */
+export const morphProgress = (timeMs: number) =>
+  morphProgressWith(timeMs, TAB_HOLD_MS, TAB_CHANGE_MS)
 
 export const stepAt = (timeMs: number) => Math.round(morphProgress(timeMs) * FRAME_STEPS)
 
@@ -155,18 +153,41 @@ function path([start, ...rest]: Point[], close = false): string {
   return close ? `${d} Z` : d
 }
 
+/** The four lines of the icon at a progress of the change (0 cube, 1 sphere). */
+export interface FaviconShapes {
+  readonly outline: string
+  readonly equator: string
+  readonly meridianLow: string
+  readonly meridianHigh: string
+  /** Opacity of the top of the meridian, which only shows on a nearly round shape. */
+  readonly fade: number
+}
+
+export function faviconShapes(progress: number): FaviconShapes {
+  return {
+    outline: path(blend(hexagon(), circle(), progress), true),
+    equator: path(blend(topEdges(), equator(), progress)),
+    meridianLow: path(blend(frontEdge(), lowerMeridian(), progress)),
+    meridianHigh: path(upperMeridian()),
+    fade: Number(number(Math.min(1, Math.max(0, (progress - 0.6) / 0.4)))),
+  }
+}
+
+export const LOGO_ACCENT = ACCENT
+export const LOGO_VIOLET = VIOLET
+
 /** The icon at a progress of the change: 0 is the cube, 1 the sphere. */
 export function faviconSvg(progress: number): string {
-  const fade = Math.min(1, Math.max(0, (progress - 0.6) / 0.4))
+  const shapes = faviconShapes(progress)
   return (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
     `<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="10" y1="10" x2="54" y2="54"><stop offset="0" stop-color="${ACCENT}"/><stop offset="1" stop-color="${VIOLET}"/></linearGradient></defs>` +
     `<rect width="64" height="64" rx="14" fill="${TILE}"/>` +
     '<g fill="none" stroke="url(#g)" stroke-linecap="round" stroke-linejoin="round">' +
-    `<path class="outline" d="${path(blend(hexagon(), circle(), progress), true)}" stroke-width="4"/>` +
-    `<path class="equator" d="${path(blend(topEdges(), equator(), progress))}" stroke-width="3"/>` +
-    `<path class="meridian-low" d="${path(blend(frontEdge(), lowerMeridian(), progress))}" stroke-width="3"/>` +
-    `<path class="meridian-high" d="${path(upperMeridian())}" stroke-width="3" opacity="${number(fade)}"/>` +
+    `<path class="outline" d="${shapes.outline}" stroke-width="4"/>` +
+    `<path class="equator" d="${shapes.equator}" stroke-width="3"/>` +
+    `<path class="meridian-low" d="${shapes.meridianLow}" stroke-width="3"/>` +
+    `<path class="meridian-high" d="${shapes.meridianHigh}" stroke-width="3" opacity="${shapes.fade}"/>` +
     '</g></svg>\n'
   )
 }
