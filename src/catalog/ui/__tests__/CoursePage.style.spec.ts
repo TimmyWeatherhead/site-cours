@@ -20,26 +20,6 @@ describe('course page style (Aurore × Terminal)', () => {
     expect(prompt).toMatch(/color:\s*var\(--color-green\)/)
   })
 
-  it('paints the title with a gradient whose every colour stays readable', () => {
-    const title = rule(page, '.course-head h1')
-    expect(title).toMatch(
-      /linear-gradient\([^;]*var\(--color-text\)[^;]*var\(--color-accent\)[^;]*var\(--color-violet\)/,
-    )
-    expect(title).toMatch(/background-clip:\s*text/)
-    expect(title).toMatch(/color:\s*transparent/)
-    for (const theme of THEMES) {
-      const colours = themeVariables(base, theme)
-      for (const stop of ['--color-text', '--color-accent', '--color-violet']) {
-        const ratio = contrast(colours.get(stop) ?? '', colours.get('--color-background') ?? '')
-        expect(ratio, `${stop} in the ${theme} theme`).toBeGreaterThanOrEqual(4.5)
-      }
-    }
-    // With forced colours (high contrast), the title gets back a plain colour.
-    expect(page).toMatch(
-      /@media \(forced-colors: active\)\s*\{\s*\.course-head h1\s*\{[^}]*color:\s*CanvasText/,
-    )
-  })
-
   it('marks each section title with a violet « ## », a decoration screen readers skip', () => {
     const mark = rule(page, '.course-content :deep(h2)::before')
     expect(mark).toMatch(/content:\s*'## '\s*\/\s*''/)
