@@ -68,6 +68,10 @@ describe('base style', () => {
     expect(baseCss).not.toMatch(/fonts\.googleapis|@import\s+url\(\s*['"]?https?:/)
   })
 
+  it('stops a section reached by its anchor below the fixed header', () => {
+    expect(baseCss).toMatch(/\[id\]\s*\{[^}]*scroll-margin-top:\s*calc\(var\(--header-height/)
+  })
+
   it('shows where the keyboard focus is, in the accent colour', () => {
     expect(baseCss).toMatch(/:focus-visible\s*\{[^}]*outline:\s*[^;]*var\(--color-accent\)/)
   })

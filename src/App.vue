@@ -4,12 +4,36 @@
  * catalog side bar (V01), the current page and the credits of the courses (V16). On small screens the side bar
  * is hidden behind the « Menu » button and closes once a page is chosen.
  */
-import { ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import DisplaySettings from './app/display/DisplaySettings.vue'
 import CatalogSidebar from './catalog/ui/CatalogSidebar.vue'
 import SiteCredits from './catalog/ui/SiteCredits.vue'
 import { SEARCH_ROUTE } from './catalog/application/contentPaths.ts'
+
+/**
+ * The header stays at the top while the page scrolls; its height, shared as
+ * --header-height, keeps the sections reached by an anchor and the sticky
+ * columns below it. It changes with the text size and the window width.
+ */
+const header = useTemplateRef<HTMLElement>('header')
+function shareHeaderHeight() {
+  const height = header.value?.offsetHeight ?? 0
+  document.documentElement.style.setProperty('--header-height', `${height}px`)
+}
+let resizeObserver: ResizeObserver | undefined
+onMounted(() => {
+  shareHeaderHeight()
+  window.addEventListener('resize', shareHeaderHeight)
+  if (typeof ResizeObserver !== 'undefined' && header.value) {
+    resizeObserver = new ResizeObserver(shareHeaderHeight)
+    resizeObserver.observe(header.value)
+  }
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', shareHeaderHeight)
+  resizeObserver?.disconnect()
+})
 
 const menuOpen = ref(false)
 const route = useRoute()
@@ -22,7 +46,7 @@ watch(
 <template>
   <div class="site-backdrop" aria-hidden="true"></div>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
-  <header class="site-header">
+  <header ref="header" class="site-header">
     <button
       type="button"
       class="menu-button"
@@ -75,7 +99,9 @@ watch(
 }
 
 .site-header {
-  position: relative;
+  position: sticky;
+  top: 0;
+  z-index: 10;
   background: color-mix(in srgb, var(--color-background) 55%, transparent);
   backdrop-filter: blur(8px);
   display: flex;
@@ -223,9 +249,9 @@ watch(
   .site-sidebar {
     display: block;
     position: sticky;
-    top: 0;
+    top: var(--header-height, 0px);
     align-self: start;
-    max-height: 100vh;
+    max-height: calc(100vh - var(--header-height, 0px));
     overflow-y: auto;
     border-bottom: none;
     border-inline-end: 1px solid var(--color-border);

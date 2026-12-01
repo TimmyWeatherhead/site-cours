@@ -72,6 +72,11 @@ a {
   color: var(--color-accent);
 }
 
+/* A section reached by its anchor stops below the fixed header (App.vue). */
+[id] {
+  scroll-margin-top: calc(var(--header-height, 0px) + 1rem);
+}
+
 /* Where the keyboard focus is (2-7), on every link, button and field. */
 :focus-visible {
   outline: 2px solid var(--color-accent);

@@ -1,5 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import App from '../App.vue'
 import type { ContentRepository } from '../catalog/application/ports/contentRepository.ts'
@@ -59,6 +60,16 @@ describe('App', () => {
     const backdrop = app.find('.site-backdrop')
     expect(backdrop.attributes('aria-hidden')).toBe('true')
     expect(backdrop.text()).toBe('')
+  })
+
+  it('keeps the header at the top while the page scrolls, and shares its height', async () => {
+    const style = readFileSync('src/App.vue', 'utf8')
+    expect(style).toMatch(/\.site-header\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0;/)
+    const spy = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(64)
+    const { app } = await mountApp()
+    expect(document.documentElement.style.getPropertyValue('--header-height')).toBe('64px')
+    spy.mockRestore()
+    app.unmount()
   })
 
   it('starts with a link that skips straight to the content', async () => {

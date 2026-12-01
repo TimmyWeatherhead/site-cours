@@ -81,8 +81,13 @@ async function scrollToAnchor() {
     ?.scrollIntoView()
 }
 
-/** Distance from the top of the window at which a section counts as being read. */
+/** Distance below the fixed header at which a section counts as being read. */
 const READING_LINE = 96
+
+/** Height of the fixed header, shared by the frame of the site (App.vue). */
+function headerHeight(): number {
+  return parseFloat(document.documentElement.style.getPropertyValue('--header-height')) || 0
+}
 const activeAnchor = ref<string | undefined>()
 
 /** Highlights in the table of contents the section being read (V03). */
@@ -94,7 +99,7 @@ function followReading() {
     const heading = headingById.get(entry.anchor)
     return heading ? [{ anchor: entry.anchor, top: heading.getBoundingClientRect().top }] : []
   })
-  activeAnchor.value = currentSection(headings, READING_LINE)
+  activeAnchor.value = currentSection(headings, headerHeight() + READING_LINE)
 }
 
 onMounted(() => window.addEventListener('scroll', followReading, { passive: true }))
@@ -257,9 +262,9 @@ function followCourseLink(event: MouseEvent) {
   .toc {
     grid-area: toc;
     position: sticky;
-    top: 0;
+    top: var(--header-height, 0px);
     align-self: start;
-    max-height: 100vh;
+    max-height: calc(100vh - var(--header-height, 0px));
     overflow-y: auto;
     padding: 1rem 0;
     font-size: 0.875rem;

@@ -188,6 +188,26 @@ describe('CoursePage', () => {
     page.unmount()
   })
 
+  it('places the reading line below the fixed header', async () => {
+    window.document.documentElement.style.setProperty('--header-height', '100px')
+    const tops: Record<string, number> = { 'les-classes': -200, attributs: 150 }
+    const spy = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        return { top: tops[this.id] ?? 0 } as DOMRect
+      })
+    const page = mountPage('informatique/python/poo')
+    await flushPromises()
+
+    window.dispatchEvent(new Event('scroll'))
+    await flushPromises()
+    const current = page.findAll('nav[aria-label="Sommaire"] a[aria-current="location"]')
+    expect(current.map((link) => link.text())).toEqual(['1.1 Attributs'])
+    spy.mockRestore()
+    page.unmount()
+    window.document.documentElement.style.removeProperty('--header-height')
+  })
+
   it('lets the visitor switch to another version of the course', async () => {
     const chapter = catalog.subjects[0]!.chapters[0]!
     const [poo, heritage] = chapter.courses
