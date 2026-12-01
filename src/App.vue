@@ -80,9 +80,8 @@ watch(menuOpen, (open) => {
     >
       Menu
     </button>
-    <SiteLogo />
     <RouterLink to="/" class="home-link"
-      ><span aria-hidden="true">~/</span>Tous les cours</RouterLink
+      ><SiteLogo /><span class="prompt" aria-hidden="true">~/</span>Tous les cours</RouterLink
     >
     <RouterLink :to="SEARCH_ROUTE" class="search-link">
       <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" class="search-icon">
@@ -150,6 +149,8 @@ watch(menuOpen, (open) => {
 }
 
 .home-link {
+  display: inline-flex;
+  align-items: center;
   color: var(--color-text);
   font-weight: 700;
   text-decoration: none;
@@ -159,7 +160,11 @@ watch(menuOpen, (open) => {
   color: var(--color-accent);
 }
 
-.home-link span {
+.home-link :deep(.site-logo) {
+  margin-inline-end: 0.75rem;
+}
+
+.home-link .prompt {
   color: var(--color-green);
   font-family: var(--font-code);
   font-weight: 500;

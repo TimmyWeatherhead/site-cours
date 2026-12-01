@@ -35,11 +35,18 @@ describe('App', () => {
     const home = app.find('header a')
     expect(home.attributes('href')).toBe('/')
     // « ~/ » is decoration, hidden from screen readers.
-    expect(home.find('[aria-hidden="true"]').text()).toBe('~/')
+    expect(home.find('.prompt').attributes('aria-hidden')).toBe('true')
+    expect(home.find('.prompt').text()).toBe('~/')
     expect(home.text()).toBe('~/Tous les cours')
     // The animated cube of the tab icon, where the window dots were.
     expect(app.find('header .site-logo svg').attributes('aria-hidden')).toBe('true')
     expect(app.find('header .window-dots').exists()).toBe(false)
+    expect(
+      app.find('header a.home-link .site-logo').exists(),
+      `the logo leads to all the courses, by a click or a tap`,
+    ).toBe(true)
+    expect(app.find('header a.home-link').attributes('href')).toBe('/')
+    expect(app.findAll('header a[href="/"]')).toHaveLength(1)
     expect(app.find('header button[data-setting="theme"]').exists()).toBe(true)
     expect(app.find('aside nav[aria-label="Catalogue"]').exists()).toBe(true)
     expect(app.find('.site-content').text()).toBe('Page')
