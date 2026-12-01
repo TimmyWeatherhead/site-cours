@@ -12,6 +12,7 @@
  * already deployed site could not read.
  */
 import type { Catalog, CourseEntry } from '../domain/catalog.ts'
+import type { Credits } from '../domain/credits.ts'
 import type { RenderedCourse, TocEntry } from './ports/markdownRenderer.ts'
 
 export const CONTENT_SCHEMA_VERSION = 1
@@ -56,6 +57,10 @@ export interface CatalogDocument {
   readonly schemaVersion: number
   /** ISO 8601 date of the build. */
   readonly generatedAt: string
+  /** To whom the courses are attributed (V16). */
+  readonly author: string | null
+  /** Licence of the courses (V16). */
+  readonly licence: string | null
   /** Level scale, easiest first. */
   readonly levels: readonly LevelDocument[]
   readonly subjects: readonly SubjectDocument[]
@@ -72,10 +77,16 @@ export function courseContentPath(courseId: string): string {
   return `courses/${courseId}.json`
 }
 
-export function toCatalogDocument(catalog: Catalog, generatedAt: string): CatalogDocument {
+export function toCatalogDocument(
+  catalog: Catalog,
+  generatedAt: string,
+  credits: Credits = {},
+): CatalogDocument {
   return {
     schemaVersion: CONTENT_SCHEMA_VERSION,
     generatedAt,
+    author: credits.author ?? null,
+    licence: credits.licence ?? null,
     levels: catalog.levels.map((level) => ({ id: level.id, label: level.name })),
     subjects: catalog.subjects.map((subject) => ({
       id: subject.id,

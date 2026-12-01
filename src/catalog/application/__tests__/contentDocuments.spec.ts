@@ -55,6 +55,8 @@ describe('toCatalogDocument', () => {
     expect(document).toEqual({
       schemaVersion: CONTENT_SCHEMA_VERSION,
       generatedAt: '2026-12-01T10:00:00.000Z',
+      author: null,
+      licence: null,
       levels: [
         { id: 'debutant', label: 'Débutant' },
         { id: 'avance', label: 'Avancé' },
@@ -94,6 +96,14 @@ describe('toCatalogDocument', () => {
         },
       ],
     })
+  })
+
+  it('writes the author and the licence of the courses', () => {
+    const document = toCatalogDocument(catalog, '2026-12-01T10:00:00.000Z', {
+      author: 'Timmy Weatherhead',
+      licence: 'CC BY-SA 4.0',
+    })
+    expect(document).toMatchObject({ author: 'Timmy Weatherhead', licence: 'CC BY-SA 4.0' })
   })
 
   it('survives a JSON round trip unchanged', () => {

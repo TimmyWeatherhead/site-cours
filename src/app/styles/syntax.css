@@ -1,0 +1,77 @@
+/*
+ * Code colouring (2-2). The build marks code with highlight.js scope classes
+ * (see catalog/infrastructure/build/markdownItRenderer.ts); the browser runs
+ * no highlighting code. Each scope takes one colour token, and each theme
+ * gives the tokens colours with a contrast of at least 4.5:1 on the code
+ * block background (--color-surface).
+ */
+:root,
+:root[data-theme='dark'] {
+  --code-keyword: #c792ea;
+  --code-string: #98c379;
+  --code-number: #e5a46b;
+  --code-comment: #8f98a6;
+  --code-title: #6cb6ff;
+  --code-type: #e5c07b;
+  --code-variable: #ef8a91;
+  --code-meta: #56c2cf;
+}
+
+:root[data-theme='light'] {
+  --code-keyword: #8b2bb0;
+  --code-string: #2f6f16;
+  --code-number: #9a4d00;
+  --code-comment: #5b6270;
+  --code-title: #1f5bb8;
+  --code-type: #7d5600;
+  --code-variable: #b3262f;
+  --code-meta: #0b6b78;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-section {
+  color: var(--code-keyword);
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-subst {
+  color: var(--code-string);
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-symbol,
+.hljs-bullet {
+  color: var(--code-number);
+}
+
+.hljs-comment,
+.hljs-doctag {
+  color: var(--code-comment);
+  font-style: italic;
+}
+
+.hljs-title,
+.hljs-name,
+.hljs-tag {
+  color: var(--code-title);
+}
+
+.hljs-built_in,
+.hljs-type {
+  color: var(--code-type);
+}
+
+.hljs-variable,
+.hljs-params,
+.hljs-attr,
+.hljs-attribute,
+.hljs-property {
+  color: var(--code-variable);
+}
+
+.hljs-meta {
+  color: var(--code-meta);
+}

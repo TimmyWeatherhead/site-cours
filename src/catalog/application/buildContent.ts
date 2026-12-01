@@ -10,6 +10,7 @@
  */
 import { assembleCatalog, type CatalogWarning, type CourseEntry } from '../domain/catalog.ts'
 import { readCourse, type Course, type CourseWarningCode } from '../domain/course.ts'
+import { readCredits, type Credits } from '../domain/credits.ts'
 import { readFolderMetadata, type FolderMetadata } from '../domain/folderMetadata.ts'
 import { readFrontMatter } from '../domain/frontMatter.ts'
 import { createLevelScale, type LevelScale } from '../domain/levels.ts'
@@ -63,7 +64,7 @@ export async function buildContent(
   const warnings: BuildWarning[] = []
   const markdownFiles = (await source.listFiles()).filter((path) => MARKDOWN_FILE.test(path)).sort()
 
-  const { folders, scale } = await readFolders(source, markdownFiles, warnings)
+  const { folders, scale, credits } = await readFolders(source, markdownFiles, warnings)
   const read = await readCourses(source, markdownFiles, scale, warnings)
   const courses = read.courses
 
@@ -122,19 +123,23 @@ export async function buildContent(
     }
   }
 
-  const catalog = toCatalogDocument(assembled.catalog, input.generatedAt)
+  const catalog = toCatalogDocument(assembled.catalog, input.generatedAt, credits)
   await writer.writeJson(CATALOG_FILE, catalog)
   return { catalog, warnings }
 }
 
-/** Reads the index.md files: the level scale at the root, the folder metadata elsewhere. */
+/**
+ * Reads the index.md files: the level scale and the credits at the root, the
+ * folder metadata elsewhere.
+ */
 async function readFolders(
   source: CourseSource,
   markdownFiles: readonly string[],
   warnings: BuildWarning[],
-): Promise<{ folders: Map<string, FolderMetadata>; scale: LevelScale }> {
+): Promise<{ folders: Map<string, FolderMetadata>; scale: LevelScale; credits: Credits }> {
   const folders = new Map<string, FolderMetadata>()
   let scale: LevelScale = { levels: [] }
+  let credits: Credits = {}
 
   for (const path of markdownFiles.filter((file) => fileName(file) === FOLDER_FILE)) {
     const { fields, warnings: frontMatterWarnings } = readFrontMatter(await source.readText(path))
@@ -146,12 +151,15 @@ async function readFolders(
       const levels = createLevelScale(fields.get(LEVELS_FIELD))
       scale = levels.scale
       warnings.push(...levels.warnings.map((warning) => ({ file: path, line: 1, ...warning })))
+      const read = readCredits(fields)
+      credits = read.credits
+      warnings.push(...read.warnings.map((warning) => ({ file: path, line: 1, ...warning })))
     }
     const { metadata, warnings: metadataWarnings } = readFolderMetadata(fields, { isRoot })
     warnings.push(...metadataWarnings.map((warning) => ({ file: path, line: 1, ...warning })))
     if (!isRoot) folders.set(folder, metadata)
   }
-  return { folders, scale }
+  return { folders, scale, credits }
 }
 
 /** Reads every course file; the scale grows with the unknown levels courses use. */
