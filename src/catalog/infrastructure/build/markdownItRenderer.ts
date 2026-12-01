@@ -1,3 +1,4 @@
+import hljs from 'highlight.js'
 import MarkdownIt from 'markdown-it'
 import type Token from 'markdown-it/lib/token.mjs'
 import type {
@@ -17,6 +18,11 @@ import type {
  *   A skipped level (`###` right under `#`) is rendered one level below its
  *   parent and reported as a warning.
  * - Tables are wrapped in a scrollable container for small screens.
+ * - Code blocks are highlighted here, at build time, so the browser runs no
+ *   highlighting code. Every highlight.js language is available (this code
+ *   runs only during the build, so their size does not matter); an unknown
+ *   language is shown as plain text. A ```python run block is marked with
+ *   data-runnable for the future in-browser execution.
  */
 export function createMarkdownItRenderer(): MarkdownRenderer {
   const md = new MarkdownIt({ html: false, linkify: true, typographer: false })
@@ -29,6 +35,7 @@ export function createMarkdownItRenderer(): MarkdownRenderer {
   }
   md.renderer.rules.table_open = () => '<div class="table-scroll"><table>\n'
   md.renderer.rules.table_close = () => '</table></div>\n'
+  md.renderer.rules.fence = (tokens, index) => renderCodeBlock(md, tokens[index])
 
   return {
     render(body: string, firstLine = 1): RenderedCourse {
@@ -40,6 +47,24 @@ export function createMarkdownItRenderer(): MarkdownRenderer {
 }
 
 const MAX_HTML_HEADING = 6
+const RUN_FLAG = 'run'
+
+function renderCodeBlock(md: MarkdownIt, token: Token | undefined): string {
+  const [language = '', ...flags] = (token?.info ?? '').trim().split(/\s+/)
+  const code = token?.content ?? ''
+  const runnable = flags.includes(RUN_FLAG)
+    ? ` data-runnable="${md.utils.escapeHtml(language)}"`
+    : ''
+
+  let classes = ''
+  let html = md.utils.escapeHtml(code)
+  if (language !== '') {
+    const known = hljs.getLanguage(language) !== undefined
+    classes = ` class="${known ? 'hljs ' : ''}language-${md.utils.escapeHtml(language)}"`
+    if (known) html = hljs.highlight(code, { language, ignoreIllegals: true }).value
+  }
+  return `<pre${runnable}><code${classes}>${html}</code></pre>\n`
+}
 
 function numberHeadings(tokens: Token[], firstLine: number) {
   const toc: TocEntry[] = []

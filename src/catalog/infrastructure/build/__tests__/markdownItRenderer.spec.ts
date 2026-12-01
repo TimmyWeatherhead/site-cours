@@ -74,4 +74,28 @@ describe('markdownItRenderer', () => {
     expect(html.startsWith('<div class="table-scroll"><table>')).toBe(true)
     expect(html.trimEnd().endsWith('</table></div>')).toBe(true)
   })
+
+  describe('code blocks', () => {
+    it('highlights a known language at build time, with the language as a class', () => {
+      const html = render(md('```python', 'def f():', '    return 1', '```')).html
+      expect(html).toContain('<pre><code class="hljs language-python">')
+      expect(html).toContain('<span class="hljs-keyword">def</span>')
+    })
+
+    it('escapes and keeps a language unknown to the highlighter without colouring it', () => {
+      const html = render(md('```plantuml', 'A -> B : <msg>', '```')).html
+      expect(html).toBe(
+        '<pre><code class="language-plantuml">A -&gt; B : &lt;msg&gt;\n</code></pre>\n',
+      )
+    })
+
+    it('marks a "run" block as runnable, for the future in-browser execution', () => {
+      const html = render(md('```python run', 'print(1)', '```')).html
+      expect(html).toContain('<pre data-runnable="python"><code class="hljs language-python">')
+    })
+
+    it('renders a block without language as plain text', () => {
+      expect(render(md('```', 'x < y', '```')).html).toBe('<pre><code>x &lt; y\n</code></pre>\n')
+    })
+  })
 })
