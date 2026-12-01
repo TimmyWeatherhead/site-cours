@@ -6,6 +6,8 @@ import type { CatalogDocument } from '../contentDocuments.ts'
 const catalog = (courseCount: number): CatalogDocument => ({
   schemaVersion: 1,
   generatedAt: '2026-12-01T10:00:00.000Z',
+  author: null,
+  licence: null,
   levels: [],
   subjects: [
     {

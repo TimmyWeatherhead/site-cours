@@ -5,11 +5,13 @@
  *   nom: Modélisation UML     display name, instead of the one derived from the folder
  *   ordre: 2                  position among its siblings
  *   description: Texte court.
- * The root `index.md` may also declare `niveaux` (see levels.ts), read elsewhere.
+ * The root `index.md` may also declare `niveaux` (see levels.ts), `auteur` and
+ * `licence` (see credits.ts), read elsewhere.
  *
  * Every field is optional. Reading is tolerant: a wrong value or an unknown
  * field gives a warning and is ignored, the other fields are kept.
  */
+import { CREDIT_FIELDS } from './credits.ts'
 import type { FrontMatterValue } from './frontMatter.ts'
 import { optional } from './optional.ts'
 
@@ -31,7 +33,7 @@ const NAME = 'nom'
 const ORDER = 'ordre'
 const DESCRIPTION = 'description'
 /** Fields of the root index.md read by other parts of the catalog. */
-const ROOT_ONLY_FIELDS = ['niveaux']
+const ROOT_ONLY_FIELDS: readonly string[] = ['niveaux', ...CREDIT_FIELDS]
 
 export function readFolderMetadata(
   fields: ReadonlyMap<string, FrontMatterValue>,

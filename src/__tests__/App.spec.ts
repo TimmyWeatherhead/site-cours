@@ -33,6 +33,7 @@ describe('App', () => {
     expect(app.find('header button[data-setting="theme"]').exists()).toBe(true)
     expect(app.find('aside nav[aria-label="Catalogue"]').exists()).toBe(true)
     expect(app.find('.site-content').text()).toBe('Page')
+    expect(app.find('footer').exists()).toBe(true)
   })
 
   it('opens and closes the catalog menu on small screens', async () => {

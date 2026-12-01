@@ -9,6 +9,8 @@ import { contentRepositoryKey } from '../contentRepository.ts'
 const catalog: CatalogDocument = {
   schemaVersion: 1,
   generatedAt: '2026-12-01T10:00:00.000Z',
+  author: null,
+  licence: null,
   levels: [
     { id: 'debutant', label: 'Débutant' },
     { id: 'avance', label: 'Avancé' },

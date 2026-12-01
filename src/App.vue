@@ -1,13 +1,14 @@
 <script setup lang="ts">
 /**
  * Frame of the site: header (all courses, catalog menu, display settings),
- * catalog side bar (V01) and the current page. On small screens the side bar
+ * catalog side bar (V01), the current page and the credits of the courses (V16). On small screens the side bar
  * is hidden behind the « Menu » button and closes once a page is chosen.
  */
 import { ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import DisplaySettings from './app/display/DisplaySettings.vue'
 import CatalogSidebar from './catalog/ui/CatalogSidebar.vue'
+import SiteCredits from './catalog/ui/SiteCredits.vue'
 
 const menuOpen = ref(false)
 const route = useRoute()
@@ -37,6 +38,9 @@ watch(
     </aside>
     <div class="site-content">
       <RouterView />
+      <footer class="site-footer">
+        <SiteCredits />
+      </footer>
     </div>
   </div>
 </template>
@@ -77,6 +81,13 @@ watch(
 
 .site-content {
   min-width: 0;
+}
+
+.site-footer {
+  max-width: 66rem;
+  margin: 2rem auto 0;
+  padding: 1rem;
+  border-top: 1px solid var(--color-border);
 }
 
 /* Wide screens: the side bar stays beside the page and the menu button goes. */
