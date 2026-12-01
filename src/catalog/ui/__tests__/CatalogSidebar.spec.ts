@@ -1,4 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import type { CatalogDocument } from '../../application/contentDocuments.ts'
@@ -98,6 +99,14 @@ describe('CatalogSidebar', () => {
     const sidebar = await mountSidebar(() => Promise.resolve({ ...catalog, schemaVersion: 2 }))
     expect(sidebar.find('[role="alert"]').text()).toBe(
       'Le site a été mis à jour : recharge la page.',
+    )
+  })
+
+  it('writes the chapters in the code font and shows the open course as a pill', () => {
+    const style = readFileSync('src/catalog/ui/CatalogSidebar.vue', 'utf8')
+    expect(style).toMatch(/\.chapter-name\s*\{[^}]*font-family:\s*var\(--font-code\)/)
+    expect(style).toMatch(
+      /a\[aria-current='page'\]\s*\{[^}]*background:\s*color-mix\([^)]*var\(--color-accent\)/,
     )
   })
 })
