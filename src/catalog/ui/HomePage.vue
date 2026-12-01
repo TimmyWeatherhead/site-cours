@@ -1,14 +1,17 @@
 <script setup lang="ts">
 /**
- * Provisional home page (iteration 1): every subject, chapter and course of
- * the catalog, in its order, so that a visitor can open a course. The real
- * navigation (side bar, levels, tags) comes in iteration 2.
+ * List of the courses: every subject, chapter and course of the catalog, in
+ * its order; or, given a subject (`/matiere/informatique`), only its courses,
+ * under its name. A click anywhere on a course card opens the course.
  */
-import { ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watchEffect } from 'vue'
 import { RouterLink } from 'vue-router'
 import { browseCatalog, type BrowseCatalogResult } from '../application/browseCatalog.ts'
 import { COURSE_ROUTE } from '../application/contentPaths.ts'
 import { useContentRepository } from './contentRepository.ts'
+import { setPageTitle } from './pageTitle.ts'
+
+const props = defineProps<{ subject?: string }>()
 
 type PageState = BrowseCatalogResult | { status: 'loading' } | { status: 'error' }
 const state = ref<PageState>({ status: 'loading' })
@@ -17,17 +20,38 @@ browseCatalog(useContentRepository()).then(
   (result) => (state.value = result),
   () => (state.value = { status: 'error' }),
 )
+
+/** The subjects shown, or undefined when the asked subject does not exist. */
+const subjects = computed(() => {
+  if (state.value.status !== 'found') return []
+  const all = state.value.catalog.subjects
+  if (props.subject === undefined) return all
+  const found = all.find((subject) => subject.id === props.subject)
+  return found ? [found] : undefined
+})
+const subjectName = computed(() =>
+  props.subject === undefined ? undefined : subjects.value?.[0]?.name,
+)
+
+watchEffect(() => {
+  if (props.subject !== undefined) setPageTitle(subjectName.value)
+})
+onBeforeUnmount(() => setPageTitle())
 </script>
 
 <template>
   <main class="home-page">
-    <h1 class="aurora-title">Cours</h1>
+    <h1 class="aurora-title">{{ subjectName ?? 'Cours' }}</h1>
     <p v-if="state.status === 'loading'" aria-live="polite">Chargement des cours…</p>
 
+    <p v-else-if="state.status === 'found' && subjects === undefined" role="alert">
+      Cette matière n'existe pas.
+    </p>
+
     <template v-else-if="state.status === 'found'">
-      <p v-if="state.catalog.subjects.length === 0">Aucun cours n'est publié pour l'instant.</p>
-      <section v-for="subject in state.catalog.subjects" :key="subject.id">
-        <h2 class="section-mark">{{ subject.name }}</h2>
+      <p v-if="subjects?.length === 0">Aucun cours n'est publié pour l'instant.</p>
+      <section v-for="subject in subjects" :key="subject.id">
+        <h2 v-if="!subjectName" class="section-mark">{{ subject.name }}</h2>
         <p v-if="subject.description">{{ subject.description }}</p>
         <section v-for="chapter in subject.chapters" :key="chapter.id">
           <h3>{{ chapter.name }}</h3>
@@ -84,14 +108,35 @@ h3 {
   padding: 0;
 }
 
+/* The link of the title covers the whole card: a click anywhere opens the course. */
+.card {
+  position: relative;
+}
+
 .course-title {
   color: var(--color-text);
   font-weight: 600;
   text-decoration: none;
 }
 
-.course-title:hover {
+.course-title::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: '';
+}
+
+.card:hover .course-title {
   color: var(--color-accent);
+}
+
+.course-title:focus-visible {
+  outline: none;
+}
+
+.card:has(.course-title:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 .summary {

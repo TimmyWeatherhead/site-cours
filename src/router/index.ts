@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { COURSE_ROUTE, SEARCH_ROUTE } from '../catalog/application/contentPaths.ts'
+import { COURSE_ROUTE, SEARCH_ROUTE, SUBJECT_ROUTE } from '../catalog/application/contentPaths.ts'
 import { searchFromAddress } from '../catalog/ui/searchAddress.ts'
 
 const router = createRouter({
@@ -9,6 +9,12 @@ const router = createRouter({
     savedPosition ?? (to.hash === '' ? { top: 0 } : false),
   routes: [
     { path: '/', name: 'home', component: () => import('../catalog/ui/HomePage.vue') },
+    {
+      path: `${SUBJECT_ROUTE}/:subject`,
+      name: 'subject',
+      component: () => import('../catalog/ui/HomePage.vue'),
+      props: true,
+    },
     {
       path: SEARCH_ROUTE,
       name: 'search',

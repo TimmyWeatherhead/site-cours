@@ -41,15 +41,29 @@ const catalog: CatalogDocument = {
         },
       ],
     },
+    {
+      id: 'mathematiques',
+      name: 'Mathématiques',
+      description: null,
+      chapters: [
+        {
+          id: 'algebre',
+          name: 'Algèbre',
+          description: null,
+          courses: [course('mathematiques/algebre/matrices', 'Matrices')],
+        },
+      ],
+    },
   ],
 }
 
-function mountPage(loadCatalog: ContentRepository['loadCatalog']) {
+function mountPage(loadCatalog: ContentRepository['loadCatalog'], subject?: string) {
   const repository: ContentRepository = {
     loadCatalog,
     loadCourse: () => Promise.reject(new Error('not used')),
   }
   return mount(HomePage, {
+    props: subject === undefined ? {} : { subject },
     global: {
       stubs: { RouterLink: RouterLinkStub },
       provide: { [contentRepositoryKey as symbol]: repository },
@@ -63,13 +77,17 @@ describe('HomePage', () => {
     expect(page.text()).toContain('Chargement des cours…')
     await flushPromises()
 
-    expect(page.findAll('h2').map((title) => title.text())).toEqual(['Informatique'])
+    expect(page.findAll('h2').map((title) => title.text())).toEqual([
+      'Informatique',
+      'Mathématiques',
+    ])
     expect(page.text()).toContain('Programmation et modélisation')
-    expect(page.findAll('h3').map((title) => title.text())).toEqual(['Python', 'UML'])
+    expect(page.findAll('h3').map((title) => title.text())).toEqual(['Python', 'UML', 'Algèbre'])
     const links = page.findAllComponents(RouterLinkStub)
     expect(links.map((link) => [link.text(), link.props('to')])).toEqual([
       ['Programmation objet', '/cours/informatique/python/poo'],
       ['UML 2 par la pratique', '/cours/informatique/uml/uml2'],
+      ['Matrices', '/cours/mathematiques/algebre/matrices'],
     ])
     expect(page.text()).toContain('Classes et objets')
   })
@@ -101,5 +119,21 @@ describe('HomePage', () => {
     expect(page.find('[role="alert"]').text()).toBe(
       "Les cours n'ont pas pu être chargés. Vérifie ta connexion puis recharge la page.",
     )
+  })
+
+  it('lists only the courses of one subject, under its name', async () => {
+    const page = mountPage(() => Promise.resolve(catalog), 'informatique')
+    await flushPromises()
+    expect(page.find('h1').text()).toBe('Informatique')
+    expect(page.findAll('h2'), `the subject is the page title`).toHaveLength(0)
+    expect(page.text()).toContain('Programmation et modélisation')
+    expect(page.findAll('h3').map((title) => title.text())).toEqual(['Python', 'UML'])
+    expect(page.text()).not.toContain('Matrices')
+  })
+
+  it('says when the subject does not exist', async () => {
+    const page = mountPage(() => Promise.resolve(catalog), 'chimie')
+    await flushPromises()
+    expect(page.find('[role="alert"]').text()).toBe("Cette matière n'existe pas.")
   })
 })
