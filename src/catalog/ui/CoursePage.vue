@@ -6,7 +6,12 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { COURSE_ROUTE } from '../application/contentPaths.ts'
-import { openCourse, type LevelNames, type OpenCourseResult } from '../application/openCourse.ts'
+import {
+  openCourse,
+  type CourseVersion,
+  type LevelNames,
+  type OpenCourseResult,
+} from '../application/openCourse.ts'
 import { useContentRepository } from './contentRepository.ts'
 import { courseRouteOf, prepareCourseHtml } from './courseHtml.ts'
 import { currentSection } from './currentSection.ts'
@@ -53,6 +58,10 @@ const courseLink = (id: string) => `${COURSE_ROUTE}/${id}`
 /** « Avancé » for a single level, « Débutant à Avancé » for a range. */
 const levelText = (level: LevelNames) =>
   level.from === level.to ? level.from : `${level.from} à ${level.to}`
+
+/** A version is named by its level, or by its title when it has none. */
+const versionText = (version: CourseVersion) =>
+  version.level ? levelText(version.level) : version.course.title
 
 const html = computed(() =>
   state.value.status === 'found' ? prepareCourseHtml(state.value.document.html, SITE_BASE) : '',
@@ -116,6 +125,18 @@ function followCourseLink(event: MouseEvent) {
         <ul v-if="state.summary.tags.length > 0" aria-label="Étiquettes" class="tags">
           <li v-for="tag in state.summary.tags" :key="tag">{{ tag }}</li>
         </ul>
+        <nav v-if="state.versions.length > 0" aria-label="Versions de ce cours" class="versions">
+          <ul>
+            <li v-for="version in state.versions" :key="version.course.id">
+              <span v-if="version.course.id === state.summary.id" aria-current="page">{{
+                versionText(version)
+              }}</span>
+              <RouterLink v-else :to="courseLink(version.course.id)">{{
+                versionText(version)
+              }}</RouterLink>
+            </li>
+          </ul>
+        </nav>
       </header>
 
       <nav v-if="state.document.toc.length > 0" aria-label="Sommaire" class="toc">
@@ -273,6 +294,28 @@ function followCourseLink(event: MouseEvent) {
   border-radius: 1rem;
   background: var(--color-surface);
   font-size: 0.875rem;
+}
+
+.versions ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  list-style: none;
+  padding: 0;
+}
+
+.versions a,
+.versions [aria-current='page'] {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+}
+
+.versions [aria-current='page'] {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  font-weight: 600;
 }
 
 .neighbours {

@@ -170,6 +170,45 @@ describe('CoursePage', () => {
     page.unmount()
   })
 
+  it('lets the visitor switch to another version of the course', async () => {
+    const chapter = catalog.subjects[0]!.chapters[0]!
+    const [poo, heritage] = chapter.courses
+    const withSeries: CatalogDocument = {
+      ...catalog,
+      subjects: [
+        {
+          ...catalog.subjects[0]!,
+          chapters: [
+            {
+              ...chapter,
+              courses: [
+                { ...poo!, series: 'poo', level: { min: 'debutant', max: 'debutant' } },
+                { ...heritage!, series: 'poo', level: { min: 'avance', max: 'avance' } },
+              ],
+            },
+          ],
+        },
+      ],
+    }
+    const page = mountPage('informatique/python/poo', {
+      loadCatalog: () => Promise.resolve(withSeries),
+    })
+    await flushPromises()
+
+    const versions = page.find('nav[aria-label="Versions de ce cours"]')
+    const items = versions.findAll('li')
+    expect(items.map((item) => item.text())).toEqual(['Débutant', 'Avancé'])
+    expect(items[0]!.find('[aria-current="page"]').text()).toBe('Débutant')
+    expect(items[0]!.find('a').exists()).toBe(false)
+    expect(items[1]!.find('a').attributes('href')).toBe('/cours/informatique/python/heritage')
+  })
+
+  it('offers no version choice for a course outside any series', async () => {
+    const page = mountPage('informatique/python/poo')
+    await flushPromises()
+    expect(page.find('nav[aria-label="Versions de ce cours"]').exists()).toBe(false)
+  })
+
   it('loads the images from the content folder of the site', async () => {
     const page = mountPage('informatique/python/poo')
     await flushPromises()

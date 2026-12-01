@@ -63,6 +63,7 @@ describe('openCourse', () => {
       document,
       neighbours: { previous: null, next: null, others: [] },
       level: null,
+      versions: [],
     })
     expect(repository.loadedPaths).toEqual(['courses/informatique/python/poo.json'])
   })
@@ -95,6 +96,34 @@ describe('openCourse', () => {
 
     const result = await openCourse(repository, 'informatique/python/poo')
     expect(result.status === 'found' && result.level).toEqual({ from: 'expert', to: 'expert' })
+  })
+
+  it('offers the versions of the course, each with its level names', async () => {
+    const debutant = { ...poo, series: 'poo', level: { min: 'debutant', max: 'debutant' } }
+    const avance = {
+      ...poo,
+      id: 'informatique/python/poo-avance',
+      title: 'Programmation objet avancée',
+      series: 'poo',
+      level: { min: 'avance', max: 'avance' },
+      contentPath: 'courses/informatique/python/poo-avance.json',
+    }
+    const repository = fakeRepository({
+      catalog: {
+        ...catalog,
+        levels: [
+          { id: 'debutant', label: 'Débutant' },
+          { id: 'avance', label: 'Avancé' },
+        ],
+        subjects: [{ ...subject(), chapters: [{ ...chapter(), courses: [debutant, avance] }] }],
+      },
+    })
+
+    const result = await openCourse(repository, 'informatique/python/poo')
+    expect(result.status === 'found' && result.versions).toEqual([
+      { course: debutant, level: { from: 'Débutant', to: 'Débutant' } },
+      { course: avance, level: { from: 'Avancé', to: 'Avancé' } },
+    ])
   })
 
   it('answers not-found for an id missing from the catalog, without loading anything', async () => {
