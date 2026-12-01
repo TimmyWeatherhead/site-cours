@@ -161,12 +161,12 @@ function followCourseLink(event: MouseEvent) {
 
 .breadcrumb,
 .summary {
-  color: #555;
+  color: var(--color-muted);
 }
 
 .neighbours {
   margin-top: 3rem;
-  border-top: 1px solid #ccc;
+  border-top: 1px solid var(--color-border);
 }
 
 .toc ul {
