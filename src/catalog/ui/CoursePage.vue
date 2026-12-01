@@ -3,16 +3,21 @@
  * Page of one course (visitor reads a course): where it sits, its title,
  * its summary, its table of contents and its rendered content.
  */
-import { ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { openCourse, type OpenCourseResult } from '../application/openCourse.ts'
 import { useContentRepository } from './contentRepository.ts'
+import { courseRouteOf, prepareCourseHtml } from './courseHtml.ts'
 
 const props = defineProps<{
   /** Course id from the URL, e.g. `informatique/python/poo`. */
   id: string
 }>()
 
+const SITE_BASE = import.meta.env.BASE_URL
 const repository = useContentRepository()
+const route = useRoute()
+const router = useRouter()
 type PageState = OpenCourseResult | { status: 'loading' } | { status: 'error' }
 const state = ref<PageState>({ status: 'loading' })
 
@@ -29,10 +34,41 @@ watch(
       result = { status: 'error' }
     }
     // A newer id may have been asked while this one was loading.
-    if (request === lastRequest) state.value = result
+    if (request !== lastRequest) return
+    state.value = result
+    if (result.status === 'found') await scrollToAnchor()
   },
   { immediate: true },
 )
+
+const article = ref<HTMLElement | null>(null)
+
+const html = computed(() =>
+  state.value.status === 'found' ? prepareCourseHtml(state.value.document.html, SITE_BASE) : '',
+)
+
+/** A link to a section of a course (`/cours/<id>#acteurs`) lands on that section. */
+async function scrollToAnchor() {
+  if (route.hash === '') return
+  await nextTick()
+  const anchor = decodeURIComponent(route.hash.slice(1))
+  const sections = article.value?.querySelectorAll<HTMLElement>('[id]') ?? []
+  Array.from(sections)
+    .find((section) => section.id === anchor)
+    ?.scrollIntoView()
+}
+
+/** Opens a linked course inside the site, unless the visitor asked for a new tab or window. */
+function followCourseLink(event: MouseEvent) {
+  if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+    return
+  }
+  const link = (event.target as Element | null)?.closest('a')
+  const target = courseRouteOf(link?.getAttribute('href') ?? '', SITE_BASE)
+  if (target === undefined) return
+  event.preventDefault()
+  void router.push(target)
+}
 </script>
 
 <template>
@@ -60,7 +96,12 @@ watch(
 
       <!-- Built from Markdown with raw HTML disabled (html: false): no author HTML gets here. -->
       <!-- eslint-disable-next-line vue/no-v-html -->
-      <article class="course-content" v-html="state.document.html"></article>
+      <article
+        ref="article"
+        class="course-content"
+        @click="followCourseLink"
+        v-html="html"
+      ></article>
     </template>
 
     <template v-else-if="state.status === 'not-found'">
