@@ -10,6 +10,7 @@ import DisplaySettings from './app/display/DisplaySettings.vue'
 import CatalogSidebar from './catalog/ui/CatalogSidebar.vue'
 import SiteCredits from './catalog/ui/SiteCredits.vue'
 import { SEARCH_ROUTE } from './catalog/application/contentPaths.ts'
+import { shouldTuckHeader } from './app/header/headerTucking.ts'
 
 /**
  * The header stays at the top while the page scrolls; its height, shared as
@@ -21,9 +22,27 @@ function shareHeaderHeight() {
   const height = header.value?.offsetHeight ?? 0
   document.documentElement.style.setProperty('--header-height', `${height}px`)
 }
+/** Width from which the side bar shows and the header always stays (as in the style). */
+const WIDE_SCREEN = '(min-width: 64rem)'
+const tucked = ref(false)
+let previousY = 0
+function followScroll() {
+  const y = window.scrollY
+  tucked.value = shouldTuckHeader({
+    wide: window.matchMedia?.(WIDE_SCREEN).matches ?? true,
+    headerHeight: header.value?.offsetHeight ?? 0,
+    tucked: tucked.value,
+    previousY,
+    y,
+  })
+  previousY = y
+}
+
 let resizeObserver: ResizeObserver | undefined
 onMounted(() => {
   shareHeaderHeight()
+  previousY = window.scrollY
+  window.addEventListener('scroll', followScroll, { passive: true })
   window.addEventListener('resize', shareHeaderHeight)
   if (typeof ResizeObserver !== 'undefined' && header.value) {
     resizeObserver = new ResizeObserver(shareHeaderHeight)
@@ -31,6 +50,7 @@ onMounted(() => {
   }
 })
 onBeforeUnmount(() => {
+  window.removeEventListener('scroll', followScroll)
   window.removeEventListener('resize', shareHeaderHeight)
   resizeObserver?.disconnect()
 })
@@ -41,12 +61,15 @@ watch(
   () => route.fullPath,
   () => (menuOpen.value = false),
 )
+watch(menuOpen, (open) => {
+  if (open) tucked.value = false
+})
 </script>
 
 <template>
   <div class="site-backdrop" aria-hidden="true"></div>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
-  <header ref="header" class="site-header">
+  <header ref="header" class="site-header" :class="{ tucked }" @focusin="tucked = false">
     <button
       type="button"
       class="menu-button"
@@ -110,6 +133,18 @@ watch(
   align-items: center;
   padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--color-border);
+  transition: transform 0.25s ease;
+}
+
+/* Small screens: slid out of sight while the reader scrolls down. */
+.site-header.tucked {
+  transform: translateY(-100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header {
+    transition: none;
+  }
 }
 
 .window-dots {
