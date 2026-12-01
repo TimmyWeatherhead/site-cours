@@ -40,18 +40,26 @@ describe('createFsCourseSource', () => {
 })
 
 describe('tools/build-content.ts', () => {
+  let work: string
   let output: string
+  const run = (...options: string[]) =>
+    execFileSync(process.execPath, [script, fixture, output, ...options], {
+      cwd: work,
+      encoding: 'utf8',
+      stdio: 'pipe',
+    })
+
   beforeEach(async () => {
-    output = await mkdtemp(join(tmpdir(), 'site-cours-'))
+    work = await mkdtemp(join(tmpdir(), 'site-cours-'))
+    output = join(work, 'public/content')
   })
   afterEach(async () => {
-    await rm(output, { recursive: true, force: true })
+    await rm(work, { recursive: true, force: true })
   })
 
   it('runs with Node alone and writes the catalog, the courses and the images', async () => {
-    const stdout = execFileSync(process.execPath, [script, fixture, output], { encoding: 'utf8' })
+    run()
 
-    expect(stdout).toBe('2 cours publiés, 2 avertissements.\n')
     expect(await listOutput(output)).toEqual([
       'catalog.json',
       'courses/informatique/python/poo-avance.json',
@@ -65,10 +73,36 @@ describe('tools/build-content.ts', () => {
     expect(course.html).toContain('href="/cours/informatique/python/poo-avance#heritage"')
   })
 
+  it('prints the report in French and writes build-report.json in the current directory', async () => {
+    const stdout = run()
+
+    expect(stdout).toBe(
+      [
+        'Contenu construit : 2 cours publiés.',
+        '',
+        'informatique/python/poo-avance.md',
+        '  ligne 8, avertissement : Image sans texte alternatif (img/absente.png)',
+        '  ligne 8, avertissement : Image introuvable (img/absente.png)',
+        '',
+        'Total : 0 erreur, 2 avertissements.',
+        '',
+      ].join('\n'),
+    )
+    const report = JSON.parse(await readFile(join(work, 'build-report.json'), 'utf8')) as {
+      warningCount: number
+    }
+    expect(report.warningCount).toBe(2)
+  })
+
+  it('exits with 0 despite warnings, and with 1 when --strict is given', () => {
+    expect(() => run()).not.toThrow()
+    expect(() => run('--strict')).toThrow(expect.objectContaining({ status: 1 }))
+  })
+
   it('empties the output directory first, so a removed course disappears', async () => {
-    await mkdir(join(output, 'courses'))
+    await mkdir(join(output, 'courses'), { recursive: true })
     await writeFile(join(output, 'courses/supprime.json'), '{}')
-    execFileSync(process.execPath, [script, fixture, output])
+    run()
     expect(await listOutput(output)).not.toContain('courses/supprime.json')
   })
 
