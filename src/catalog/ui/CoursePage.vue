@@ -3,12 +3,13 @@
  * Page of one course (visitor reads a course): where it sits, its title,
  * its summary, its table of contents and its rendered content.
  */
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { COURSE_ROUTE } from '../application/contentPaths.ts'
 import { openCourse, type LevelNames, type OpenCourseResult } from '../application/openCourse.ts'
 import { useContentRepository } from './contentRepository.ts'
 import { courseRouteOf, prepareCourseHtml } from './courseHtml.ts'
+import { currentSection } from './currentSection.ts'
 
 const props = defineProps<{
   /** Course id from the URL, e.g. `informatique/python/poo`. */
@@ -37,7 +38,10 @@ watch(
     // A newer id may have been asked while this one was loading.
     if (request !== lastRequest) return
     state.value = result
-    if (result.status === 'found') await scrollToAnchor()
+    if (result.status === 'found') {
+      await scrollToAnchor()
+      followReading()
+    }
   },
   { immediate: true },
 )
@@ -65,6 +69,25 @@ async function scrollToAnchor() {
     ?.scrollIntoView()
 }
 
+/** Distance from the top of the window at which a section counts as being read. */
+const READING_LINE = 96
+const activeAnchor = ref<string | undefined>()
+
+/** Highlights in the table of contents the section being read (V03). */
+function followReading() {
+  if (state.value.status !== 'found') return
+  const sections = Array.from(article.value?.querySelectorAll<HTMLElement>('[id]') ?? [])
+  const headingById = new Map(sections.map((section) => [section.id, section]))
+  const headings = state.value.document.toc.flatMap((entry) => {
+    const heading = headingById.get(entry.anchor)
+    return heading ? [{ anchor: entry.anchor, top: heading.getBoundingClientRect().top }] : []
+  })
+  activeAnchor.value = currentSection(headings, READING_LINE)
+}
+
+onMounted(() => window.addEventListener('scroll', followReading, { passive: true }))
+onBeforeUnmount(() => window.removeEventListener('scroll', followReading))
+
 /** Opens a linked course inside the site, unless the visitor asked for a new tab or window. */
 function followCourseLink(event: MouseEvent) {
   if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
@@ -82,16 +105,18 @@ function followCourseLink(event: MouseEvent) {
   <main class="course-page">
     <p v-if="state.status === 'loading'" aria-live="polite">Chargement du cours…</p>
 
-    <template v-else-if="state.status === 'found'">
-      <nav aria-label="Fil d'Ariane" class="breadcrumb">
-        {{ state.subject.name }} › {{ state.chapter.name }}
-      </nav>
-      <h1>{{ state.summary.title }}</h1>
-      <p v-if="state.summary.summary" class="summary">{{ state.summary.summary }}</p>
-      <p v-if="state.level" class="course-level">Niveau : {{ levelText(state.level) }}</p>
-      <ul v-if="state.summary.tags.length > 0" aria-label="Étiquettes" class="tags">
-        <li v-for="tag in state.summary.tags" :key="tag">{{ tag }}</li>
-      </ul>
+    <div v-else-if="state.status === 'found'" class="course-layout">
+      <header class="course-head">
+        <nav aria-label="Fil d'Ariane" class="breadcrumb">
+          {{ state.subject.name }} › {{ state.chapter.name }}
+        </nav>
+        <h1>{{ state.summary.title }}</h1>
+        <p v-if="state.summary.summary" class="summary">{{ state.summary.summary }}</p>
+        <p v-if="state.level" class="course-level">Niveau : {{ levelText(state.level) }}</p>
+        <ul v-if="state.summary.tags.length > 0" aria-label="Étiquettes" class="tags">
+          <li v-for="tag in state.summary.tags" :key="tag">{{ tag }}</li>
+        </ul>
+      </header>
 
       <nav v-if="state.document.toc.length > 0" aria-label="Sommaire" class="toc">
         <ul>
@@ -100,50 +125,56 @@ function followCourseLink(event: MouseEvent) {
             :key="entry.anchor"
             :style="{ marginInlineStart: `${entry.depth - 1}em` }"
           >
-            <a :href="`#${entry.anchor}`">{{ entry.number }} {{ entry.text }}</a>
+            <a
+              :href="`#${entry.anchor}`"
+              :aria-current="entry.anchor === activeAnchor ? 'location' : undefined"
+              >{{ entry.number }} {{ entry.text }}</a
+            >
           </li>
         </ul>
       </nav>
 
-      <!-- Built from Markdown with raw HTML disabled (html: false): no author HTML gets here. -->
-      <!-- eslint-disable-next-line vue/no-v-html -->
-      <article
-        ref="article"
-        class="course-content"
-        @click="followCourseLink"
-        v-html="html"
-      ></article>
+      <div class="course-body">
+        <!-- Built from Markdown with raw HTML disabled (html: false): no author HTML gets here. -->
+        <!-- eslint-disable-next-line vue/no-v-html -->
+        <article
+          ref="article"
+          class="course-content"
+          @click="followCourseLink"
+          v-html="html"
+        ></article>
 
-      <nav
-        v-if="
-          state.neighbours.previous || state.neighbours.next || state.neighbours.others.length > 0
-        "
-        aria-label="Pour aller plus loin"
-        class="neighbours"
-      >
-        <h2>Pour aller plus loin</h2>
-        <ul v-if="state.neighbours.previous || state.neighbours.next">
-          <li v-if="state.neighbours.previous">
-            <RouterLink :to="courseLink(state.neighbours.previous.id)">
-              Cours précédent : {{ state.neighbours.previous.title }}
-            </RouterLink>
-          </li>
-          <li v-if="state.neighbours.next">
-            <RouterLink :to="courseLink(state.neighbours.next.id)">
-              Cours suivant : {{ state.neighbours.next.title }}
-            </RouterLink>
-          </li>
-        </ul>
-        <template v-if="state.neighbours.others.length > 0">
-          <h3>Dans le même chapitre</h3>
-          <ul>
-            <li v-for="course in state.neighbours.others" :key="course.id">
-              <RouterLink :to="courseLink(course.id)">{{ course.title }}</RouterLink>
+        <nav
+          v-if="
+            state.neighbours.previous || state.neighbours.next || state.neighbours.others.length > 0
+          "
+          aria-label="Pour aller plus loin"
+          class="neighbours"
+        >
+          <h2>Pour aller plus loin</h2>
+          <ul v-if="state.neighbours.previous || state.neighbours.next">
+            <li v-if="state.neighbours.previous">
+              <RouterLink :to="courseLink(state.neighbours.previous.id)">
+                Cours précédent : {{ state.neighbours.previous.title }}
+              </RouterLink>
+            </li>
+            <li v-if="state.neighbours.next">
+              <RouterLink :to="courseLink(state.neighbours.next.id)">
+                Cours suivant : {{ state.neighbours.next.title }}
+              </RouterLink>
             </li>
           </ul>
-        </template>
-      </nav>
-    </template>
+          <template v-if="state.neighbours.others.length > 0">
+            <h3>Dans le même chapitre</h3>
+            <ul>
+              <li v-for="course in state.neighbours.others" :key="course.id">
+                <RouterLink :to="courseLink(course.id)">{{ course.title }}</RouterLink>
+              </li>
+            </ul>
+          </template>
+        </nav>
+      </div>
+    </div>
 
     <template v-else-if="state.status === 'not-found'">
       <h1>Cours introuvable</h1>
@@ -165,6 +196,58 @@ function followCourseLink(event: MouseEvent) {
   max-width: 48rem;
   margin: 0 auto;
   padding: 1rem;
+}
+
+.toc a[aria-current='location'] {
+  font-weight: 700;
+}
+
+/* Wide screens: the table of contents stays beside the text while it scrolls. */
+@media (min-width: 75rem) {
+  .course-page {
+    max-width: 66rem;
+  }
+
+  .course-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 14rem;
+    grid-template-areas:
+      'head toc'
+      'body toc';
+    column-gap: 2rem;
+  }
+
+  .course-head {
+    grid-area: head;
+  }
+
+  .course-body {
+    grid-area: body;
+  }
+
+  .toc {
+    grid-area: toc;
+    position: sticky;
+    top: 0;
+    align-self: start;
+    max-height: 100vh;
+    overflow-y: auto;
+    padding: 1rem 0;
+    font-size: 0.875rem;
+  }
+
+  .toc a {
+    display: block;
+    padding: 0.125rem 0.5rem;
+    border-inline-start: 2px solid var(--color-border);
+    color: var(--color-muted);
+    text-decoration: none;
+  }
+
+  .toc a[aria-current='location'] {
+    border-inline-start-color: var(--color-accent);
+    color: var(--color-accent);
+  }
 }
 
 .breadcrumb,
