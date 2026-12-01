@@ -1,0 +1,110 @@
+/**
+ * Contract of the content files written by the build and read by the site.
+ *
+ * - `catalog.json`: the whole catalog without course bodies, loaded when the
+ *   site starts (a few kB for 100 courses).
+ * - `courses/<course id>.json`: one rendered course, loaded when it is opened.
+ *
+ * Keys are English (stable technical contract), values come from the courses.
+ * An absent value is `null`, never a missing key, so the reader can rely on
+ * the shape. The versions of a course are the courses of its chapter with
+ * the same `series`, ordered by level. `schemaVersion` changes when the format changes in a way an
+ * already deployed site could not read.
+ */
+import type { Catalog, CourseEntry } from '../domain/catalog'
+import type { RenderedCourse, TocEntry } from './ports/markdownRenderer'
+
+export const CONTENT_SCHEMA_VERSION = 1
+
+export interface LevelDocument {
+  readonly id: string
+  readonly label: string
+}
+
+export interface CourseSummaryDocument {
+  readonly id: string
+  readonly title: string
+  readonly summary: string | null
+  readonly tags: readonly string[]
+  readonly level: { readonly min: string; readonly max: string } | null
+  readonly series: string | null
+  /** Path of the course file, relative to catalog.json. */
+  readonly contentPath: string
+}
+
+export interface ChapterDocument {
+  readonly id: string
+  readonly name: string
+  readonly description: string | null
+  readonly courses: readonly CourseSummaryDocument[]
+}
+
+export interface SubjectDocument {
+  readonly id: string
+  readonly name: string
+  readonly description: string | null
+  readonly chapters: readonly ChapterDocument[]
+}
+
+export interface CatalogDocument {
+  readonly schemaVersion: number
+  /** ISO 8601 date of the build. */
+  readonly generatedAt: string
+  /** Level scale, easiest first. */
+  readonly levels: readonly LevelDocument[]
+  readonly subjects: readonly SubjectDocument[]
+}
+
+export interface CourseDocument {
+  readonly schemaVersion: number
+  readonly id: string
+  readonly toc: readonly TocEntry[]
+  readonly html: string
+}
+
+export function courseContentPath(courseId: string): string {
+  return `courses/${courseId}.json`
+}
+
+export function toCatalogDocument(catalog: Catalog, generatedAt: string): CatalogDocument {
+  return {
+    schemaVersion: CONTENT_SCHEMA_VERSION,
+    generatedAt,
+    levels: catalog.levels.map((level) => ({ id: level.id, label: level.name })),
+    subjects: catalog.subjects.map((subject) => ({
+      id: subject.id,
+      name: subject.name,
+      description: subject.description ?? null,
+      chapters: subject.chapters.map((chapter) => ({
+        id: chapter.id,
+        name: chapter.name,
+        description: chapter.description ?? null,
+        courses: chapter.courses.map(toCourseSummary),
+      })),
+    })),
+  }
+}
+
+export function toCourseDocument(
+  course: CourseEntry,
+  rendered: Pick<RenderedCourse, 'html' | 'toc'>,
+): CourseDocument {
+  return {
+    schemaVersion: CONTENT_SCHEMA_VERSION,
+    id: course.id,
+    toc: rendered.toc,
+    html: rendered.html,
+  }
+}
+
+function toCourseSummary(course: CourseEntry): CourseSummaryDocument {
+  return {
+    id: course.id,
+    title: course.title,
+    summary: course.summary ?? null,
+    tags: course.tags,
+    level: course.level ? { min: course.level.from.id, max: course.level.to.id } : null,
+    series: course.series ?? null,
+    contentPath: courseContentPath(course.id),
+  }
+}
