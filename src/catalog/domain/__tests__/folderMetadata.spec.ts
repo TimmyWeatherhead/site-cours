@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { FrontMatterValue } from '../frontMatter'
-import { readFolderMetadata } from '../folderMetadata'
+import type { FrontMatterValue } from '../frontMatter.ts'
+import { readFolderMetadata } from '../folderMetadata.ts'
 
 const fields = (entries: Record<string, FrontMatterValue>) => new Map(Object.entries(entries))
 

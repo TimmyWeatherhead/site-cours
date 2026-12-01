@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { buildContent } from '../buildContent'
-import type { CourseDocument } from '../contentDocuments'
-import type { ContentWriter } from '../ports/contentWriter'
-import type { CourseSource } from '../ports/courseSource'
+import { buildContent } from '../buildContent.ts'
+import type { CourseDocument } from '../contentDocuments.ts'
+import type { ContentWriter } from '../ports/contentWriter.ts'
+import type { CourseSource } from '../ports/courseSource.ts'
 import type {
   ImageReference,
   MarkdownRenderer,
   RenderContext,
   RenderWarning,
-} from '../ports/markdownRenderer'
+} from '../ports/markdownRenderer.ts'
 
 /** Content directory in memory: path relative to the root → text. */
 function fakeSource(files: Record<string, string>): CourseSource {

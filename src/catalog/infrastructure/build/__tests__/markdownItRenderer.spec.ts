@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createMarkdownItRenderer } from '../markdownItRenderer'
+import { createMarkdownItRenderer } from '../markdownItRenderer.ts'
 
 const md = (...lines: string[]) => lines.join('\n')
 const render = (body: string, firstLine?: number) =>

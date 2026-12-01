@@ -11,7 +11,7 @@
  * A course at the root of the content directory is never placed, even with
  * `matiere`: it is left out of the site with a `course-at-root` error.
  */
-import { slugify } from './slug'
+import { slugify } from './slug.ts'
 
 export interface CourseLocation {
   /** Slug of the subject, e.g. `informatique`. */

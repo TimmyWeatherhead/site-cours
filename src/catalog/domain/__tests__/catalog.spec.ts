@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { assembleCatalog, type CatalogInput } from '../catalog'
-import type { Course } from '../course'
-import type { FolderMetadata } from '../folderMetadata'
-import { createLevelScale } from '../levels'
+import { assembleCatalog, type CatalogInput } from '../catalog.ts'
+import type { Course } from '../course.ts'
+import type { FolderMetadata } from '../folderMetadata.ts'
+import { createLevelScale } from '../levels.ts'
 
 const levels = createLevelScale(['Débutant', 'Expert']).scale
 const course = (id: string, title: string, extra: Partial<Course> = {}): Course => ({

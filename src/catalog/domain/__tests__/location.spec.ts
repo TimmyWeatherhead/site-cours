@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { locateCourse } from '../location'
+import { locateCourse } from '../location.ts'
 
 describe('locateCourse', () => {
   it('takes the subject and the chapter from the two folders of the path', () => {

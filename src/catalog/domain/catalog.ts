@@ -18,13 +18,13 @@
  *   `duplicate-course-id` warning.
  * - The catalog knows no subject, chapter, level or tag: all comes from input.
  */
-import type { Course } from './course'
-import { displayNameFromSlug } from './displayName'
-import type { FolderMetadata } from './folderMetadata'
-import type { Level, LevelScale } from './levels'
-import { locateCourse, type LocationWarning } from './location'
-import { optional } from './optional'
-import { compareByOrderThenName } from './ordering'
+import type { Course } from './course.ts'
+import { displayNameFromSlug } from './displayName.ts'
+import type { FolderMetadata } from './folderMetadata.ts'
+import type { Level, LevelScale } from './levels.ts'
+import { locateCourse, type LocationWarning } from './location.ts'
+import { optional } from './optional.ts'
+import { compareByOrderThenName } from './ordering.ts'
 
 export interface CatalogInput {
   /** Courses read from the content directory, with their path relative to it. */

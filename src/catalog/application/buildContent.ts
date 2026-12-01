@@ -8,23 +8,23 @@
  * concatenated in that order. A draft is read and rendered, so its warnings
  * show, but nothing of it is written.
  */
-import { assembleCatalog, type CatalogWarning, type CourseEntry } from '../domain/catalog'
-import { readCourse, type Course, type CourseWarningCode } from '../domain/course'
-import { readFolderMetadata, type FolderMetadata } from '../domain/folderMetadata'
-import { readFrontMatter } from '../domain/frontMatter'
-import { createLevelScale, type LevelScale } from '../domain/levels'
-import { locateCourse, type CourseLocation } from '../domain/location'
-import { slugify } from '../domain/slug'
+import { assembleCatalog, type CatalogWarning, type CourseEntry } from '../domain/catalog.ts'
+import { readCourse, type Course, type CourseWarningCode } from '../domain/course.ts'
+import { readFolderMetadata, type FolderMetadata } from '../domain/folderMetadata.ts'
+import { readFrontMatter } from '../domain/frontMatter.ts'
+import { createLevelScale, type LevelScale } from '../domain/levels.ts'
+import { locateCourse, type CourseLocation } from '../domain/location.ts'
+import { slugify } from '../domain/slug.ts'
 import {
   courseContentPath,
   toCatalogDocument,
   toCourseDocument,
   type CatalogDocument,
-} from './contentDocuments'
-import { resolveCourseLink, resolveImage } from './contentPaths'
-import type { ContentWriter } from './ports/contentWriter'
-import type { CourseSource } from './ports/courseSource'
-import type { MarkdownRenderer, RenderWarningCode } from './ports/markdownRenderer'
+} from './contentDocuments.ts'
+import { resolveCourseLink, resolveImage } from './contentPaths.ts'
+import type { ContentWriter } from './ports/contentWriter.ts'
+import type { CourseSource } from './ports/courseSource.ts'
+import type { MarkdownRenderer, RenderWarningCode } from './ports/markdownRenderer.ts'
 
 export const CATALOG_FILE = 'catalog.json'
 

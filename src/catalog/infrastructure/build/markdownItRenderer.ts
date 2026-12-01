@@ -8,8 +8,8 @@ import type {
   RenderedCourse,
   RenderWarning,
   TocEntry,
-} from '../../application/ports/markdownRenderer'
-import { slugify } from '../../domain/slug'
+} from '../../application/ports/markdownRenderer.ts'
+import { slugify } from '../../domain/slug.ts'
 
 /**
  * markdown-it implementation of the MarkdownRenderer port.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createLevelScale, resolveLevel, type LevelScale } from '../levels'
+import { createLevelScale, resolveLevel, type LevelScale } from '../levels.ts'
 
 const names = (scale: LevelScale) => scale.levels.map((level) => level.name)
 const scaleOf = (...declared: string[]) => createLevelScale(declared).scale
