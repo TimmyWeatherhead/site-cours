@@ -3,26 +3,42 @@ import type { CatalogDocument, SearchIndexDocument } from '../contentDocuments.t
 import type { ContentRepository } from '../ports/contentRepository.ts'
 import type { SearchIndexSource } from '../ports/searchIndexSource.ts'
 import type { CreateTextSearch, SearchableSection } from '../ports/textSearch.ts'
-import { createCourseSearch } from '../searchCourses.ts'
+import { createCourseSearch, searchFilterOptions } from '../searchCourses.ts'
 
-const summary = (id: string, title: string, tags: string[] = []) => ({
+const summary = (
+  id: string,
+  title: string,
+  tags: string[] = [],
+  level: { min: string; max: string } | null = null,
+) => ({
   id,
   title,
-  summary: null,
+  summary: `Résumé de ${title}`,
   tags,
-  level: null,
+  level,
   series: null,
   contentPath: `courses/${id}.json`,
 })
-const poo = summary('informatique/python/poo', 'Programmation objet', ['python'])
-const uml = summary('informatique/uml/uml2', 'UML 2')
+const poo = summary('informatique/python/poo', 'Programmation objet', ['python', 'poo'], {
+  min: 'debutant',
+  max: 'avance',
+})
+const uml = summary('informatique/uml/uml2', 'UML 2', ['uml', 'poo'], {
+  min: 'avance',
+  max: 'expert',
+})
+const loi = summary('physique/mecanique/newton', 'Lois de Newton')
 
 const catalog: CatalogDocument = {
   schemaVersion: 1,
   generatedAt: '2026-12-01T10:00:00.000Z',
   author: null,
   licence: null,
-  levels: [],
+  levels: [
+    { id: 'debutant', label: 'Débutant' },
+    { id: 'avance', label: 'Avancé' },
+    { id: 'expert', label: 'Expert' },
+  ],
   subjects: [
     {
       id: 'informatique',
@@ -32,6 +48,12 @@ const catalog: CatalogDocument = {
         { id: 'python', name: 'Python', description: null, courses: [poo] },
         { id: 'uml', name: 'UML', description: null, courses: [uml] },
       ],
+    },
+    {
+      id: 'physique',
+      name: 'Physique',
+      description: null,
+      chapters: [{ id: 'mecanique', name: 'Mécanique', description: null, courses: [loi] }],
     },
   ],
 }
@@ -97,7 +119,7 @@ describe('createCourseSearch', () => {
         courseId: poo.id,
         anchor: null,
         title: 'Programmation objet',
-        tags: ['python'],
+        tags: ['python', 'poo'],
         heading: null,
         text: 'Introduction.',
       },
@@ -106,7 +128,7 @@ describe('createCourseSearch', () => {
         courseId: poo.id,
         anchor: 'heritage',
         title: 'Programmation objet',
-        tags: ['python'],
+        tags: ['python', 'poo'],
         heading: 'Héritage',
         text: longText,
       },
@@ -115,7 +137,7 @@ describe('createCourseSearch', () => {
         courseId: uml.id,
         anchor: 'classes',
         title: 'UML 2',
-        tags: [],
+        tags: ['uml', 'poo'],
         heading: 'Classes',
         text: 'Héritage UML.',
       },
@@ -180,5 +202,75 @@ describe('createCourseSearch', () => {
   it('answers unsupported-format for an index written in another format', async () => {
     const { search } = setUp({}, { schemaVersion: 2 })
     expect(await search('a')).toEqual({ status: 'unsupported-format' })
+  })
+
+  it('keeps the courses found within the filters chosen', async () => {
+    const both = ['informatique/python/poo#heritage', 'informatique/uml/uml2#classes']
+    const { search } = setUp({ heritage: { ids: both, terms: [] } })
+    const courseIds = async (filters: Parameters<typeof search>[1]) => {
+      const result = await search('heritage', filters)
+      return result.status === 'found' ? result.results.map((found) => found.course.id) : []
+    }
+
+    expect(await courseIds({ chapter: 'informatique/uml' })).toEqual([uml.id])
+    expect(await courseIds({ subject: 'informatique', tag: 'python' })).toEqual([poo.id])
+    expect(await courseIds({ subject: 'physique' })).toEqual([])
+  })
+
+  it('keeps the courses whose level range holds the level chosen', async () => {
+    const { search } = setUp({})
+    const courseIds = async (level: string) => {
+      const result = await search('', { level })
+      return result.status === 'found' ? result.results.map((found) => found.course.id) : []
+    }
+    expect(await courseIds('debutant')).toEqual([poo.id])
+    expect(await courseIds('avance')).toEqual([poo.id, uml.id])
+    expect(await courseIds('expert')).toEqual([uml.id])
+  })
+
+  it('lists every course of the filters, with its summary, when no words are asked', async () => {
+    const { search, loads } = setUp({})
+    expect(await search('', { tag: 'poo' })).toEqual({
+      status: 'found',
+      results: [
+        {
+          course: poo,
+          subject: { id: 'informatique', name: 'Informatique' },
+          chapter: { id: 'python', name: 'Python' },
+          section: { anchor: null, heading: null },
+          excerpt: 'Résumé de Programmation objet',
+        },
+        {
+          course: uml,
+          subject: { id: 'informatique', name: 'Informatique' },
+          chapter: { id: 'uml', name: 'UML' },
+          section: { anchor: null, heading: null },
+          excerpt: 'Résumé de UML 2',
+        },
+      ],
+    })
+    expect(loads).toEqual([])
+  })
+})
+
+describe('searchFilterOptions', () => {
+  it('offers the subjects, the chapters, the tags in alphabetical order and the levels', () => {
+    expect(searchFilterOptions(catalog)).toEqual({
+      subjects: [
+        { id: 'informatique', name: 'Informatique' },
+        { id: 'physique', name: 'Physique' },
+      ],
+      chapters: [
+        { id: 'informatique/python', name: 'Python', subject: 'informatique' },
+        { id: 'informatique/uml', name: 'UML', subject: 'informatique' },
+        { id: 'physique/mecanique', name: 'Mécanique', subject: 'physique' },
+      ],
+      tags: ['poo', 'python', 'uml'],
+      levels: [
+        { id: 'debutant', label: 'Débutant' },
+        { id: 'avance', label: 'Avancé' },
+        { id: 'expert', label: 'Expert' },
+      ],
+    })
   })
 })

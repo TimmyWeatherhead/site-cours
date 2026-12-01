@@ -1,11 +1,11 @@
 /**
- * How the search page gets the search (V04): the composition root (main.ts)
+ * How the search page gets the search (V04, V05): the composition root (main.ts)
  * provides it, tests provide a fake one.
  */
 import { inject, type InjectionKey } from 'vue'
-import type { SearchCoursesResult } from '../application/searchCourses.ts'
+import type { SearchCoursesResult, SearchFilters } from '../application/searchCourses.ts'
 
-export type CourseSearch = (query: string) => Promise<SearchCoursesResult>
+export type CourseSearch = (query: string, filters: SearchFilters) => Promise<SearchCoursesResult>
 
 export const courseSearchKey: InjectionKey<CourseSearch> = Symbol('courseSearch')
 

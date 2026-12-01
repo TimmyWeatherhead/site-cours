@@ -1,43 +1,83 @@
 <script setup lang="ts">
 /**
- * Search page (V04): the words searched live in the address (`?q=`), so a
- * search can be shared; each course found links to the section where the
- * words were found, with an excerpt of it.
+ * Search page (V04, V05): the words searched and the filters chosen live in
+ * the address, so a search can be shared; each course found links to the
+ * section where the words were found, with an excerpt of it. With filters
+ * and no words, every course within the filters is listed.
  */
-import { onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
-import { COURSE_ROUTE, SEARCH_ROUTE } from '../application/contentPaths.ts'
-import type { CourseFound, SearchCoursesResult } from '../application/searchCourses.ts'
+import { browseCatalog } from '../application/browseCatalog.ts'
+import { COURSE_ROUTE } from '../application/contentPaths.ts'
+import {
+  searchFilterOptions,
+  type CourseFound,
+  type SearchCoursesResult,
+  type SearchFilterOptions,
+  type SearchFilters,
+} from '../application/searchCourses.ts'
+import { useContentRepository } from './contentRepository.ts'
 import { useCourseSearch } from './courseSearch.ts'
 import { setPageTitle } from './pageTitle.ts'
+import { searchAddress } from './searchAddress.ts'
 
 const props = defineProps<{
   /** Words searched, from the address. */
   query?: string
+  /** Filters chosen, from the address. */
+  filters?: SearchFilters
 }>()
 
 const search = useCourseSearch()
+const repository = useContentRepository()
 const router = useRouter()
 const words = ref(props.query ?? '')
+const chosen = ref<ChosenFilters>(emptyFilters())
+const options = ref<SearchFilterOptions | null>(null)
 type PageState =
   SearchCoursesResult | { status: 'idle' } | { status: 'loading' } | { status: 'error' }
 const state = ref<PageState>({ status: 'idle' })
 
+/** Filters of the form; an empty one lets every course through. */
+type ChosenFilters = { -readonly [Filter in keyof SearchFilters]-?: string }
+
+function emptyFilters(): ChosenFilters {
+  return { subject: '', chapter: '', tag: '', level: '' }
+}
+
+const chapters = computed(
+  () =>
+    options.value?.chapters.filter(
+      (chapter) => chosen.value.subject === '' || chapter.subject === chosen.value.subject,
+    ) ?? [],
+)
+
+// The filters are a help: without the catalog, the search by words still works.
+onMounted(async () => {
+  try {
+    const result = await browseCatalog(repository)
+    if (result.status === 'found') options.value = searchFilterOptions(result.catalog)
+  } catch {
+    options.value = null
+  }
+})
+
 let lastRequest = 0
 watch(
-  () => props.query ?? '',
-  async (query) => {
+  () => [props.query ?? '', props.filters ?? {}] as const,
+  async ([query, filters]) => {
     words.value = query
+    chosen.value = { ...emptyFilters(), ...filters }
     setPageTitle(query.trim() === '' ? 'Recherche' : `Recherche : ${query.trim()}`)
     const request = ++lastRequest
-    if (query.trim() === '') {
+    if (query.trim() === '' && Object.keys(filters).length === 0) {
       state.value = { status: 'idle' }
       return
     }
     state.value = { status: 'loading' }
     let result: PageState
     try {
-      result = await search(query)
+      result = await search(query, filters)
     } catch {
       result = { status: 'error' }
     }
@@ -49,8 +89,14 @@ watch(
 onBeforeUnmount(() => setPageTitle())
 
 function submit() {
-  const query = words.value.trim()
-  void router.push({ path: SEARCH_ROUTE, query: query === '' ? {} : { q: query } })
+  void router.push(searchAddress(words.value, chosen.value))
+}
+
+function chooseSubject() {
+  if (!chapters.value.some((chapter) => chapter.id === chosen.value.chapter)) {
+    chosen.value.chapter = ''
+  }
+  submit()
 }
 
 const linkTo = (found: CourseFound) =>
@@ -69,13 +115,59 @@ const placeOf = (found: CourseFound) =>
       <label for="search-words">Rechercher dans les cours</label>
       <input id="search-words" v-model="words" type="search" name="q" autocomplete="off" />
       <button type="submit">Rechercher</button>
+
+      <fieldset v-if="options" class="search-filters">
+        <legend>Filtres</legend>
+        <div>
+          <label for="search-subject">Matière</label>
+          <select
+            id="search-subject"
+            v-model="chosen.subject"
+            name="matiere"
+            @change="chooseSubject"
+          >
+            <option value="">Toutes</option>
+            <option v-for="subject in options.subjects" :key="subject.id" :value="subject.id">
+              {{ subject.name }}
+            </option>
+          </select>
+        </div>
+        <div>
+          <label for="search-chapter">Chapitre</label>
+          <select id="search-chapter" v-model="chosen.chapter" name="chapitre" @change="submit">
+            <option value="">Tous</option>
+            <option v-for="chapter in chapters" :key="chapter.id" :value="chapter.id">
+              {{ chapter.name }}
+            </option>
+          </select>
+        </div>
+        <div>
+          <label for="search-tag">Étiquette</label>
+          <select id="search-tag" v-model="chosen.tag" name="etiquette" @change="submit">
+            <option value="">Toutes</option>
+            <option v-for="tag in options.tags" :key="tag" :value="tag">{{ tag }}</option>
+          </select>
+        </div>
+        <div>
+          <label for="search-level">Niveau</label>
+          <select id="search-level" v-model="chosen.level" name="niveau" @change="submit">
+            <option value="">Tous</option>
+            <option v-for="level in options.levels" :key="level.id" :value="level.id">
+              {{ level.label }}
+            </option>
+          </select>
+        </div>
+      </fieldset>
     </form>
 
     <p v-if="state.status === 'loading'" aria-live="polite">Recherche en cours…</p>
 
     <template v-else-if="state.status === 'found'">
       <p v-if="state.results.length === 0" role="status">
-        Aucun cours ne correspond à « {{ props.query?.trim() }} ».
+        <template v-if="props.query?.trim()">
+          Aucun cours ne correspond à « {{ props.query.trim() }} ».
+        </template>
+        <template v-else>Aucun cours ne correspond à ces filtres.</template>
       </p>
       <ol v-else class="results">
         <li v-for="found in state.results" :key="found.course.id">
@@ -133,6 +225,32 @@ const placeOf = (found: CourseFound) =>
   color: var(--color-text);
   font: inherit;
   cursor: pointer;
+}
+
+.search-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+  flex-basis: 100%;
+  margin: 0.5rem 0 0;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+}
+
+.search-filters div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.search-filters select {
+  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
 }
 
 .results {

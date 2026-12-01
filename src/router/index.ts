@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { COURSE_ROUTE, SEARCH_ROUTE } from '../catalog/application/contentPaths.ts'
+import { searchFromAddress } from '../catalog/ui/searchAddress.ts'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -12,7 +13,7 @@ const router = createRouter({
       path: SEARCH_ROUTE,
       name: 'search',
       component: () => import('../catalog/ui/SearchPage.vue'),
-      props: (route) => ({ query: typeof route.query.q === 'string' ? route.query.q : undefined }),
+      props: (route) => searchFromAddress(route.query),
     },
     {
       // The id holds slashes: /cours/informatique/python/poo.
