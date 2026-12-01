@@ -2,16 +2,20 @@
  * Adapter: reads the content of the site over HTTP, from the `content/`
  * folder next to the site (`<base URL>content/catalog.json`).
  *
- * The catalog is loaded once and kept; after a failure the next call tries
+ * Also reads the search index (search-index.json) for the search page.
+ * The catalog and the search index are loaded once and kept; after a failure the next call tries
  * again. A missing file or an HTTP error is thrown with its URL and status.
  */
 import {
   CATALOG_FILE,
   CONTENT_FOLDER,
+  SEARCH_INDEX_FILE,
   type CatalogDocument,
   type CourseDocument,
+  type SearchIndexDocument,
 } from '../../application/contentDocuments.ts'
 import type { ContentRepository } from '../../application/ports/contentRepository.ts'
+import type { SearchIndexSource } from '../../application/ports/searchIndexSource.ts'
 
 export type FetchJson = (url: string) => Promise<Response>
 
@@ -22,9 +26,10 @@ export type FetchJson = (url: string) => Promise<Response>
 export function createHttpContentRepository(
   baseUrl: string,
   fetchJson: FetchJson = (url) => fetch(url),
-): ContentRepository {
+): ContentRepository & SearchIndexSource {
   const contentUrl = `${baseUrl}${CONTENT_FOLDER}/`
   let catalog: Promise<CatalogDocument> | undefined
+  let searchIndex: Promise<SearchIndexDocument> | undefined
 
   const load = async <T>(path: string): Promise<T> => {
     const url = contentUrl + path
@@ -42,5 +47,12 @@ export function createHttpContentRepository(
       return catalog
     },
     loadCourse: (contentPath) => load<CourseDocument>(contentPath),
+    loadSearchIndex() {
+      searchIndex ??= load<SearchIndexDocument>(SEARCH_INDEX_FILE).catch((error: unknown) => {
+        searchIndex = undefined
+        throw error
+      })
+      return searchIndex
+    },
   }
 }
