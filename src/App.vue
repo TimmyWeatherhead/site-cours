@@ -7,6 +7,7 @@
 import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import DisplaySettings from './app/display/DisplaySettings.vue'
+import SiteLogo from './app/header/SiteLogo.vue'
 import CatalogSidebar from './catalog/ui/CatalogSidebar.vue'
 import SiteCredits from './catalog/ui/SiteCredits.vue'
 import { SEARCH_ROUTE } from './catalog/application/contentPaths.ts'
@@ -79,9 +80,8 @@ watch(menuOpen, (open) => {
     >
       Menu
     </button>
-    <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
     <RouterLink to="/" class="home-link"
-      ><span aria-hidden="true">~/</span>Tous les cours</RouterLink
+      ><SiteLogo /><span class="prompt" aria-hidden="true">~/</span>Tous les cours</RouterLink
     >
     <RouterLink :to="SEARCH_ROUTE" class="search-link">
       <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" class="search-icon">
@@ -148,34 +148,9 @@ watch(menuOpen, (open) => {
   }
 }
 
-.window-dots {
-  display: inline-flex;
-  gap: 0.35rem;
-}
-
-/* On a phone, the room goes to the search button. */
-@media (max-width: 40rem) {
-  .window-dots {
-    display: none;
-  }
-}
-
-.window-dots i {
-  width: 0.7rem;
-  height: 0.7rem;
-  border-radius: 50%;
-  background: var(--color-pink);
-}
-
-.window-dots i:nth-child(2) {
-  background: var(--color-yellow);
-}
-
-.window-dots i:nth-child(3) {
-  background: var(--color-green);
-}
-
 .home-link {
+  display: inline-flex;
+  align-items: center;
   color: var(--color-text);
   font-weight: 700;
   text-decoration: none;
@@ -185,7 +160,11 @@ watch(menuOpen, (open) => {
   color: var(--color-accent);
 }
 
-.home-link span {
+.home-link :deep(.site-logo) {
+  margin-inline-end: 0.75rem;
+}
+
+.home-link .prompt {
   color: var(--color-green);
   font-family: var(--font-code);
   font-weight: 500;
