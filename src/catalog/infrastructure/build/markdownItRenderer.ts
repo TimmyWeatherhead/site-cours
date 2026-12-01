@@ -7,6 +7,7 @@ import type {
   RenderContext,
   RenderedCourse,
   RenderWarning,
+  SectionText,
   TocEntry,
 } from '../../application/ports/markdownRenderer.ts'
 import { slugify } from '../../domain/slug.ts'
@@ -26,6 +27,8 @@ import { slugify } from '../../domain/slug.ts'
  *   runs only during the build, so their size does not matter); an unknown
  *   language is shown as plain text. A ```python run block is marked with
  *   data-runnable for the future in-browser execution.
+ * - The plain text of each section (code included) is given for the search
+ *   index, the text before the first heading being a section without anchor.
  */
 export function createMarkdownItRenderer(): MarkdownRenderer {
   const md = new MarkdownIt({ html: false, linkify: true, typographer: false })
@@ -48,6 +51,7 @@ export function createMarkdownItRenderer(): MarkdownRenderer {
       return {
         html: md.renderer.render(tokens, md.options, {}),
         toc,
+        sections: sectionTexts(tokens),
         images: targets.images,
         warnings: [...warnings, ...targets.warnings].sort((a, b) => a.line - b.line),
       }
@@ -117,6 +121,47 @@ function plainText(inline: Token | undefined): string {
     .map((child) => child.content)
     .join('')
     .trim()
+}
+
+/** Plain text of every section, split at the headings (after numberHeadings). */
+function sectionTexts(tokens: Token[]): SectionText[] {
+  const sections: { anchor: string | null; heading: string | null; parts: string[] }[] = [
+    { anchor: null, heading: null, parts: [] },
+  ]
+  tokens.forEach((token, index) => {
+    const current = sections[sections.length - 1]
+    if (token.type === 'heading_open') {
+      sections.push({
+        anchor: token.attrGet('id'),
+        heading: plainText(tokens[index + 1]),
+        parts: [],
+      })
+    } else if (token.type === 'inline' && tokens[index - 1]?.type !== 'heading_open') {
+      current?.parts.push(inlineText(token))
+    } else if (token.type === 'fence' || token.type === 'code_block') {
+      current?.parts.push(token.content)
+    }
+  })
+  return sections
+    .map(({ anchor, heading, parts }) => ({
+      anchor,
+      heading,
+      text: parts.join(' ').replace(/\s+/g, ' ').trim(),
+    }))
+    .filter((section) => section.anchor !== null || section.text !== '')
+}
+
+/** Whole text of an inline token: words, inline code, and a space for each line break. */
+function inlineText(inline: Token): string {
+  return (inline.children ?? [])
+    .map((child) =>
+      child.type === 'softbreak' || child.type === 'hardbreak'
+        ? ' '
+        : child.type === 'text' || child.type === 'code_inline'
+          ? child.content
+          : '',
+    )
+    .join('')
 }
 
 /** Anchor of a heading; a heading with no letter or digit gets `section`. */

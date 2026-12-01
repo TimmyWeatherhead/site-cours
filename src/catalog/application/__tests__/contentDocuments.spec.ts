@@ -6,6 +6,7 @@ import {
   courseContentPath,
   toCatalogDocument,
   toCourseDocument,
+  toSearchIndexDocument,
 } from '../contentDocuments.ts'
 
 const { scale } = createLevelScale(['Débutant', 'Avancé'])
@@ -127,5 +128,15 @@ describe('toCourseDocument', () => {
 describe('courseContentPath', () => {
   it('is relative to the content root, under courses/', () => {
     expect(courseContentPath('a/b/c')).toBe('courses/a/b/c.json')
+  })
+})
+
+describe('toSearchIndexDocument', () => {
+  it('holds the text of every section of the published courses, by course id', () => {
+    const sections = [{ anchor: 'intro', heading: 'Intro', text: 'Les classes.' }]
+    expect(toSearchIndexDocument([{ id: 'informatique/python/poo', sections }])).toEqual({
+      schemaVersion: CONTENT_SCHEMA_VERSION,
+      courses: [{ id: 'informatique/python/poo', sections }],
+    })
   })
 })

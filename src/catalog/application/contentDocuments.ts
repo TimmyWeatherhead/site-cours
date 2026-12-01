@@ -13,7 +13,7 @@
  */
 import type { Catalog, CourseEntry } from '../domain/catalog.ts'
 import type { Credits } from '../domain/credits.ts'
-import type { RenderedCourse, TocEntry } from './ports/markdownRenderer.ts'
+import type { RenderedCourse, SectionText, TocEntry } from './ports/markdownRenderer.ts'
 
 export const CONTENT_SCHEMA_VERSION = 1
 
@@ -22,6 +22,8 @@ export const CONTENT_FOLDER = 'content'
 
 /** Name of the catalog file, at the root of the content folder. */
 export const CATALOG_FILE = 'catalog.json'
+/** File of the content folder that holds the text searched by visitors (V04). */
+export const SEARCH_INDEX_FILE = 'search-index.json'
 
 export interface LevelDocument {
   readonly id: string
@@ -71,6 +73,27 @@ export interface CourseDocument {
   readonly id: string
   readonly toc: readonly TocEntry[]
   readonly html: string
+}
+
+/**
+ * `search-index.json`: the plain text of every section of the published
+ * courses, loaded at the first search only. Titles, tags and levels are not
+ * repeated here: the site joins each entry with the catalog by its id.
+ */
+export interface SearchIndexDocument {
+  readonly schemaVersion: number
+  readonly courses: readonly SearchEntryDocument[]
+}
+
+export interface SearchEntryDocument {
+  readonly id: string
+  readonly sections: readonly SectionText[]
+}
+
+export function toSearchIndexDocument(
+  courses: readonly SearchEntryDocument[],
+): SearchIndexDocument {
+  return { schemaVersion: CONTENT_SCHEMA_VERSION, courses }
 }
 
 export function courseContentPath(courseId: string): string {
