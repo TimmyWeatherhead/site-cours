@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createHttpContentRepository } from '../httpContentRepository.ts'
 
 /** fetch that answers from a table of URL → JSON body, and records the URLs asked. */
@@ -16,6 +16,21 @@ function fakeFetch(responses: Record<string, unknown>) {
 }
 
 describe('createHttpContentRepository', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('asks the server whether the content changed at each page load, not the browser cache', async () => {
+    const calls: [string, RequestInit | undefined][] = []
+    vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
+      calls.push([url, init])
+      return Promise.resolve(new Response('{}', { status: 200 }))
+    })
+    const repository = createHttpContentRepository('/')
+    await repository.loadCatalog()
+    await repository.loadCourse('courses/a.json')
+    await repository.loadSearchIndex()
+    expect(calls.map(([, init]) => init?.cache)).toEqual(['no-cache', 'no-cache', 'no-cache'])
+  })
+
   it('reads catalog.json under the content URL of the site', async () => {
     const { fetchJson, requested } = fakeFetch({ '/site-cours/content/catalog.json': { a: 1 } })
     const repository = createHttpContentRepository('/site-cours/', fetchJson)
