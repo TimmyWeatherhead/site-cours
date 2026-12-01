@@ -1,0 +1,93 @@
+<script setup lang="ts">
+/**
+ * Side bar of the site (V01): every subject, chapter and course of the
+ * catalog, in its order, with the course being read marked. Shown beside the
+ * page on wide screens, behind the « Menu » button on small ones (App.vue).
+ */
+import { ref } from 'vue'
+import { RouterLink } from 'vue-router'
+import { browseCatalog, type BrowseCatalogResult } from '../application/browseCatalog.ts'
+import { COURSE_ROUTE } from '../application/contentPaths.ts'
+import { useContentRepository } from './contentRepository.ts'
+
+type SidebarState = BrowseCatalogResult | { status: 'loading' } | { status: 'error' }
+const state = ref<SidebarState>({ status: 'loading' })
+
+browseCatalog(useContentRepository()).then(
+  (result) => (state.value = result),
+  () => (state.value = { status: 'error' }),
+)
+</script>
+
+<template>
+  <nav aria-label="Catalogue" class="catalog-sidebar">
+    <p v-if="state.status === 'loading'" class="muted">Chargement du catalogue…</p>
+
+    <ul v-else-if="state.status === 'found'" class="subjects">
+      <li v-for="subject in state.catalog.subjects" :key="subject.id">
+        <span class="subject-name">{{ subject.name }}</span>
+        <ul class="chapters">
+          <li v-for="chapter in subject.chapters" :key="chapter.id">
+            <span class="chapter-name">{{ chapter.name }}</span>
+            <ul class="courses">
+              <li v-for="course in chapter.courses" :key="course.id">
+                <RouterLink :to="`${COURSE_ROUTE}/${course.id}`">{{ course.title }}</RouterLink>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+
+    <p v-else-if="state.status === 'unsupported-format'" role="alert">
+      Le site a été mis à jour : recharge la page.
+    </p>
+
+    <p v-else role="alert">Le catalogue n'a pas pu être chargé.</p>
+  </nav>
+</template>
+
+<style scoped>
+.catalog-sidebar ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.subject-name {
+  display: block;
+  margin-top: 1rem;
+  font-weight: 700;
+}
+
+.chapter-name {
+  display: block;
+  margin-top: 0.75rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.courses a {
+  display: block;
+  padding: 0.25rem 0.5rem;
+  border-inline-start: 2px solid transparent;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.courses a:hover {
+  color: var(--color-accent);
+}
+
+.courses a[aria-current='page'] {
+  border-inline-start-color: var(--color-accent);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--color-muted);
+}
+</style>

@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import type { CatalogDocument, CourseDocument } from '../../application/contentDocuments.ts'
 import type { ContentRepository } from '../../application/ports/contentRepository.ts'
@@ -9,7 +9,12 @@ import { contentRepositoryKey } from '../contentRepository.ts'
 const catalog: CatalogDocument = {
   schemaVersion: 1,
   generatedAt: '2026-12-01T10:00:00.000Z',
-  levels: [],
+  author: null,
+  licence: null,
+  levels: [
+    { id: 'debutant', label: 'Débutant' },
+    { id: 'avance', label: 'Avancé' },
+  ],
   subjects: [
     {
       id: 'informatique',
@@ -25,8 +30,8 @@ const catalog: CatalogDocument = {
               id: 'informatique/python/poo',
               title: 'Programmation objet',
               summary: 'Classes et objets en Python',
-              tags: [],
-              level: null,
+              tags: ['python', 'poo'],
+              level: { min: 'debutant', max: 'avance' },
               series: null,
               contentPath: 'courses/informatique/python/poo.json',
             },
@@ -55,6 +60,7 @@ const document: CourseDocument = {
   ],
   html:
     '<h2 id="les-classes">1 Les classes</h2><p>Une classe…</p>' +
+    '<h3 id="attributs">1.1 Attributs</h3>' +
     '<p><img src="media/informatique/python/classe.svg" alt="Classe"></p>' +
     '<p><a href="/cours/informatique/uml/uml2#acteurs">Voir UML</a></p>',
 }
@@ -79,6 +85,11 @@ function mountPage(id: string, repository: Partial<ContentRepository> = {}, rout
 }
 
 describe('CoursePage', () => {
+  // The site's name, as index.html gives it before any page is shown.
+  beforeAll(() => {
+    window.document.title = 'Cours'
+  })
+
   it('says the course is loading, until it arrives', async () => {
     const page = mountPage('informatique/python/poo')
     expect(page.text()).toContain('Chargement du cours…')
@@ -99,6 +110,119 @@ describe('CoursePage', () => {
       ['1.1 Attributs', '#attributs'],
     ])
     expect(page.find('article').html()).toContain('<h2 id="les-classes">1 Les classes</h2>')
+  })
+
+  it('shows the levels and the tags of the course under its title', async () => {
+    const page = mountPage('informatique/python/poo')
+    await flushPromises()
+
+    expect(page.find('.course-level').text()).toBe('Niveau : Débutant à Avancé')
+    const tags = page.findAll('ul[aria-label="Étiquettes"] li')
+    expect(tags.map((tag) => tag.text())).toEqual(['python', 'poo'])
+  })
+
+  it('names a single level once', async () => {
+    const chapter = catalog.subjects[0]!.chapters[0]!
+    const [poo, ...others] = chapter.courses
+    const single: CatalogDocument = {
+      ...catalog,
+      subjects: [
+        {
+          ...catalog.subjects[0]!,
+          chapters: [
+            {
+              ...chapter,
+              courses: [{ ...poo!, level: { min: 'avance', max: 'avance' } }, ...others],
+            },
+          ],
+        },
+      ],
+    }
+    const page = mountPage('informatique/python/poo', {
+      loadCatalog: () => Promise.resolve(single),
+    })
+    await flushPromises()
+
+    expect(page.find('.course-level').text()).toBe('Niveau : Avancé')
+  })
+
+  it('shows no level and no tags for a course that has none', async () => {
+    const page = mountPage('informatique/python/heritage')
+    await flushPromises()
+
+    expect(page.find('.course-level').exists()).toBe(false)
+    expect(page.find('ul[aria-label="Étiquettes"]').exists()).toBe(false)
+  })
+
+  it('highlights in the table of contents the section being read', async () => {
+    const tops: Record<string, number> = { 'les-classes': -200, attributs: 40 }
+    const spy = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        return { top: tops[this.id] ?? 0 } as DOMRect
+      })
+    const page = mountPage('informatique/python/poo')
+    await flushPromises()
+
+    window.dispatchEvent(new Event('scroll'))
+    await flushPromises()
+    const current = () => page.findAll('nav[aria-label="Sommaire"] a[aria-current="location"]')
+    expect(current().map((link) => link.text())).toEqual(['1.1 Attributs'])
+
+    tops.attributs = 500
+    window.dispatchEvent(new Event('scroll'))
+    await flushPromises()
+    expect(current().map((link) => link.text())).toEqual(['1 Les classes'])
+    spy.mockRestore()
+    page.unmount()
+  })
+
+  it('lets the visitor switch to another version of the course', async () => {
+    const chapter = catalog.subjects[0]!.chapters[0]!
+    const [poo, heritage] = chapter.courses
+    const withSeries: CatalogDocument = {
+      ...catalog,
+      subjects: [
+        {
+          ...catalog.subjects[0]!,
+          chapters: [
+            {
+              ...chapter,
+              courses: [
+                { ...poo!, series: 'poo', level: { min: 'debutant', max: 'debutant' } },
+                { ...heritage!, series: 'poo', level: { min: 'avance', max: 'avance' } },
+              ],
+            },
+          ],
+        },
+      ],
+    }
+    const page = mountPage('informatique/python/poo', {
+      loadCatalog: () => Promise.resolve(withSeries),
+    })
+    await flushPromises()
+
+    const versions = page.find('nav[aria-label="Versions de ce cours"]')
+    const items = versions.findAll('li')
+    expect(items.map((item) => item.text())).toEqual(['Débutant', 'Avancé'])
+    expect(items[0]!.find('[aria-current="page"]').text()).toBe('Débutant')
+    expect(items[0]!.find('a').exists()).toBe(false)
+    expect(items[1]!.find('a').attributes('href')).toBe('/cours/informatique/python/heritage')
+  })
+
+  it('offers no version choice for a course outside any series', async () => {
+    const page = mountPage('informatique/python/poo')
+    await flushPromises()
+    expect(page.find('nav[aria-label="Versions de ce cours"]').exists()).toBe(false)
+  })
+
+  it('names the browser tab after the course, and gives the name back on leaving', async () => {
+    const page = mountPage('informatique/python/poo')
+    await flushPromises()
+    expect(window.document.title).toBe('Programmation objet · Cours')
+
+    page.unmount()
+    expect(window.document.title).toBe('Cours')
   })
 
   it('loads the images from the content folder of the site', async () => {

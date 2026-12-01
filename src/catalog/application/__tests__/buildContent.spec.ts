@@ -85,7 +85,8 @@ const course = (title: string, extra = '') => `---\ntitre: ${title}\n${extra}---
 describe('buildContent', () => {
   it('writes catalog.json and one file per course, named after the course id', async () => {
     const { json, warnings } = await build({
-      'index.md': '---\nniveaux: [Débutant, Avancé]\n---\n',
+      'index.md':
+        '---\nniveaux: [Débutant, Avancé]\nauteur: Timmy Weatherhead\nlicence: CC BY-SA 4.0\n---\n',
       'informatique/index.md': '---\nnom: Informatique\n---\n',
       'informatique/python/index.md': '---\nnom: Python\n---\n',
       'informatique/python/poo.md': course('POO', 'niveau: Débutant\n'),
@@ -95,6 +96,8 @@ describe('buildContent', () => {
     expect([...json.keys()]).toEqual(['courses/informatique/python/poo.json', 'catalog.json'])
     expect(json.get('catalog.json')).toMatchObject({
       generatedAt: '2026-12-01T10:00:00.000Z',
+      author: 'Timmy Weatherhead',
+      licence: 'CC BY-SA 4.0',
       levels: [
         { id: 'debutant', label: 'Débutant' },
         { id: 'avance', label: 'Avancé' },
@@ -119,14 +122,14 @@ describe('buildContent', () => {
 
   it('gives every warning its file, from reading, assembling and rendering', async () => {
     const { warnings } = await build({
-      'index.md': '---\nniveaux: [Débutant]\nauteur: moi\n---\n',
+      'index.md': '---\nniveaux: [Débutant]\ncouleur: bleu\n---\n',
       'informatique/python/index.md': '---\nordre: premier\n---\n',
       'informatique/python/poo.md': course('POO', 'niveau: Expert\n') + '![](img/x.png)\n',
       'informatique/python/notes.md': 'Pas de front matter\n',
     })
 
     expect(warnings).toEqual([
-      { file: 'index.md', code: 'unknown-field', line: 1, detail: 'auteur' },
+      { file: 'index.md', code: 'unknown-field', line: 1, detail: 'couleur' },
       { file: 'informatique/python/index.md', code: 'invalid-value', line: 1, detail: 'ordre' },
       { file: 'informatique/python/notes.md', code: 'not-a-course', line: 1, detail: 'notes.md' },
       { file: 'informatique/python/poo.md', code: 'unknown-level', line: 3, detail: 'expert' },
