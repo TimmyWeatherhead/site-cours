@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import type { CatalogDocument, CourseDocument } from '../../application/contentDocuments.ts'
 import type { ContentRepository } from '../../application/ports/contentRepository.ts'
@@ -85,6 +85,11 @@ function mountPage(id: string, repository: Partial<ContentRepository> = {}, rout
 }
 
 describe('CoursePage', () => {
+  // The site's name, as index.html gives it before any page is shown.
+  beforeAll(() => {
+    window.document.title = 'Cours'
+  })
+
   it('says the course is loading, until it arrives', async () => {
     const page = mountPage('informatique/python/poo')
     expect(page.text()).toContain('Chargement du cours…')
@@ -209,6 +214,15 @@ describe('CoursePage', () => {
     const page = mountPage('informatique/python/poo')
     await flushPromises()
     expect(page.find('nav[aria-label="Versions de ce cours"]').exists()).toBe(false)
+  })
+
+  it('names the browser tab after the course, and gives the name back on leaving', async () => {
+    const page = mountPage('informatique/python/poo')
+    await flushPromises()
+    expect(window.document.title).toBe('Programmation objet · Cours')
+
+    page.unmount()
+    expect(window.document.title).toBe('Cours')
   })
 
   it('loads the images from the content folder of the site', async () => {

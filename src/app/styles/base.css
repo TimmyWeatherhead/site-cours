@@ -54,6 +54,12 @@ a {
   color: var(--color-accent);
 }
 
+/* Where the keyboard focus is (2-7), on every link, button and field. */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 img {
   max-width: 100%;
   height: auto;

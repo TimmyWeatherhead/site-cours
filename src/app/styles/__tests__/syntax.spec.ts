@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { contrast, themeVariables } from './cssTokens.ts'
 
 /**
  * Code colouring (2-2). The build marks code with highlight.js scope classes
@@ -48,29 +49,6 @@ const SCOPES = [
   'section',
   'bullet',
 ] as const
-
-/** Custom properties declared in the block `:root[data-theme='<theme>'] {...}`. */
-function themeVariables(css: string, theme: string): Map<string, string> {
-  const block = new RegExp(`:root\\[data-theme='${theme}'\\]\\s*\\{([^}]*)\\}`).exec(css)
-  const variables = new Map<string, string>()
-  for (const [, name = '', value = ''] of (block?.[1] ?? '').matchAll(/(--[\w-]+):\s*([^;]+);/g)) {
-    variables.set(name, value.trim())
-  }
-  return variables
-}
-
-function luminance(hex: string): number {
-  const [r = 0, g = 0, b = 0] = [1, 3, 5].map((start) => {
-    const channel = parseInt(hex.slice(start, start + 2), 16) / 255
-    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
-  })
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
-}
-
-function contrast(first: string, second: string): number {
-  const [light, dark] = [luminance(first), luminance(second)].sort((a, b) => b - a)
-  return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05)
-}
 
 describe('code colouring', () => {
   it.each(SCOPES)('gives the scope %s a colour token', (scope) => {
