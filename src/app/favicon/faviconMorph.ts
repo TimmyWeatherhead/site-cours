@@ -22,7 +22,7 @@ type Point = readonly [number, number]
 const TAB_HOLD_MS = 1400
 const TAB_CHANGE_MS = 600
 
-const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
+export const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
 
 /**
  * 0 for the cube, 1 for the sphere, at a moment of a loop that holds each
