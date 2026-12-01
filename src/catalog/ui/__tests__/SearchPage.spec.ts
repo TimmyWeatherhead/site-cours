@@ -57,7 +57,7 @@ const found = (excerpt: string, anchor: string | null): SearchCoursesResult => (
   ],
 })
 
-async function mountPage(path: string, search: CourseSearch) {
+async function mountPage(path: string, search: CourseSearch, attachTo?: HTMLElement) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -73,6 +73,7 @@ async function mountPage(path: string, search: CourseSearch) {
   const asked: string[] = []
   const filtersAsked: SearchFilters[] = []
   const page = mount(SearchPage, {
+    attachTo,
     props: searchFromAddress(router.currentRoute.value.query),
     global: {
       plugins: [router],
@@ -141,6 +142,30 @@ describe('SearchPage', () => {
     expect(asked).toEqual([])
     expect(page.find('ol.results').exists()).toBe(false)
     expect(page.find('[role="status"]').exists()).toBe(false)
+  })
+
+  it('puts the cursor in the field when the page opens before any search', async () => {
+    const host = document.body.appendChild(document.createElement('div'))
+    const { page } = await mountPage(
+      '/recherche',
+      () => Promise.resolve({ status: 'found', results: [] }),
+      host,
+    )
+    expect(document.activeElement).toBe(page.find('input[type="search"]').element)
+    page.unmount()
+    host.remove()
+  })
+
+  it('leaves the cursor alone when the page opens on a search, to read the results', async () => {
+    const host = document.body.appendChild(document.createElement('div'))
+    const { page } = await mountPage(
+      '/recherche?q=classe',
+      () => Promise.resolve({ status: 'found', results: [] }),
+      host,
+    )
+    expect(document.activeElement).not.toBe(page.find('input[type="search"]').element)
+    page.unmount()
+    host.remove()
   })
 
   it('says when the search cannot be loaded', async () => {
