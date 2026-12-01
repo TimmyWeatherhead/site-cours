@@ -11,4 +11,10 @@ describe('router', () => {
     expect(route.name).toBe('course')
     expect(route.params.id).toBe('informatique/python/poo')
   })
+
+  it('gives the subject of /matiere/<subject> to the list of its courses', () => {
+    const route = router.resolve('/matiere/informatique')
+    expect(route.name).toBe('subject')
+    expect(route.params.subject).toBe('informatique')
+  })
 })

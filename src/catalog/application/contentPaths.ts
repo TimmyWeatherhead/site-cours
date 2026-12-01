@@ -18,6 +18,8 @@ export const MEDIA_FOLDER = 'media'
 export const COURSE_ROUTE = '/cours'
 /** Address of the search page (V04); the words searched go in `?q=`. */
 export const SEARCH_ROUTE = '/recherche'
+/** Address of the list of one subject's courses: `/matiere/informatique`. */
+export const SUBJECT_ROUTE = '/matiere'
 
 const NOT_RELATIVE = /^(?:[a-z][a-z0-9+.-]*:|\/|#)/i
 const MARKDOWN_FILE = /\.md$/i
