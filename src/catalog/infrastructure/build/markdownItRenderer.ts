@@ -7,6 +7,7 @@ import type {
   RenderWarning,
   TocEntry,
 } from '../../application/ports/markdownRenderer'
+import { slugify } from '../../domain/slug'
 
 /**
  * markdown-it implementation of the MarkdownRenderer port.
@@ -88,7 +89,7 @@ function numberHeadings(tokens: Token[], firstLine: number) {
     counters.length = depth
     counters[depth - 1] = (counters[depth - 1] ?? 0) + 1
     const number = counters.join('.')
-    const anchor = uniqueAnchor(slugify(text), usedAnchors)
+    const anchor = uniqueAnchor(anchorOf(text), usedAnchors)
 
     token.tag = `h${Math.min(depth + 1, MAX_HTML_HEADING)}`
     const close = tokens.slice(index).find((t) => t.type === 'heading_close')
@@ -110,14 +111,9 @@ function plainText(inline: Token | undefined): string {
     .trim()
 }
 
-function slugify(text: string): string {
-  const slug = text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-  return slug === '' ? 'section' : slug
+/** Anchor of a heading; a heading with no letter or digit gets `section`. */
+function anchorOf(text: string): string {
+  return slugify(text) || 'section'
 }
 
 function uniqueAnchor(slug: string, used: Set<string>): string {
