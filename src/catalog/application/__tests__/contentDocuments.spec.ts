@@ -1,0 +1,121 @@
+import { describe, expect, it } from 'vitest'
+import type { Catalog, CourseEntry } from '../../domain/catalog.ts'
+import { createLevelScale } from '../../domain/levels.ts'
+import {
+  CONTENT_SCHEMA_VERSION,
+  courseContentPath,
+  toCatalogDocument,
+  toCourseDocument,
+} from '../contentDocuments.ts'
+
+const { scale } = createLevelScale(['Débutant', 'Avancé'])
+const [debutant, avance] = scale.levels
+const poo: CourseEntry = {
+  id: 'informatique/python/poo',
+  path: 'informatique/python/poo.md',
+  title: 'La POO',
+  tags: ['python', 'poo'],
+  level: debutant && avance ? { from: debutant, to: avance } : undefined,
+  summary: 'Classes.',
+  series: 'poo',
+  body: '# Intro',
+  bodyFirstLine: 5,
+}
+const bare: CourseEntry = {
+  id: 'informatique/python/bare',
+  path: 'informatique/python/bare.md',
+  title: 'Nu',
+  tags: [],
+  body: '',
+  bodyFirstLine: 1,
+}
+const catalog: Catalog = {
+  levels: scale.levels,
+  subjects: [
+    {
+      id: 'informatique',
+      name: 'Informatique',
+      order: 1,
+      chapters: [
+        {
+          id: 'python',
+          name: 'Python',
+          description: 'Le langage.',
+          courses: [poo, bare],
+          series: [{ id: 'poo', courseIds: ['informatique/python/poo'] }],
+        },
+      ],
+    },
+  ],
+}
+
+describe('toCatalogDocument', () => {
+  it('writes the catalog without bodies, with null for what is absent', () => {
+    const document = toCatalogDocument(catalog, '2026-12-01T10:00:00.000Z')
+    expect(document).toEqual({
+      schemaVersion: CONTENT_SCHEMA_VERSION,
+      generatedAt: '2026-12-01T10:00:00.000Z',
+      levels: [
+        { id: 'debutant', label: 'Débutant' },
+        { id: 'avance', label: 'Avancé' },
+      ],
+      subjects: [
+        {
+          id: 'informatique',
+          name: 'Informatique',
+          description: null,
+          chapters: [
+            {
+              id: 'python',
+              name: 'Python',
+              description: 'Le langage.',
+              courses: [
+                {
+                  id: 'informatique/python/poo',
+                  title: 'La POO',
+                  summary: 'Classes.',
+                  tags: ['python', 'poo'],
+                  level: { min: 'debutant', max: 'avance' },
+                  series: 'poo',
+                  contentPath: 'courses/informatique/python/poo.json',
+                },
+                {
+                  id: 'informatique/python/bare',
+                  title: 'Nu',
+                  summary: null,
+                  tags: [],
+                  level: null,
+                  series: null,
+                  contentPath: 'courses/informatique/python/bare.json',
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    })
+  })
+
+  it('survives a JSON round trip unchanged', () => {
+    const document = toCatalogDocument(catalog, '2026-12-01T10:00:00.000Z')
+    expect(JSON.parse(JSON.stringify(document))).toEqual(document)
+  })
+})
+
+describe('toCourseDocument', () => {
+  it('holds the rendered page of one course', () => {
+    const toc = [{ number: '1', anchor: 'intro', text: 'Intro', depth: 1 }]
+    expect(toCourseDocument(poo, { html: '<h2 id="intro">Intro</h2>', toc })).toEqual({
+      schemaVersion: CONTENT_SCHEMA_VERSION,
+      id: 'informatique/python/poo',
+      toc,
+      html: '<h2 id="intro">Intro</h2>',
+    })
+  })
+})
+
+describe('courseContentPath', () => {
+  it('is relative to the content root, under courses/', () => {
+    expect(courseContentPath('a/b/c')).toBe('courses/a/b/c.json')
+  })
+})

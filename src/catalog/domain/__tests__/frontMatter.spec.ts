@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readFrontMatter } from '../frontMatter'
+import { readFrontMatter } from '../frontMatter.ts'
 
 const doc = (...lines: string[]) => lines.join('\n')
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { compareByOrderThenName, type Orderable } from '../ordering'
+import { compareByOrderThenName, type Orderable } from '../ordering.ts'
 
 const item = (id: string, name: string, order?: number): Orderable => ({ id, name, order })
 const sortedIds = (items: Orderable[]) => [...items].sort(compareByOrderThenName).map((i) => i.id)

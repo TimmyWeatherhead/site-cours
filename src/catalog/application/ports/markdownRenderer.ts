@@ -16,7 +16,7 @@ export interface TocEntry {
   readonly depth: number
 }
 
-export type RenderWarningCode = 'heading-level-skip'
+export type RenderWarningCode = 'heading-level-skip' | 'empty-alt-text' | 'unresolved-link'
 
 export interface RenderWarning {
   readonly code: RenderWarningCode
@@ -25,10 +25,30 @@ export interface RenderWarning {
   readonly detail: string
 }
 
+/** A local image the page uses, as written in the Markdown. */
+export interface ImageReference {
+  readonly source: string
+  /** 1-based line number in the course file. */
+  readonly line: number
+}
+
 export interface RenderedCourse {
   readonly html: string
   readonly toc: readonly TocEntry[]
+  /** Local images rewritten by `resolveImage`, to check and copy. */
+  readonly images: readonly ImageReference[]
   readonly warnings: readonly RenderWarning[]
+}
+
+/** How the build wants images and links of this course to be rewritten. */
+export interface RenderContext {
+  /** Published path of a local image, or undefined to leave the source as it is. */
+  readonly resolveImage?: (source: string) => string | undefined
+  /**
+   * New target of a link, `unresolved` for a link to a missing course (kept
+   * as written, with a warning), or undefined to leave it as it is.
+   */
+  readonly resolveLink?: (href: string) => string | 'unresolved' | undefined
 }
 
 export interface MarkdownRenderer {
@@ -36,6 +56,7 @@ export interface MarkdownRenderer {
    * @param body Markdown text after the front matter.
    * @param firstLine 1-based line number of the body's first line in the file,
    *   so that warnings point to the right line.
+   * @param context rewriting of images and links; nothing is rewritten without it.
    */
-  render(body: string, firstLine?: number): RenderedCourse
+  render(body: string, firstLine?: number, context?: RenderContext): RenderedCourse
 }

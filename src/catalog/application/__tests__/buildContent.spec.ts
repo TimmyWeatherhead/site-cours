@@ -1,0 +1,247 @@
+import { describe, expect, it } from 'vitest'
+import { buildContent } from '../buildContent.ts'
+import type { CourseDocument } from '../contentDocuments.ts'
+import type { ContentWriter } from '../ports/contentWriter.ts'
+import type { CourseSource } from '../ports/courseSource.ts'
+import type {
+  ImageReference,
+  MarkdownRenderer,
+  RenderContext,
+  RenderWarning,
+} from '../ports/markdownRenderer.ts'
+
+/** Content directory in memory: path relative to the root → text. */
+function fakeSource(files: Record<string, string>): CourseSource {
+  return {
+    listFiles: () => Promise.resolve(Object.keys(files)),
+    readText: (path) => Promise.resolve(files[path] ?? ''),
+    exists: (path) => Promise.resolve(path in files),
+  }
+}
+
+function fakeWriter() {
+  const json = new Map<string, unknown>()
+  const copies: { from: string; to: string }[] = []
+  const writer: ContentWriter = {
+    writeJson: (path, value) => {
+      json.set(path, value)
+      return Promise.resolve()
+    },
+    copyFile: (from, to) => {
+      copies.push({ from, to })
+      return Promise.resolve()
+    },
+  }
+  return { writer, json, copies }
+}
+
+/**
+ * Renders one line per Markdown line, rewrites `![alt](src)` and `[text](href)`
+ * through the context, and reports an `empty-alt-text` like the real one.
+ */
+const fakeRenderer: MarkdownRenderer = {
+  render(body: string, firstLine = 1, context: RenderContext = {}) {
+    const images: ImageReference[] = []
+    const warnings: RenderWarning[] = []
+    const html = body
+      .split('\n')
+      .map((text, index) => {
+        const line = firstLine + index
+        return text
+          .replace(/!\[([^\]]*)\]\(([^)]*)\)/g, (_all, alt: string, source: string) => {
+            if (alt === '') warnings.push({ code: 'empty-alt-text', line, detail: source })
+            const published = context.resolveImage?.(source)
+            if (published === undefined) return `<img src="${source}">`
+            images.push({ source, line })
+            return `<img src="${published}">`
+          })
+          .replace(/(?<!!)\[([^\]]*)\]\(([^)]*)\)/g, (_all, label: string, href: string) => {
+            const target = context.resolveLink?.(href)
+            if (target === 'unresolved') {
+              warnings.push({ code: 'unresolved-link', line, detail: href })
+              return `<a href="${href}">${label}</a>`
+            }
+            return `<a href="${target ?? href}">${label}</a>`
+          })
+      })
+      .join('\n')
+    return { html, toc: [], images, warnings }
+  },
+}
+
+async function build(files: Record<string, string>) {
+  const output = fakeWriter()
+  const result = await buildContent({
+    source: fakeSource(files),
+    renderer: fakeRenderer,
+    writer: output.writer,
+    generatedAt: '2026-12-01T10:00:00.000Z',
+  })
+  return { ...result, ...output }
+}
+
+const course = (title: string, extra = '') => `---\ntitre: ${title}\n${extra}---\nCorps\n`
+
+describe('buildContent', () => {
+  it('writes catalog.json and one file per course, named after the course id', async () => {
+    const { json, warnings } = await build({
+      'index.md': '---\nniveaux: [Débutant, Avancé]\n---\n',
+      'informatique/index.md': '---\nnom: Informatique\n---\n',
+      'informatique/python/index.md': '---\nnom: Python\n---\n',
+      'informatique/python/poo.md': course('POO', 'niveau: Débutant\n'),
+    })
+
+    expect(warnings).toEqual([])
+    expect([...json.keys()]).toEqual(['courses/informatique/python/poo.json', 'catalog.json'])
+    expect(json.get('catalog.json')).toMatchObject({
+      generatedAt: '2026-12-01T10:00:00.000Z',
+      levels: [
+        { id: 'debutant', label: 'Débutant' },
+        { id: 'avance', label: 'Avancé' },
+      ],
+      subjects: [
+        {
+          id: 'informatique',
+          name: 'Informatique',
+          chapters: [
+            {
+              id: 'python',
+              name: 'Python',
+              courses: [{ id: 'informatique/python/poo', title: 'POO' }],
+            },
+          ],
+        },
+      ],
+    })
+    const document = json.get('courses/informatique/python/poo.json') as CourseDocument
+    expect(document).toMatchObject({ id: 'informatique/python/poo', html: 'Corps\n' })
+  })
+
+  it('gives every warning its file, from reading, assembling and rendering', async () => {
+    const { warnings } = await build({
+      'index.md': '---\nniveaux: [Débutant]\nauteur: moi\n---\n',
+      'informatique/python/index.md': '---\nordre: premier\n---\n',
+      'informatique/python/poo.md': course('POO', 'niveau: Expert\n') + '![](img/x.png)\n',
+      'informatique/python/notes.md': 'Pas de front matter\n',
+    })
+
+    expect(warnings).toEqual([
+      { file: 'index.md', code: 'unknown-field', line: 1, detail: 'auteur' },
+      { file: 'informatique/python/index.md', code: 'invalid-value', line: 1, detail: 'ordre' },
+      { file: 'informatique/python/notes.md', code: 'not-a-course', line: 1, detail: 'notes.md' },
+      { file: 'informatique/python/poo.md', code: 'unknown-level', line: 3, detail: 'expert' },
+      { file: 'informatique', code: 'derived-name', line: 1, detail: 'Informatique' },
+      { file: 'informatique/python', code: 'derived-name', line: 1, detail: 'Python' },
+      { file: 'informatique/python/poo.md', code: 'empty-alt-text', line: 6, detail: 'img/x.png' },
+      { file: 'informatique/python/poo.md', code: 'missing-image', line: 6, detail: 'img/x.png' },
+    ])
+  })
+
+  it('ignores readme.md and files that are not Markdown', async () => {
+    const { json, warnings } = await build({
+      'README.md': '# Mes cours',
+      'informatique/python/readme.md': '# Python',
+      'informatique/python/img/x.png': 'PNG',
+      'informatique/python/poo.md': course('POO'),
+    })
+
+    expect(warnings.filter((warning) => warning.code !== 'derived-name')).toEqual([])
+    expect([...json.keys()]).toEqual(['courses/informatique/python/poo.json', 'catalog.json'])
+  })
+
+  it('copies each image once to the media folder of its chapter and rewrites it', async () => {
+    const { json, copies, warnings } = await build({
+      'informatique/python/img/classe.svg': '<svg/>',
+      'informatique/python/poo.md': course('POO') + '![Classe](img/classe.svg)\n',
+      'informatique/python/poo2.md': course('POO 2') + '![Classe](./img/classe.svg)\n',
+    })
+
+    expect(warnings.filter((warning) => warning.code !== 'derived-name')).toEqual([])
+    expect(copies).toEqual([
+      {
+        from: 'informatique/python/img/classe.svg',
+        to: 'media/informatique/python/classe.svg',
+      },
+    ])
+    expect((json.get('courses/informatique/python/poo.json') as CourseDocument).html).toContain(
+      '<img src="media/informatique/python/classe.svg">',
+    )
+  })
+
+  it('reports two different images published under the same name, and keeps the first', async () => {
+    const { copies, warnings } = await build({
+      'informatique/python/a/schema.png': 'A',
+      'informatique/python/b/schema.png': 'B',
+      'informatique/python/poo.md': course('POO') + '![A](a/schema.png)\n![B](b/schema.png)\n',
+    })
+
+    expect(copies).toEqual([
+      { from: 'informatique/python/a/schema.png', to: 'media/informatique/python/schema.png' },
+    ])
+    expect(warnings).toContainEqual({
+      file: 'informatique/python/poo.md',
+      code: 'duplicate-image-name',
+      line: 6,
+      detail: 'b/schema.png',
+    })
+  })
+
+  it('rewrites links to other courses with their id, and reports links to unknown files', async () => {
+    const { json, warnings } = await build({
+      'informatique/python/poo.md': course('POO') + '[UML](../uml/uml1.md#acteurs) [X](x.md)\n',
+      'informatique/uml/uml1.md': course('UML'),
+    })
+
+    expect((json.get('courses/informatique/python/poo.json') as CourseDocument).html).toBe(
+      'Corps\n<a href="/cours/informatique/uml/uml1#acteurs">UML</a> <a href="x.md">X</a>\n',
+    )
+    expect(warnings).toContainEqual({
+      file: 'informatique/python/poo.md',
+      code: 'unresolved-link',
+      line: 5,
+      detail: 'x.md',
+    })
+  })
+
+  it('uses the id given by the catalog when two courses share a name', async () => {
+    const { json } = await build({
+      'informatique/python/poo.md': course('POO'),
+      'informatique/python/sous/poo.md': course('POO bis'),
+    })
+
+    expect([...json.keys()]).toContain('courses/informatique/python/poo-2.json')
+  })
+
+  it('checks a draft but neither writes it nor copies its images nor links to it', async () => {
+    const { json, copies, warnings } = await build({
+      'informatique/python/img/x.png': 'PNG',
+      'informatique/python/brouillon.md':
+        course('Brouillon', 'brouillon: oui\n') + '![](img/x.png)\n',
+      'informatique/python/poo.md': course('POO') + '[B](brouillon.md)\n',
+    })
+
+    expect([...json.keys()]).toEqual(['courses/informatique/python/poo.json', 'catalog.json'])
+    expect(copies).toEqual([])
+    expect(warnings).toContainEqual({
+      file: 'informatique/python/brouillon.md',
+      code: 'empty-alt-text',
+      line: 6,
+      detail: 'img/x.png',
+    })
+    expect(warnings).toContainEqual({
+      file: 'informatique/python/poo.md',
+      code: 'unresolved-link',
+      line: 5,
+      detail: 'brouillon.md',
+    })
+  })
+
+  it('leaves a course at the root out of the site and does not render it', async () => {
+    const { json, warnings } = await build({ 'poo.md': course('POO') + '![](x.png)\n' })
+
+    expect([...json.keys()]).toEqual(['catalog.json'])
+    expect(warnings).toEqual([
+      { file: 'poo.md', code: 'course-at-root', line: 1, detail: 'poo.md' },
+    ])
+  })
+})

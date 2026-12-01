@@ -1,0 +1,94 @@
+import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
+import { describe, expect, it } from 'vitest'
+import type { CatalogDocument } from '../../application/contentDocuments.ts'
+import type { ContentRepository } from '../../application/ports/contentRepository.ts'
+import HomePage from '../HomePage.vue'
+import { contentRepositoryKey } from '../contentRepository.ts'
+
+const course = (id: string, title: string, summary: string | null = null) => ({
+  id,
+  title,
+  summary,
+  tags: [],
+  level: null,
+  series: null,
+  contentPath: `courses/${id}.json`,
+})
+
+const catalog: CatalogDocument = {
+  schemaVersion: 1,
+  generatedAt: '2026-12-01T10:00:00.000Z',
+  levels: [],
+  subjects: [
+    {
+      id: 'informatique',
+      name: 'Informatique',
+      description: 'Programmation et modélisation',
+      chapters: [
+        {
+          id: 'python',
+          name: 'Python',
+          description: null,
+          courses: [course('informatique/python/poo', 'Programmation objet', 'Classes et objets')],
+        },
+        {
+          id: 'uml',
+          name: 'UML',
+          description: null,
+          courses: [course('informatique/uml/uml2', 'UML 2 par la pratique')],
+        },
+      ],
+    },
+  ],
+}
+
+function mountPage(loadCatalog: ContentRepository['loadCatalog']) {
+  const repository: ContentRepository = {
+    loadCatalog,
+    loadCourse: () => Promise.reject(new Error('not used')),
+  }
+  return mount(HomePage, {
+    global: {
+      stubs: { RouterLink: RouterLinkStub },
+      provide: { [contentRepositoryKey as symbol]: repository },
+    },
+  })
+}
+
+describe('HomePage', () => {
+  it('lists subjects, chapters and courses in the order of the catalog', async () => {
+    const page = mountPage(() => Promise.resolve(catalog))
+    expect(page.text()).toContain('Chargement des cours…')
+    await flushPromises()
+
+    expect(page.findAll('h2').map((title) => title.text())).toEqual(['Informatique'])
+    expect(page.text()).toContain('Programmation et modélisation')
+    expect(page.findAll('h3').map((title) => title.text())).toEqual(['Python', 'UML'])
+    const links = page.findAllComponents(RouterLinkStub)
+    expect(links.map((link) => [link.text(), link.props('to')])).toEqual([
+      ['Programmation objet', '/cours/informatique/python/poo'],
+      ['UML 2 par la pratique', '/cours/informatique/uml/uml2'],
+    ])
+    expect(page.text()).toContain('Classes et objets')
+  })
+
+  it('says when no course is published yet', async () => {
+    const page = mountPage(() => Promise.resolve({ ...catalog, subjects: [] }))
+    await flushPromises()
+    expect(page.text()).toContain("Aucun cours n'est publié pour l'instant.")
+  })
+
+  it('asks to reload when the content has a newer format', async () => {
+    const page = mountPage(() => Promise.resolve({ ...catalog, schemaVersion: 2 }))
+    await flushPromises()
+    expect(page.find('[role="alert"]').text()).toBe('Le site a été mis à jour : recharge la page.')
+  })
+
+  it('says when the courses could not be loaded', async () => {
+    const page = mountPage(() => Promise.reject(new Error('réseau')))
+    await flushPromises()
+    expect(page.find('[role="alert"]').text()).toBe(
+      "Les cours n'ont pas pu être chargés. Vérifie ta connexion puis recharge la page.",
+    )
+  })
+})

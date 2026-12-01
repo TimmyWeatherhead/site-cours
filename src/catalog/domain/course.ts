@@ -13,10 +13,14 @@
  * catalog (subject and chapter from its folders, or `matiere` / `chapitre`)
  * is decided when the catalog is assembled.
  */
-import { readFrontMatter, type FrontMatterValue, type FrontMatterWarningCode } from './frontMatter'
-import { resolveLevel, type LevelRange, type LevelScale, type LevelWarningCode } from './levels'
-import { optional } from './optional'
-import { slugify } from './slug'
+import {
+  readFrontMatter,
+  type FrontMatterValue,
+  type FrontMatterWarningCode,
+} from './frontMatter.ts'
+import { resolveLevel, type LevelRange, type LevelScale, type LevelWarningCode } from './levels.ts'
+import { optional } from './optional.ts'
+import { slugify } from './slug.ts'
 
 export interface Course {
   /** Slug of the file name without extension, e.g. `poo`. */
