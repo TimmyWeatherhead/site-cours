@@ -20,6 +20,15 @@ const ASSISTANT_LEFTOVER = /(je peux (?:t'|vous )?aider|n'hésite pas à me|si t
 const normalizeNewlines = (text) => text.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n')
 const hasTitle = (frontMatter) => /^titre:/m.test(frontMatter)
 
+/** File names that are never courses: README.md, and index.md, reserved for folder metadata. */
+const NON_COURSE_FILE_NAMES = new Set(['readme.md', 'index.md'])
+
+/** Tells whether a file name can hold a course (a Markdown file that is not a reserved name). */
+export function isCourseFileName(fileName) {
+  const name = fileName.toLowerCase()
+  return name.endsWith('.md') && !NON_COURSE_FILE_NAMES.has(name)
+}
+
 /** Splits a leading YAML front matter block from the rest of the document. */
 export function splitFrontMatter(text) {
   const match = /^---[ \t]*\n[\s\S]*?\n---[ \t]*(?:\n|$)/.exec(text)
