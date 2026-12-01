@@ -13,7 +13,7 @@ const content = createHttpContentRepository(import.meta.env.BASE_URL)
 
 // The search engine is downloaded at the first search only.
 let search: Promise<CourseSearch> | undefined
-const courseSearch: CourseSearch = async (query) => {
+const courseSearch: CourseSearch = async (query, filters) => {
   search ??= import('./catalog/infrastructure/search/miniSearchTextSearch.ts').then(
     ({ createMiniSearchTextSearch }) =>
       createCourseSearch({
@@ -22,7 +22,7 @@ const courseSearch: CourseSearch = async (query) => {
         createTextSearch: createMiniSearchTextSearch,
       }),
   )
-  return (await search)(query)
+  return (await search)(query, filters)
 }
 
 app.use(router)

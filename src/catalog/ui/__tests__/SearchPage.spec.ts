@@ -1,9 +1,40 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import type { SearchCoursesResult } from '../../application/searchCourses.ts'
+import type { CatalogDocument } from '../../application/contentDocuments.ts'
+import type { SearchCoursesResult, SearchFilters } from '../../application/searchCourses.ts'
 import SearchPage from '../SearchPage.vue'
+import { contentRepositoryKey } from '../contentRepository.ts'
 import { courseSearchKey, type CourseSearch } from '../courseSearch.ts'
+import { searchFromAddress } from '../searchAddress.ts'
+
+const catalog: CatalogDocument = {
+  schemaVersion: 1,
+  generatedAt: '2026-12-01T10:00:00.000Z',
+  author: null,
+  licence: null,
+  levels: [
+    { id: 'debutant', label: 'Débutant' },
+    { id: 'avance', label: 'Avancé' },
+  ],
+  subjects: [
+    {
+      id: 'informatique',
+      name: 'Informatique',
+      description: null,
+      chapters: [
+        { id: 'python', name: 'Python', description: null, courses: [] },
+        { id: 'uml', name: 'UML', description: null, courses: [] },
+      ],
+    },
+    {
+      id: 'physique',
+      name: 'Physique',
+      description: null,
+      chapters: [{ id: 'mecanique', name: 'Mécanique', description: null, courses: [] }],
+    },
+  ],
+}
 
 const found = (excerpt: string, anchor: string | null): SearchCoursesResult => ({
   status: 'found',
@@ -30,26 +61,36 @@ async function mountPage(path: string, search: CourseSearch) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      { path: '/recherche', component: SearchPage, props: (route) => ({ query: route.query.q }) },
+      {
+        path: '/recherche',
+        component: SearchPage,
+        props: (route) => searchFromAddress(route.query),
+      },
       { path: '/:path(.*)', component: { template: '<p />' } },
     ],
   })
   await router.push(path)
   const asked: string[] = []
+  const filtersAsked: SearchFilters[] = []
   const page = mount(SearchPage, {
-    props: { query: router.currentRoute.value.query.q as string | undefined },
+    props: searchFromAddress(router.currentRoute.value.query),
     global: {
       plugins: [router],
       provide: {
-        [courseSearchKey as symbol]: (query: string) => {
+        [courseSearchKey as symbol]: (query: string, filters: SearchFilters) => {
           asked.push(query)
-          return search(query)
+          filtersAsked.push(filters)
+          return search(query, filters)
+        },
+        [contentRepositoryKey as symbol]: {
+          loadCatalog: () => Promise.resolve(catalog),
+          loadCourse: () => Promise.reject(new Error('not used')),
         },
       },
     },
   })
   await flushPromises()
-  return { page, router, asked }
+  return { page, router, asked, filtersAsked }
 }
 
 describe('SearchPage', () => {
@@ -107,5 +148,48 @@ describe('SearchPage', () => {
     expect(page.find('[role="alert"]').text()).toBe(
       "La recherche n'a pas pu être chargée. Vérifie ta connexion puis recharge la page.",
     )
+  })
+
+  it('offers the filters of the catalog, set from the address', async () => {
+    const { page, asked, filtersAsked } = await mountPage(
+      '/recherche?matiere=informatique&chapitre=informatique/uml&niveau=avance',
+      () => Promise.resolve({ status: 'found', results: [] }),
+    )
+
+    expect(asked).toEqual([''])
+    expect(filtersAsked).toEqual([
+      { subject: 'informatique', chapter: 'informatique/uml', level: 'avance' },
+    ])
+    const options = (name: string) =>
+      page.findAll(`select[name="${name}"] option`).map((option) => option.text())
+    expect(options('matiere')).toEqual(['Toutes', 'Informatique', 'Physique'])
+    // Only the chapters of the subject chosen.
+    expect(options('chapitre')).toEqual(['Tous', 'Python', 'UML'])
+    expect(options('niveau')).toEqual(['Tous', 'Débutant', 'Avancé'])
+    const value = (name: string) =>
+      (page.find(`select[name="${name}"]`).element as HTMLSelectElement).value
+    expect(value('chapitre')).toBe('informatique/uml')
+    expect(value('niveau')).toBe('avance')
+    expect(page.find('label[for="search-subject"]').text()).toBe('Matière')
+    expect(page.find('[role="status"]').text()).toBe('Aucun cours ne correspond à ces filtres.')
+  })
+
+  it('puts the filter chosen in the address at once', async () => {
+    const { page, router } = await mountPage('/recherche?q=classe', () =>
+      Promise.resolve({ status: 'found', results: [] }),
+    )
+    await page.find('select[name="niveau"]').setValue('debutant')
+    await flushPromises()
+    expect(router.currentRoute.value.fullPath).toBe('/recherche?q=classe&niveau=debutant')
+  })
+
+  it('forgets the chapter of another subject when the subject changes', async () => {
+    const { page, router } = await mountPage(
+      '/recherche?matiere=informatique&chapitre=informatique/uml',
+      () => Promise.resolve({ status: 'found', results: [] }),
+    )
+    await page.find('select[name="matiere"]').setValue('physique')
+    await flushPromises()
+    expect(router.currentRoute.value.fullPath).toBe('/recherche?matiere=physique')
   })
 })

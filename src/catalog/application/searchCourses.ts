@@ -6,8 +6,17 @@
  * catalog). The result gives one entry per course, at its best section, in
  * the order of the engine's score, with a short excerpt around the first
  * matched word, or the start of the section when none is found in it.
+ *
+ * Filters (V05) narrow the courses by subject, chapter, tag or level. With
+ * filters and no words, every course within them is listed in the order of
+ * the catalog, with its summary, and the search index is not loaded.
  */
-import { CONTENT_SCHEMA_VERSION, type CourseSummaryDocument } from './contentDocuments.ts'
+import {
+  CONTENT_SCHEMA_VERSION,
+  type CatalogDocument,
+  type CourseSummaryDocument,
+  type LevelDocument,
+} from './contentDocuments.ts'
 import type { Place } from './openCourse.ts'
 import type { ContentRepository } from './ports/contentRepository.ts'
 import type { SearchIndexSource } from './ports/searchIndexSource.ts'
@@ -26,36 +35,75 @@ export type SearchCoursesResult =
   | { readonly status: 'found'; readonly results: readonly CourseFound[] }
   | { readonly status: 'unsupported-format' }
 
+/** Filters of a search; each one left out lets every course through. */
+export interface SearchFilters {
+  readonly subject?: string
+  /** `<subject>/<chapter>`, as a chapter is unique only within its subject. */
+  readonly chapter?: string
+  readonly tag?: string
+  /** A course is kept when its level range holds this level. */
+  readonly level?: string
+}
+
+/** Choices offered for each filter, from the catalog. */
+export interface SearchFilterOptions {
+  readonly subjects: readonly Place[]
+  readonly chapters: readonly (Place & { readonly subject: string })[]
+  readonly tags: readonly string[]
+  readonly levels: readonly LevelDocument[]
+}
+
+export function searchFilterOptions(catalog: CatalogDocument): SearchFilterOptions {
+  const tags = new Set<string>()
+  for (const subject of catalog.subjects) {
+    for (const chapter of subject.chapters) {
+      for (const course of chapter.courses) course.tags.forEach((tag) => tags.add(tag))
+    }
+  }
+  return {
+    subjects: catalog.subjects.map(({ id, name }) => ({ id, name })),
+    chapters: catalog.subjects.flatMap((subject) =>
+      subject.chapters.map((chapter) => ({
+        id: `${subject.id}/${chapter.id}`,
+        name: chapter.name,
+        subject: subject.id,
+      })),
+    ),
+    tags: [...tags].sort((a, b) => a.localeCompare(b, 'fr')),
+    levels: catalog.levels,
+  }
+}
+
 /** Characters of text kept before and after the matched word in an excerpt. */
 const EXCERPT_CONTEXT = 60
 const ELLIPSIS = '…'
 
+type CoursePlace = Omit<CourseFound, 'section' | 'excerpt'>
+
+interface Catalog {
+  /** Every course, in the order of the catalog. */
+  readonly places: ReadonlyMap<string, CoursePlace>
+  readonly levels: readonly LevelDocument[]
+}
+
 interface Searchable {
   readonly engine: TextSearch
   readonly sections: ReadonlyMap<string, SearchableSection>
-  readonly places: ReadonlyMap<string, Omit<CourseFound, 'section' | 'excerpt'>>
 }
 
 export function createCourseSearch(dependencies: {
   repository: ContentRepository
   source: SearchIndexSource
   createTextSearch: CreateTextSearch
-}): (query: string) => Promise<SearchCoursesResult> {
+}): (query: string, filters?: SearchFilters) => Promise<SearchCoursesResult> {
+  let catalog: Promise<Catalog | 'unsupported-format'> | undefined
   let searchable: Promise<Searchable | 'unsupported-format'> | undefined
 
-  const prepare = async (): Promise<Searchable | 'unsupported-format'> => {
-    const [catalog, index] = await Promise.all([
-      dependencies.repository.loadCatalog(),
-      dependencies.source.loadSearchIndex(),
-    ])
-    if (
-      catalog.schemaVersion !== CONTENT_SCHEMA_VERSION ||
-      index.schemaVersion !== CONTENT_SCHEMA_VERSION
-    ) {
-      return 'unsupported-format'
-    }
-    const places = new Map<string, Omit<CourseFound, 'section' | 'excerpt'>>()
-    for (const subject of catalog.subjects) {
+  const loadCatalog = async (): Promise<Catalog | 'unsupported-format'> => {
+    const document = await dependencies.repository.loadCatalog()
+    if (document.schemaVersion !== CONTENT_SCHEMA_VERSION) return 'unsupported-format'
+    const places = new Map<string, CoursePlace>()
+    for (const subject of document.subjects) {
       for (const chapter of subject.chapters) {
         for (const course of chapter.courses) {
           places.set(course.id, {
@@ -66,6 +114,14 @@ export function createCourseSearch(dependencies: {
         }
       }
     }
+    return { places, levels: document.levels }
+  }
+
+  const prepare = async (
+    places: ReadonlyMap<string, CoursePlace>,
+  ): Promise<Searchable | 'unsupported-format'> => {
+    const index = await dependencies.source.loadSearchIndex()
+    if (index.schemaVersion !== CONTENT_SCHEMA_VERSION) return 'unsupported-format'
     const sections = index.courses.flatMap(({ id, sections: texts }) => {
       const course = places.get(id)?.course
       if (course === undefined) return []
@@ -82,26 +138,45 @@ export function createCourseSearch(dependencies: {
     return {
       engine: dependencies.createTextSearch(sections),
       sections: new Map(sections.map((section) => [section.id, section])),
-      places,
     }
   }
 
-  return async (query) => {
-    if (query.trim() === '') return { status: 'found', results: [] }
-    searchable ??= prepare().catch((error: unknown) => {
-      searchable = undefined
+  /** Keeps a promise once it succeeds; forgets it after a failure, to try again. */
+  const retrying = <T>(promise: Promise<T>, forget: () => void): Promise<T> =>
+    promise.catch((error: unknown) => {
+      forget()
       throw error
     })
-    const ready = await searchable
+
+  return async (query, filters = {}) => {
+    const words = query.trim()
+    if (words === '' && !hasFilters(filters)) return { status: 'found', results: [] }
+    catalog ??= retrying(loadCatalog(), () => (catalog = undefined))
+    const ready = await catalog
     if (ready === 'unsupported-format') return { status: 'unsupported-format' }
+    const within = (place: CoursePlace) => matches(place, filters, ready.levels)
+
+    if (words === '') {
+      const results = [...ready.places.values()].filter(within).map((place) => ({
+        ...place,
+        section: { anchor: null, heading: null },
+        excerpt: place.course.summary ?? '',
+      }))
+      return { status: 'found', results }
+    }
+
+    searchable ??= retrying(prepare(ready.places), () => (searchable = undefined))
+    const index = await searchable
+    if (index === 'unsupported-format') return { status: 'unsupported-format' }
 
     const results: CourseFound[] = []
     const seen = new Set<string>()
-    for (const hit of ready.engine.search(query)) {
-      const section = ready.sections.get(hit.id)
+    for (const hit of index.engine.search(words)) {
+      const section = index.sections.get(hit.id)
       const place = section && ready.places.get(section.courseId)
       if (section === undefined || place === undefined || seen.has(section.courseId)) continue
       seen.add(section.courseId)
+      if (!within(place)) continue
       results.push({
         ...place,
         section: { anchor: section.anchor, heading: section.heading },
@@ -110,6 +185,25 @@ export function createCourseSearch(dependencies: {
     }
     return { status: 'found', results }
   }
+}
+
+function hasFilters(filters: SearchFilters): boolean {
+  return Object.values(filters).some((value) => value !== undefined && value !== '')
+}
+
+function matches(place: CoursePlace, filters: SearchFilters, levels: readonly LevelDocument[]) {
+  const { subject, chapter, tag, level } = filters
+  if (subject && place.subject.id !== subject) return false
+  if (chapter && `${place.subject.id}/${place.chapter.id}` !== chapter) return false
+  if (tag && !place.course.tags.includes(tag)) return false
+  if (level) {
+    const range = place.course.level
+    if (range === null) return false
+    const rank = (id: string) => levels.findIndex((known) => known.id === id)
+    const at = rank(level)
+    if (at < 0 || at < rank(range.min) || at > rank(range.max)) return false
+  }
+  return true
 }
 
 /** Lower case, without accents, same length as the text (one letter per letter). */
