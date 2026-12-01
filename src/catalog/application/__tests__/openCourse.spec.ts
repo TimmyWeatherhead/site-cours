@@ -58,6 +58,7 @@ describe('openCourse', () => {
       chapter: { id: 'python', name: 'Python' },
       summary: poo,
       document,
+      neighbours: { previous: null, next: null, others: [] },
     })
     expect(repository.loadedPaths).toEqual(['courses/informatique/python/poo.json'])
   })

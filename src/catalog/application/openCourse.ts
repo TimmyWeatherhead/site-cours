@@ -12,6 +12,7 @@ import {
   type CourseDocument,
   type CourseSummaryDocument,
 } from './contentDocuments.ts'
+import { findNeighbours, type Neighbours } from './neighbours.ts'
 import type { ContentRepository } from './ports/contentRepository.ts'
 
 export interface Place {
@@ -26,6 +27,8 @@ export type OpenCourseResult =
       readonly chapter: Place
       readonly summary: CourseSummaryDocument
       readonly document: CourseDocument
+      /** Courses to offer at the end of this one (V17). */
+      readonly neighbours: Neighbours
     }
   | { readonly status: 'not-found' }
   | { readonly status: 'unsupported-format' }
@@ -52,6 +55,7 @@ export async function openCourse(
         chapter: { id: chapter.id, name: chapter.name },
         summary,
         document,
+        neighbours: findNeighbours(chapter.courses, courseId),
       }
     }
   }
