@@ -5,7 +5,7 @@
  * section where the words were found, with an excerpt of it. With filters
  * and no words, every course within the filters is listed.
  */
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { browseCatalog } from '../application/browseCatalog.ts'
 import { COURSE_ROUTE } from '../application/contentPaths.ts'
@@ -52,8 +52,12 @@ const chapters = computed(
     ) ?? [],
 )
 
+const field = useTemplateRef<HTMLInputElement>('field')
+
 // The filters are a help: without the catalog, the search by words still works.
 onMounted(async () => {
+  // Opened from the header, before any search: ready to type.
+  if (state.value.status === 'idle') field.value?.focus()
   try {
     const result = await browseCatalog(repository)
     if (result.status === 'found') options.value = searchFilterOptions(result.catalog)
@@ -113,7 +117,14 @@ const placeOf = (found: CourseFound) =>
     <h1>Recherche</h1>
     <form role="search" class="search-form" @submit.prevent="submit">
       <label for="search-words">Rechercher dans les cours</label>
-      <input id="search-words" v-model="words" type="search" name="q" autocomplete="off" />
+      <input
+        id="search-words"
+        ref="field"
+        v-model="words"
+        type="search"
+        name="q"
+        autocomplete="off"
+      />
       <button type="submit">Rechercher</button>
 
       <fieldset v-if="options" class="search-filters">

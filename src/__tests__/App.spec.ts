@@ -11,6 +11,7 @@ async function mountApp() {
     routes: [
       { path: '/', component: { template: '<p>Page</p>' } },
       { path: '/cours/:id(.*)', component: { template: '<p>Cours</p>' } },
+      { path: '/recherche', component: { template: '<p>Recherche</p>' } },
     ],
   })
   await router.push('/')
@@ -34,6 +35,19 @@ describe('App', () => {
     expect(app.find('aside nav[aria-label="Catalogue"]').exists()).toBe(true)
     expect(app.find('.site-content').text()).toBe('Page')
     expect(app.find('footer').exists()).toBe(true)
+  })
+
+  it('offers the search from every page, next to all the courses', async () => {
+    const { app, router } = await mountApp()
+    const search = app.find('header a.search-link')
+    expect(search.text()).toBe('Recherche')
+    expect(search.attributes('href')).toBe('/recherche')
+    expect(search.find('svg').attributes('aria-hidden')).toBe('true')
+    expect(search.attributes('aria-current')).toBeUndefined()
+
+    await router.push('/recherche')
+    await flushPromises()
+    expect(search.attributes('aria-current')).toBe('page')
   })
 
   it('starts with a link that skips straight to the content', async () => {
