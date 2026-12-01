@@ -168,6 +168,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', closeOnOutside
   left: 0.1875rem;
   display: grid;
   place-items: center;
+  box-sizing: border-box;
   width: 1.375rem;
   height: 1.375rem;
   border: 1px solid var(--color-accent);
