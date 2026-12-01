@@ -1,5 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import type { CatalogDocument, CourseDocument } from '../../application/contentDocuments.ts'
 import type { ContentRepository } from '../../application/ports/contentRepository.ts'
 import CoursePage from '../CoursePage.vue'
@@ -43,10 +44,20 @@ const document: CourseDocument = {
     { number: '1', anchor: 'les-classes', text: 'Les classes', depth: 1 },
     { number: '1.1', anchor: 'attributs', text: 'Attributs', depth: 2 },
   ],
-  html: '<h2 id="les-classes">1 Les classes</h2><p>Une classe…</p>',
+  html:
+    '<h2 id="les-classes">1 Les classes</h2><p>Une classe…</p>' +
+    '<p><img src="media/informatique/python/classe.svg" alt="Classe"></p>' +
+    '<p><a href="/cours/informatique/uml/uml2#acteurs">Voir UML</a></p>',
 }
 
-function mountPage(id: string, repository: Partial<ContentRepository> = {}) {
+function testRouter() {
+  return createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/:path(.*)', component: { template: '<p />' } }],
+  })
+}
+
+function mountPage(id: string, repository: Partial<ContentRepository> = {}, router = testRouter()) {
   const full: ContentRepository = {
     loadCatalog: () => Promise.resolve(catalog),
     loadCourse: () => Promise.resolve(document),
@@ -54,7 +65,7 @@ function mountPage(id: string, repository: Partial<ContentRepository> = {}) {
   }
   return mount(CoursePage, {
     props: { id },
-    global: { provide: { [contentRepositoryKey as symbol]: full } },
+    global: { plugins: [router], provide: { [contentRepositoryKey as symbol]: full } },
   })
 }
 
@@ -79,6 +90,48 @@ describe('CoursePage', () => {
       ['1.1 Attributs', '#attributs'],
     ])
     expect(page.find('article').html()).toContain('<h2 id="les-classes">1 Les classes</h2>')
+  })
+
+  it('loads the images from the content folder of the site', async () => {
+    const page = mountPage('informatique/python/poo')
+    await flushPromises()
+    expect(page.find('article img').attributes('src')).toBe(
+      '/content/media/informatique/python/classe.svg',
+    )
+  })
+
+  it('opens a linked course inside the site, without reloading it', async () => {
+    const router = testRouter()
+    const page = mountPage('informatique/python/poo', {}, router)
+    await flushPromises()
+
+    await page.find('article a').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.fullPath).toBe('/cours/informatique/uml/uml2#acteurs')
+  })
+
+  it('lands on the section named in the address', async () => {
+    const router = testRouter()
+    await router.push('/cours/informatique/python/poo#les-classes')
+    const scrolled: string[] = []
+    HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) {
+      scrolled.push(this.id)
+    }
+
+    mountPage('informatique/python/poo', {}, router)
+    await flushPromises()
+    expect(scrolled).toEqual(['les-classes'])
+  })
+
+  it('lets the browser open a linked course in a new tab when asked', async () => {
+    const router = testRouter()
+    const page = mountPage('informatique/python/poo', {}, router)
+    await flushPromises()
+    const before = router.currentRoute.value.fullPath
+
+    await page.find('article a').trigger('click', { ctrlKey: true })
+    await flushPromises()
+    expect(router.currentRoute.value.fullPath).toBe(before)
   })
 
   it('says when the course does not exist', async () => {
