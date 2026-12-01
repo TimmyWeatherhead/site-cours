@@ -114,6 +114,15 @@ describe('App', () => {
     app.unmount()
   })
 
+  it('frosts the header strongly enough to blur the text passing under it', () => {
+    const header =
+      /\.site-header\s*\{([^}]*)\}/.exec(readFileSync('src/App.vue', 'utf8'))?.[1] ?? ''
+    expect(header).toMatch(
+      /background:\s*color-mix\(in srgb, var\(--color-background\) 72%, transparent\)/,
+    )
+    expect(header).toMatch(/backdrop-filter:\s*blur\(16px\)/)
+  })
+
   it('starts with a link that skips straight to the content', async () => {
     const { app } = await mountApp()
     const first = app.find('a, button')

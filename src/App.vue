@@ -125,8 +125,9 @@ watch(menuOpen, (open) => {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: color-mix(in srgb, var(--color-background) 55%, transparent);
-  backdrop-filter: blur(8px);
+  /* Frosted glass: the text passing under the header melts into a haze. */
+  background: color-mix(in srgb, var(--color-background) 72%, transparent);
+  backdrop-filter: blur(16px);
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
