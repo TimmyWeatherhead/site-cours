@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import type { CatalogDocument, CourseDocument } from '../../application/contentDocuments.ts'
 import type { ContentRepository } from '../../application/ports/contentRepository.ts'
@@ -58,6 +58,7 @@ const document: CourseDocument = {
   ],
   html:
     '<h2 id="les-classes">1 Les classes</h2><p>Une classe…</p>' +
+    '<h3 id="attributs">1.1 Attributs</h3>' +
     '<p><img src="media/informatique/python/classe.svg" alt="Classe"></p>' +
     '<p><a href="/cours/informatique/uml/uml2#acteurs">Voir UML</a></p>',
 }
@@ -144,6 +145,29 @@ describe('CoursePage', () => {
 
     expect(page.find('.course-level').exists()).toBe(false)
     expect(page.find('ul[aria-label="Étiquettes"]').exists()).toBe(false)
+  })
+
+  it('highlights in the table of contents the section being read', async () => {
+    const tops: Record<string, number> = { 'les-classes': -200, attributs: 40 }
+    const spy = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        return { top: tops[this.id] ?? 0 } as DOMRect
+      })
+    const page = mountPage('informatique/python/poo')
+    await flushPromises()
+
+    window.dispatchEvent(new Event('scroll'))
+    await flushPromises()
+    const current = () => page.findAll('nav[aria-label="Sommaire"] a[aria-current="location"]')
+    expect(current().map((link) => link.text())).toEqual(['1.1 Attributs'])
+
+    tops.attributs = 500
+    window.dispatchEvent(new Event('scroll'))
+    await flushPromises()
+    expect(current().map((link) => link.text())).toEqual(['1 Les classes'])
+    spy.mockRestore()
+    page.unmount()
   })
 
   it('loads the images from the content folder of the site', async () => {
