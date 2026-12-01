@@ -17,6 +17,7 @@ import {
 } from './contentDocuments.ts'
 import { findNeighbours, type Neighbours } from './neighbours.ts'
 import type { ContentRepository } from './ports/contentRepository.ts'
+import { findVersions } from './versions.ts'
 
 export interface Place {
   readonly id: string
@@ -27,6 +28,12 @@ export interface Place {
 export interface LevelNames {
   readonly from: string
   readonly to: string
+}
+
+/** One version of the course (V05), with its level names. */
+export interface CourseVersion {
+  readonly course: CourseSummaryDocument
+  readonly level: LevelNames | null
 }
 
 export type OpenCourseResult =
@@ -40,6 +47,8 @@ export type OpenCourseResult =
       readonly neighbours: Neighbours
       /** Level range of the course, by name (2-3); null when it has none. */
       readonly level: LevelNames | null
+      /** Versions of the course, itself included (V05); empty when it has none. */
+      readonly versions: readonly CourseVersion[]
     }
   | { readonly status: 'not-found' }
   | { readonly status: 'unsupported-format' }
@@ -68,6 +77,10 @@ export async function openCourse(
         document,
         neighbours: findNeighbours(chapter.courses, courseId),
         level: levelNames(catalog, summary),
+        versions: findVersions(chapter.courses, courseId, catalog.levels).map((course) => ({
+          course,
+          level: levelNames(catalog, course),
+        })),
       }
     }
   }
