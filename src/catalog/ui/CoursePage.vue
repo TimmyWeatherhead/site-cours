@@ -289,6 +289,53 @@ function followCourseLink(event: MouseEvent) {
   color: var(--color-muted);
 }
 
+/* Terminal touches: the path as a command, « ## » before sections, #tags.
+   The « / '' » alt text keeps these decorations away from screen readers. */
+.breadcrumb {
+  font-family: var(--font-code);
+  font-size: 0.85rem;
+}
+
+.breadcrumb::before {
+  content: '$ cd ' / '';
+  color: var(--color-green);
+}
+
+/* Aurora title: every colour of the gradient is readable on the background. */
+.course-head h1 {
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  background: linear-gradient(
+    100deg,
+    var(--color-text) 30%,
+    var(--color-accent) 70%,
+    var(--color-violet)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (forced-colors: active) {
+  .course-head h1 {
+    background: none;
+    color: CanvasText;
+  }
+}
+
+.course-content :deep(h2) {
+  letter-spacing: -0.02em;
+}
+
+.course-content :deep(h2)::before {
+  content: '## ' / '';
+  color: var(--color-violet);
+  font-family: var(--font-code);
+  font-weight: 400;
+}
+
 .course-level {
   margin: 0.25rem 0;
 }
@@ -304,17 +351,23 @@ function followCourseLink(event: MouseEvent) {
 .tags a {
   display: inline-block;
   padding: 0.125rem 0.5rem;
-  border: 1px solid var(--color-border);
-  border-radius: 1rem;
+  border: 1px solid color-mix(in srgb, var(--color-cyan) 45%, transparent);
+  border-radius: 0.4rem;
   background: var(--color-surface);
-  color: var(--color-text);
-  font-size: 0.875rem;
+  color: var(--color-cyan);
+  font-family: var(--font-code);
+  font-size: 0.8rem;
   text-decoration: none;
 }
 
+.tags a::before {
+  content: '#' / '';
+  opacity: 0.7;
+}
+
 .tags a:hover {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
+  border-color: var(--color-cyan);
+  box-shadow: 0 0 0.75rem color-mix(in srgb, var(--color-cyan) 35%, transparent);
 }
 
 .versions ul {
