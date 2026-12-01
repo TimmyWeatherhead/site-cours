@@ -2,7 +2,9 @@ import hljs from 'highlight.js'
 import MarkdownIt from 'markdown-it'
 import type Token from 'markdown-it/lib/token.mjs'
 import type {
+  ImageReference,
   MarkdownRenderer,
+  RenderContext,
   RenderedCourse,
   RenderWarning,
   TocEntry,
@@ -39,10 +41,16 @@ export function createMarkdownItRenderer(): MarkdownRenderer {
   md.renderer.rules.fence = (tokens, index) => renderCodeBlock(md, tokens[index])
 
   return {
-    render(body: string, firstLine = 1): RenderedCourse {
+    render(body: string, firstLine = 1, context: RenderContext = {}): RenderedCourse {
       const tokens = md.parse(body, {})
       const { toc, warnings } = numberHeadings(tokens, firstLine)
-      return { html: md.renderer.render(tokens, md.options, {}), toc, warnings }
+      const targets = rewriteTargets(tokens, firstLine, context)
+      return {
+        html: md.renderer.render(tokens, md.options, {}),
+        toc,
+        images: targets.images,
+        warnings: [...warnings, ...targets.warnings].sort((a, b) => a.line - b.line),
+      }
     },
   }
 }
@@ -121,4 +129,34 @@ function uniqueAnchor(slug: string, used: Set<string>): string {
   for (let suffix = 2; used.has(anchor); suffix++) anchor = `${slug}-${suffix}`
   used.add(anchor)
   return anchor
+}
+
+/** Rewrites image sources and link targets in place, as the context asks. */
+function rewriteTargets(tokens: Token[], firstLine: number, context: RenderContext) {
+  const images: ImageReference[] = []
+  const warnings: RenderWarning[] = []
+
+  for (const inline of tokens) {
+    if (inline.type !== 'inline') continue
+    const line = firstLine + (inline.map?.[0] ?? 0)
+    for (const child of inline.children ?? []) {
+      if (child.type === 'image') {
+        const source = child.attrGet('src') ?? ''
+        if (child.content.trim() === '') {
+          warnings.push({ code: 'empty-alt-text', line, detail: source })
+        }
+        const published = context.resolveImage?.(source)
+        if (published !== undefined) {
+          child.attrSet('src', published)
+          images.push({ source, line })
+        }
+      } else if (child.type === 'link_open') {
+        const href = child.attrGet('href') ?? ''
+        const target = context.resolveLink?.(href)
+        if (target === 'unresolved') warnings.push({ code: 'unresolved-link', line, detail: href })
+        else if (target !== undefined) child.attrSet('href', target)
+      }
+    }
+  }
+  return { images, warnings }
 }
