@@ -4,6 +4,7 @@ import '@fontsource-variable/jetbrains-mono'
 import './app/styles/base.css'
 import './app/styles/syntax.css'
 import App from './App.vue'
+import { animateFavicon } from './app/favicon/animateFavicon.ts'
 import { createCourseSearch } from './catalog/application/searchCourses.ts'
 import { contentRepositoryKey } from './catalog/ui/contentRepository.ts'
 import { courseSearchKey, type CourseSearch } from './catalog/ui/courseSearch.ts'
@@ -32,3 +33,6 @@ app.provide(contentRepositoryKey, content)
 app.provide(courseSearchKey, courseSearch)
 
 app.mount('#app')
+
+const tabIcon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
+if (tabIcon) animateFavicon(tabIcon, import.meta.env.BASE_URL)
