@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
 
+# Actions are pinned to the exact commit of a release (ANSSI); Dependabot
+# proposes the new ones each month.
 permissions:
   contents: read
 
@@ -18,23 +20,26 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run check
       - name: Fetch the courses
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
+          persist-credentials: false
           repository: TimmyWeatherhead/Cours
           path: cours-content
       - name: Build the content
         run: node tools/build-content.ts cours-content
       - name: Keep the build report
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: build-report
           path: build-report.json
