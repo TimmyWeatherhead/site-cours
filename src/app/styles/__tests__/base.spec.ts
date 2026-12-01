@@ -8,6 +8,15 @@ const baseCss = readFileSync(new URL('../base.css', import.meta.url), 'utf8')
 const THEMES = ['dark', 'light'] as const
 const FOREGROUNDS = ['--color-text', '--color-muted', '--color-accent'] as const
 const BACKGROUNDS = ['--color-background', '--color-surface'] as const
+/** Colours added to the palette for the « Aurore × Terminal » look (E-1). */
+const PALETTE = [
+  '--color-violet',
+  '--color-green',
+  '--color-orange',
+  '--color-yellow',
+  '--color-pink',
+  '--color-cyan',
+] as const
 
 describe('base style', () => {
   it.each(THEMES)(
@@ -22,6 +31,29 @@ describe('base style', () => {
       }
     },
   )
+
+  it.each(THEMES)(
+    'keeps the six palette colours readable on every background (%s theme)',
+    (theme) => {
+      const variables = themeVariables(baseCss, theme)
+      for (const colour of PALETTE) {
+        expect(variables.get(colour), `${colour} is a colour`).toMatch(/^#[0-9a-f]{6}$/)
+        for (const background of BACKGROUNDS) {
+          const ratio = contrast(variables.get(colour) ?? '', variables.get(background) ?? '')
+          expect(ratio, `${colour} on ${background}`).toBeGreaterThanOrEqual(4.5)
+        }
+      }
+    },
+  )
+
+  it('reads the text in Inter and the code in JetBrains Mono, served with the site', () => {
+    expect(baseCss).toMatch(/--font-text:\s*'Inter Variable',/)
+    expect(baseCss).toMatch(/--font-code:\s*'JetBrains Mono Variable',/)
+    expect(baseCss).toMatch(/\nbody\s*\{[^}]*font-family:\s*var\(--font-text\)/)
+    expect(baseCss).toMatch(/\npre,\ncode\s*\{[^}]*font-family:\s*var\(--font-code\)/)
+    // No font is fetched from another site (privacy of the visitors).
+    expect(baseCss).not.toMatch(/fonts\.googleapis|@import\s+url\(\s*['"]?https?:/)
+  })
 
   it('shows where the keyboard focus is, in the accent colour', () => {
     expect(baseCss).toMatch(/:focus-visible\s*\{[^}]*outline:\s*[^;]*var\(--color-accent\)/)
