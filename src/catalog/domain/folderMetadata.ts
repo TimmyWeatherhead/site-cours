@@ -11,6 +11,7 @@
  * field gives a warning and is ignored, the other fields are kept.
  */
 import type { FrontMatterValue } from './frontMatter'
+import { optional } from './optional'
 
 export interface FolderMetadata {
   readonly name?: string
@@ -59,9 +60,4 @@ export function readFolderMetadata(
     if (!known.includes(field)) warnings.push({ code: 'unknown-field', detail: field })
   }
   return { metadata, warnings }
-}
-
-/** `{ key: value }` when the value is defined, `{}` otherwise (strict optional properties). */
-function optional<K extends string, V>(key: K, value: V | undefined): { [P in K]?: V } {
-  return value === undefined ? {} : ({ [key]: value } as { [P in K]?: V })
 }
