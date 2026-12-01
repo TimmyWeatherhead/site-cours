@@ -60,6 +60,6 @@ browseCatalog(useContentRepository()).then(
 }
 
 .summary {
-  color: #555;
+  color: var(--color-muted);
 }
 </style>

@@ -13,6 +13,7 @@ describe('App', () => {
     const app = mount(App, { global: { plugins: [router] } })
     await flushPromises()
     expect(app.find('header a').text()).toBe('Tous les cours')
+    expect(app.find('header button[data-setting="theme"]').exists()).toBe(true)
     expect(app.find('header a').attributes('href')).toBe('/')
     expect(app.find('p').text()).toBe('Page')
   })
