@@ -73,3 +73,13 @@ describe('credits style', () => {
     expect(rule(credits, '.site-credits::before')).toMatch(/content:\s*'\/\/ '\s*\/\s*''/)
   })
 })
+
+describe('course cards of the home page', () => {
+  it('open the course by a click anywhere on the card, title and summary', () => {
+    expect(rule(home, '.card')).toMatch(/position:\s*relative/)
+    const cover = rule(home, '.course-title::after')
+    expect(cover).toMatch(/position:\s*absolute/)
+    expect(cover).toMatch(/inset:\s*0/)
+    expect(cover).toMatch(/content:\s*''/)
+  })
+})
