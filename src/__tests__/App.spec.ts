@@ -2,19 +2,60 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import App from '../App.vue'
+import type { ContentRepository } from '../catalog/application/ports/contentRepository.ts'
+import { contentRepositoryKey } from '../catalog/ui/contentRepository.ts'
+
+async function mountApp() {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/', component: { template: '<p>Page</p>' } },
+      { path: '/cours/:id(.*)', component: { template: '<p>Cours</p>' } },
+    ],
+  })
+  await router.push('/')
+  const repository: ContentRepository = {
+    loadCatalog: () => new Promise(() => {}),
+    loadCourse: () => new Promise(() => {}),
+  }
+  const app = mount(App, {
+    global: { plugins: [router], provide: { [contentRepositoryKey as symbol]: repository } },
+  })
+  await flushPromises()
+  return { app, router }
+}
 
 describe('App', () => {
-  it('shows a link to all the courses, then the page of the current route', async () => {
-    const router = createRouter({
-      history: createMemoryHistory(),
-      routes: [{ path: '/', component: { template: '<p>Page</p>' } }],
-    })
-    await router.push('/')
-    const app = mount(App, { global: { plugins: [router] } })
-    await flushPromises()
+  it('shows a link to all the courses, the settings, the catalog, then the current page', async () => {
+    const { app } = await mountApp()
     expect(app.find('header a').text()).toBe('Tous les cours')
-    expect(app.find('header button[data-setting="theme"]').exists()).toBe(true)
     expect(app.find('header a').attributes('href')).toBe('/')
-    expect(app.find('p').text()).toBe('Page')
+    expect(app.find('header button[data-setting="theme"]').exists()).toBe(true)
+    expect(app.find('aside nav[aria-label="Catalogue"]').exists()).toBe(true)
+    expect(app.find('.site-content').text()).toBe('Page')
+  })
+
+  it('opens and closes the catalog menu on small screens', async () => {
+    const { app } = await mountApp()
+    const button = app.find('header button[aria-controls="catalogue"]')
+    expect(button.text()).toBe('Menu')
+    expect(button.attributes('aria-expanded')).toBe('false')
+    expect(app.find('aside#catalogue').classes()).not.toContain('open')
+
+    await button.trigger('click')
+    expect(button.attributes('aria-expanded')).toBe('true')
+    expect(app.find('aside#catalogue').classes()).toContain('open')
+
+    await button.trigger('click')
+    expect(button.attributes('aria-expanded')).toBe('false')
+  })
+
+  it('closes the catalog menu once a course is chosen', async () => {
+    const { app, router } = await mountApp()
+    await app.find('header button[aria-controls="catalogue"]').trigger('click')
+
+    await router.push('/cours/informatique/python/poo')
+    await flushPromises()
+    expect(app.find('aside#catalogue').classes()).not.toContain('open')
   })
 })

@@ -1,14 +1,44 @@
 <script setup lang="ts">
-import { RouterLink, RouterView } from 'vue-router'
+/**
+ * Frame of the site: header (all courses, catalog menu, display settings),
+ * catalog side bar (V01) and the current page. On small screens the side bar
+ * is hidden behind the « Menu » button and closes once a page is chosen.
+ */
+import { ref, watch } from 'vue'
+import { RouterLink, RouterView, useRoute } from 'vue-router'
 import DisplaySettings from './app/display/DisplaySettings.vue'
+import CatalogSidebar from './catalog/ui/CatalogSidebar.vue'
+
+const menuOpen = ref(false)
+const route = useRoute()
+watch(
+  () => route.fullPath,
+  () => (menuOpen.value = false),
+)
 </script>
 
 <template>
   <header class="site-header">
+    <button
+      type="button"
+      class="menu-button"
+      aria-controls="catalogue"
+      :aria-expanded="menuOpen"
+      @click="menuOpen = !menuOpen"
+    >
+      Menu
+    </button>
     <RouterLink to="/">Tous les cours</RouterLink>
     <DisplaySettings />
   </header>
-  <RouterView />
+  <div class="site-body">
+    <aside id="catalogue" class="site-sidebar" :class="{ open: menuOpen }">
+      <CatalogSidebar />
+    </aside>
+    <div class="site-content">
+      <RouterView />
+    </div>
+  </div>
 </template>
 
 <style scoped>
@@ -16,10 +46,59 @@ import DisplaySettings from './app/display/DisplaySettings.vue'
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  justify-content: space-between;
   align-items: center;
-  max-width: 48rem;
-  margin: 0 auto;
-  padding: 1rem 1rem 0;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.site-header :deep(.display-settings) {
+  margin-inline-start: auto;
+}
+
+.menu-button {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.site-sidebar {
+  display: none;
+  padding: 0 1rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.site-sidebar.open {
+  display: block;
+}
+
+.site-content {
+  min-width: 0;
+}
+
+/* Wide screens: the side bar stays beside the page and the menu button goes. */
+@media (min-width: 64rem) {
+  .menu-button {
+    display: none;
+  }
+
+  .site-body {
+    display: grid;
+    grid-template-columns: 17rem minmax(0, 1fr);
+  }
+
+  .site-sidebar {
+    display: block;
+    position: sticky;
+    top: 0;
+    align-self: start;
+    max-height: 100vh;
+    overflow-y: auto;
+    border-bottom: none;
+    border-inline-end: 1px solid var(--color-border);
+  }
 }
 </style>
