@@ -17,6 +17,7 @@ import { courseRouteOf, prepareCourseHtml } from './courseHtml.ts'
 import { currentSection } from './currentSection.ts'
 import { setPageTitle } from './pageTitle.ts'
 import { searchAddress } from './searchAddress.ts'
+import { letKeyboardScrollCode } from './scrollableCode.ts'
 
 const props = defineProps<{
   /** Course id from the URL, e.g. `informatique/python/poo`. */
@@ -70,6 +71,14 @@ const html = computed(() =>
   state.value.status === 'found' ? prepareCourseHtml(state.value.document.html, SITE_BASE) : '',
 )
 
+/** Code blocks too wide for the page can be scrolled with the keyboard (2-7). */
+function checkCodeBlocks() {
+  if (article.value) letKeyboardScrollCode(article.value)
+}
+watch(html, checkCodeBlocks, { flush: 'post' })
+// The article changes size with the window and with the text size.
+let articleObserver: ResizeObserver | undefined
+
 /** A link to a section of a course (`/cours/<id>#acteurs`) lands on that section. */
 async function scrollToAnchor() {
   if (route.hash === '') return
@@ -102,9 +111,16 @@ function followReading() {
   activeAnchor.value = currentSection(headings, headerHeight() + READING_LINE)
 }
 
-onMounted(() => window.addEventListener('scroll', followReading, { passive: true }))
+onMounted(() => {
+  window.addEventListener('scroll', followReading, { passive: true })
+  if (typeof ResizeObserver !== 'undefined' && article.value) {
+    articleObserver = new ResizeObserver(checkCodeBlocks)
+    articleObserver.observe(article.value)
+  }
+})
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', followReading)
+  articleObserver?.disconnect()
   setPageTitle()
 })
 
