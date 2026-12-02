@@ -27,6 +27,13 @@ describe('course page style (Aurore × Terminal)', () => {
     expect(mark).toMatch(/font-family:\s*var\(--font-code\)/)
   })
 
+  it('takes the room of a hidden side bar on its left, the table of contents staying in place', () => {
+    // 66rem centred beside the 17rem side bar, or 83rem centred without it: the right margin is the same.
+    expect(page).toMatch(
+      /@media \(min-width: 75rem\)\s*\{[^@]*:global\(\.without-sidebar \.course-page\)\s*\{\s*max-width:\s*83rem/,
+    )
+  })
+
   it('breaks a long address or bit of code in the text rather than widen the page', () => {
     expect(rule(page, '.course-content')).toMatch(/overflow-wrap:\s*break-word/)
   })

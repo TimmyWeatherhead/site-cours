@@ -168,6 +168,29 @@ describe('App', () => {
     expect(header).toMatch(/flex-wrap:\s*nowrap/)
   })
 
+  it('turns the cube green while it is pressed, and back to its colours once released', async () => {
+    const { app } = await mountApp()
+    const button = app.find('header button.menu-button')
+    expect(button.classes()).not.toContain('pressed')
+    await button.trigger('pointerdown')
+    expect(button.classes()).toContain('pressed')
+    await button.trigger('pointerup')
+    expect(button.classes()).not.toContain('pressed')
+    await button.trigger('pointerdown')
+    await button.trigger('pointerleave')
+    expect(button.classes()).not.toContain('pressed')
+    // The keyboard presses it too, with Space or Enter.
+    await button.trigger('keydown', { key: ' ' })
+    expect(button.classes()).toContain('pressed')
+    await button.trigger('keyup', { key: ' ' })
+    expect(button.classes()).not.toContain('pressed')
+
+    const style = readFileSync('src/App.vue', 'utf8')
+    expect(style).toMatch(
+      /\.menu-button\.pressed :deep\(\.from\),\s*\.menu-button\.pressed :deep\(\.to\)\s*\{\s*stop-color:\s*var\(--color-green\)/,
+    )
+  })
+
   it('opens and closes the catalog menu with the cube on small screens', async () => {
     stubScreen(false)
     const { app } = await mountApp()
