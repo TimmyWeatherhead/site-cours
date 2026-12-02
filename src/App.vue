@@ -62,6 +62,17 @@ function isWide(): boolean {
   return window.matchMedia?.(WIDE_SCREEN).matches ?? true
 }
 const menuOpen = ref(isWide())
+/** Whether the side bar sits beside the page (wide screens) or in a drawer (small ones). */
+const wide = ref(isWide())
+const menuButton = useTemplateRef<HTMLButtonElement>('menuButton')
+/** On small screens the drawer closes with the Escape key, and the focus goes back to the cube. */
+function closeDrawerOnEscape(event: KeyboardEvent) {
+  if (event.key !== 'Escape' || wide.value || !menuOpen.value) return
+  menuOpen.value = false
+  menuButton.value?.focus()
+}
+onMounted(() => document.addEventListener('keydown', closeDrawerOnEscape))
+onBeforeUnmount(() => document.removeEventListener('keydown', closeDrawerOnEscape))
 /**
  * The cube turns green, like the « ~/ », once pressed: the side bar is then the other way
  * from how the page shows it at first. A second press, or a course chosen on a small
@@ -78,6 +89,7 @@ watch(
 /** Crossing the wide-screen width starts again from that width's own way. */
 const wideScreen = window.matchMedia?.(WIDE_SCREEN)
 function followScreenWidth() {
+  wide.value = isWide()
   menuOpen.value = isWide()
 }
 onMounted(() => wideScreen?.addEventListener('change', followScreenWidth))
@@ -93,6 +105,7 @@ watch(menuOpen, (open) => {
   <header ref="header" class="site-header" :class="{ tucked }" @focusin="tucked = false">
     <button
       type="button"
+      ref="menuButton"
       class="menu-button"
       :class="{ toggled }"
       aria-controls="catalogue"
@@ -120,6 +133,13 @@ watch(menuOpen, (open) => {
     <aside id="catalogue" class="site-sidebar" :class="{ open: menuOpen }">
       <CatalogSidebar />
     </aside>
+    <!-- Small screens: the page darkens behind the drawer, and a tap on it closes the drawer. -->
+    <div
+      v-if="menuOpen && !wide"
+      class="drawer-backdrop"
+      aria-hidden="true"
+      @click="menuOpen = false"
+    ></div>
     <div id="contenu" class="site-content" tabindex="-1">
       <RouterView />
       <footer class="site-footer">
@@ -263,13 +283,49 @@ watch(menuOpen, (open) => {
 }
 
 .site-sidebar {
-  display: none;
   padding: 0 1rem 1rem;
-  border-bottom: 1px solid var(--color-border);
 }
 
-.site-sidebar.open {
-  display: block;
+/* Small screens: a drawer that slides in from the left, under the header, over the darkened page. */
+@media (max-width: 63.99rem) {
+  .site-sidebar {
+    position: fixed;
+    top: var(--header-height, 0px);
+    bottom: 0;
+    left: 0;
+    z-index: 9;
+    box-sizing: border-box;
+    width: min(20rem, 85vw);
+    padding-bottom: 1.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-inline-end: 1px solid var(--color-border);
+    background: var(--color-background);
+    box-shadow: 0.5rem 0 2rem rgb(0 0 0 / 35%);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition:
+      transform 0.25s ease,
+      visibility 0.25s;
+  }
+
+  .site-sidebar.open {
+    transform: none;
+    visibility: visible;
+  }
+
+  .drawer-backdrop {
+    position: fixed;
+    inset: var(--header-height, 0px) 0 0;
+    z-index: 8;
+    background: rgb(0 0 0 / 45%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-sidebar {
+    transition: none;
+  }
 }
 
 .site-content {
@@ -341,7 +397,12 @@ watch(menuOpen, (open) => {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .site-sidebar {
+    display: none;
+  }
+
   .site-sidebar.open {
+    display: block;
     position: sticky;
     top: var(--header-height, 0px);
     align-self: start;
