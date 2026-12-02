@@ -18,7 +18,7 @@ import { currentSection } from './currentSection.ts'
 import { setPageTitle } from './pageTitle.ts'
 import { searchAddress } from './searchAddress.ts'
 import { addCopyButtons } from './copyableCode.ts'
-import { letKeyboardScrollCode } from './scrollableCode.ts'
+import { letKeyboardScrollCode, letKeyboardScrollTables } from './scrollableCode.ts'
 
 const props = defineProps<{
   /** Course id from the URL, e.g. `informatique/python/poo`. */
@@ -80,6 +80,7 @@ function checkCodeBlocks() {
   if (!article.value) return
   addCopyButtons(article.value)
   letKeyboardScrollCode(article.value)
+  letKeyboardScrollTables(article.value)
 }
 watch(html, checkCodeBlocks, { flush: 'post' })
 // The article changes size with the window and with the text size.
@@ -105,6 +106,18 @@ function headerHeight(): number {
 }
 const activeAnchor = ref<string | undefined>()
 
+/** Width from which the table of contents stays unfolded beside the text (see the styles). */
+const WIDE_TOC = '(min-width: 75rem)'
+const wideToc = window.matchMedia?.(WIDE_TOC)
+/** The table of contents is folded under « Sommaire » when the screen is too small for it. */
+const tocOpen = ref(wideToc?.matches ?? true)
+function followScreenWidth() {
+  tocOpen.value = wideToc?.matches ?? true
+}
+function rememberToc(event: Event) {
+  tocOpen.value = (event.target as HTMLDetailsElement).open
+}
+
 /** Highlights in the table of contents the section being read (V03). */
 function followReading() {
   if (state.value.status !== 'found') return
@@ -119,6 +132,7 @@ function followReading() {
 
 onMounted(() => {
   window.addEventListener('scroll', followReading, { passive: true })
+  wideToc?.addEventListener('change', followScreenWidth)
   if (typeof ResizeObserver !== 'undefined' && article.value) {
     articleObserver = new ResizeObserver(checkCodeBlocks)
     articleObserver.observe(article.value)
@@ -126,6 +140,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', followReading)
+  wideToc?.removeEventListener('change', followScreenWidth)
   articleObserver?.disconnect()
   setPageTitle()
 })
@@ -175,19 +190,22 @@ function followCourseLink(event: MouseEvent) {
       </header>
 
       <nav v-if="state.document.toc.length > 0" aria-label="Sommaire" class="toc">
-        <ul>
-          <li
-            v-for="entry in state.document.toc"
-            :key="entry.anchor"
-            :style="{ marginInlineStart: `${entry.depth - 1}em` }"
-          >
-            <a
-              :href="`#${entry.anchor}`"
-              :aria-current="entry.anchor === activeAnchor ? 'location' : undefined"
-              >{{ entry.number }} {{ entry.text }}</a
+        <details :open="tocOpen" @toggle="rememberToc">
+          <summary>Sommaire</summary>
+          <ul>
+            <li
+              v-for="entry in state.document.toc"
+              :key="entry.anchor"
+              :style="{ marginInlineStart: `${entry.depth - 1}em` }"
             >
-          </li>
-        </ul>
+              <a
+                :href="`#${entry.anchor}`"
+                :aria-current="entry.anchor === activeAnchor ? 'location' : undefined"
+                >{{ entry.number }} {{ entry.text }}</a
+              >
+            </li>
+          </ul>
+        </details>
       </nav>
 
       <div class="course-body">
@@ -254,8 +272,28 @@ function followCourseLink(event: MouseEvent) {
   padding: 1rem;
 }
 
+.toc a {
+  display: block;
+  padding: 0.125rem 0.5rem;
+  border-inline-start: 2px solid var(--color-border);
+  color: var(--color-muted);
+  text-decoration: none;
+}
+
 .toc a[aria-current='location'] {
+  border-inline-start-color: var(--color-accent);
+  color: var(--color-accent);
   font-weight: 700;
+}
+
+.toc summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.toc summary:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 /* Wide screens: the table of contents stays beside the text while it scrolls. */
@@ -292,18 +330,15 @@ function followCourseLink(event: MouseEvent) {
     font-size: 0.875rem;
   }
 
-  .toc a {
-    display: block;
-    padding: 0.125rem 0.5rem;
-    border-inline-start: 2px solid var(--color-border);
-    color: var(--color-muted);
-    text-decoration: none;
+  /* There is room for it here: it stays unfolded, without its « Sommaire » switch. */
+  .toc summary {
+    display: none;
   }
+}
 
-  .toc a[aria-current='location'] {
-    border-inline-start-color: var(--color-accent);
-    color: var(--color-accent);
-  }
+/* A long address or bit of code breaks inside the text rather than widen the page. */
+.course-content {
+  overflow-wrap: break-word;
 }
 
 .breadcrumb,

@@ -27,6 +27,17 @@ describe('course page style (Aurore × Terminal)', () => {
     expect(mark).toMatch(/font-family:\s*var\(--font-code\)/)
   })
 
+  it('breaks a long address or bit of code in the text rather than widen the page', () => {
+    expect(rule(page, '.course-content')).toMatch(/overflow-wrap:\s*break-word/)
+  })
+
+  it('shows the table of contents without underlined links, on every screen', () => {
+    const link = rule(page, '.toc a')
+    expect(link).toMatch(/text-decoration:\s*none/)
+    expect(link).toMatch(/color:\s*var\(--color-muted\)/)
+    expect(rule(page, ".toc a[aria-current='location']")).toMatch(/color:\s*var\(--color-accent\)/)
+  })
+
   it('writes the tags as #tags in the code font, in cyan', () => {
     const tag = rule(page, '.tags a')
     expect(tag).toMatch(/font-family:\s*var\(--font-code\)/)

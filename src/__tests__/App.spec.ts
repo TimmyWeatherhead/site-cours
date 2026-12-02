@@ -37,14 +37,17 @@ describe('App', () => {
     // « ~/ » is decoration, hidden from screen readers.
     expect(home.find('.prompt').attributes('aria-hidden')).toBe('true')
     expect(home.find('.prompt').text()).toBe('~/')
-    expect(home.text()).toBe('~/Tous les cours')
-    // The animated cube of the tab icon, where the window dots were.
+    expect(home.find('.words-long').text()).toBe('Tous les cours')
+    // Below the narrowest common smartphone (360 px), « ~/Cours » keeps the header on one line.
+    expect(home.find('.words-short').text()).toBe('Cours')
+    expect(readFileSync('src/App.vue', 'utf8')).toMatch(
+      /@media \(max-width: 22\.49rem\)\s*\{\s*\.words-long\s*\{\s*display:\s*none;?\s*\}\s*\.words-short\s*\{\s*display:\s*inline;?\s*\}/,
+    )
+    // The animated cube of the tab icon opens the catalog menu; it no longer leads home.
     expect(app.find('header .site-logo svg').attributes('aria-hidden')).toBe('true')
     expect(app.find('header .window-dots').exists()).toBe(false)
-    expect(
-      app.find('header a.home-link .site-logo').exists(),
-      `the logo leads to all the courses, by a click or a tap`,
-    ).toBe(true)
+    expect(app.find('header a.home-link .site-logo').exists()).toBe(false)
+    expect(app.find('header button.menu-button .site-logo').exists()).toBe(true)
     expect(app.find('header a.home-link').attributes('href')).toBe('/')
     expect(app.findAll('header a[href="/"]')).toHaveLength(1)
     expect(app.find('header button[data-setting="theme"]').exists()).toBe(true)
@@ -56,7 +59,10 @@ describe('App', () => {
   it('offers the search from every page, next to all the courses', async () => {
     const { app, router } = await mountApp()
     const search = app.find('header a.search-link')
-    expect(search.text()).toBe('Recherche')
+    // Only the magnifier shows; screen readers and the tooltip still say « Recherche ».
+    expect(search.text()).toBe('')
+    expect(search.attributes('aria-label')).toBe('Recherche')
+    expect(search.attributes('title')).toBe('Recherche')
     expect(search.attributes('href')).toBe('/recherche')
     expect(search.find('svg').attributes('aria-hidden')).toBe('true')
     expect(search.attributes('aria-current')).toBeUndefined()
@@ -144,10 +150,28 @@ describe('App', () => {
     expect(target.text()).toContain('Page')
   })
 
-  it('opens and closes the catalog menu on small screens', async () => {
+  function stubScreen(wide: boolean) {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      media: query,
+      matches: wide,
+      addEventListener() {},
+      removeEventListener() {},
+    }))
+  }
+
+  it('keeps the whole header on one line, without a « Menu » button', async () => {
+    const { app } = await mountApp()
+    expect(app.findAll('header button').some((button) => button.text() === 'Menu')).toBe(false)
+    const header = /\.site-header\s*\{([^}]*)\}/.exec(readFileSync('src/App.vue', 'utf8'))?.[1]
+    expect(header).toMatch(/flex-wrap:\s*nowrap/)
+  })
+
+  it('opens and closes the catalog menu with the cube on small screens', async () => {
+    stubScreen(false)
     const { app } = await mountApp()
     const button = app.find('header button[aria-controls="catalogue"]')
-    expect(button.text()).toBe('Menu')
+    expect(button.classes()).toContain('menu-button')
+    expect(button.attributes('aria-label')).toBe('Menu des cours')
     expect(button.attributes('aria-expanded')).toBe('false')
     expect(app.find('aside#catalogue').classes()).not.toContain('open')
 
@@ -157,14 +181,36 @@ describe('App', () => {
 
     await button.trigger('click')
     expect(button.attributes('aria-expanded')).toBe('false')
+    vi.unstubAllGlobals()
   })
 
-  it('closes the catalog menu once a course is chosen', async () => {
+  it('closes the catalog menu once a course is chosen on small screens', async () => {
+    stubScreen(false)
     const { app, router } = await mountApp()
     await app.find('header button[aria-controls="catalogue"]').trigger('click')
 
     await router.push('/cours/informatique/python/poo')
     await flushPromises()
     expect(app.find('aside#catalogue').classes()).not.toContain('open')
+    vi.unstubAllGlobals()
+  })
+
+  it('hides and shows the side bar with the cube on wide screens, and leaves it as chosen', async () => {
+    stubScreen(true)
+    const { app, router } = await mountApp()
+    const button = app.find('header button[aria-controls="catalogue"]')
+    expect(button.attributes('aria-expanded')).toBe('true')
+    expect(app.find('aside#catalogue').classes()).toContain('open')
+
+    await button.trigger('click')
+    expect(button.attributes('aria-expanded')).toBe('false')
+    expect(app.find('.site-body').classes()).toContain('without-sidebar')
+
+    await button.trigger('click')
+    await router.push('/cours/informatique/python/poo')
+    await flushPromises()
+    expect(app.find('aside#catalogue').classes()).toContain('open')
+    expect(app.find('.site-body').classes()).not.toContain('without-sidebar')
+    vi.unstubAllGlobals()
   })
 })
