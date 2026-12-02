@@ -271,7 +271,17 @@ function followCourseLink(event: MouseEvent) {
   padding: 1rem;
 }
 
+.toc a {
+  display: block;
+  padding: 0.125rem 0.5rem;
+  border-inline-start: 2px solid var(--color-border);
+  color: var(--color-muted);
+  text-decoration: none;
+}
+
 .toc a[aria-current='location'] {
+  border-inline-start-color: var(--color-accent);
+  color: var(--color-accent);
   font-weight: 700;
 }
 
@@ -322,19 +332,6 @@ function followCourseLink(event: MouseEvent) {
   /* There is room for it here: it stays unfolded, without its « Sommaire » switch. */
   .toc summary {
     display: none;
-  }
-
-  .toc a {
-    display: block;
-    padding: 0.125rem 0.5rem;
-    border-inline-start: 2px solid var(--color-border);
-    color: var(--color-muted);
-    text-decoration: none;
-  }
-
-  .toc a[aria-current='location'] {
-    border-inline-start-color: var(--color-accent);
-    color: var(--color-accent);
   }
 }
 
