@@ -261,15 +261,13 @@ watch(menuOpen, (open) => {
   border-radius: 0.6rem;
   background: none;
   cursor: pointer;
+  /* No grey or blue square behind the cube when tapped on a phone. */
+  -webkit-tap-highlight-color: transparent;
 }
 
 .menu-button.toggled :deep(.from),
 .menu-button.toggled :deep(.to) {
   stop-color: var(--color-green);
-}
-
-.menu-button.toggled :deep(.site-logo) {
-  filter: drop-shadow(0 0 0.35rem color-mix(in srgb, var(--color-green) 55%, transparent));
 }
 
 .menu-button :deep(svg) {
