@@ -62,6 +62,11 @@ function isWide(): boolean {
   return window.matchMedia?.(WIDE_SCREEN).matches ?? true
 }
 const menuOpen = ref(isWide())
+/** The cube turns green while it is pressed (finger, mouse, Space or Enter), like the « ~/ ». */
+const pressed = ref(false)
+function pressWithKey(event: KeyboardEvent, down: boolean) {
+  if (event.key === ' ' || event.key === 'Enter') pressed.value = down
+}
 const route = useRoute()
 watch(
   () => route.fullPath,
@@ -88,10 +93,18 @@ watch(menuOpen, (open) => {
     <button
       type="button"
       class="menu-button"
+      :class="{ pressed }"
       aria-controls="catalogue"
       :aria-expanded="menuOpen"
       aria-label="Menu des cours"
       @click="menuOpen = !menuOpen"
+      @pointerdown="pressed = true"
+      @pointerup="pressed = false"
+      @pointerleave="pressed = false"
+      @pointercancel="pressed = false"
+      @keydown="pressWithKey($event, true)"
+      @keyup="pressWithKey($event, false)"
+      @blur="pressed = false"
     >
       <SiteLogo />
     </button>
@@ -234,6 +247,15 @@ watch(menuOpen, (open) => {
   border-radius: 0.6rem;
   background: none;
   cursor: pointer;
+}
+
+.menu-button.pressed :deep(.from),
+.menu-button.pressed :deep(.to) {
+  stop-color: var(--color-green);
+}
+
+.menu-button.pressed :deep(.site-logo) {
+  filter: drop-shadow(0 0 0.35rem color-mix(in srgb, var(--color-green) 55%, transparent));
 }
 
 .menu-button :deep(svg) {
