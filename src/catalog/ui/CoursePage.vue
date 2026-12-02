@@ -130,8 +130,21 @@ function followReading() {
   activeAnchor.value = currentSection(headings, headerHeight() + READING_LINE)
 }
 
+/** Once the reader is a screen down, a button takes them back to the top of the page. */
+const showBackToTop = ref(false)
+function followScrollDepth() {
+  showBackToTop.value = window.scrollY > window.innerHeight
+}
+function backToTop() {
+  const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+  window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' })
+  // A keyboard reader goes on from the top too, not from the bottom of the page.
+  document.getElementById('contenu')?.focus({ preventScroll: true })
+}
+
 onMounted(() => {
   window.addEventListener('scroll', followReading, { passive: true })
+  window.addEventListener('scroll', followScrollDepth, { passive: true })
   wideToc?.addEventListener('change', followScreenWidth)
   if (typeof ResizeObserver !== 'undefined' && article.value) {
     articleObserver = new ResizeObserver(checkCodeBlocks)
@@ -140,6 +153,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', followReading)
+  window.removeEventListener('scroll', followScrollDepth)
   wideToc?.removeEventListener('change', followScreenWidth)
   articleObserver?.disconnect()
   setPageTitle()
@@ -247,6 +261,19 @@ function followCourseLink(event: MouseEvent) {
             </ul>
           </template>
         </nav>
+
+        <button
+          v-if="showBackToTop"
+          type="button"
+          class="back-to-top"
+          aria-label="Remonter en haut de la page"
+          title="Remonter en haut de la page"
+          @click="backToTop"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
+            <path d="M12 19V5m-6 6 6-6 6 6" />
+          </svg>
+        </button>
       </div>
     </div>
 
@@ -340,6 +367,45 @@ function followCourseLink(event: MouseEvent) {
   .toc summary {
     display: none;
   }
+}
+
+/* Stays at the bottom right of the text column while the reader scrolls. */
+.back-to-top {
+  position: sticky;
+  bottom: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-block-start: 1rem;
+  margin-inline-start: auto;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, var(--color-surface) 85%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--color-accent);
+  cursor: pointer;
+  box-shadow: 0 0 1rem color-mix(in srgb, var(--color-accent) 30%, transparent);
+}
+
+.back-to-top:hover {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 1.25rem color-mix(in srgb, var(--color-accent) 50%, transparent);
+}
+
+.back-to-top:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.back-to-top svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* A long address or bit of code breaks inside the text rather than widen the page. */
