@@ -134,6 +134,11 @@ pre {
   color: var(--color-accent);
 }
 
+/* The page stays still behind the menu drawer open on a small screen (App.vue). */
+html.menu-locked {
+  overflow: hidden;
+}
+
 /* A wide table scrolls sideways in its own frame, never the whole page. */
 .table-scroll {
   max-width: 100%;
