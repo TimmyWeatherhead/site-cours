@@ -18,3 +18,11 @@ describe('router', () => {
     expect(route.params.subject).toBe('informatique')
   })
 })
+
+describe('router, unknown addresses', () => {
+  it('sends any other address to the page not found, with the address asked', () => {
+    const route = router.resolve('/nulle/part')
+    expect(route.name).toBe('not-found')
+    expect(route.path).toBe('/nulle/part')
+  })
+})
