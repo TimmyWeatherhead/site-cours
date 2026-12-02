@@ -5,7 +5,7 @@
  * closes the side bar: shown at first on wide screens, hidden at first on small ones, where it also closes
  * once a page is chosen. The header always stays on one line.
  */
-import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import DisplaySettings from './app/display/DisplaySettings.vue'
 import SiteLogo from './app/header/SiteLogo.vue'
@@ -62,11 +62,12 @@ function isWide(): boolean {
   return window.matchMedia?.(WIDE_SCREEN).matches ?? true
 }
 const menuOpen = ref(isWide())
-/** The cube turns green while it is pressed (finger, mouse, Space or Enter), like the « ~/ ». */
-const pressed = ref(false)
-function pressWithKey(event: KeyboardEvent, down: boolean) {
-  if (event.key === ' ' || event.key === 'Enter') pressed.value = down
-}
+/**
+ * The cube turns green, like the « ~/ », once pressed: the side bar is then the other way
+ * from how the page shows it at first. A second press, or a course chosen on a small
+ * screen, gives the cube back its colours.
+ */
+const toggled = computed(() => menuOpen.value !== isWide())
 const route = useRoute()
 watch(
   () => route.fullPath,
@@ -93,18 +94,11 @@ watch(menuOpen, (open) => {
     <button
       type="button"
       class="menu-button"
-      :class="{ pressed }"
+      :class="{ toggled }"
       aria-controls="catalogue"
       :aria-expanded="menuOpen"
       aria-label="Menu des cours"
       @click="menuOpen = !menuOpen"
-      @pointerdown="pressed = true"
-      @pointerup="pressed = false"
-      @pointerleave="pressed = false"
-      @pointercancel="pressed = false"
-      @keydown="pressWithKey($event, true)"
-      @keyup="pressWithKey($event, false)"
-      @blur="pressed = false"
     >
       <SiteLogo />
     </button>
@@ -249,12 +243,12 @@ watch(menuOpen, (open) => {
   cursor: pointer;
 }
 
-.menu-button.pressed :deep(.from),
-.menu-button.pressed :deep(.to) {
+.menu-button.toggled :deep(.from),
+.menu-button.toggled :deep(.to) {
   stop-color: var(--color-green);
 }
 
-.menu-button.pressed :deep(.site-logo) {
+.menu-button.toggled :deep(.site-logo) {
   filter: drop-shadow(0 0 0.35rem color-mix(in srgb, var(--color-green) 55%, transparent));
 }
 
