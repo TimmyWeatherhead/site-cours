@@ -34,6 +34,13 @@ describe('course page style (Aurore × Terminal)', () => {
     )
   })
 
+  it('keeps the back-to-top button in view at the bottom right of the text column', () => {
+    const button = rule(page, '.back-to-top')
+    expect(button).toMatch(/position:\s*sticky/)
+    expect(button).toMatch(/bottom:\s*1rem/)
+    expect(button).toMatch(/margin-inline-start:\s*auto/)
+  })
+
   it('breaks a long address or bit of code in the text rather than widen the page', () => {
     expect(rule(page, '.course-content')).toMatch(/overflow-wrap:\s*break-word/)
   })

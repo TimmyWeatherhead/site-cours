@@ -411,4 +411,28 @@ describe('CoursePage', () => {
     await flushPromises()
     expect(page.find('h1').text()).toBe('Programmation objet')
   })
+
+  it('offers a button to go back to the top once the reader has scrolled a screen down', async () => {
+    const scrollTo = vi.fn<(options: ScrollToOptions) => void>()
+    vi.stubGlobal('scrollTo', scrollTo)
+    const page = mountPage('informatique/python/poo')
+    await flushPromises()
+    const button = () => page.find('button.back-to-top')
+    expect(button().exists()).toBe(false)
+
+    Object.defineProperty(window, 'scrollY', { value: window.innerHeight + 10, configurable: true })
+    window.dispatchEvent(new Event('scroll'))
+    await flushPromises()
+    expect(button().attributes('aria-label')).toBe('Remonter en haut de la page')
+    expect(button().attributes('title')).toBe('Remonter en haut de la page')
+
+    await button().trigger('click')
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' })
+
+    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true })
+    window.dispatchEvent(new Event('scroll'))
+    await flushPromises()
+    expect(button().exists()).toBe(false)
+    vi.unstubAllGlobals()
+  })
 })
