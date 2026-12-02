@@ -10,6 +10,7 @@ import { RouterLink, RouterView, useRoute } from 'vue-router'
 import DisplaySettings from './app/display/DisplaySettings.vue'
 import SiteLogo from './app/header/SiteLogo.vue'
 import CatalogSidebar from './catalog/ui/CatalogSidebar.vue'
+import SiteAuthor from './catalog/ui/SiteAuthor.vue'
 import SiteCredits from './catalog/ui/SiteCredits.vue'
 import { SEARCH_ROUTE } from './catalog/application/contentPaths.ts'
 import { shouldTuckHeader } from './app/header/headerTucking.ts'
@@ -105,6 +106,7 @@ watch(menuOpen, (open) => {
         <path d="m15.5 15.5 5 5" />
       </svg>
     </RouterLink>
+    <SiteAuthor />
     <DisplaySettings />
   </header>
   <div class="site-body" :class="{ 'without-sidebar': !menuOpen }">
