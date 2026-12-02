@@ -168,6 +168,17 @@ describe('App', () => {
     expect(header).toMatch(/flex-wrap:\s*nowrap/)
   })
 
+  it('gives the cube no coloured background when tapped or clicked', () => {
+    const button =
+      /\n\.menu-button\s*\{([^}]*)\}/.exec(readFileSync('src/App.vue', 'utf8'))?.[1] ?? ''
+    expect(button).toMatch(/background:\s*none/)
+    expect(button).toMatch(/-webkit-tap-highlight-color:\s*transparent/)
+    // Only the lines of the cube turn green; the glow behind it keeps its colour.
+    expect(readFileSync('src/App.vue', 'utf8')).not.toMatch(
+      /\.menu-button\.toggled :deep\(\.site-logo\)/,
+    )
+  })
+
   it('turns the cube green after a first press, and back to its colours after a second one', async () => {
     stubScreen(true)
     const { app } = await mountApp()
