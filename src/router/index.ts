@@ -28,6 +28,13 @@ const router = createRouter({
       component: () => import('../catalog/ui/CoursePage.vue'),
       props: true,
     },
+    {
+      // Any other address: GitHub Pages serves the app there too (404.html).
+      path: '/:pathMatch(.*)*',
+      name: 'not-found',
+      component: () => import('../app/notFound/NotFoundPage.vue'),
+      props: (route) => ({ path: route.path }),
+    },
   ],
 })
 
