@@ -302,6 +302,12 @@ function followCourseLink(event: MouseEvent) {
     max-width: 66rem;
   }
 
+  /* Side bar hidden by the cube: the page takes its 17rem on the left, so that
+     the table of contents keeps its place and both margins stay equal. */
+  :global(.without-sidebar .course-page) {
+    max-width: 83rem;
+  }
+
   .course-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 14rem;
