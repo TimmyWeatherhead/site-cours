@@ -75,4 +75,10 @@ describe('base style', () => {
   it('shows where the keyboard focus is, in the accent colour', () => {
     expect(baseCss).toMatch(/:focus-visible\s*\{[^}]*outline:\s*[^;]*var\(--color-accent\)/)
   })
+
+  it('lets a wide table scroll sideways in its own frame, not the whole page', () => {
+    const frame = /\n\.table-scroll\s*\{([^}]*)\}/.exec(baseCss)?.[1] ?? ''
+    expect(frame).toMatch(/overflow-x:\s*auto/)
+    expect(frame).toMatch(/max-width:\s*100%/)
+  })
 })
