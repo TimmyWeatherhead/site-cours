@@ -105,6 +105,18 @@ function headerHeight(): number {
 }
 const activeAnchor = ref<string | undefined>()
 
+/** Width from which the table of contents stays unfolded beside the text (see the styles). */
+const WIDE_TOC = '(min-width: 75rem)'
+const wideToc = window.matchMedia?.(WIDE_TOC)
+/** The table of contents is folded under « Sommaire » when the screen is too small for it. */
+const tocOpen = ref(wideToc?.matches ?? true)
+function followScreenWidth() {
+  tocOpen.value = wideToc?.matches ?? true
+}
+function rememberToc(event: Event) {
+  tocOpen.value = (event.target as HTMLDetailsElement).open
+}
+
 /** Highlights in the table of contents the section being read (V03). */
 function followReading() {
   if (state.value.status !== 'found') return
@@ -119,6 +131,7 @@ function followReading() {
 
 onMounted(() => {
   window.addEventListener('scroll', followReading, { passive: true })
+  wideToc?.addEventListener('change', followScreenWidth)
   if (typeof ResizeObserver !== 'undefined' && article.value) {
     articleObserver = new ResizeObserver(checkCodeBlocks)
     articleObserver.observe(article.value)
@@ -126,6 +139,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', followReading)
+  wideToc?.removeEventListener('change', followScreenWidth)
   articleObserver?.disconnect()
   setPageTitle()
 })
@@ -175,19 +189,22 @@ function followCourseLink(event: MouseEvent) {
       </header>
 
       <nav v-if="state.document.toc.length > 0" aria-label="Sommaire" class="toc">
-        <ul>
-          <li
-            v-for="entry in state.document.toc"
-            :key="entry.anchor"
-            :style="{ marginInlineStart: `${entry.depth - 1}em` }"
-          >
-            <a
-              :href="`#${entry.anchor}`"
-              :aria-current="entry.anchor === activeAnchor ? 'location' : undefined"
-              >{{ entry.number }} {{ entry.text }}</a
+        <details :open="tocOpen" @toggle="rememberToc">
+          <summary>Sommaire</summary>
+          <ul>
+            <li
+              v-for="entry in state.document.toc"
+              :key="entry.anchor"
+              :style="{ marginInlineStart: `${entry.depth - 1}em` }"
             >
-          </li>
-        </ul>
+              <a
+                :href="`#${entry.anchor}`"
+                :aria-current="entry.anchor === activeAnchor ? 'location' : undefined"
+                >{{ entry.number }} {{ entry.text }}</a
+              >
+            </li>
+          </ul>
+        </details>
       </nav>
 
       <div class="course-body">
@@ -258,6 +275,16 @@ function followCourseLink(event: MouseEvent) {
   font-weight: 700;
 }
 
+.toc summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.toc summary:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 /* Wide screens: the table of contents stays beside the text while it scrolls. */
 @media (min-width: 75rem) {
   .course-page {
@@ -290,6 +317,11 @@ function followCourseLink(event: MouseEvent) {
     overflow-y: auto;
     padding: 1rem 0;
     font-size: 0.875rem;
+  }
+
+  /* There is room for it here: it stays unfolded, without its « Sommaire » switch. */
+  .toc summary {
+    display: none;
   }
 
   .toc a {

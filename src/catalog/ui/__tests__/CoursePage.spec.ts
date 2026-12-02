@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import type { CatalogDocument, CourseDocument } from '../../application/contentDocuments.ts'
 import type { ContentRepository } from '../../application/ports/contentRepository.ts'
@@ -111,6 +111,53 @@ describe('CoursePage', () => {
       ['1.1 Attributs', '#attributs'],
     ])
     expect(page.find('article').html()).toContain('<h2 id="les-classes">1 Les classes</h2>')
+  })
+
+  describe('table of contents on small screens', () => {
+    const screen = { wide: false, onChange: undefined as (() => void) | undefined }
+    function stubScreen(wide: boolean) {
+      screen.wide = wide
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        media: query,
+        get matches() {
+          return screen.wide
+        },
+        addEventListener(_type: string, listener: () => void) {
+          screen.onChange = listener
+        },
+        removeEventListener() {
+          screen.onChange = undefined
+        },
+      }))
+    }
+    afterEach(() => {
+      vi.unstubAllGlobals()
+    })
+
+    it('folds the table of contents under « Sommaire » when the screen is too small', async () => {
+      stubScreen(false)
+      const page = mountPage('informatique/python/poo')
+      await flushPromises()
+
+      const folder = page.find('nav[aria-label="Sommaire"] details')
+      expect(folder.find('summary').text()).toBe('Sommaire')
+      expect((folder.element as HTMLDetailsElement).open).toBe(false)
+      expect(folder.findAll('a')).toHaveLength(2)
+    })
+
+    it('keeps it unfolded on wide screens, and folds it when the screen gets small', async () => {
+      stubScreen(true)
+      const page = mountPage('informatique/python/poo')
+      await flushPromises()
+      const folder = () =>
+        page.find('nav[aria-label="Sommaire"] details').element as HTMLDetailsElement
+      expect(folder().open).toBe(true)
+
+      screen.wide = false
+      screen.onChange?.()
+      await flushPromises()
+      expect(folder().open).toBe(false)
+    })
   })
 
   it('shows the levels and the tags of the course under its title', async () => {
