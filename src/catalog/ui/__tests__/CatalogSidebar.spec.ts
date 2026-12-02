@@ -46,6 +46,19 @@ const catalog: CatalogDocument = {
         },
       ],
     },
+    {
+      id: 'maths',
+      name: 'Mathématiques',
+      description: null,
+      chapters: [
+        {
+          id: 'analyse',
+          name: 'Analyse',
+          description: null,
+          courses: [course('maths/analyse/derivees', 'Dérivées')],
+        },
+      ],
+    },
   ],
 }
 
@@ -71,13 +84,22 @@ describe('CatalogSidebar', () => {
     const sidebar = await mountSidebar(() => Promise.resolve(catalog))
 
     const nav = sidebar.find('nav[aria-label="Catalogue"]')
-    expect(nav.findAll('.subject-name').map((name) => name.text())).toEqual(['Informatique'])
-    expect(nav.findAll('.chapter-name').map((name) => name.text())).toEqual(['Python', 'UML'])
+    expect(nav.findAll('.subject-name').map((name) => name.text())).toEqual([
+      'Informatique',
+      'Mathématiques',
+    ])
+    expect(nav.findAll('.chapter-name').map((name) => name.text())).toEqual([
+      'Python',
+      'UML',
+      'Analyse',
+    ])
     expect(nav.findAll('a').map((link) => [link.text(), link.attributes('href')])).toEqual([
       ['Informatique', '/matiere/informatique'],
       ['Programmation objet', '/cours/informatique/python/poo'],
       ['Héritage', '/cours/informatique/python/heritage'],
       ['UML 2 par la pratique', '/cours/informatique/uml/uml2'],
+      ['Mathématiques', '/matiere/maths'],
+      ['Dérivées', '/cours/maths/analyse/derivees'],
     ])
   })
 
@@ -96,6 +118,76 @@ describe('CatalogSidebar', () => {
 
     const current = sidebar.findAll('a[aria-current="page"]')
     expect(current.map((link) => link.text())).toEqual(['Héritage'])
+  })
+
+  it('shows how many courses each subject and chapter holds', async () => {
+    const sidebar = await mountSidebar(() => Promise.resolve(catalog))
+    expect(sidebar.findAll('.row .count').map((count) => count.text())).toEqual([
+      '3 cours',
+      '1 cours',
+    ])
+    expect(sidebar.findAll('.chapter .count').map((count) => count.text())).toEqual([
+      '2 cours',
+      '1 cours',
+      '1 cours',
+    ])
+  })
+
+  it('unfolds only the subject of the course being read', async () => {
+    const sidebar = await mountSidebar(
+      () => Promise.resolve(catalog),
+      '/cours/informatique/python/heritage',
+    )
+    const toggles = sidebar.findAll('button.subject-toggle')
+    expect(toggles.map((toggle) => toggle.attributes('aria-expanded'))).toEqual(['true', 'false'])
+    expect(toggles[0]!.attributes('aria-label')).toBe('Informatique : déplier ou replier')
+    const chapters = sidebar.findAll('.subject > .chapters')
+    expect(chapters.map((list) => list.attributes('hidden'))).toEqual([undefined, ''])
+  })
+
+  it('folds and unfolds a subject and a chapter at a click', async () => {
+    const sidebar = await mountSidebar(() => Promise.resolve(catalog), '/matiere/maths')
+    const maths = () => sidebar.findAll('button.subject-toggle')[1]!
+    expect(maths().attributes('aria-expanded')).toBe('true')
+    await maths().trigger('click')
+    expect(maths().attributes('aria-expanded')).toBe('false')
+
+    const informatique = sidebar.findAll('button.subject-toggle')[0]!
+    await informatique.trigger('click')
+    expect(informatique.attributes('aria-expanded')).toBe('true')
+    const python = () => sidebar.findAll('button.chapter-toggle')[0]!
+    expect(python().attributes('aria-expanded')).toBe('true')
+    await python().trigger('click')
+    expect(python().attributes('aria-expanded')).toBe('false')
+    expect(sidebar.findAll('.chapter > .courses')[0]!.attributes('hidden')).toBe('')
+  })
+
+  it('unfolds the only subject when nothing is being read', async () => {
+    const single = { ...catalog, subjects: [catalog.subjects[0]!] }
+    const sidebar = await mountSidebar(() => Promise.resolve(single))
+    expect(sidebar.find('button.subject-toggle').attributes('aria-expanded')).toBe('true')
+  })
+
+  it('filters the courses as the visitor types, unfolding what matches', async () => {
+    const sidebar = await mountSidebar(
+      () => Promise.resolve(catalog),
+      '/cours/maths/analyse/derivees',
+    )
+    const filter = sidebar.find('input[type="search"]')
+    expect(filter.attributes('aria-label')).toBe('Filtrer les cours')
+
+    await filter.setValue('uml')
+    expect(sidebar.findAll('.courses a').map((link) => link.text())).toEqual([
+      'UML 2 par la pratique',
+    ])
+    expect(sidebar.find('button.subject-toggle').attributes('aria-expanded')).toBe('true')
+    expect(sidebar.find('.row .count').text()).toBe('1 cours')
+
+    await filter.setValue('chimie')
+    expect(sidebar.find('.no-match').text()).toBe('Aucun cours ne correspond à « chimie ».')
+
+    await filter.setValue('')
+    expect(sidebar.findAll('.courses a')).toHaveLength(4)
   })
 
   it('says when the catalog cannot be loaded', async () => {

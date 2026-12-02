@@ -226,6 +226,35 @@ describe('App', () => {
     vi.unstubAllGlobals()
   })
 
+  it('closes the drawer on small screens with a tap beside it or the Escape key', async () => {
+    stubScreen(false)
+    const { app } = await mountApp()
+    const button = app.find('header button.menu-button')
+    expect(app.find('.drawer-backdrop').exists()).toBe(false)
+
+    await button.trigger('click')
+    const backdrop = app.find('.drawer-backdrop')
+    expect(backdrop.attributes('aria-hidden')).toBe('true')
+    await backdrop.trigger('click')
+    expect(app.find('aside#catalogue').classes()).not.toContain('open')
+
+    await button.trigger('click')
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await flushPromises()
+    expect(app.find('aside#catalogue').classes()).not.toContain('open')
+    vi.unstubAllGlobals()
+  })
+
+  it('slides the drawer in from the left on small screens, under the header', () => {
+    const style = readFileSync('src/App.vue', 'utf8')
+    const drawer =
+      /@media \(max-width: 63\.99rem\)\s*\{\s*\.site-sidebar\s*\{([^}]*)\}/.exec(style)?.[1] ?? ''
+    expect(drawer).toMatch(/position:\s*fixed/)
+    expect(drawer).toMatch(/top:\s*var\(--header-height/)
+    expect(drawer).toMatch(/transform:\s*translateX\(-100%\)/)
+    expect(style).toMatch(/\.site-sidebar\.open\s*\{[^}]*transform:\s*none/)
+  })
+
   it('hides and shows the side bar with the cube on wide screens, and leaves it as chosen', async () => {
     stubScreen(true)
     const { app, router } = await mountApp()
