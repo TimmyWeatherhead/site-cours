@@ -256,6 +256,36 @@ describe('App', () => {
     vi.unstubAllGlobals()
   })
 
+  it('locks the page behind the open drawer on small screens, so the course cannot scroll', async () => {
+    stubScreen(false)
+    const { app, router } = await mountApp()
+    const root = document.documentElement
+    expect(root.classList.contains('menu-locked')).toBe(false)
+    await app.find('header button.menu-button').trigger('click')
+    expect(root.classList.contains('menu-locked')).toBe(true)
+    await router.push('/cours/informatique/python/poo')
+    await flushPromises()
+    expect(root.classList.contains('menu-locked')).toBe(false)
+    expect(readFileSync('src/app/styles/base.css', 'utf8')).toMatch(
+      /html\.menu-locked\s*\{[^}]*overflow:\s*hidden/,
+    )
+    vi.unstubAllGlobals()
+  })
+
+  it('never locks the page on wide screens, where the side bar sits beside it', async () => {
+    stubScreen(true)
+    await mountApp()
+    expect(document.documentElement.classList.contains('menu-locked')).toBe(false)
+    vi.unstubAllGlobals()
+  })
+
+  it('opens the drawer across the whole width of a smartphone', () => {
+    const style = readFileSync('src/App.vue', 'utf8')
+    expect(style).toMatch(
+      /@media \(max-width: 39\.99rem\)\s*\{\s*\.site-sidebar\s*\{[^}]*width:\s*100%/,
+    )
+  })
+
   it('slides the drawer in from the left on small screens, under the header', () => {
     const style = readFileSync('src/App.vue', 'utf8')
     const drawer =
