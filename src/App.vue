@@ -72,6 +72,13 @@ function closeDrawerOnEscape(event: KeyboardEvent) {
   menuButton.value?.focus()
 }
 onMounted(() => document.addEventListener('keydown', closeDrawerOnEscape))
+/** While the drawer is open on a small screen, the page behind it does not scroll. */
+watch(
+  () => menuOpen.value && !wide.value,
+  (locked) => document.documentElement.classList.toggle('menu-locked', locked),
+  { immediate: true },
+)
+onBeforeUnmount(() => document.documentElement.classList.remove('menu-locked'))
 onBeforeUnmount(() => document.removeEventListener('keydown', closeDrawerOnEscape))
 /**
  * The cube turns green, like the « ~/ », once pressed: the side bar is then the other way
@@ -317,6 +324,14 @@ watch(menuOpen, (open) => {
     inset: var(--header-height, 0px) 0 0;
     z-index: 8;
     background: rgb(0 0 0 / 45%);
+  }
+}
+
+/* Smartphones: the drawer takes the whole width. */
+@media (max-width: 39.99rem) {
+  .site-sidebar {
+    width: 100%;
+    border-inline-end: none;
   }
 }
 
