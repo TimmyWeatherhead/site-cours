@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { letKeyboardScrollCode } from '../scrollableCode.ts'
+import { letKeyboardScrollCode, letKeyboardScrollTables } from '../scrollableCode.ts'
 
 /** A code block as wide as `content` in a box `box` pixels wide. */
 function codeBlock(content: number, box: number): HTMLPreElement {
@@ -32,5 +32,29 @@ describe('letKeyboardScrollCode', () => {
     expect(narrow.hasAttribute('tabindex')).toBe(false)
     expect(narrow.hasAttribute('role')).toBe(false)
     expect(narrow.hasAttribute('aria-label')).toBe(false)
+  })
+})
+
+describe('letKeyboardScrollTables', () => {
+  /** The frame of a table, as the Markdown renderer writes it, as wide as `content` in a box `box` wide. */
+  function tableFrame(content: number, box: number): HTMLDivElement {
+    const frame = document.createElement('div')
+    frame.className = 'table-scroll'
+    frame.append(document.createElement('table'))
+    Object.defineProperty(frame, 'scrollWidth', { value: content, configurable: true })
+    Object.defineProperty(frame, 'clientWidth', { value: box, configurable: true })
+    return frame
+  }
+
+  it('lets the keyboard reach a table wider than the screen, and only that one', () => {
+    const root = document.createElement('article')
+    const narrow = tableFrame(300, 360)
+    const wide = tableFrame(700, 360)
+    root.append(narrow, wide)
+    letKeyboardScrollTables(root)
+    expect(wide.getAttribute('tabindex')).toBe('0')
+    expect(wide.getAttribute('role')).toBe('region')
+    expect(wide.getAttribute('aria-label')).toBe('Tableau 2')
+    expect(narrow.hasAttribute('tabindex')).toBe(false)
   })
 })

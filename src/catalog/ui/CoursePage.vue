@@ -18,7 +18,7 @@ import { currentSection } from './currentSection.ts'
 import { setPageTitle } from './pageTitle.ts'
 import { searchAddress } from './searchAddress.ts'
 import { addCopyButtons } from './copyableCode.ts'
-import { letKeyboardScrollCode } from './scrollableCode.ts'
+import { letKeyboardScrollCode, letKeyboardScrollTables } from './scrollableCode.ts'
 
 const props = defineProps<{
   /** Course id from the URL, e.g. `informatique/python/poo`. */
@@ -80,6 +80,7 @@ function checkCodeBlocks() {
   if (!article.value) return
   addCopyButtons(article.value)
   letKeyboardScrollCode(article.value)
+  letKeyboardScrollTables(article.value)
 }
 watch(html, checkCodeBlocks, { flush: 'post' })
 // The article changes size with the window and with the text size.
@@ -333,6 +334,11 @@ function followCourseLink(event: MouseEvent) {
   .toc summary {
     display: none;
   }
+}
+
+/* A long address or bit of code breaks inside the text rather than widen the page. */
+.course-content {
+  overflow-wrap: break-word;
 }
 
 .breadcrumb,
