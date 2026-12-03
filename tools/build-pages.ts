@@ -1,9 +1,11 @@
 /**
  * Writes, in the built site, one page per address that can be opened
  * directly (see src/catalog/application/staticPages.ts), each with its own
- * metadata (pageMetadata.ts) and structured data (structuredData.ts): GitHub Pages serves each course and subject
- * with the HTTP status 200, and search engines and shared links read its
- * title and description without running the application.
+ * metadata (pageMetadata.ts) and structured data (structuredData.ts), then
+ * sitemap.xml (sitemap.ts), which lists the indexed ones. GitHub Pages
+ * serves each course and subject with the HTTP status 200, and search
+ * engines and shared links read its title and description without running
+ * the application.
  *
  *   node tools/build-pages.ts [built site directory] [--site-url=<address>]
  *
@@ -19,10 +21,12 @@ import type { CatalogDocument } from '../src/catalog/application/contentDocument
 import {
   languageOf,
   pageMetadata,
+  type PageMetadata,
   renderMetadata,
   siteNameOf,
   withMetadata,
 } from '../src/catalog/application/pageMetadata.ts'
+import { renderSitemap, SITEMAP_FILE } from '../src/catalog/application/sitemap.ts'
 import { HOME_FILE, staticPages } from '../src/catalog/application/staticPages.ts'
 import { renderStructuredData, structuredData } from '../src/catalog/application/structuredData.ts'
 
@@ -46,8 +50,10 @@ if (siteName === undefined) {
 const language = languageOf(template)
 
 const pages = staticPages(catalog)
+const allMetadata: PageMetadata[] = []
 for (const page of pages) {
   const metadata = pageMetadata(page, catalog, siteName)
+  allMetadata.push(metadata)
   const target = resolve(siteRoot, page.file)
   await mkdir(dirname(target), { recursive: true })
   const tags = [
@@ -68,6 +74,10 @@ for (const page of pages) {
     withMetadata(template, tags.filter((tag) => tag !== '').join('\n    ')),
     'utf8',
   )
+}
+// The sitemap lists public addresses: none without the address of the site.
+if (siteUrl !== undefined) {
+  await writeFile(resolve(siteRoot, SITEMAP_FILE), renderSitemap(allMetadata, siteUrl), 'utf8')
 }
 console.log(
   `Pages pré-générées : ${pages.length}${siteUrl === undefined ? ', sans adresse publique' : ` pour ${siteUrl}`}.`,
