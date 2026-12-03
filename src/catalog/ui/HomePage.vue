@@ -73,7 +73,7 @@ onBeforeUnmount(() => setPageTitle())
       <section v-for="subject in subjects" :key="subject.id">
         <h2 v-if="!subjectName" class="section-mark">{{ subject.name }}</h2>
         <p v-if="subject.description">{{ subject.description }}</p>
-        <section v-for="chapter in subject.chapters" :key="chapter.id">
+        <section v-for="chapter in subject.chapters" :key="chapter.id" class="chapter">
           <h3>{{ chapter.name }}</h3>
           <p v-if="chapter.description">{{ chapter.description }}</p>
           <ul class="course-cards">
@@ -117,11 +117,37 @@ h2 {
   letter-spacing: -0.02em;
 }
 
-/* Chapters in the code font, as in the side bar. */
+/*
+ * Between two chapters, the gradient line of the author name (SiteAuthor),
+ * centred and fading at both ends, with room around it.
+ */
+.chapter + .chapter {
+  position: relative;
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+}
+
+.chapter + .chapter::before {
+  position: absolute;
+  top: 0;
+  right: 10%;
+  left: 10%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-accent),
+    var(--color-violet),
+    transparent
+  );
+  content: '';
+}
+
+/* Chapters in the code font, as in the side bar, in blue. */
 h3 {
-  color: var(--color-muted);
+  color: var(--color-accent);
   font-family: var(--font-code);
-  font-size: 0.9rem;
+  font-size: 1rem;
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
