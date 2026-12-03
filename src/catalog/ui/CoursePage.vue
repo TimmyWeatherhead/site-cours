@@ -16,8 +16,7 @@ import { useContentRepository } from './contentRepository.ts'
 import { courseRouteOf, prepareCourseHtml } from './courseHtml.ts'
 import { currentSection } from './currentSection.ts'
 import { setPageTitle } from './pageTitle.ts'
-import NotFoundNotice from '../../app/notFound/NotFoundNotice.vue'
-import LoadError from './LoadError.vue'
+import ErrorNotice from '../../app/errors/ErrorNotice.vue'
 import { searchAddress } from './searchAddress.ts'
 import { addCopyButtons } from './copyableCode.ts'
 import { letKeyboardScrollCode, letKeyboardScrollTables } from './scrollableCode.ts'
@@ -283,19 +282,25 @@ function followCourseLink(event: MouseEvent) {
     </div>
 
     <template v-else-if="state.status === 'not-found'">
-      <NotFoundNotice
+      <ErrorNotice
+        kind="not-found"
         :path="`${COURSE_ROUTE}/${id}`"
         title="Cours introuvable"
         message="Ce cours n'existe pas ou n'est plus publié."
       />
     </template>
 
-    <p v-else-if="state.status === 'unsupported-format'" role="alert">
-      Le site a été mis à jour : recharge la page.
-    </p>
+    <ErrorNotice
+      v-else-if="state.status === 'unsupported-format'"
+      kind="updated"
+      title="Site mis à jour"
+      message="Le site a été mis à jour : recharge la page."
+    />
 
-    <LoadError
+    <ErrorNotice
       v-else
+      kind="network"
+      title="Chargement impossible"
       message="Le cours n'a pas pu être chargé. Vérifie ta connexion puis réessaie."
       @retry="load(id)"
     />

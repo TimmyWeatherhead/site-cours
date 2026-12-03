@@ -32,7 +32,7 @@ const router = createRouter({
       // Any other address: GitHub Pages serves the app there too (404.html).
       path: '/:pathMatch(.*)*',
       name: 'not-found',
-      component: () => import('../app/notFound/NotFoundPage.vue'),
+      component: () => import('../app/errors/NotFoundPage.vue'),
       props: (route) => ({ path: route.path }),
     },
   ],

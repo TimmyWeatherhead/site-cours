@@ -131,11 +131,13 @@ function toggle(set: Set<string>, key: string) {
       </p>
     </template>
 
-    <p v-else-if="state.status === 'unsupported-format'" role="alert">
-      Le site a été mis à jour : recharge la page.
-    </p>
+    <LoadError
+      v-else-if="state.status === 'unsupported-format'"
+      kind="updated"
+      message="Le site a été mis à jour : recharge la page."
+    />
 
-    <LoadError v-else message="Le catalogue n'a pas pu être chargé." @retry="load" />
+    <LoadError v-else kind="network" message="Le catalogue n'a pas pu être chargé." @retry="load" />
   </nav>
 </template>
 

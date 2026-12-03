@@ -122,6 +122,7 @@ describe('HomePage', () => {
     expect(page.find('[role="alert"]').text()).toBe(
       "Les cours n'ont pas pu être chargés. Vérifie ta connexion puis réessaie.",
     )
+    expect(page.find('svg.golden-spiral').classes()).toContain('kind-network')
     await page.find('button.retry').trigger('click')
     await flushPromises()
     expect(page.find('[role="alert"]').exists()).toBe(false)

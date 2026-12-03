@@ -66,6 +66,7 @@ async function mountPage(path: string, search: CourseSearch, attachTo?: HTMLElem
         component: SearchPage,
         props: (route) => searchFromAddress(route.query),
       },
+      { path: '/', name: 'home', component: { template: '<p />' } },
       { path: '/:path(.*)', component: { template: '<p />' } },
     ],
   })

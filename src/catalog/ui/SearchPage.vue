@@ -17,7 +17,7 @@ import {
   type SearchFilters,
 } from '../application/searchCourses.ts'
 import { useContentRepository } from './contentRepository.ts'
-import LoadError from './LoadError.vue'
+import ErrorNotice from '../../app/errors/ErrorNotice.vue'
 import { useCourseSearch } from './courseSearch.ts'
 import { setPageTitle } from './pageTitle.ts'
 import { searchAddress } from './searchAddress.ts'
@@ -191,12 +191,19 @@ const placeOf = (found: CourseFound) =>
       </ol>
     </template>
 
-    <p v-else-if="state.status === 'unsupported-format'" role="alert">
-      Le site a été mis à jour : recharge la page.
-    </p>
+    <ErrorNotice
+      v-else-if="state.status === 'unsupported-format'"
+      kind="updated"
+      heading="h2"
+      title="Site mis à jour"
+      message="Le site a été mis à jour : recharge la page."
+    />
 
-    <LoadError
+    <ErrorNotice
       v-else-if="state.status === 'error'"
+      kind="network"
+      heading="h2"
+      title="Chargement impossible"
       message="La recherche n'a pas pu être chargée. Vérifie ta connexion puis réessaie."
       @retry="run(query ?? '', filters ?? {})"
     />
