@@ -49,15 +49,16 @@ jobs:
           if-no-files-found: ignore
       - name: Build the site for https://<owner>.github.io/<repository>/
         run: npm run build-only -- --base=/${{ github.event.repository.name }}/
-      # One page per course and subject (cours/<id>.html, matiere/<id>.html):
-      # GitHub Pages serves a direct link to them with the status 200, so
-      # search engines index them.
+      # One page per course and subject (cours/<id>.html, matiere/<id>.html),
+      # each with its title, description and canonical address: GitHub Pages
+      # serves a direct link to them with the status 200, so search engines
+      # index them. Any other address gets 404.html, the site's own "page not
+      # found" page, with the status 404. GitHub Pages addresses are lowercase.
       - name: Write a page per course and subject
-        run: npm run pages
-      # Any other address gets 404.html, with the status 404: serving the app
-      # there shows the "page not found" page of the site.
-      - name: Show the site's own page for an unknown address
-        run: cp dist/index.html dist/404.html
+        run: npm run pages -- "--site-url=https://${OWNER,,}.github.io/${REPOSITORY}/"
+        env:
+          OWNER: ${{ github.repository_owner }}
+          REPOSITORY: ${{ github.event.repository.name }}
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:

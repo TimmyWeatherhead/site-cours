@@ -1,0 +1,132 @@
+/**
+ * Metadata written in the head of each pre-generated page (see
+ * staticPages.ts): the title of the browser tab and of the search result,
+ * the description shown under it, the canonical address and the Open Graph
+ * tags read by the previews of shared links (LinkedIn, Discord...).
+ *
+ * Everything comes from the catalog: a course is described by its title and
+ * `resume`, a subject by its name and `description`. The search page and the
+ * error page are kept out of search engines (`noindex`). The tab title
+ * follows the one the site sets once loaded (pageTitle.ts): `<page> · <site>`.
+ */
+import type { CatalogDocument } from './contentDocuments.ts'
+import type { StaticPage } from './staticPages.ts'
+
+export interface PageMetadata {
+  /** Title of the tab and of the search result. */
+  readonly title: string
+  /** Title of the preview of a shared link, without the site's name. */
+  readonly shareTitle: string
+  readonly description?: string
+  /** Address of the page relative to the site: `cours/informatique/uml/uml2`. */
+  readonly path: string
+  /** Open Graph type: a course is an article, any other page the website. */
+  readonly type: 'article' | 'website'
+  /** False for a page search engines should not list. */
+  readonly indexed: boolean
+}
+
+export interface SiteIdentity {
+  readonly name: string
+  /** Public address of the site, ending with `/`; without it, no address is written. */
+  readonly url?: string
+}
+
+const SEARCH_TITLE = 'Recherche'
+const NOT_FOUND_TITLE = 'Page introuvable'
+
+export function pageMetadata(
+  page: StaticPage,
+  catalog: CatalogDocument,
+  siteName: string,
+): PageMetadata {
+  const path = page.file.replace(/(?:^|\/)index\.html$|\.html$/, '')
+  const titled = (name: string): Pick<PageMetadata, 'title' | 'shareTitle'> => ({
+    title: `${name} · ${siteName}`,
+    shareTitle: name,
+  })
+
+  switch (page.kind) {
+    case 'course': {
+      const course = catalog.subjects
+        .flatMap((subject) => subject.chapters.flatMap((chapter) => chapter.courses))
+        .find((candidate) => candidate.id === page.courseId)
+      return {
+        ...titled(course?.title ?? page.courseId),
+        ...described(course?.summary),
+        path,
+        type: 'article',
+        indexed: true,
+      }
+    }
+    case 'subject': {
+      const subject = catalog.subjects.find((candidate) => candidate.id === page.subjectId)
+      return {
+        ...titled(subject?.name ?? page.subjectId),
+        ...described(subject?.description),
+        path,
+        type: 'website',
+        indexed: true,
+      }
+    }
+    case 'home':
+      return { title: siteName, shareTitle: siteName, path, type: 'website', indexed: true }
+    case 'search':
+      return { ...titled(SEARCH_TITLE), path, type: 'website', indexed: false }
+    case 'not-found':
+      return { ...titled(NOT_FOUND_TITLE), path, type: 'website', indexed: false }
+  }
+}
+
+/** The tags of the head, one per line, indented like the page built by Vite. */
+export function renderMetadata(metadata: PageMetadata, site: SiteIdentity): string {
+  const address = site.url === undefined ? undefined : `${site.url}${metadata.path}`
+  const meta = (key: 'name' | 'property', name: string, content: string): string =>
+    `<meta ${key}="${name}" content="${escapeHtml(content)}">`
+
+  const tags = [
+    `<title>${escapeHtml(metadata.title)}</title>`,
+    metadata.description === undefined
+      ? undefined
+      : meta('name', 'description', metadata.description),
+    metadata.indexed ? undefined : meta('name', 'robots', 'noindex'),
+    metadata.indexed && address !== undefined
+      ? `<link rel="canonical" href="${escapeHtml(address)}">`
+      : undefined,
+    meta('property', 'og:type', metadata.type),
+    meta('property', 'og:site_name', site.name),
+    meta('property', 'og:title', metadata.shareTitle),
+    metadata.description === undefined
+      ? undefined
+      : meta('property', 'og:description', metadata.description),
+    address === undefined ? undefined : meta('property', 'og:url', address),
+  ]
+  return tags.filter((tag) => tag !== undefined).join('\n    ')
+}
+
+/** Puts the tags in place of the `<title>` of the page. */
+export function withMetadata(page: string, tags: string): string {
+  const title = /<title>[^<]*<\/title>/
+  if (!title.test(page)) throw new Error('La page ne contient pas de balise <title>.')
+  return page.replace(title, () => tags)
+}
+
+/** Reads the site's name from the `<title>` of the page built by Vite. */
+export function siteNameOf(page: string): string | undefined {
+  return /<title>([^<]*)<\/title>/.exec(page)?.[1]?.trim()
+}
+
+function described(text: string | null | undefined): Pick<PageMetadata, 'description'> {
+  return text ? { description: text } : {}
+}
+
+function escapeHtml(text: string): string {
+  return text.replace(/[&<>"]/g, (character) => HTML_ESCAPES[character] ?? character)
+}
+
+const HTML_ESCAPES: Readonly<Record<string, string>> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+}
