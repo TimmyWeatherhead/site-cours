@@ -87,7 +87,10 @@ export async function openCourse(
   return { status: 'not-found' }
 }
 
-function levelNames(catalog: CatalogDocument, course: CourseSummaryDocument): LevelNames | null {
+export function levelNames(
+  catalog: CatalogDocument,
+  course: CourseSummaryDocument,
+): LevelNames | null {
   if (course.level === null) return null
   const nameOf = (id: string) => catalog.levels.find((level) => level.id === id)?.label ?? id
   return { from: nameOf(course.level.min), to: nameOf(course.level.max) }

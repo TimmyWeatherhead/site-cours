@@ -66,7 +66,7 @@ export async function buildContent(
   const warnings: BuildWarning[] = []
   const markdownFiles = (await source.listFiles()).filter((path) => MARKDOWN_FILE.test(path)).sort()
 
-  const { folders, scale, credits } = await readFolders(source, markdownFiles, warnings)
+  const { folders, scale, credits, site } = await readFolders(source, markdownFiles, warnings)
   const read = await readCourses(source, markdownFiles, scale, warnings)
   const courses = read.courses
 
@@ -127,7 +127,7 @@ export async function buildContent(
     }
   }
 
-  const catalog = toCatalogDocument(assembled.catalog, input.generatedAt, credits)
+  const catalog = toCatalogDocument(assembled.catalog, input.generatedAt, credits, site)
   await writer.writeJson(CATALOG_FILE, catalog)
   // Published courses only, in catalog order (the order of `published`).
   const searchEntries = [...published.values()].map(({ entry }) => ({
@@ -139,17 +139,23 @@ export async function buildContent(
 }
 
 /**
- * Reads the index.md files: the level scale and the credits at the root, the
- * folder metadata elsewhere.
+ * Reads the index.md files: the level scale, the credits and the site's own
+ * name and description at the root, the folder metadata elsewhere.
  */
 async function readFolders(
   source: CourseSource,
   markdownFiles: readonly string[],
   warnings: BuildWarning[],
-): Promise<{ folders: Map<string, FolderMetadata>; scale: LevelScale; credits: Credits }> {
+): Promise<{
+  folders: Map<string, FolderMetadata>
+  scale: LevelScale
+  credits: Credits
+  site: FolderMetadata
+}> {
   const folders = new Map<string, FolderMetadata>()
   let scale: LevelScale = { levels: [] }
   let credits: Credits = {}
+  let site: FolderMetadata = {}
 
   for (const path of markdownFiles.filter((file) => fileName(file) === FOLDER_FILE)) {
     const { fields, warnings: frontMatterWarnings } = readFrontMatter(await source.readText(path))
@@ -167,9 +173,10 @@ async function readFolders(
     }
     const { metadata, warnings: metadataWarnings } = readFolderMetadata(fields, { isRoot })
     warnings.push(...metadataWarnings.map((warning) => ({ file: path, line: 1, ...warning })))
-    if (!isRoot) folders.set(folder, metadata)
+    if (isRoot) site = metadata
+    else folders.set(folder, metadata)
   }
-  return { folders, scale, credits }
+  return { folders, scale, credits, site }
 }
 
 /** Reads every course file; the scale grows with the unknown levels courses use. */

@@ -92,7 +92,7 @@ describe('buildContent', () => {
   it('writes catalog.json and one file per course, named after the course id', async () => {
     const { json, warnings } = await build({
       'index.md':
-        '---\nniveaux: [Débutant, Avancé]\nauteur: Timmy Weatherhead\nlicence: CC BY-SA 4.0\n---\n',
+        '---\nnom: Cours\ndescription: Cours de révision.\nniveaux: [Débutant, Avancé]\nauteur: Timmy Weatherhead\nlicence: CC BY-SA 4.0\n---\n',
       'informatique/index.md': '---\nnom: Informatique\n---\n',
       'informatique/python/index.md': '---\nnom: Python\n---\n',
       'informatique/python/poo.md': course('POO', 'niveau: Débutant\n'),
@@ -106,6 +106,8 @@ describe('buildContent', () => {
     ])
     expect(json.get('catalog.json')).toMatchObject({
       generatedAt: '2026-12-01T10:00:00.000Z',
+      name: 'Cours',
+      description: 'Cours de révision.',
       author: 'Timmy Weatherhead',
       licence: 'CC BY-SA 4.0',
       levels: [
