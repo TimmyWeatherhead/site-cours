@@ -1,0 +1,86 @@
+import { describe, expect, it } from 'vitest'
+import type { CatalogDocument, CourseSummaryDocument } from '../contentDocuments.ts'
+import { staticPages } from '../staticPages.ts'
+
+const course = (id: string): CourseSummaryDocument => ({
+  id,
+  title: id,
+  summary: null,
+  tags: [],
+  level: null,
+  series: null,
+  contentPath: `courses/${id}.json`,
+})
+
+const catalog: CatalogDocument = {
+  schemaVersion: 1,
+  generatedAt: '2026-12-03T10:00:00.000Z',
+  author: null,
+  licence: null,
+  levels: [],
+  subjects: [
+    {
+      id: 'informatique',
+      name: 'Informatique',
+      description: null,
+      chapters: [
+        {
+          id: 'python',
+          name: 'Python',
+          description: null,
+          courses: [course('informatique/python/poo'), course('informatique/python/tests')],
+        },
+        { id: 'uml', name: 'UML', description: null, courses: [course('informatique/uml/uml2')] },
+      ],
+    },
+    { id: 'physique', name: 'Physique', description: null, chapters: [] },
+  ],
+}
+
+describe('staticPages', () => {
+  it('gives one page per course, named after its address', () => {
+    const files = staticPages(catalog)
+      .filter((page) => page.kind === 'course')
+      .map((page) => page.file)
+
+    expect(files).toEqual([
+      'cours/informatique/python/poo.html',
+      'cours/informatique/python/tests.html',
+      'cours/informatique/uml/uml2.html',
+    ])
+  })
+
+  it('gives one page per subject, even without a course', () => {
+    const files = staticPages(catalog)
+      .filter((page) => page.kind === 'subject')
+      .map((page) => page.file)
+
+    expect(files).toEqual(['matiere/informatique.html', 'matiere/physique.html'])
+  })
+
+  it('gives the search page, opened by a shared search address', () => {
+    expect(staticPages(catalog)).toContainEqual({ kind: 'search', file: 'recherche.html' })
+  })
+
+  it('says which course or subject each page shows', () => {
+    const pages = staticPages(catalog)
+
+    expect(pages).toContainEqual({
+      kind: 'course',
+      file: 'cours/informatique/uml/uml2.html',
+      subjectId: 'informatique',
+      courseId: 'informatique/uml/uml2',
+    })
+    expect(pages).toContainEqual({
+      kind: 'subject',
+      file: 'matiere/physique.html',
+      subjectId: 'physique',
+    })
+  })
+
+  it('gives nothing but the search page for an empty catalog', () => {
+    expect(staticPages({ ...catalog, subjects: [] })).toEqual([
+      { kind: 'search', file: 'recherche.html' },
+    ])
+  })
+})
