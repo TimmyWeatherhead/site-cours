@@ -20,6 +20,8 @@ export const COURSE_ROUTE = '/cours'
 export const SEARCH_ROUTE = '/recherche'
 /** Address of the list of one subject's courses: `/matiere/informatique`. */
 export const SUBJECT_ROUTE = '/matiere'
+/** Address of the legal notice (« Mentions légales », 9). */
+export const LEGAL_ROUTE = '/mentions-legales'
 
 const NOT_RELATIVE = /^(?:[a-z][a-z0-9+.-]*:|\/|#)/i
 const MARKDOWN_FILE = /\.md$/i

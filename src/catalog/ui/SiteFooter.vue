@@ -4,14 +4,15 @@
  * 2026-12-03): the subjects with how many courses each holds, the pages to
  * browse, the sources and the licence, then the credits of the courses (V16)
  * as written in the root index.md. Without the catalog, the subjects and the
- * credits are left out; the rest still shows.
+ * credits are left out; the rest still shows. The link to the legal notice
+ * (9) closes the footer.
  */
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { SOURCE_LINKS } from '../../app/footer/sourceLinks.ts'
 import { browseCatalog } from '../application/browseCatalog.ts'
 import type { CatalogDocument } from '../application/contentDocuments.ts'
-import { SEARCH_ROUTE, SUBJECT_ROUTE } from '../application/contentPaths.ts'
+import { LEGAL_ROUTE, SEARCH_ROUTE, SUBJECT_ROUTE } from '../application/contentPaths.ts'
 import { countCourses } from '../application/filterCatalog.ts'
 import { licenceUrl } from '../domain/licenceUrl.ts'
 import { useContentRepository } from './contentRepository.ts'
@@ -78,7 +79,7 @@ const authorParts = computed(() => {
       </ul>
     </nav>
   </div>
-  <div v-if="author || licence" class="footer-credits">
+  <div class="footer-credits">
     <p v-if="author" class="credits">
       Cours écrits par
       <span class="author"
@@ -88,9 +89,11 @@ const authorParts = computed(() => {
         ><span class="last">{{ authorParts.last }}</span></span
       >
     </p>
-    <p v-else class="credits">Cours sous licence {{ licence }}</p>
-    <p v-if="licence" class="licence">
-      {{ licence }}<template v-if="year"> · {{ year }}</template>
+    <p v-else-if="licence" class="credits">Cours sous licence {{ licence }}</p>
+    <p class="licence">
+      <RouterLink :to="LEGAL_ROUTE" class="legal">Mentions légales</RouterLink
+      ><template v-if="licence"> · {{ licence }}</template
+      ><template v-if="licence && year"> · {{ year }}</template>
     </p>
   </div>
 </template>
@@ -185,6 +188,11 @@ a:hover {
 
 .footer-credits p {
   margin: 0;
+}
+
+/* On the right, even when no credits come before it. */
+.licence {
+  margin-left: auto;
 }
 
 /* A code comment; the « / '' » alt text keeps it from screen readers. */
