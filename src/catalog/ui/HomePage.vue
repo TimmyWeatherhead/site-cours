@@ -7,7 +7,9 @@
 import { computed, onBeforeUnmount, ref, watchEffect } from 'vue'
 import { RouterLink } from 'vue-router'
 import { browseCatalog, type BrowseCatalogResult } from '../application/browseCatalog.ts'
-import { COURSE_ROUTE } from '../application/contentPaths.ts'
+import { COURSE_ROUTE, SUBJECT_ROUTE } from '../application/contentPaths.ts'
+import NotFoundNotice from '../../app/notFound/NotFoundNotice.vue'
+import LoadError from './LoadError.vue'
 import { useContentRepository } from './contentRepository.ts'
 import { setPageTitle } from './pageTitle.ts'
 
@@ -16,10 +18,15 @@ const props = defineProps<{ subject?: string }>()
 type PageState = BrowseCatalogResult | { status: 'loading' } | { status: 'error' }
 const state = ref<PageState>({ status: 'loading' })
 
-browseCatalog(useContentRepository()).then(
-  (result) => (state.value = result),
-  () => (state.value = { status: 'error' }),
-)
+const repository = useContentRepository()
+function load() {
+  state.value = { status: 'loading' }
+  browseCatalog(repository).then(
+    (result) => (state.value = result),
+    () => (state.value = { status: 'error' }),
+  )
+}
+load()
 
 /** The subjects shown, or undefined when the asked subject does not exist. */
 const subjects = computed(() => {
@@ -33,20 +40,28 @@ const subjectName = computed(() =>
   props.subject === undefined ? undefined : subjects.value?.[0]?.name,
 )
 
+const subjectMissing = computed(
+  () => state.value.status === 'found' && subjects.value === undefined,
+)
+
 watchEffect(() => {
-  if (props.subject !== undefined) setPageTitle(subjectName.value)
+  if (props.subject === undefined) return
+  setPageTitle(subjectMissing.value ? 'Matière introuvable' : subjectName.value)
 })
 onBeforeUnmount(() => setPageTitle())
 </script>
 
 <template>
   <main class="home-page">
-    <h1 class="aurora-title">{{ subjectName ?? 'Cours' }}</h1>
+    <h1 v-if="!subjectMissing" class="aurora-title">{{ subjectName ?? 'Cours' }}</h1>
     <p v-if="state.status === 'loading'" aria-live="polite">Chargement des cours…</p>
 
-    <p v-else-if="state.status === 'found' && subjects === undefined" role="alert">
-      Cette matière n'existe pas.
-    </p>
+    <NotFoundNotice
+      v-else-if="subjectMissing"
+      :path="`${SUBJECT_ROUTE}/${subject}`"
+      title="Matière introuvable"
+      message="Cette matière n'existe pas."
+    />
 
     <template v-else-if="state.status === 'found'">
       <p v-if="subjects?.length === 0">Aucun cours n'est publié pour l'instant.</p>
@@ -72,9 +87,11 @@ onBeforeUnmount(() => setPageTitle())
       Le site a été mis à jour : recharge la page.
     </p>
 
-    <p v-else role="alert">
-      Les cours n'ont pas pu être chargés. Vérifie ta connexion puis recharge la page.
-    </p>
+    <LoadError
+      v-else
+      message="Les cours n'ont pas pu être chargés. Vérifie ta connexion puis réessaie."
+      @retry="load"
+    />
   </main>
 </template>
 

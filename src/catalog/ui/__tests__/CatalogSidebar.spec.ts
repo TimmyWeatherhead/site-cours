@@ -190,9 +190,16 @@ describe('CatalogSidebar', () => {
     expect(sidebar.findAll('.courses a')).toHaveLength(4)
   })
 
-  it('says when the catalog cannot be loaded', async () => {
-    const sidebar = await mountSidebar(() => Promise.reject(new Error('réseau')))
+  it('says when the catalog cannot be loaded, and tries again on demand', async () => {
+    let calls = 0
+    const sidebar = await mountSidebar(() =>
+      ++calls === 1 ? Promise.reject(new Error('réseau')) : Promise.resolve(catalog),
+    )
     expect(sidebar.find('[role="alert"]').text()).toBe("Le catalogue n'a pas pu être chargé.")
+    await sidebar.find('button.retry').trigger('click')
+    await flushPromises()
+    expect(sidebar.find('[role="alert"]').exists()).toBe(false)
+    expect(sidebar.findAll('.courses a')).toHaveLength(4)
   })
 
   it('asks to reload when the site was updated', async () => {
