@@ -82,4 +82,14 @@ describe('course cards of the home page', () => {
     expect(cover).toMatch(/inset:\s*0/)
     expect(cover).toMatch(/content:\s*''/)
   })
+
+  it('separates the chapters of the list with the gradient line of the author name', () => {
+    const separator = rule(home, '.chapter + .chapter::before')
+    expect(separator).toMatch(
+      /linear-gradient\(\s*90deg,\s*transparent,\s*var\(--color-accent\),\s*var\(--color-violet\),\s*transparent\s*\)/,
+    )
+    expect(separator).toMatch(/height:\s*1px/)
+    expect(rule(home, '.chapter + .chapter')).toMatch(/padding-top:\s*2rem/)
+    expect(rule(home, 'h3')).toMatch(/color:\s*var\(--color-accent\)/)
+  })
 })
