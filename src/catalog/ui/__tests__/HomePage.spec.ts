@@ -113,12 +113,20 @@ describe('HomePage', () => {
     expect(page.find('[role="alert"]').text()).toBe('Le site a été mis à jour : recharge la page.')
   })
 
-  it('says when the courses could not be loaded', async () => {
-    const page = mountPage(() => Promise.reject(new Error('réseau')))
+  it('says when the courses could not be loaded, and tries again on demand', async () => {
+    let calls = 0
+    const page = mountPage(() =>
+      ++calls === 1 ? Promise.reject(new Error('réseau')) : Promise.resolve(catalog),
+    )
     await flushPromises()
     expect(page.find('[role="alert"]').text()).toBe(
-      "Les cours n'ont pas pu être chargés. Vérifie ta connexion puis recharge la page.",
+      "Les cours n'ont pas pu être chargés. Vérifie ta connexion puis réessaie.",
     )
+    expect(page.find('svg.golden-spiral').classes()).toContain('kind-network')
+    await page.find('button.retry').trigger('click')
+    await flushPromises()
+    expect(page.find('[role="alert"]').exists()).toBe(false)
+    expect(page.findAll('.card')).toHaveLength(3)
   })
 
   it('lists only the courses of one subject, under its name', async () => {
@@ -131,9 +139,13 @@ describe('HomePage', () => {
     expect(page.text()).not.toContain('Matrices')
   })
 
-  it('says when the subject does not exist', async () => {
+  it('shows the golden rosette when the subject does not exist', async () => {
     const page = mountPage(() => Promise.resolve(catalog), 'chimie')
     await flushPromises()
-    expect(page.find('[role="alert"]').text()).toBe("Cette matière n'existe pas.")
+    expect(page.findAll('h1').map((title) => title.text())).toEqual(['Matière introuvable'])
+    expect(page.find('svg.golden-spiral').exists()).toBe(true)
+    expect(page.text()).toContain('/matiere/chimie')
+    expect(page.text()).toContain("Cette matière n'existe pas.")
+    expect(window.document.title.startsWith('Matière introuvable')).toBe(true)
   })
 })

@@ -16,6 +16,7 @@ import { useContentRepository } from './contentRepository.ts'
 import { courseRouteOf, prepareCourseHtml } from './courseHtml.ts'
 import { currentSection } from './currentSection.ts'
 import { setPageTitle } from './pageTitle.ts'
+import ErrorNotice from '../../app/errors/ErrorNotice.vue'
 import { searchAddress } from './searchAddress.ts'
 import { addCopyButtons } from './copyableCode.ts'
 import { letKeyboardScrollCode, letKeyboardScrollTables } from './scrollableCode.ts'
@@ -33,28 +34,31 @@ type PageState = OpenCourseResult | { status: 'loading' } | { status: 'error' }
 const state = ref<PageState>({ status: 'loading' })
 
 let lastRequest = 0
-watch(
-  () => props.id,
-  async (id) => {
-    const request = ++lastRequest
-    state.value = { status: 'loading' }
-    let result: PageState
-    try {
-      result = await openCourse(repository, id)
-    } catch {
-      result = { status: 'error' }
-    }
-    // A newer id may have been asked while this one was loading.
-    if (request !== lastRequest) return
-    state.value = result
-    setPageTitle(result.status === 'found' ? result.summary.title : undefined)
-    if (result.status === 'found') {
-      await scrollToAnchor()
-      followReading()
-    }
-  },
-  { immediate: true },
-)
+async function load(id: string) {
+  const request = ++lastRequest
+  state.value = { status: 'loading' }
+  let result: PageState
+  try {
+    result = await openCourse(repository, id)
+  } catch {
+    result = { status: 'error' }
+  }
+  // A newer id may have been asked while this one was loading.
+  if (request !== lastRequest) return
+  state.value = result
+  setPageTitle(
+    result.status === 'found'
+      ? result.summary.title
+      : result.status === 'not-found'
+        ? 'Cours introuvable'
+        : undefined,
+  )
+  if (result.status === 'found') {
+    await scrollToAnchor()
+    followReading()
+  }
+}
+watch(() => props.id, load, { immediate: true })
 
 const article = ref<HTMLElement | null>(null)
 
@@ -278,17 +282,28 @@ function followCourseLink(event: MouseEvent) {
     </div>
 
     <template v-else-if="state.status === 'not-found'">
-      <h1>Cours introuvable</h1>
-      <p>Ce cours n'existe pas ou n'est plus publié.</p>
+      <ErrorNotice
+        kind="not-found"
+        :path="`${COURSE_ROUTE}/${id}`"
+        title="Cours introuvable"
+        message="Ce cours n'existe pas ou n'est plus publié."
+      />
     </template>
 
-    <p v-else-if="state.status === 'unsupported-format'" role="alert">
-      Le site a été mis à jour : recharge la page.
-    </p>
+    <ErrorNotice
+      v-else-if="state.status === 'unsupported-format'"
+      kind="updated"
+      title="Site mis à jour"
+      message="Le site a été mis à jour : recharge la page."
+    />
 
-    <p v-else role="alert">
-      Le cours n'a pas pu être chargé. Vérifie ta connexion puis recharge la page.
-    </p>
+    <ErrorNotice
+      v-else
+      kind="network"
+      title="Chargement impossible"
+      message="Le cours n'a pas pu être chargé. Vérifie ta connexion puis réessaie."
+      @retry="load(id)"
+    />
   </main>
 </template>
 

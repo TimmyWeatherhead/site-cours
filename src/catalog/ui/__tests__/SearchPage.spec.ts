@@ -66,6 +66,7 @@ async function mountPage(path: string, search: CourseSearch, attachTo?: HTMLElem
         component: SearchPage,
         props: (route) => searchFromAddress(route.query),
       },
+      { path: '/', name: 'home', component: { template: '<p />' } },
       { path: '/:path(.*)', component: { template: '<p />' } },
     ],
   })
@@ -169,11 +170,21 @@ describe('SearchPage', () => {
     host.remove()
   })
 
-  it('says when the search cannot be loaded', async () => {
-    const { page } = await mountPage('/recherche?q=a', () => Promise.reject(new Error('réseau')))
-    expect(page.find('[role="alert"]').text()).toBe(
-      "La recherche n'a pas pu être chargée. Vérifie ta connexion puis recharge la page.",
+  it('says when the search cannot be loaded, and tries again on demand', async () => {
+    let calls = 0
+    const { page, asked } = await mountPage('/recherche?q=heritage', () =>
+      ++calls === 1
+        ? Promise.reject(new Error('réseau'))
+        : Promise.resolve(found('… une classe fille hérite …', 'heritage')),
     )
+    expect(page.find('[role="alert"]').text()).toBe(
+      "La recherche n'a pas pu être chargée. Vérifie ta connexion puis réessaie.",
+    )
+    await page.find('button.retry').trigger('click')
+    await flushPromises()
+    expect(asked).toEqual(['heritage', 'heritage'])
+    expect(page.find('[role="alert"]').exists()).toBe(false)
+    expect(page.findAll('.result-title')).toHaveLength(1)
   })
 
   it('offers the filters of the catalog, set from the address', async () => {
