@@ -1,0 +1,173 @@
+import { describe, expect, it } from 'vitest'
+import type { CatalogDocument } from '../contentDocuments.ts'
+import { pageMetadata, renderMetadata, siteNameOf, withMetadata } from '../pageMetadata.ts'
+
+const catalog: CatalogDocument = {
+  schemaVersion: 1,
+  generatedAt: '2026-12-03T10:00:00.000Z',
+  author: 'Ada Lovelace',
+  licence: null,
+  levels: [],
+  subjects: [
+    {
+      id: 'informatique',
+      name: 'Informatique',
+      description: 'Programmation et modélisation.',
+      chapters: [
+        {
+          id: 'uml',
+          name: 'UML',
+          description: null,
+          courses: [
+            {
+              id: 'informatique/uml/uml2',
+              title: 'UML 2 par la pratique',
+              summary: 'Les 14 diagrammes UML.',
+              tags: [],
+              level: null,
+              series: null,
+              contentPath: 'courses/informatique/uml/uml2.json',
+            },
+          ],
+        },
+      ],
+    },
+    { id: 'physique', name: 'Physique', description: null, chapters: [] },
+  ],
+}
+
+const site = { name: 'Cours', url: 'https://ada.github.io/site-cours/' }
+
+describe('pageMetadata', () => {
+  it('describes a course by its title and summary', () => {
+    const page = {
+      kind: 'course',
+      file: 'cours/informatique/uml/uml2.html',
+      subjectId: 'informatique',
+      courseId: 'informatique/uml/uml2',
+    } as const
+
+    expect(pageMetadata(page, catalog, site.name)).toEqual({
+      title: 'UML 2 par la pratique · Cours',
+      shareTitle: 'UML 2 par la pratique',
+      description: 'Les 14 diagrammes UML.',
+      path: 'cours/informatique/uml/uml2',
+      type: 'article',
+      indexed: true,
+    })
+  })
+
+  it('describes a subject by its name and description', () => {
+    const page = {
+      kind: 'subject',
+      file: 'matiere/informatique.html',
+      subjectId: 'informatique',
+    } as const
+
+    expect(pageMetadata(page, catalog, site.name)).toEqual({
+      title: 'Informatique · Cours',
+      shareTitle: 'Informatique',
+      description: 'Programmation et modélisation.',
+      path: 'matiere/informatique',
+      type: 'website',
+      indexed: true,
+    })
+  })
+
+  it('leaves out the description of a subject that has none', () => {
+    const page = { kind: 'subject', file: 'matiere/physique.html', subjectId: 'physique' } as const
+
+    expect(pageMetadata(page, catalog, site.name).description).toBeUndefined()
+  })
+
+  it('names the home page after the site', () => {
+    expect(pageMetadata({ kind: 'home', file: 'index.html' }, catalog, site.name)).toEqual({
+      title: 'Cours',
+      shareTitle: 'Cours',
+      path: '',
+      type: 'website',
+      indexed: true,
+    })
+  })
+
+  it('keeps the search page and the error page out of search engines', () => {
+    const search = pageMetadata({ kind: 'search', file: 'recherche.html' }, catalog, site.name)
+    const notFound = pageMetadata({ kind: 'not-found', file: '404.html' }, catalog, site.name)
+
+    expect(search).toMatchObject({ title: 'Recherche · Cours', indexed: false })
+    expect(notFound).toMatchObject({ title: 'Page introuvable · Cours', indexed: false })
+  })
+})
+
+describe('renderMetadata', () => {
+  const course = {
+    title: 'UML 2 par la pratique · Cours',
+    shareTitle: 'UML 2 par la pratique',
+    description: 'Les 14 diagrammes UML.',
+    path: 'cours/informatique/uml/uml2',
+    type: 'article',
+    indexed: true,
+  } as const
+
+  it('writes the title, description, canonical address and Open Graph tags', () => {
+    expect(renderMetadata(course, site)).toBe(
+      [
+        '<title>UML 2 par la pratique · Cours</title>',
+        '<meta name="description" content="Les 14 diagrammes UML.">',
+        '<link rel="canonical" href="https://ada.github.io/site-cours/cours/informatique/uml/uml2">',
+        '<meta property="og:type" content="article">',
+        '<meta property="og:site_name" content="Cours">',
+        '<meta property="og:title" content="UML 2 par la pratique">',
+        '<meta property="og:description" content="Les 14 diagrammes UML.">',
+        '<meta property="og:url" content="https://ada.github.io/site-cours/cours/informatique/uml/uml2">',
+      ].join('\n    '),
+    )
+  })
+
+  it('asks search engines not to index a page kept out', () => {
+    const tags = renderMetadata({ ...course, indexed: false }, site)
+
+    expect(tags).toContain('<meta name="robots" content="noindex">')
+    expect(tags).not.toContain('canonical')
+  })
+
+  it('writes no address without the address of the site', () => {
+    const tags = renderMetadata(course, { name: 'Cours' })
+
+    expect(tags).not.toContain('canonical')
+    expect(tags).not.toContain('og:url')
+    expect(tags).toContain('og:title')
+  })
+
+  it('escapes the text written from the courses', () => {
+    const tags = renderMetadata(
+      { ...course, title: 'A < B & "C"', shareTitle: 'A < B', description: undefined },
+      site,
+    )
+
+    expect(tags).toContain('<title>A &lt; B &amp; &quot;C&quot;</title>')
+    expect(tags).toContain('content="A &lt; B"')
+    expect(tags).not.toContain('description')
+  })
+})
+
+describe('withMetadata', () => {
+  it('replaces the title of the page with the tags', () => {
+    const page = '<head>\n    <title>Cours</title>\n  </head>'
+
+    expect(withMetadata(page, '<title>UML</title>\n    <meta name="x">')).toBe(
+      '<head>\n    <title>UML</title>\n    <meta name="x">\n  </head>',
+    )
+  })
+
+  it('fails on a page without a title, rather than publishing it bare', () => {
+    expect(() => withMetadata('<head></head>', '<title>UML</title>')).toThrow('<title>')
+  })
+})
+
+describe('siteNameOf', () => {
+  it('reads the name of the site from the title of the page', () => {
+    expect(siteNameOf('<head>\n    <title> Cours </title>')).toBe('Cours')
+    expect(siteNameOf('<head></head>')).toBeUndefined()
+  })
+})

@@ -7,11 +7,19 @@
  * `cours/informatique/uml/uml2.html` is served at `/cours/informatique/uml/uml2`
  * with the status 200, so every link of the site keeps its address.
  *
- * Each page says what it shows, so its metadata can be written from the
- * catalog. Paths use `/` and are relative to the root of the built site.
+ * The home page (index.html) and the page shown for an unknown address
+ * (404.html, served with the status 404) are listed too, so every page gets
+ * its own metadata. Each page says what it shows, so its metadata can be
+ * written from the catalog. Paths use `/` and are relative to the root of
+ * the built site.
  */
 import { COURSE_ROUTE, SEARCH_ROUTE, SUBJECT_ROUTE } from './contentPaths.ts'
 import type { CatalogDocument } from './contentDocuments.ts'
+
+/** The page built by Vite, copied to every other page. */
+export const HOME_FILE = 'index.html'
+/** The page GitHub Pages serves for an unknown address. */
+export const NOT_FOUND_FILE = '404.html'
 
 export type StaticPage =
   | {
@@ -21,7 +29,7 @@ export type StaticPage =
       readonly courseId: string
     }
   | { readonly kind: 'subject'; readonly file: string; readonly subjectId: string }
-  | { readonly kind: 'search'; readonly file: string }
+  | { readonly kind: 'home' | 'search' | 'not-found'; readonly file: string }
 
 export function staticPages(catalog: CatalogDocument): StaticPage[] {
   const courses = catalog.subjects.flatMap((subject) =>
@@ -39,7 +47,13 @@ export function staticPages(catalog: CatalogDocument): StaticPage[] {
     file: pageFile(`${SUBJECT_ROUTE}/${subject.id}`),
     subjectId: subject.id,
   }))
-  return [...courses, ...subjects, { kind: 'search', file: pageFile(SEARCH_ROUTE) }]
+  return [
+    { kind: 'home', file: HOME_FILE },
+    ...courses,
+    ...subjects,
+    { kind: 'search', file: pageFile(SEARCH_ROUTE) },
+    { kind: 'not-found', file: NOT_FOUND_FILE },
+  ]
 }
 
 /** `/cours/a/b` → `cours/a/b.html`. */

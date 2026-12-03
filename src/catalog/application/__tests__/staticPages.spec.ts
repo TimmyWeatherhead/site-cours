@@ -78,9 +78,18 @@ describe('staticPages', () => {
     })
   })
 
-  it('gives nothing but the search page for an empty catalog', () => {
+  it('gives the home page and the page shown for an unknown address', () => {
+    const pages = staticPages(catalog)
+
+    expect(pages).toContainEqual({ kind: 'home', file: 'index.html' })
+    expect(pages).toContainEqual({ kind: 'not-found', file: '404.html' })
+  })
+
+  it('gives only the pages of the site itself for an empty catalog', () => {
     expect(staticPages({ ...catalog, subjects: [] })).toEqual([
+      { kind: 'home', file: 'index.html' },
       { kind: 'search', file: 'recherche.html' },
+      { kind: 'not-found', file: '404.html' },
     ])
   })
 })
