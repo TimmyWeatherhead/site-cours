@@ -16,6 +16,7 @@ import { useContentRepository } from './contentRepository.ts'
 import { courseRouteOf, prepareCourseHtml } from './courseHtml.ts'
 import { currentSection } from './currentSection.ts'
 import { setPageTitle } from './pageTitle.ts'
+import NotFoundNotice from '../../app/notFound/NotFoundNotice.vue'
 import { searchAddress } from './searchAddress.ts'
 import { addCopyButtons } from './copyableCode.ts'
 import { letKeyboardScrollCode, letKeyboardScrollTables } from './scrollableCode.ts'
@@ -47,7 +48,13 @@ watch(
     // A newer id may have been asked while this one was loading.
     if (request !== lastRequest) return
     state.value = result
-    setPageTitle(result.status === 'found' ? result.summary.title : undefined)
+    setPageTitle(
+      result.status === 'found'
+        ? result.summary.title
+        : result.status === 'not-found'
+          ? 'Cours introuvable'
+          : undefined,
+    )
     if (result.status === 'found') {
       await scrollToAnchor()
       followReading()
@@ -278,8 +285,11 @@ function followCourseLink(event: MouseEvent) {
     </div>
 
     <template v-else-if="state.status === 'not-found'">
-      <h1>Cours introuvable</h1>
-      <p>Ce cours n'existe pas ou n'est plus publié.</p>
+      <NotFoundNotice
+        :path="`${COURSE_ROUTE}/${id}`"
+        title="Cours introuvable"
+        message="Ce cours n'existe pas ou n'est plus publié."
+      />
     </template>
 
     <p v-else-if="state.status === 'unsupported-format'" role="alert">

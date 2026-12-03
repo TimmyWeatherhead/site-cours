@@ -69,7 +69,11 @@ const document: CourseDocument = {
 function testRouter() {
   return createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/:path(.*)', component: { template: '<p />' } }],
+    routes: [
+      { path: '/', name: 'home', component: { template: '<p />' } },
+      { path: '/recherche', name: 'search', component: { template: '<p />' } },
+      { path: '/:path(.*)', component: { template: '<p />' } },
+    ],
   })
 }
 
@@ -384,6 +388,17 @@ describe('CoursePage', () => {
     const page = mountPage('informatique/python/absent')
     await flushPromises()
     expect(page.find('h1').text()).toBe('Cours introuvable')
+  })
+
+  it('shows the golden rosette of the page not found, with the way back', async () => {
+    const page = mountPage('informatique/python/absent')
+    await flushPromises()
+    expect(page.find('svg.golden-spiral').exists()).toBe(true)
+    expect(page.text()).toContain('/cours/informatique/python/absent')
+    expect(page.text()).toContain("Ce cours n'existe pas ou n'est plus publié.")
+    const links = page.findAll('a.way').map((link) => link.attributes('href'))
+    expect(links).toEqual(['/', '/recherche'])
+    expect(window.document.title).toBe('Cours introuvable · Cours')
   })
 
   it('asks to reload when the content has a newer format', async () => {

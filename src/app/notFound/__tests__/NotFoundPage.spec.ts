@@ -45,7 +45,7 @@ describe('NotFoundPage', () => {
   })
 
   it('shows a single still rosette when the visitor asked for less motion', () => {
-    const source = readFileSync('src/app/notFound/NotFoundPage.vue', 'utf8')
+    const source = readFileSync('src/app/notFound/NotFoundNotice.vue', 'utf8')
     expect(source).toMatch(/@media \(prefers-reduced-motion: no-preference\)/)
     expect(source).toMatch(
       /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.rosette \+ \.rosette\s*\{\s*display: none/,
