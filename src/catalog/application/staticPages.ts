@@ -1,0 +1,48 @@
+/**
+ * Pages written next to index.html when the site is built, one per address
+ * a visitor or a search engine can open directly.
+ *
+ * GitHub Pages answers an unknown address with 404.html and the HTTP status
+ * 404: the visitor sees the page, but a search engine drops it. A file
+ * `cours/informatique/uml/uml2.html` is served at `/cours/informatique/uml/uml2`
+ * with the status 200, so every link of the site keeps its address.
+ *
+ * Each page says what it shows, so its metadata can be written from the
+ * catalog. Paths use `/` and are relative to the root of the built site.
+ */
+import { COURSE_ROUTE, SEARCH_ROUTE, SUBJECT_ROUTE } from './contentPaths.ts'
+import type { CatalogDocument } from './contentDocuments.ts'
+
+export type StaticPage =
+  | {
+      readonly kind: 'course'
+      readonly file: string
+      readonly subjectId: string
+      readonly courseId: string
+    }
+  | { readonly kind: 'subject'; readonly file: string; readonly subjectId: string }
+  | { readonly kind: 'search'; readonly file: string }
+
+export function staticPages(catalog: CatalogDocument): StaticPage[] {
+  const courses = catalog.subjects.flatMap((subject) =>
+    subject.chapters.flatMap((chapter) =>
+      chapter.courses.map((course): StaticPage => ({
+        kind: 'course',
+        file: pageFile(`${COURSE_ROUTE}/${course.id}`),
+        subjectId: subject.id,
+        courseId: course.id,
+      })),
+    ),
+  )
+  const subjects = catalog.subjects.map((subject): StaticPage => ({
+    kind: 'subject',
+    file: pageFile(`${SUBJECT_ROUTE}/${subject.id}`),
+    subjectId: subject.id,
+  }))
+  return [...courses, ...subjects, { kind: 'search', file: pageFile(SEARCH_ROUTE) }]
+}
+
+/** `/cours/a/b` → `cours/a/b.html`. */
+function pageFile(route: string): string {
+  return `${route.replace(/^\//, '')}.html`
+}

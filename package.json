@@ -13,6 +13,7 @@
     "test:unit": "vitest",
     "test": "vitest run",
     "build-only": "vite build",
+    "pages": "node tools/build-pages.ts dist",
     "content": "node tools/build-content.ts ../Cours",
     "favicon": "node tools/build-favicon.ts",
     "type-check": "vue-tsc --build",
