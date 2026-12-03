@@ -1,18 +1,24 @@
 <script setup lang="ts">
 /**
- * Page shown for an address that leads nowhere: a golden spiral draws itself
- * square by square, copies of it bloom around its eye and the rosette turns;
+ * Golden rosette of the error pages: a golden spiral draws itself square by
+ * square, copies of it bloom around its eye and the rosette turns;
  * while it fades away, still turning, the next rosette already draws itself
  * (a second layer, 14 s behind). Drawn at once and still when the visitor
  * asked for less motion.
  */
-import { RouterLink } from 'vue-router'
-import { setPageTitle } from '../../catalog/ui/pageTitle.ts'
+import { useId } from 'vue'
 import { goldenSpiral } from './goldenSpiral.ts'
+import type { ErrorKind } from './errorKind.ts'
 
-defineProps<{ path: string }>()
+defineProps<{
+  /** Each kind of error has its colours, all from the site's palette. */
+  kind: ErrorKind
+  /** Small, for the side bar. */
+  small?: boolean
+}>()
 
-setPageTitle('Page introuvable')
+/** Several rosettes can share a page (side bar and page): ids of their own. */
+const id = useId()
 
 const SQUARES = 8
 /** Copies of the figure around its eye, as the petals of a flower. */
@@ -34,77 +40,68 @@ const petalTurns = Array.from({ length: PETALS - 1 }, (_, index) => ((index + 1)
 </script>
 
 <template>
-  <main class="not-found-page">
-    <svg class="golden-spiral" aria-hidden="true" :viewBox="viewBox" width="320" height="320">
-      <defs>
-        <linearGradient
-          id="golden-spiral-gradient"
-          gradientUnits="userSpaceOnUse"
-          :x1="spiral.box.x"
-          :y1="spiral.box.y"
-          :x2="spiral.box.x + spiral.box.width"
-          :y2="spiral.box.y + spiral.box.height"
-        >
-          <stop offset="0" class="from" />
-          <stop offset="1" class="to" />
-        </linearGradient>
-        <radialGradient id="golden-spiral-halo">
-          <stop offset="0" class="halo-in" />
-          <stop offset="1" class="halo-out" />
-        </radialGradient>
-      </defs>
-      <circle class="halo" :cx="eye.x" :cy="eye.y" :r="radius * 0.7" />
-      <g
-        v-for="layer in LAYERS"
-        :key="layer"
-        class="rosette"
-        :style="{ '--layer': layer, transformOrigin: pivot }"
+  <svg
+    :class="['golden-spiral', `kind-${kind}`, { small }]"
+    aria-hidden="true"
+    :viewBox="viewBox"
+    width="320"
+    height="320"
+  >
+    <defs>
+      <linearGradient
+        :id="`${id}-gradient`"
+        gradientUnits="userSpaceOnUse"
+        :x1="spiral.box.x"
+        :y1="spiral.box.y"
+        :x2="spiral.box.x + spiral.box.width"
+        :y2="spiral.box.y + spiral.box.height"
       >
-        <g class="petals">
-          <use
-            v-for="turn in petalTurns"
-            :key="turn"
-            :href="`#golden-spiral-figure-${layer}`"
-            :transform="`rotate(${turn} ${eye.x} ${eye.y})`"
-          />
-        </g>
-        <g :id="`golden-spiral-figure-${layer}`">
-          <rect
-            v-for="(square, index) in spiral.squares"
-            :key="index"
-            class="square"
-            :x="square.x"
-            :y="square.y"
-            :width="square.size"
-            :height="square.size"
-            pathLength="1"
-            :style="{ '--order': index }"
-          />
-          <path class="spiral" :d="spiral.path" pathLength="1" />
-        </g>
+        <stop offset="0" class="from" />
+        <stop offset="1" class="to" />
+      </linearGradient>
+      <radialGradient :id="`${id}-halo`">
+        <stop offset="0" class="halo-in" />
+        <stop offset="1" class="halo-out" />
+      </radialGradient>
+    </defs>
+    <circle class="halo" :fill="`url(#${id}-halo)`" :cx="eye.x" :cy="eye.y" :r="radius * 0.7" />
+    <g
+      v-for="layer in LAYERS"
+      :key="layer"
+      class="rosette"
+      :style="{ '--layer': layer, transformOrigin: pivot }"
+    >
+      <g class="petals">
+        <use
+          v-for="turn in petalTurns"
+          :key="turn"
+          :href="`#${id}-figure-${layer}`"
+          :transform="`rotate(${turn} ${eye.x} ${eye.y})`"
+        />
       </g>
-    </svg>
-
-    <p class="command"><span class="prompt">$ cd</span> {{ path }}</p>
-    <h1 class="aurora-title">Page introuvable</h1>
-    <p>Cette adresse ne mène à aucune page du site (erreur 404).</p>
-    <p class="ways">
-      <RouterLink :to="{ name: 'home' }" class="way"
-        ><span class="prompt">~/</span>Tous les cours</RouterLink
-      >
-      <RouterLink :to="{ name: 'search' }" class="way">Rechercher un cours</RouterLink>
-    </p>
-  </main>
+      <g :id="`${id}-figure-${layer}`">
+        <rect
+          v-for="(square, index) in spiral.squares"
+          :key="index"
+          class="square"
+          :x="square.x"
+          :y="square.y"
+          :width="square.size"
+          :height="square.size"
+          pathLength="1"
+          :style="{ '--order': index }"
+        />
+        <path class="spiral" :d="spiral.path" pathLength="1" :stroke="`url(#${id}-gradient)`" />
+      </g>
+    </g>
+  </svg>
 </template>
 
 <style scoped>
-.not-found-page {
+.not-found {
   display: flex;
   flex-direction: column;
   align-items: center;
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 1rem;
   text-align: center;
 }
 
@@ -114,25 +111,50 @@ const petalTurns = Array.from({ length: PETALS - 1 }, (_, index) => ((index + 1)
   overflow: visible;
 }
 
+/*
+ * Colours by kind of error (errorKind.ts): not found in blue and violet,
+ * network in orange and pink, site updated in green and cyan.
+ */
+.kind-not-found {
+  --rosette-from: var(--color-accent);
+  --rosette-to: var(--color-violet);
+  --rosette-squares: var(--color-cyan);
+  --rosette-halo: var(--color-glow-accent);
+}
+
+.kind-network {
+  --rosette-from: var(--color-orange);
+  --rosette-to: var(--color-pink);
+  --rosette-squares: var(--color-yellow);
+  --rosette-halo: color-mix(in srgb, var(--color-orange) 18%, var(--color-background));
+}
+
+.kind-updated {
+  --rosette-from: var(--color-green);
+  --rosette-to: var(--color-cyan);
+  --rosette-squares: var(--color-green);
+  --rosette-halo: color-mix(in srgb, var(--color-green) 18%, var(--color-background));
+}
+
+.small {
+  width: 4.5rem;
+}
+
 .from {
-  stop-color: var(--color-accent);
+  stop-color: var(--rosette-from);
 }
 
 .to {
-  stop-color: var(--color-violet);
+  stop-color: var(--rosette-to);
 }
 
 .halo-in {
-  stop-color: var(--color-glow-accent);
+  stop-color: var(--rosette-halo);
 }
 
 .halo-out {
   stop-color: var(--color-background);
   stop-opacity: 0;
-}
-
-.halo {
-  fill: url(#golden-spiral-halo);
 }
 
 /* Widths in units of the figure, about 1 and 2 pixels at full size. */
@@ -144,13 +166,12 @@ const petalTurns = Array.from({ length: PETALS - 1 }, (_, index) => ((index + 1)
 }
 
 .square {
-  stroke: var(--color-cyan);
+  stroke: var(--rosette-squares);
   stroke-opacity: 0.6;
   stroke-width: 0.18;
 }
 
 .spiral {
-  stroke: url(#golden-spiral-gradient);
   stroke-width: 0.36;
 }
 
@@ -185,7 +206,8 @@ const petalTurns = Array.from({ length: PETALS - 1 }, (_, index) => ((index + 1)
 
   .square,
   .spiral {
-    stroke-dasharray: 1;
+    /* A gap a bit longer than the stroke: no sliver shows before it is drawn. */
+    stroke-dasharray: 1 1.1;
     animation: draw-square var(--cycle) ease-out infinite both;
   }
 
@@ -207,7 +229,7 @@ const petalTurns = Array.from({ length: PETALS - 1 }, (_, index) => ((index + 1)
 /* Drawn in 0.9 s, rubbed out once the rosette is no longer seen. */
 @keyframes draw-square {
   0% {
-    stroke-dashoffset: 1;
+    stroke-dashoffset: 1.05;
   }
   3.21%,
   64.29% {
@@ -215,14 +237,14 @@ const petalTurns = Array.from({ length: PETALS - 1 }, (_, index) => ((index + 1)
   }
   64.3%,
   100% {
-    stroke-dashoffset: 1;
+    stroke-dashoffset: 1.05;
   }
 }
 
 /* Drawn in 3 s. */
 @keyframes draw-spiral {
   0% {
-    stroke-dashoffset: 1;
+    stroke-dashoffset: 1.05;
   }
   10.71%,
   64.29% {
@@ -230,7 +252,7 @@ const petalTurns = Array.from({ length: PETALS - 1 }, (_, index) => ((index + 1)
   }
   64.3%,
   100% {
-    stroke-dashoffset: 1;
+    stroke-dashoffset: 1.05;
   }
 }
 
@@ -264,39 +286,5 @@ const petalTurns = Array.from({ length: PETALS - 1 }, (_, index) => ((index + 1)
     transform: rotate(0);
     opacity: 0;
   }
-}
-
-.command {
-  margin: 1.5rem 0 0;
-  color: var(--color-muted);
-  font-family: var(--font-code);
-  overflow-wrap: anywhere;
-}
-
-.prompt {
-  color: var(--color-green);
-}
-
-h1 {
-  margin: 0.5rem 0;
-}
-
-.ways {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  justify-content: center;
-}
-
-.way {
-  padding: 0.5rem 0.9rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.6rem;
-  background: var(--color-surface);
-  text-decoration: none;
-}
-
-.way:hover {
-  border-color: var(--color-accent);
 }
 </style>

@@ -69,7 +69,11 @@ const document: CourseDocument = {
 function testRouter() {
   return createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/:path(.*)', component: { template: '<p />' } }],
+    routes: [
+      { path: '/', name: 'home', component: { template: '<p />' } },
+      { path: '/recherche', name: 'search', component: { template: '<p />' } },
+      { path: '/:path(.*)', component: { template: '<p />' } },
+    ],
   })
 }
 
@@ -386,6 +390,17 @@ describe('CoursePage', () => {
     expect(page.find('h1').text()).toBe('Cours introuvable')
   })
 
+  it('shows the golden rosette of the page not found, with the way back', async () => {
+    const page = mountPage('informatique/python/absent')
+    await flushPromises()
+    expect(page.find('svg.golden-spiral').exists()).toBe(true)
+    expect(page.text()).toContain('/cours/informatique/python/absent')
+    expect(page.text()).toContain("Ce cours n'existe pas ou n'est plus publié.")
+    const links = page.findAll('a.way').map((link) => link.attributes('href'))
+    expect(links).toEqual(['/', '/recherche'])
+    expect(window.document.title).toBe('Cours introuvable · Cours')
+  })
+
   it('asks to reload when the content has a newer format', async () => {
     const page = mountPage('informatique/python/poo', {
       loadCatalog: () => Promise.resolve({ ...catalog, schemaVersion: 2 }),
@@ -394,14 +409,21 @@ describe('CoursePage', () => {
     expect(page.text()).toContain('Le site a été mis à jour : recharge la page.')
   })
 
-  it('says when the course could not be loaded', async () => {
+  it('says when the course could not be loaded, and tries again on demand', async () => {
+    let calls = 0
     const page = mountPage('informatique/python/poo', {
-      loadCatalog: () => Promise.reject(new Error('réseau')),
+      loadCatalog: () =>
+        ++calls === 1 ? Promise.reject(new Error('réseau')) : Promise.resolve(catalog),
     })
     await flushPromises()
     expect(page.find('[role="alert"]').text()).toBe(
-      "Le cours n'a pas pu être chargé. Vérifie ta connexion puis recharge la page.",
+      "Le cours n'a pas pu être chargé. Vérifie ta connexion puis réessaie.",
     )
+    expect(page.find('svg.golden-spiral').classes()).toContain('kind-network')
+    await page.find('button.retry').trigger('click')
+    await flushPromises()
+    expect(page.find('[role="alert"]').exists()).toBe(false)
+    expect(page.find('h1').text()).toBe('Programmation objet')
   })
 
   it('loads the new course when the id changes', async () => {
