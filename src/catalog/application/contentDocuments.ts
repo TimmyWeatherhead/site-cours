@@ -14,6 +14,7 @@
 import type { Catalog, CourseEntry } from '../domain/catalog.ts'
 import type { Credits } from '../domain/credits.ts'
 import type { FolderMetadata } from '../domain/folderMetadata.ts'
+import { readingMinutes } from '../domain/readingTime.ts'
 import type { RenderedCourse, SectionText, TocEntry } from './ports/markdownRenderer.ts'
 
 export const CONTENT_SCHEMA_VERSION = 1
@@ -78,6 +79,10 @@ export interface CourseDocument {
   readonly id: string
   readonly toc: readonly TocEntry[]
   readonly html: string
+  /** Minutes to read the course (7B); missing from a course built before it. */
+  readonly readingMinutes?: number
+  /** ISO 8601 date of the last change of the course file (7B), or null when unknown. */
+  readonly updatedAt?: string | null
 }
 
 /**
@@ -135,13 +140,16 @@ export function toCatalogDocument(
 
 export function toCourseDocument(
   course: CourseEntry,
-  rendered: Pick<RenderedCourse, 'html' | 'toc'>,
+  rendered: Pick<RenderedCourse, 'html' | 'toc' | 'sections'>,
+  updatedAt: string | null = null,
 ): CourseDocument {
   return {
     schemaVersion: CONTENT_SCHEMA_VERSION,
     id: course.id,
     toc: rendered.toc,
     html: rendered.html,
+    readingMinutes: readingMinutes(rendered.sections),
+    updatedAt,
   }
 }
 

@@ -19,6 +19,7 @@ import { setPageTitle } from './pageTitle.ts'
 import ErrorNotice from '../../app/errors/ErrorNotice.vue'
 import { searchAddress } from './searchAddress.ts'
 import { addCopyButtons } from './copyableCode.ts'
+import { addHeadingLinks } from './headingLinks.ts'
 import { letKeyboardScrollCode, letKeyboardScrollTables } from './scrollableCode.ts'
 
 const props = defineProps<{
@@ -72,17 +73,43 @@ const levelText = (level: LevelNames) =>
 const versionText = (version: CourseVersion) =>
   version.level ? levelText(version.level) : version.course.title
 
+/** « 1 déc. 2026 », in the time zone of the date as written. */
+const shortDate = new Intl.DateTimeFormat('fr-FR', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+/** Reading time and date of the last change (7B), when the build gave them. */
+const facts = computed(() => {
+  if (state.value.status !== 'found') return []
+  const { readingMinutes, updatedAt } = state.value.document
+  const list: { icon: string; text: string; datetime?: string }[] = []
+  if (readingMinutes) list.push({ icon: '◷', text: `≈ ${readingMinutes} min de lecture` })
+  const day = updatedAt?.slice(0, 10)
+  if (day && !Number.isNaN(Date.parse(day))) {
+    list.push({
+      icon: '↻',
+      text: `mis à jour le ${shortDate.format(new Date(day))}`,
+      datetime: day,
+    })
+  }
+  return list
+})
+
 const html = computed(() =>
   state.value.status === 'found' ? prepareCourseHtml(state.value.document.html, SITE_BASE) : '',
 )
 
 /**
- * Each code block gets its « Copier » button; one still too wide for the page
+ * Each section title gets its chain-link button (8B), each code block its « Copier » button; one still too wide for the page
  * (a word longer than a line) can be scrolled with the keyboard (2-7).
  */
 function checkCodeBlocks() {
   if (!article.value) return
   addCopyButtons(article.value)
+  addHeadingLinks(article.value)
   letKeyboardScrollCode(article.value)
   letKeyboardScrollTables(article.value)
 }
@@ -188,6 +215,13 @@ function followCourseLink(event: MouseEvent) {
         <h1 class="aurora-title">{{ state.summary.title }}</h1>
         <p v-if="state.summary.summary" class="summary">{{ state.summary.summary }}</p>
         <p v-if="state.level" class="course-level">Niveau : {{ levelText(state.level) }}</p>
+        <ul v-if="facts.length > 0" class="course-facts">
+          <li v-for="fact in facts" :key="fact.icon">
+            <span class="fact-icon" aria-hidden="true">{{ fact.icon }}</span>
+            <time v-if="fact.datetime" :datetime="fact.datetime">{{ fact.text }}</time>
+            <template v-else>{{ fact.text }}</template>
+          </li>
+        </ul>
         <ul v-if="state.summary.tags.length > 0" aria-label="Étiquettes" class="tags">
           <li v-for="tag in state.summary.tags" :key="tag">
             <RouterLink :to="searchAddress('', { tag })">{{ tag }}</RouterLink>
@@ -458,6 +492,31 @@ function followCourseLink(event: MouseEvent) {
 
 .course-level {
   margin: 0.25rem 0;
+}
+
+.course-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-muted);
+  font-family: var(--font-code);
+  font-size: 0.78rem;
+}
+
+.course-facts li {
+  padding: 0.125rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+}
+
+.fact-icon {
+  margin-right: 0.35rem;
+  color: var(--color-cyan);
+  font-weight: 600;
 }
 
 .tags {

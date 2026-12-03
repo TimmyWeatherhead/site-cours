@@ -116,7 +116,32 @@ describe('CoursePage', () => {
       ['1 Les classes', '#les-classes'],
       ['1.1 Attributs', '#attributs'],
     ])
-    expect(page.find('article').html()).toContain('<h2 id="les-classes">1 Les classes</h2>')
+    expect(page.find('article h2#les-classes').text()).toBe('1 Les classes')
+    expect(page.find('article h2#les-classes .heading-link').exists()).toBe(true)
+  })
+
+  it('shows the reading time and the date of the last change, when the build gave them', async () => {
+    const page = mountPage('informatique/python/poo', {
+      loadCourse: () =>
+        Promise.resolve({
+          ...document,
+          readingMinutes: 35,
+          updatedAt: '2026-12-01T08:23:37+01:00',
+        }),
+    })
+    await flushPromises()
+    const facts = page.findAll('.course-facts li')
+    expect(facts.map((fact) => fact.text())).toEqual([
+      '◷≈ 35 min de lecture',
+      '↻mis à jour le 1 déc. 2026',
+    ])
+    expect(page.find('.course-facts time').attributes('datetime')).toBe('2026-12-01')
+  })
+
+  it('shows neither for a course built before them', async () => {
+    const page = mountPage('informatique/python/poo')
+    await flushPromises()
+    expect(page.find('.course-facts').exists()).toBe(false)
   })
 
   describe('table of contents on small screens', () => {

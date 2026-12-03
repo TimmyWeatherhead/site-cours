@@ -121,7 +121,7 @@ export async function buildContent(
     if (target !== undefined) {
       await writer.writeJson(
         courseContentPath(target.entry.id),
-        toCourseDocument(target.entry, rendered),
+        toCourseDocument(target.entry, rendered, (await source.lastModified?.(path)) ?? null),
       )
       sectionsById.set(target.entry.id, rendered.sections)
     }
