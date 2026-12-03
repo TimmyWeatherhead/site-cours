@@ -5,7 +5,8 @@
  * tags read by the previews of shared links (LinkedIn, Discord...).
  *
  * Everything comes from the catalog: a course is described by its title and
- * `resume`, a subject by its name and `description`. The search page and the
+ * `resume`, a subject by its name and `description`, the home page by the
+ * `description` of the root index.md. The search page and the
  * error page are kept out of search engines (`noindex`). The tab title
  * follows the one the site sets once loaded (pageTitle.ts): `<page> · <site>`.
  */
@@ -70,7 +71,14 @@ export function pageMetadata(
       }
     }
     case 'home':
-      return { title: siteName, shareTitle: siteName, path, type: 'website', indexed: true }
+      return {
+        title: siteName,
+        shareTitle: siteName,
+        ...described(catalog.description),
+        path,
+        type: 'website',
+        indexed: true,
+      }
     case 'search':
       return { ...titled(SEARCH_TITLE), path, type: 'website', indexed: false }
     case 'not-found':
@@ -114,6 +122,11 @@ export function withMetadata(page: string, tags: string): string {
 /** Reads the site's name from the `<title>` of the page built by Vite. */
 export function siteNameOf(page: string): string | undefined {
   return /<title>([^<]*)<\/title>/.exec(page)?.[1]?.trim()
+}
+
+/** Reads the language of the pages from `<html lang="...">`. */
+export function languageOf(page: string): string | undefined {
+  return /<html[^>]*\slang="([^"]+)"/.exec(page)?.[1]
 }
 
 function described(text: string | null | undefined): Pick<PageMetadata, 'description'> {

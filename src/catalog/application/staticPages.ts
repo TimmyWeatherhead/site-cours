@@ -56,6 +56,11 @@ export function staticPages(catalog: CatalogDocument): StaticPage[] {
   ]
 }
 
+/** Address of a subject's page, relative to the site: `matiere/informatique`. */
+export function subjectPath(subjectId: string): string {
+  return `${SUBJECT_ROUTE}/${subjectId}`.replace(/^\//, '')
+}
+
 /** `/cours/a/b` → `cours/a/b.html`. */
 function pageFile(route: string): string {
   return `${route.replace(/^\//, '')}.html`

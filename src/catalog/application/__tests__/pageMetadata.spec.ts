@@ -1,10 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import type { CatalogDocument } from '../contentDocuments.ts'
-import { pageMetadata, renderMetadata, siteNameOf, withMetadata } from '../pageMetadata.ts'
+import {
+  languageOf,
+  pageMetadata,
+  renderMetadata,
+  siteNameOf,
+  withMetadata,
+} from '../pageMetadata.ts'
 
 const catalog: CatalogDocument = {
   schemaVersion: 1,
   generatedAt: '2026-12-03T10:00:00.000Z',
+  name: null,
+  description: null,
   author: 'Ada Lovelace',
   licence: null,
   levels: [],
@@ -90,6 +98,14 @@ describe('pageMetadata', () => {
     })
   })
 
+  it('describes the home page by the description of the site', () => {
+    const described = { ...catalog, description: 'Cours de révision.' }
+
+    expect(pageMetadata({ kind: 'home', file: 'index.html' }, described, site.name)).toMatchObject({
+      description: 'Cours de révision.',
+    })
+  })
+
   it('keeps the search page and the error page out of search engines', () => {
     const search = pageMetadata({ kind: 'search', file: 'recherche.html' }, catalog, site.name)
     const notFound = pageMetadata({ kind: 'not-found', file: '404.html' }, catalog, site.name)
@@ -169,5 +185,12 @@ describe('siteNameOf', () => {
   it('reads the name of the site from the title of the page', () => {
     expect(siteNameOf('<head>\n    <title> Cours </title>')).toBe('Cours')
     expect(siteNameOf('<head></head>')).toBeUndefined()
+  })
+})
+
+describe('languageOf', () => {
+  it('reads the language of the page', () => {
+    expect(languageOf('<!DOCTYPE html>\n<html lang="fr" data-theme="dark">')).toBe('fr')
+    expect(languageOf('<html>')).toBeUndefined()
   })
 })

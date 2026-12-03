@@ -8,6 +8,8 @@ import { contentRepositoryKey } from '../contentRepository.ts'
 const catalog: CatalogDocument = {
   schemaVersion: 1,
   generatedAt: '2026-12-01T10:00:00.000Z',
+  name: null,
+  description: null,
   author: 'Timmy Weatherhead',
   licence: 'CC BY-SA 4.0',
   levels: [],
