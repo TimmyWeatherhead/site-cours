@@ -1,5 +1,10 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { COURSE_ROUTE, SEARCH_ROUTE, SUBJECT_ROUTE } from '../catalog/application/contentPaths.ts'
+import {
+  COURSE_ROUTE,
+  LEGAL_ROUTE,
+  SEARCH_ROUTE,
+  SUBJECT_ROUTE,
+} from '../catalog/application/contentPaths.ts'
 import { searchFromAddress } from '../catalog/ui/searchAddress.ts'
 
 const router = createRouter({
@@ -20,6 +25,11 @@ const router = createRouter({
       name: 'search',
       component: () => import('../catalog/ui/SearchPage.vue'),
       props: (route) => searchFromAddress(route.query),
+    },
+    {
+      path: LEGAL_ROUTE,
+      name: 'legal',
+      component: () => import('../app/legal/LegalPage.vue'),
     },
     {
       // The id holds slashes: /cours/informatique/python/poo.

@@ -54,7 +54,7 @@ describe('App', () => {
     // The author of the courses, in the middle of the header on wide screens.
     expect(readFileSync('src/App.vue', 'utf8')).toMatch(/<SiteAuthor \/>\s*<DisplaySettings \/>/)
     expect(app.find('aside nav[aria-label="Catalogue"]').exists()).toBe(true)
-    expect(app.find('.site-content').text()).toBe('Page')
+    expect(app.find('.site-content > :not(footer)').text()).toBe('Page')
     expect(app.find('footer').exists()).toBe(true)
   })
 

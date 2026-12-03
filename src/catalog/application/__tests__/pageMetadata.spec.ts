@@ -113,6 +113,15 @@ describe('pageMetadata', () => {
     expect(search).toMatchObject({ title: 'Recherche · Cours', indexed: false })
     expect(notFound).toMatchObject({ title: 'Page introuvable · Cours', indexed: false })
   })
+
+  it('titles the legal notice, kept out of search engines', () => {
+    const legal = pageMetadata({ kind: 'legal', file: 'mentions-legales.html' }, catalog, site.name)
+    expect(legal).toMatchObject({
+      title: 'Mentions légales · Cours',
+      path: 'mentions-legales',
+      indexed: false,
+    })
+  })
 })
 
 describe('renderMetadata', () => {

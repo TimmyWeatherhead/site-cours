@@ -37,6 +37,26 @@ describe('createFsCourseSource', () => {
     expect(await source.exists('informatique/python/img/classe.svg')).toBe(true)
     expect(await source.exists('informatique/python/img/absente.png')).toBe(false)
   })
+
+  it('dates a file by its last commit, and gives no date outside a git repository', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'cours-git-'))
+    try {
+      await writeFile(join(root, 'poo.md'), '# POO\n')
+      expect(await createFsCourseSource(root).lastModified?.('poo.md')).toBeNull()
+      const date = '2026-12-01T08:23:37+01:00'
+      const git = (...args: string[]) =>
+        execFileSync('git', args, {
+          cwd: root,
+          env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date },
+        })
+      git('init', '-q')
+      git('add', '.')
+      git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'cours')
+      expect(await createFsCourseSource(root).lastModified?.('poo.md')).toBe(date)
+    } finally {
+      await rm(root, { recursive: true, force: true })
+    }
+  })
 })
 
 describe('tools/build-content.ts', () => {

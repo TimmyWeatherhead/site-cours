@@ -128,12 +128,25 @@ describe('toCatalogDocument', () => {
 describe('toCourseDocument', () => {
   it('holds the rendered page of one course', () => {
     const toc = [{ number: '1', anchor: 'intro', text: 'Intro', depth: 1 }]
-    expect(toCourseDocument(poo, { html: '<h2 id="intro">Intro</h2>', toc })).toEqual({
+    const sections = [{ anchor: 'intro', heading: 'Intro', text: 'Les classes.', code: '' }]
+    expect(
+      toCourseDocument(
+        poo,
+        { html: '<h2 id="intro">Intro</h2>', toc, sections },
+        '2026-12-01T08:23:37+01:00',
+      ),
+    ).toEqual({
       schemaVersion: CONTENT_SCHEMA_VERSION,
       id: 'informatique/python/poo',
       toc,
       html: '<h2 id="intro">Intro</h2>',
+      readingMinutes: 1,
+      updatedAt: '2026-12-01T08:23:37+01:00',
     })
+  })
+
+  it('has no date when the history of the file is unknown', () => {
+    expect(toCourseDocument(poo, { html: '', toc: [], sections: [] }).updatedAt).toBeNull()
   })
 })
 

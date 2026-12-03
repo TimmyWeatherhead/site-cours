@@ -11,7 +11,7 @@ import DisplaySettings from './app/display/DisplaySettings.vue'
 import SiteLogo from './app/header/SiteLogo.vue'
 import CatalogSidebar from './catalog/ui/CatalogSidebar.vue'
 import SiteAuthor from './catalog/ui/SiteAuthor.vue'
-import SiteCredits from './catalog/ui/SiteCredits.vue'
+import SiteFooter from './catalog/ui/SiteFooter.vue'
 import { SEARCH_ROUTE } from './catalog/application/contentPaths.ts'
 import { shouldTuckHeader } from './app/header/headerTucking.ts'
 
@@ -150,7 +150,7 @@ watch(menuOpen, (open) => {
     <div id="contenu" class="site-content" tabindex="-1">
       <RouterView />
       <footer class="site-footer">
-        <SiteCredits />
+        <SiteFooter />
       </footer>
     </div>
   </div>
@@ -366,9 +366,8 @@ watch(menuOpen, (open) => {
 
 .site-footer {
   max-width: 66rem;
-  margin: 2rem auto 0;
-  padding: 1rem;
-  border-top: 1px solid var(--color-border);
+  margin: 3rem auto 0;
+  padding: 0 1rem 1.5rem;
 }
 
 .words-short {
