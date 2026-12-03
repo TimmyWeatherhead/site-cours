@@ -13,7 +13,7 @@
  * written from the catalog. Paths use `/` and are relative to the root of
  * the built site.
  */
-import { COURSE_ROUTE, SEARCH_ROUTE, SUBJECT_ROUTE } from './contentPaths.ts'
+import { COURSE_ROUTE, LEGAL_ROUTE, SEARCH_ROUTE, SUBJECT_ROUTE } from './contentPaths.ts'
 import type { CatalogDocument } from './contentDocuments.ts'
 
 /** The page built by Vite, copied to every other page. */
@@ -29,7 +29,7 @@ export type StaticPage =
       readonly courseId: string
     }
   | { readonly kind: 'subject'; readonly file: string; readonly subjectId: string }
-  | { readonly kind: 'home' | 'search' | 'not-found'; readonly file: string }
+  | { readonly kind: 'home' | 'search' | 'legal' | 'not-found'; readonly file: string }
 
 export function staticPages(catalog: CatalogDocument): StaticPage[] {
   const courses = catalog.subjects.flatMap((subject) =>
@@ -52,6 +52,7 @@ export function staticPages(catalog: CatalogDocument): StaticPage[] {
     ...courses,
     ...subjects,
     { kind: 'search', file: pageFile(SEARCH_ROUTE) },
+    { kind: 'legal', file: pageFile(LEGAL_ROUTE) },
     { kind: 'not-found', file: NOT_FOUND_FILE },
   ]
 }

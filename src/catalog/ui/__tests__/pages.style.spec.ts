@@ -5,7 +5,7 @@ import { contrast, themeVariables } from '../../../app/styles/__tests__/cssToken
 const base = readFileSync('src/app/styles/base.css', 'utf8')
 const home = readFileSync('src/catalog/ui/HomePage.vue', 'utf8')
 const search = readFileSync('src/catalog/ui/SearchPage.vue', 'utf8')
-const credits = readFileSync('src/catalog/ui/SiteCredits.vue', 'utf8')
+const footer = readFileSync('src/catalog/ui/SiteFooter.vue', 'utf8')
 const THEMES = ['dark', 'light'] as const
 
 /** Declarations of the first rule whose selector is exactly `selector`. */
@@ -67,10 +67,14 @@ describe('search page style', () => {
   })
 })
 
-describe('credits style', () => {
+describe('footer style', () => {
   it('writes the credits as a « // » comment, a decoration screen readers skip', () => {
-    expect(rule(credits, '.site-credits')).toMatch(/font-family:\s*var\(--font-code\)/)
-    expect(rule(credits, '.site-credits::before')).toMatch(/content:\s*'\/\/ '\s*\/\s*''/)
+    expect(rule(footer, '.footer-credits')).toMatch(/font-family:\s*var\(--font-code\)/)
+    expect(rule(footer, '.credits::before')).toMatch(/content:\s*'\/\/ '\s*\/\s*''/)
+  })
+
+  it('marks the column titles with a « ## » screen readers skip', () => {
+    expect(rule(footer, '.footer-title::before')).toMatch(/content:\s*'## '\s*\/\s*''/)
   })
 })
 

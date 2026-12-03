@@ -132,6 +132,28 @@ describe('buildContent', () => {
     expect(document).toMatchObject({ id: 'informatique/python/poo', html: 'Corps\n' })
   })
 
+  it('dates each course by the last change of its file, when the source knows it', async () => {
+    const files = {
+      'informatique/python/poo.md': course('POO'),
+    }
+    const { writer, json } = fakeWriter()
+    await buildContent({
+      source: {
+        ...fakeSource(files),
+        lastModified: (path) =>
+          Promise.resolve(
+            path === 'informatique/python/poo.md' ? '2026-12-01T08:23:37+01:00' : null,
+          ),
+      },
+      renderer: fakeRenderer,
+      writer,
+      generatedAt: '2026-12-01T10:00:00.000Z',
+    })
+    const document = json.get('courses/informatique/python/poo.json') as CourseDocument
+    expect(document.updatedAt).toBe('2026-12-01T08:23:37+01:00')
+    expect(document.readingMinutes).toBe(1)
+  })
+
   it('gives every warning its file, from reading, assembling and rendering', async () => {
     const { warnings } = await build({
       'index.md': '---\nniveaux: [Débutant]\ncouleur: bleu\n---\n',
