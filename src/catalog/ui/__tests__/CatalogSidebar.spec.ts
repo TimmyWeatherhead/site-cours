@@ -196,6 +196,9 @@ describe('CatalogSidebar', () => {
       ++calls === 1 ? Promise.reject(new Error('réseau')) : Promise.resolve(catalog),
     )
     expect(sidebar.find('[role="alert"]').text()).toBe("Le catalogue n'a pas pu être chargé.")
+    expect(sidebar.find('svg.golden-spiral').classes()).toEqual(
+      expect.arrayContaining(['kind-network', 'small']),
+    )
     await sidebar.find('button.retry').trigger('click')
     await flushPromises()
     expect(sidebar.find('[role="alert"]').exists()).toBe(false)

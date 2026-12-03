@@ -419,6 +419,7 @@ describe('CoursePage', () => {
     expect(page.find('[role="alert"]').text()).toBe(
       "Le cours n'a pas pu être chargé. Vérifie ta connexion puis réessaie.",
     )
+    expect(page.find('svg.golden-spiral').classes()).toContain('kind-network')
     await page.find('button.retry').trigger('click')
     await flushPromises()
     expect(page.find('[role="alert"]').exists()).toBe(false)

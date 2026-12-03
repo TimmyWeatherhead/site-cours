@@ -8,8 +8,7 @@ import { computed, onBeforeUnmount, ref, watchEffect } from 'vue'
 import { RouterLink } from 'vue-router'
 import { browseCatalog, type BrowseCatalogResult } from '../application/browseCatalog.ts'
 import { COURSE_ROUTE, SUBJECT_ROUTE } from '../application/contentPaths.ts'
-import NotFoundNotice from '../../app/notFound/NotFoundNotice.vue'
-import LoadError from './LoadError.vue'
+import ErrorNotice from '../../app/errors/ErrorNotice.vue'
 import { useContentRepository } from './contentRepository.ts'
 import { setPageTitle } from './pageTitle.ts'
 
@@ -53,11 +52,17 @@ onBeforeUnmount(() => setPageTitle())
 
 <template>
   <main class="home-page">
-    <h1 v-if="!subjectMissing" class="aurora-title">{{ subjectName ?? 'Cours' }}</h1>
+    <h1
+      v-if="state.status === 'loading' || (state.status === 'found' && !subjectMissing)"
+      class="aurora-title"
+    >
+      {{ subjectName ?? 'Cours' }}
+    </h1>
     <p v-if="state.status === 'loading'" aria-live="polite">Chargement des cours…</p>
 
-    <NotFoundNotice
+    <ErrorNotice
       v-else-if="subjectMissing"
+      kind="not-found"
       :path="`${SUBJECT_ROUTE}/${subject}`"
       title="Matière introuvable"
       message="Cette matière n'existe pas."
@@ -83,12 +88,17 @@ onBeforeUnmount(() => setPageTitle())
       </section>
     </template>
 
-    <p v-else-if="state.status === 'unsupported-format'" role="alert">
-      Le site a été mis à jour : recharge la page.
-    </p>
+    <ErrorNotice
+      v-else-if="state.status === 'unsupported-format'"
+      kind="updated"
+      title="Site mis à jour"
+      message="Le site a été mis à jour : recharge la page."
+    />
 
-    <LoadError
+    <ErrorNotice
       v-else
+      kind="network"
+      title="Chargement impossible"
       message="Les cours n'ont pas pu être chargés. Vérifie ta connexion puis réessaie."
       @retry="load"
     />

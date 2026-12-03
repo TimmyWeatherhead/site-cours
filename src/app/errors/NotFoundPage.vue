@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** Page shown for an address that leads nowhere. */
 import { setPageTitle } from '../../catalog/ui/pageTitle.ts'
-import NotFoundNotice from './NotFoundNotice.vue'
+import ErrorNotice from './ErrorNotice.vue'
 
 defineProps<{ path: string }>()
 
@@ -10,7 +10,8 @@ setPageTitle('Page introuvable')
 
 <template>
   <main class="not-found-page">
-    <NotFoundNotice
+    <ErrorNotice
+      kind="not-found"
       :path="path"
       title="Page introuvable"
       message="Cette adresse ne mène à aucune page du site (erreur 404)."
