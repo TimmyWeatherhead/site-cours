@@ -49,9 +49,14 @@ jobs:
           if-no-files-found: ignore
       - name: Build the site for https://<owner>.github.io/<repository>/
         run: npm run build-only -- --base=/${{ github.event.repository.name }}/
-      # GitHub Pages answers an unknown path with 404.html: serving the app there
-      # lets a direct link to a course (/site-cours/cours/...) open it.
-      - name: Open direct links to a course
+      # One page per course and subject (cours/<id>.html, matiere/<id>.html):
+      # GitHub Pages serves a direct link to them with the status 200, so
+      # search engines index them.
+      - name: Write a page per course and subject
+        run: npm run pages
+      # Any other address gets 404.html, with the status 404: serving the app
+      # there shows the "page not found" page of the site.
+      - name: Show the site's own page for an unknown address
         run: cp dist/index.html dist/404.html
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
