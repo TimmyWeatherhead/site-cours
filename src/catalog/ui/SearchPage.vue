@@ -17,6 +17,7 @@ import {
   type SearchFilters,
 } from '../application/searchCourses.ts'
 import { useContentRepository } from './contentRepository.ts'
+import LoadError from './LoadError.vue'
 import { useCourseSearch } from './courseSearch.ts'
 import { setPageTitle } from './pageTitle.ts'
 import { searchAddress } from './searchAddress.ts'
@@ -67,26 +68,27 @@ onMounted(async () => {
 })
 
 let lastRequest = 0
+async function run(query: string, filters: SearchFilters) {
+  words.value = query
+  chosen.value = { ...emptyFilters(), ...filters }
+  setPageTitle(query.trim() === '' ? 'Recherche' : `Recherche : ${query.trim()}`)
+  const request = ++lastRequest
+  if (query.trim() === '' && Object.keys(filters).length === 0) {
+    state.value = { status: 'idle' }
+    return
+  }
+  state.value = { status: 'loading' }
+  let result: PageState
+  try {
+    result = await search(query, filters)
+  } catch {
+    result = { status: 'error' }
+  }
+  if (request === lastRequest) state.value = result
+}
 watch(
   () => [props.query ?? '', props.filters ?? {}] as const,
-  async ([query, filters]) => {
-    words.value = query
-    chosen.value = { ...emptyFilters(), ...filters }
-    setPageTitle(query.trim() === '' ? 'Recherche' : `Recherche : ${query.trim()}`)
-    const request = ++lastRequest
-    if (query.trim() === '' && Object.keys(filters).length === 0) {
-      state.value = { status: 'idle' }
-      return
-    }
-    state.value = { status: 'loading' }
-    let result: PageState
-    try {
-      result = await search(query, filters)
-    } catch {
-      result = { status: 'error' }
-    }
-    if (request === lastRequest) state.value = result
-  },
+  ([query, filters]) => run(query, filters),
   { immediate: true },
 )
 
@@ -193,9 +195,11 @@ const placeOf = (found: CourseFound) =>
       Le site a été mis à jour : recharge la page.
     </p>
 
-    <p v-else-if="state.status === 'error'" role="alert">
-      La recherche n'a pas pu être chargée. Vérifie ta connexion puis recharge la page.
-    </p>
+    <LoadError
+      v-else-if="state.status === 'error'"
+      message="La recherche n'a pas pu être chargée. Vérifie ta connexion puis réessaie."
+      @retry="run(query ?? '', filters ?? {})"
+    />
   </main>
 </template>
 

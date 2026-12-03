@@ -13,14 +13,20 @@ import { browseCatalog, type BrowseCatalogResult } from '../application/browseCa
 import { COURSE_ROUTE, SUBJECT_ROUTE } from '../application/contentPaths.ts'
 import { countCourses, filterSubjects } from '../application/filterCatalog.ts'
 import { useContentRepository } from './contentRepository.ts'
+import LoadError from './LoadError.vue'
 
 type SidebarState = BrowseCatalogResult | { status: 'loading' } | { status: 'error' }
 const state = ref<SidebarState>({ status: 'loading' })
 
-browseCatalog(useContentRepository()).then(
-  (result) => (state.value = result),
-  () => (state.value = { status: 'error' }),
-)
+const repository = useContentRepository()
+function load() {
+  state.value = { status: 'loading' }
+  browseCatalog(repository).then(
+    (result) => (state.value = result),
+    () => (state.value = { status: 'error' }),
+  )
+}
+load()
 
 const filter = ref('')
 const filtering = computed(() => filter.value.trim() !== '')
@@ -129,7 +135,7 @@ function toggle(set: Set<string>, key: string) {
       Le site a été mis à jour : recharge la page.
     </p>
 
-    <p v-else role="alert">Le catalogue n'a pas pu être chargé.</p>
+    <LoadError v-else message="Le catalogue n'a pas pu être chargé." @retry="load" />
   </nav>
 </template>
 

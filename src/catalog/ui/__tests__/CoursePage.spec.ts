@@ -409,14 +409,20 @@ describe('CoursePage', () => {
     expect(page.text()).toContain('Le site a été mis à jour : recharge la page.')
   })
 
-  it('says when the course could not be loaded', async () => {
+  it('says when the course could not be loaded, and tries again on demand', async () => {
+    let calls = 0
     const page = mountPage('informatique/python/poo', {
-      loadCatalog: () => Promise.reject(new Error('réseau')),
+      loadCatalog: () =>
+        ++calls === 1 ? Promise.reject(new Error('réseau')) : Promise.resolve(catalog),
     })
     await flushPromises()
     expect(page.find('[role="alert"]').text()).toBe(
-      "Le cours n'a pas pu être chargé. Vérifie ta connexion puis recharge la page.",
+      "Le cours n'a pas pu être chargé. Vérifie ta connexion puis réessaie.",
     )
+    await page.find('button.retry').trigger('click')
+    await flushPromises()
+    expect(page.find('[role="alert"]').exists()).toBe(false)
+    expect(page.find('h1').text()).toBe('Programmation objet')
   })
 
   it('loads the new course when the id changes', async () => {
