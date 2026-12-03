@@ -15,6 +15,8 @@ const course = (id: string): CourseSummaryDocument => ({
 const catalog: CatalogDocument = {
   schemaVersion: 1,
   generatedAt: '2026-12-03T10:00:00.000Z',
+  name: null,
+  description: null,
   author: null,
   licence: null,
   levels: [],

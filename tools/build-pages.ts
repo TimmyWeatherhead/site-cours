@@ -1,7 +1,7 @@
 /**
  * Writes, in the built site, one page per address that can be opened
  * directly (see src/catalog/application/staticPages.ts), each with its own
- * metadata (pageMetadata.ts): GitHub Pages serves each course and subject
+ * metadata (pageMetadata.ts) and structured data (structuredData.ts): GitHub Pages serves each course and subject
  * with the HTTP status 200, and search engines and shared links read its
  * title and description without running the application.
  *
@@ -17,12 +17,14 @@ import { dirname, resolve } from 'node:path'
 import { CATALOG_FILE, CONTENT_FOLDER } from '../src/catalog/application/contentDocuments.ts'
 import type { CatalogDocument } from '../src/catalog/application/contentDocuments.ts'
 import {
+  languageOf,
   pageMetadata,
   renderMetadata,
   siteNameOf,
   withMetadata,
 } from '../src/catalog/application/pageMetadata.ts'
 import { HOME_FILE, staticPages } from '../src/catalog/application/staticPages.ts'
+import { renderStructuredData, structuredData } from '../src/catalog/application/structuredData.ts'
 
 const SITE_URL_OPTION = '--site-url='
 
@@ -35,20 +37,35 @@ const template = await readFile(resolve(siteRoot, HOME_FILE), 'utf8')
 const catalog = JSON.parse(
   await readFile(resolve(siteRoot, CONTENT_FOLDER, CATALOG_FILE), 'utf8'),
 ) as CatalogDocument
-const siteName = siteNameOf(template)
+// The `nom` of the root index.md, else the title of index.html.
+const siteName = catalog.name ?? siteNameOf(template)
 if (siteName === undefined) {
-  console.error(`${HOME_FILE} ne contient pas de balise <title> : le nom du site manque.`)
+  console.error(`Le nom du site manque : ni « nom » dans index.md, ni <title> dans ${HOME_FILE}.`)
   process.exit(1)
 }
+const language = languageOf(template)
 
 const pages = staticPages(catalog)
 for (const page of pages) {
   const metadata = pageMetadata(page, catalog, siteName)
   const target = resolve(siteRoot, page.file)
   await mkdir(dirname(target), { recursive: true })
+  const tags = [
+    renderMetadata(metadata, { name: siteName, url: siteUrl }),
+    // Structured data names pages by their public address: none without it.
+    siteUrl === undefined
+      ? ''
+      : renderStructuredData(
+          structuredData(page, catalog, {
+            name: siteName,
+            url: siteUrl,
+            ...(language === undefined ? {} : { language }),
+          }),
+        ),
+  ]
   await writeFile(
     target,
-    withMetadata(template, renderMetadata(metadata, { name: siteName, url: siteUrl })),
+    withMetadata(template, tags.filter((tag) => tag !== '').join('\n    ')),
     'utf8',
   )
 }

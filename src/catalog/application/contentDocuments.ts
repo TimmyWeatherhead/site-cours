@@ -13,6 +13,7 @@
  */
 import type { Catalog, CourseEntry } from '../domain/catalog.ts'
 import type { Credits } from '../domain/credits.ts'
+import type { FolderMetadata } from '../domain/folderMetadata.ts'
 import type { RenderedCourse, SectionText, TocEntry } from './ports/markdownRenderer.ts'
 
 export const CONTENT_SCHEMA_VERSION = 1
@@ -59,6 +60,10 @@ export interface CatalogDocument {
   readonly schemaVersion: number
   /** ISO 8601 date of the build. */
   readonly generatedAt: string
+  /** Name of the site: `nom` of the root index.md. */
+  readonly name: string | null
+  /** What the site offers: `description` of the root index.md. */
+  readonly description: string | null
   /** To whom the courses are attributed (V16). */
   readonly author: string | null
   /** Licence of the courses (V16). */
@@ -104,10 +109,13 @@ export function toCatalogDocument(
   catalog: Catalog,
   generatedAt: string,
   credits: Credits = {},
+  site: Pick<FolderMetadata, 'name' | 'description'> = {},
 ): CatalogDocument {
   return {
     schemaVersion: CONTENT_SCHEMA_VERSION,
     generatedAt,
+    name: site.name ?? null,
+    description: site.description ?? null,
     author: credits.author ?? null,
     licence: credits.licence ?? null,
     levels: catalog.levels.map((level) => ({ id: level.id, label: level.name })),
