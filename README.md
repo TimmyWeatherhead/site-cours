@@ -3,6 +3,9 @@
 Site web statique de révision qui organise des cours rédigés en Markdown
 (informatique, mathématiques, mécanique, physique) par matière, chapitre et tags.
 
+En ligne : **[timmyweatherhead.github.io/site-cours](https://timmyweatherhead.github.io/site-cours/)**,
+avec les cours du dépôt [Cours](https://github.com/TimmyWeatherhead/Cours).
+
 > Projet en construction : itération 0 (fondations).
 
 ## Fonctionnalités prévues
