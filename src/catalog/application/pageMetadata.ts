@@ -33,6 +33,9 @@ export interface SiteIdentity {
   readonly url?: string
 }
 
+/** Image of the preview of a shared link, at the root of the site (1.91:1 ratio). */
+export const SHARE_IMAGE = { file: 'partage.png', width: 1200, height: 630 } as const
+
 const SEARCH_TITLE = 'Recherche'
 const NOT_FOUND_TITLE = 'Page introuvable'
 
@@ -108,6 +111,16 @@ export function renderMetadata(metadata: PageMetadata, site: SiteIdentity): stri
       ? undefined
       : meta('property', 'og:description', metadata.description),
     address === undefined ? undefined : meta('property', 'og:url', address),
+    // The image needs a public address too; it is the same for every page.
+    ...(site.url === undefined
+      ? []
+      : [
+          meta('property', 'og:image', `${site.url}${SHARE_IMAGE.file}`),
+          meta('property', 'og:image:width', String(SHARE_IMAGE.width)),
+          meta('property', 'og:image:height', String(SHARE_IMAGE.height)),
+          meta('property', 'og:image:alt', site.name),
+          meta('name', 'twitter:card', 'summary_large_image'),
+        ]),
   ]
   return tags.filter((tag) => tag !== undefined).join('\n    ')
 }

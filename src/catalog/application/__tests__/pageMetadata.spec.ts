@@ -136,6 +136,11 @@ describe('renderMetadata', () => {
         '<meta property="og:title" content="UML 2 par la pratique">',
         '<meta property="og:description" content="Les 14 diagrammes UML.">',
         '<meta property="og:url" content="https://ada.github.io/site-cours/cours/informatique/uml/uml2">',
+        '<meta property="og:image" content="https://ada.github.io/site-cours/partage.png">',
+        '<meta property="og:image:width" content="1200">',
+        '<meta property="og:image:height" content="630">',
+        '<meta property="og:image:alt" content="Cours">',
+        '<meta name="twitter:card" content="summary_large_image">',
       ].join('\n    '),
     )
   })
@@ -152,6 +157,7 @@ describe('renderMetadata', () => {
 
     expect(tags).not.toContain('canonical')
     expect(tags).not.toContain('og:url')
+    expect(tags).not.toContain('og:image')
     expect(tags).toContain('og:title')
   })
 
