@@ -28,6 +28,8 @@ function shareHeaderHeight() {
 /** Width from which the side bar shows and the header always stays (as in the style). */
 const WIDE_SCREEN = '(min-width: 64rem)'
 const tucked = ref(false)
+/* The reading bar of a course (CoursePage.vue) follows the header to the top edge. */
+watch(tucked, (value) => document.documentElement.classList.toggle('header-tucked', value))
 let previousY = 0
 function followScroll() {
   const y = window.scrollY
@@ -54,6 +56,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', followScroll)
+  document.documentElement.classList.remove('header-tucked')
   window.removeEventListener('resize', shareHeaderHeight)
   resizeObserver?.disconnect()
 })
@@ -218,7 +221,8 @@ watch(menuOpen, (open) => {
   align-items: center;
   padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--color-border);
-  transition: transform 0.25s ease;
+  /* Same motion as the reading bar of a course (CoursePage.vue). */
+  transition: transform var(--header-motion);
 }
 
 /* Small screens: slid out of sight while the reader scrolls down. */

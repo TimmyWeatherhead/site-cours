@@ -631,6 +631,20 @@ function followCourseLink(event: MouseEvent) {
   transform: scaleX(var(--reading, 0));
   transform-origin: left;
   pointer-events: none;
+  /* Only the slide is animated (translate), not the progress (transform). */
+  transition: translate var(--header-motion);
+}
+
+/* Small screens: when the header slides away, the bar slides with it, at the
+   same pace, to the top edge of the screen instead of hanging over the text. */
+:global(html.header-tucked .reading-bar) {
+  translate: 0 calc(-1 * var(--header-height, 0px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reading-bar {
+    transition: none;
+  }
 }
 
 .course-facts {
