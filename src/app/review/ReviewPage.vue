@@ -132,6 +132,15 @@ function forget() {
           </ul>
         </section>
 
+        <section class="review-card" aria-labelledby="review-print">
+          <h2 id="review-print" class="section-mark">Imprimer</h2>
+          <p class="note">
+            Chaque cours a son bouton « Imprimer / PDF » sous le titre : une version propre, sans
+            menu ni boutons, avec les adresses des liens écrites en entier. Choisis « Enregistrer au
+            format PDF » pour le garder en fichier.
+          </p>
+        </section>
+
         <section class="review-card" aria-labelledby="review-kept">
           <h2 id="review-kept" class="section-mark">Ma progression</h2>
           <p class="note">
