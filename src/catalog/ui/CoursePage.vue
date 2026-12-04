@@ -216,10 +216,19 @@ function toggleRead() {
   if (state.value.status === 'found') reading.setRead(state.value.summary.id, !courseRead.value)
 }
 
-/** Once the reader is a screen down, a button takes them back to the top of the page. */
+/**
+ * Once the reader is a screen down, a button takes them back to the top of the page.
+ * It shows only while they scroll up, as the header does: while they read, going down,
+ * it stays hidden, so it never covers the text they are reading.
+ */
 const showBackToTop = ref(false)
+let lastScrollY = 0
 function followScrollDepth() {
-  showBackToTop.value = window.scrollY > window.innerHeight
+  const top = window.scrollY
+  if (top <= window.innerHeight) showBackToTop.value = false
+  else if (top < lastScrollY - 4) showBackToTop.value = true
+  else if (top > lastScrollY + 4) showBackToTop.value = false
+  lastScrollY = top
 }
 function backToTop() {
   const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
