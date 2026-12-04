@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import {
   COURSE_ROUTE,
   LEGAL_ROUTE,
+  REVIEW_ROUTE,
   SEARCH_ROUTE,
   SUBJECT_ROUTE,
 } from '../catalog/application/contentPaths.ts'
@@ -25,6 +26,11 @@ const router = createRouter({
       name: 'search',
       component: () => import('../catalog/ui/SearchPage.vue'),
       props: (route) => searchFromAddress(route.query),
+    },
+    {
+      path: REVIEW_ROUTE,
+      name: 'review',
+      component: () => import('../app/review/ReviewPage.vue'),
     },
     {
       path: LEGAL_ROUTE,

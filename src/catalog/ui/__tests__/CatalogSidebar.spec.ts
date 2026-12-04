@@ -1,11 +1,13 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { readFileSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import type { CatalogDocument } from '../../application/contentDocuments.ts'
 import type { ContentRepository } from '../../application/ports/contentRepository.ts'
 import CatalogSidebar from '../CatalogSidebar.vue'
 import { contentRepositoryKey } from '../contentRepository.ts'
+import { PROGRESS_STORAGE_KEY } from '../../../app/progress/readingProgress.ts'
+import { useProgressStorage } from '../../../app/progress/useReadingProgress.ts'
 
 const course = (id: string, title: string) => ({
   id,
@@ -81,6 +83,9 @@ async function mountSidebar(loadCatalog: ContentRepository['loadCatalog'], path 
   return sidebar
 }
 
+/** Text of a link without the reading mark shown before a course title (✓ ◐ ○). */
+const title = (link: { text(): string }) => link.text().replace(/^[✓◐○]/, '')
+
 describe('CatalogSidebar', () => {
   it('lists the subjects, their chapters and their courses, in the catalog order', async () => {
     const sidebar = await mountSidebar(() => Promise.resolve(catalog))
@@ -95,7 +100,7 @@ describe('CatalogSidebar', () => {
       'UML',
       'Analyse',
     ])
-    expect(nav.findAll('a').map((link) => [link.text(), link.attributes('href')])).toEqual([
+    expect(nav.findAll('a').map((link) => [title(link), link.attributes('href')])).toEqual([
       ['Informatique', '/matiere/informatique'],
       ['Programmation objet', '/cours/informatique/python/poo'],
       ['Héritage', '/cours/informatique/python/heritage'],
@@ -119,7 +124,7 @@ describe('CatalogSidebar', () => {
     )
 
     const current = sidebar.findAll('a[aria-current="page"]')
-    expect(current.map((link) => link.text())).toEqual(['Héritage'])
+    expect(current.map(title)).toEqual(['Héritage'])
   })
 
   it('shows how many courses each subject and chapter holds', async () => {
@@ -179,9 +184,7 @@ describe('CatalogSidebar', () => {
     expect(filter.attributes('aria-label')).toBe('Filtrer les cours')
 
     await filter.setValue('uml')
-    expect(sidebar.findAll('.courses a').map((link) => link.text())).toEqual([
-      'UML 2 par la pratique',
-    ])
+    expect(sidebar.findAll('.courses a').map(title)).toEqual(['UML 2 par la pratique'])
     expect(sidebar.find('button.subject-toggle').attributes('aria-expanded')).toBe('true')
     expect(sidebar.find('.row .count').text()).toBe('1 cours')
 
@@ -220,5 +223,29 @@ describe('CatalogSidebar', () => {
     expect(style).toMatch(
       /a\[aria-current='page'\]\s*\{[^}]*background:\s*color-mix\([^)]*var\(--color-accent\)/,
     )
+  })
+})
+
+describe('CatalogSidebar reading marks', () => {
+  afterEach(() => useProgressStorage(null))
+
+  it('marks each course read, started or not opened yet, in words for screen readers', async () => {
+    const saved = {
+      version: 1,
+      courses: {
+        'informatique/python/poo': { percent: 100, read: true, visitedAt: '2026-12-07' },
+        'informatique/python/heritage': { percent: 30, read: false, visitedAt: '2026-12-07' },
+      },
+    }
+    useProgressStorage({
+      getItem: (key) => (key === PROGRESS_STORAGE_KEY ? JSON.stringify(saved) : null),
+      setItem: () => {},
+      removeItem: () => {},
+    })
+    const sidebar = await mountSidebar(() => Promise.resolve(catalog), '/')
+    const marks = sidebar.findAll('.courses a .reading-mark').map((mark) => mark.text())
+    expect(marks.slice(0, 3)).toEqual(['✓', '◐', '○'])
+    const said = sidebar.findAll('.courses a .visually-hidden').map((words) => words.text())
+    expect(said.slice(0, 3)).toEqual(['(lu)', '(commencé)', ''])
   })
 })

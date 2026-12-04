@@ -22,6 +22,8 @@ export const SEARCH_ROUTE = '/recherche'
 export const SUBJECT_ROUTE = '/matiere'
 /** Address of the legal notice (« Mentions légales », 9). */
 export const LEGAL_ROUTE = '/mentions-legales'
+/** Address of the « Réviser » page: progress kept in the browser (3). */
+export const REVIEW_ROUTE = '/reviser'
 
 const NOT_RELATIVE = /^(?:[a-z][a-z0-9+.-]*:|\/|#)/i
 const MARKDOWN_FILE = /\.md$/i

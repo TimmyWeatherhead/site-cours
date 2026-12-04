@@ -4,12 +4,14 @@ import '@fontsource-variable/jetbrains-mono'
 import 'katex/dist/katex.min.css'
 import './app/styles/base.css'
 import './app/styles/syntax.css'
+import './app/styles/print.css'
 import App from './App.vue'
 import { animateFavicon } from './app/favicon/animateFavicon.ts'
 import { createCourseSearch } from './catalog/application/searchCourses.ts'
 import { contentRepositoryKey } from './catalog/ui/contentRepository.ts'
 import { courseSearchKey, type CourseSearch } from './catalog/ui/courseSearch.ts'
 import { createHttpContentRepository } from './catalog/infrastructure/http/httpContentRepository.ts'
+import { listenForInstall, startOffline } from './app/offline/offline.ts'
 import router from './router/index.ts'
 
 const app = createApp(App)
@@ -42,3 +44,21 @@ app.mount('#app')
 
 const tabIcon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
 if (tabIcon) animateFavicon(tabIcon, import.meta.env.BASE_URL)
+
+// Offline reading (point 5): the service worker exists only in the built site.
+listenForInstall()
+if (import.meta.env.PROD) {
+  window.addEventListener(
+    'load',
+    async () => {
+      if (!(await startOffline(import.meta.env.BASE_URL))) return
+      // Every page and the search engine are loaded once now, so they are kept for offline use.
+      for (const route of router.getRoutes()) {
+        const component = route.components?.default
+        if (typeof component === 'function') void (component as () => Promise<unknown>)()
+      }
+      void import('./catalog/infrastructure/search/miniSearchTextSearch.ts')
+    },
+    { once: true },
+  )
+}

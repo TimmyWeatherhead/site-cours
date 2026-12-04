@@ -12,7 +12,7 @@ import SiteLogo from './app/header/SiteLogo.vue'
 import CatalogSidebar from './catalog/ui/CatalogSidebar.vue'
 import SiteAuthor from './catalog/ui/SiteAuthor.vue'
 import SiteFooter from './catalog/ui/SiteFooter.vue'
-import { SEARCH_ROUTE } from './catalog/application/contentPaths.ts'
+import { REVIEW_ROUTE, SEARCH_ROUTE } from './catalog/application/contentPaths.ts'
 import { shouldTuckHeader } from './app/header/headerTucking.ts'
 
 /**
@@ -133,6 +133,16 @@ watch(menuOpen, (open) => {
         <path d="m15.5 15.5 5 5" />
       </svg>
     </RouterLink>
+    <RouterLink
+      :to="REVIEW_ROUTE"
+      class="search-link review-link"
+      aria-label="Réviser"
+      title="Réviser"
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" class="search-icon">
+        <path d="m5 12.5 4.5 4.5L19 7" />
+      </svg>
+    </RouterLink>
     <SiteAuthor />
     <DisplaySettings />
   </header>
@@ -245,6 +255,11 @@ watch(menuOpen, (open) => {
 .search-link[aria-current='page'] {
   border-color: var(--color-accent);
   box-shadow: 0 0 1.25rem color-mix(in srgb, var(--color-accent) 50%, transparent);
+}
+
+/* « Réviser » (3): the same button, in the green of « $ réviser ». */
+.review-link {
+  --color-accent: var(--color-green);
 }
 
 .search-icon {
@@ -387,8 +402,8 @@ watch(menuOpen, (open) => {
   }
 }
 
-/* Narrower than the narrowest common smartphone (360 px): « ~/Cours ». */
-@media (max-width: 22.49rem) {
+/* Smartphones, with the search and « Réviser » buttons beside it: « ~/Cours ». */
+@media (max-width: 29.99rem) {
   .words-long {
     display: none;
   }

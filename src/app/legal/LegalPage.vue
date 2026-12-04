@@ -14,7 +14,7 @@ import { setPageTitle } from '../../catalog/ui/pageTitle.ts'
 import { CONTACT_LINK } from '../footer/sourceLinks.ts'
 
 /** Date of the last change of this text, to update with it. */
-const UPDATED = { datetime: '2026-12-03', text: '3 décembre 2026' }
+const UPDATED = { datetime: '2026-12-04', text: '4 décembre 2026' }
 const HOST_LINK = 'https://pages.github.com/'
 const HOST_PRIVACY_LINK =
   'https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement'
@@ -75,8 +75,9 @@ const licenceLink = computed(() => (licence.value ? licenceUrl(licence.value) : 
     <ul>
       <li>Aucun cookie, aucune mesure d'audience, aucun compte.</li>
       <li>
-        Tes réglages (thème, taille du texte, sommaire ouvert) restent dans ton navigateur et ne
-        sont jamais envoyés.
+        Tes réglages (thème, taille du texte, sommaire ouvert), ta progression de lecture et les
+        cours gardés hors ligne restent dans ton navigateur et ne sont jamais envoyés. La page «
+        Réviser » permet d'effacer ta progression.
       </li>
       <li>
         Comme tout hébergeur, GitHub enregistre l'adresse IP des visiteurs pour la sécurité du

@@ -142,6 +142,7 @@ describe('structuredData', () => {
 
   it('gives nothing for the search page and the error page', () => {
     expect(structuredData({ kind: 'search', file: 'recherche.html' }, catalog, site)).toEqual([])
+    expect(structuredData({ kind: 'review', file: 'reviser.html' }, catalog, site)).toEqual([])
     expect(structuredData({ kind: 'not-found', file: '404.html' }, catalog, site)).toEqual([])
   })
 })
