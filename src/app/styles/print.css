@@ -50,6 +50,7 @@
   .versions,
   .heading-link,
   .copy-code,
+  .run-code,
   .copy-latex {
     display: none !important;
   }
