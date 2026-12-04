@@ -7,6 +7,8 @@
  * A subject leads to the list of its courses. Beside the page on wide
  * screens, in a drawer opened by the cube on small ones (App.vue).
  */
+import { courseState, type CourseState } from '../../app/progress/readingProgress.ts'
+import { useReadingProgress } from '../../app/progress/useReadingProgress.ts'
 import { computed, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { browseCatalog, type BrowseCatalogResult } from '../application/browseCatalog.ts'
@@ -67,6 +69,15 @@ function toggle(set: Set<string>, key: string) {
   if (set.has(key)) set.delete(key)
   else set.add(key)
 }
+
+/** Reading progress of each course (point 3): read, started, or not opened yet. */
+const progress = useReadingProgress().progress
+const READING_MARKS: Record<CourseState, string> = { read: '✓', started: '◐', new: '○' }
+const READING_NAMES: Record<CourseState, string> = {
+  read: ' (lu)',
+  started: ' (commencé)',
+  new: '',
+}
 </script>
 
 <template>
@@ -118,7 +129,17 @@ function toggle(set: Set<string>, key: string) {
               </button>
               <ul class="courses" :hidden="!chapterOpen(`${subject.id}/${chapter.id}`)">
                 <li v-for="course in chapter.courses" :key="course.id">
-                  <RouterLink :to="`${COURSE_ROUTE}/${course.id}`">{{ course.title }}</RouterLink>
+                  <RouterLink :to="`${COURSE_ROUTE}/${course.id}`"
+                    ><span
+                      class="reading-mark"
+                      :class="`reading-${courseState(progress, course.id)}`"
+                      aria-hidden="true"
+                      >{{ READING_MARKS[courseState(progress, course.id)] }}</span
+                    >{{ course.title
+                    }}<span class="visually-hidden">{{
+                      READING_NAMES[courseState(progress, course.id)]
+                    }}</span></RouterLink
+                  >
                 </li>
               </ul>
             </li>
@@ -142,6 +163,29 @@ function toggle(set: Set<string>, key: string) {
 </template>
 
 <style scoped>
+.reading-mark {
+  display: inline-block;
+  width: 1.1rem;
+  margin-right: 0.3rem;
+  /* Hangs in the margin: a title on two lines stays aligned under its first word. */
+  margin-left: -1.4rem;
+  font-family: var(--font-code);
+  font-size: 0.8rem;
+}
+
+.reading-read {
+  color: var(--color-green);
+}
+
+.reading-started {
+  color: var(--color-yellow);
+}
+
+.reading-new {
+  color: var(--color-muted);
+  opacity: 0.6;
+}
+
 .catalog-sidebar ul {
   list-style: none;
   margin: 0;
@@ -299,7 +343,7 @@ function toggle(set: Set<string>, key: string) {
 .courses a {
   display: block;
   margin-top: 0.125rem;
-  padding: 0.3rem 0.6rem;
+  padding: 0.3rem 0.6rem 0.3rem 2rem;
   border-radius: 0.5rem;
   color: var(--color-text);
   text-decoration: none;
