@@ -7,12 +7,19 @@ import {
   SUBJECT_ROUTE,
 } from '../catalog/application/contentPaths.ts'
 import { searchFromAddress } from '../catalog/ui/searchAddress.ts'
+import { waitUntilReachable } from './savedScroll.ts'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  // A new page starts at the top; a section (#anchor) is reached by the course page once loaded.
-  scrollBehavior: (to, _from, savedPosition) =>
-    savedPosition ?? (to.hash === '' ? { top: 0 } : false),
+  // A new page starts at the top; a section (#anchor) is reached by the course page once loaded;
+  // going back returns to the saved position once the page has loaded enough text to reach it.
+  scrollBehavior: async (to, _from, savedPosition) => {
+    if (savedPosition) {
+      await waitUntilReachable(savedPosition.top)
+      return savedPosition
+    }
+    return to.hash === '' ? { top: 0 } : false
+  },
   routes: [
     { path: '/', name: 'home', component: () => import('../catalog/ui/HomePage.vue') },
     {

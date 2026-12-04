@@ -6,7 +6,7 @@
  * once a page is chosen. The header always stays on one line.
  */
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
-import { RouterLink, RouterView, useRoute } from 'vue-router'
+import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import DisplaySettings from './app/display/DisplaySettings.vue'
 import SiteLogo from './app/header/SiteLogo.vue'
 import CatalogSidebar from './catalog/ui/CatalogSidebar.vue'
@@ -94,6 +94,32 @@ onBeforeUnmount(() => document.removeEventListener('keydown', closeDrawerOnEscap
  */
 const toggled = computed(() => menuOpen.value !== isWide())
 const route = useRoute()
+const router = useRouter()
+
+/**
+ * The « Réviser » button goes both ways: from a page A it opens « Réviser »;
+ * on « Réviser », the same button leads back to A (the home page when
+ * « Réviser » was opened first). Going back through the history when A is the
+ * previous entry also gives A back its scroll position.
+ */
+const onReview = computed(() => route.path === REVIEW_ROUTE)
+const pageBeforeReview = ref('/')
+watch(
+  () => route.fullPath,
+  (fullPath) => {
+    if (route.path !== REVIEW_ROUTE) pageBeforeReview.value = fullPath
+  },
+  { immediate: true },
+)
+const reviewTarget = computed(() => (onReview.value ? pageBeforeReview.value : REVIEW_ROUTE))
+function followReview(event: MouseEvent, navigate: (event?: MouseEvent) => unknown) {
+  if (onReview.value && window.history.state?.back === pageBeforeReview.value) {
+    event.preventDefault()
+    router.back()
+    return
+  }
+  void navigate(event)
+}
 watch(
   () => route.fullPath,
   () => {
@@ -155,15 +181,19 @@ watch(menuOpen, (open) => {
           <path d="m15.5 15.5 5 5" />
         </svg>
       </RouterLink>
-      <RouterLink
-        :to="REVIEW_ROUTE"
-        class="search-link review-link"
-        aria-label="Réviser"
-        title="Réviser"
-      >
-        <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" class="search-icon">
-          <path d="m5 12.5 4.5 4.5L19 7" />
-        </svg>
+      <RouterLink v-slot="{ href, navigate }" :to="reviewTarget" custom>
+        <a
+          :href="href"
+          class="search-link review-link"
+          :class="{ 'on-review': onReview }"
+          :aria-label="onReview ? 'Revenir à la page précédente' : 'Réviser'"
+          :title="onReview ? 'Revenir à la page précédente' : 'Réviser'"
+          @click="followReview($event, navigate)"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" class="search-icon">
+            <path d="m5 12.5 4.5 4.5L19 7" />
+          </svg>
+        </a>
       </RouterLink>
       <DisplaySettings />
     </div>
@@ -275,7 +305,8 @@ watch(menuOpen, (open) => {
 }
 
 .search-link:hover,
-.search-link[aria-current='page'] {
+.search-link[aria-current='page'],
+.review-link.on-review {
   border-color: var(--color-accent);
   box-shadow: 0 0 1.25rem color-mix(in srgb, var(--color-accent) 50%, transparent);
 }
