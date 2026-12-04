@@ -12,6 +12,7 @@ import type {
 } from '../../application/ports/markdownRenderer.ts'
 import { slugify } from '../../domain/slug.ts'
 import { isMathFence, MATH_BLOCK, mathFence, mathPlugin, renderFormulas } from './markdownItMath.ts'
+import { isMermaidFence, mermaidFence } from './markdownItMermaid.ts'
 
 /**
  * markdown-it implementation of the MarkdownRenderer port.
@@ -30,10 +31,14 @@ import { isMathFence, MATH_BLOCK, mathFence, mathPlugin, renderFormulas } from '
  *   data-runnable for the future in-browser execution.
  * - Maths formulas (`$…$`, `$$…$$`, ```math) are rendered with KaTeX here
  *   too (markdownItMath.ts); their LaTeX source is searched like code.
+ * - A ```mermaid block becomes a figure whose images are drawn after the
+ *   build (markdownItMermaid.ts); each source is added to `diagrams`.
  * - The plain text of each section (code included) is given for the search
  *   index, the text before the first heading being a section without anchor.
  */
-export function createMarkdownItRenderer(): MarkdownRenderer {
+export function createMarkdownItRenderer(
+  diagrams: Map<string, string> = new Map(),
+): MarkdownRenderer {
   const md = new MarkdownIt({ html: false, linkify: true, typographer: false })
 
   md.renderer.rules.heading_open = (tokens, index, options, _env, self) => {
@@ -47,7 +52,9 @@ export function createMarkdownItRenderer(): MarkdownRenderer {
   md.use(mathPlugin)
   md.renderer.rules.fence = (tokens, index) => {
     const token = tokens[index]
-    return token && isMathFence(token) ? mathFence(md, token) : renderCodeBlock(md, token)
+    if (token && isMathFence(token)) return mathFence(md, token)
+    if (token && isMermaidFence(token)) return mermaidFence(md, token, diagrams)
+    return renderCodeBlock(md, token)
   }
 
   return {
