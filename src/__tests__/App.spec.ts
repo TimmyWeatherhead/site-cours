@@ -190,6 +190,43 @@ describe('App', () => {
     app.unmount()
   })
 
+  it('keeps the header shown when unfolding its second line shifts the page', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      media: query,
+      matches: false,
+      addEventListener() {},
+      removeEventListener() {},
+    }))
+    let height = 64
+    const spy = vi
+      .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
+      .mockImplementation(() => height)
+    const { app } = await mountApp()
+    const header = app.find('header')
+    async function scrollTo(y: number) {
+      Object.defineProperty(window, 'scrollY', { value: y, configurable: true })
+      window.dispatchEvent(new Event('scroll'))
+      await flushPromises()
+    }
+
+    await scrollTo(2000)
+    expect(header.classes()).toContain('tucked')
+    await scrollTo(1820)
+    expect(header.classes()).not.toContain('tucked')
+    // The second line unfolds: the header grows and the browser shifts the page down.
+    height = 122
+    await scrollTo(1878)
+    expect(header.classes()).not.toContain('tucked')
+    // The reader then scrolls down: the header slides away as usual.
+    await scrollTo(1960)
+    expect(header.classes()).toContain('tucked')
+
+    spy.mockRestore()
+    vi.unstubAllGlobals()
+    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true })
+    app.unmount()
+  })
+
   it('frosts the header strongly enough to blur the text passing under it', () => {
     const header =
       /\.site-header\s*\{([^}]*)\}/.exec(readFileSync('src/App.vue', 'utf8'))?.[1] ?? ''
