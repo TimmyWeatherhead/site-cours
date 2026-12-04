@@ -52,6 +52,7 @@ const MESSAGES: Readonly<Record<BuildWarningCode, string>> = {
   'series-across-chapters': 'Même série dans plusieurs chapitres',
   'heading-level-skip': 'Niveau de titre sauté',
   'empty-alt-text': 'Image sans texte alternatif',
+  'invalid-math': 'Formule illisible',
   'unresolved-link': 'Lien vers un cours introuvable',
   'missing-image': 'Image introuvable',
   'duplicate-image-name': "Une autre image du chapitre porte ce nom : celle-ci n'est pas copiée",

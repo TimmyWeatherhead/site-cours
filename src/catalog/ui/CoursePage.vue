@@ -20,6 +20,7 @@ import ErrorNotice from '../../app/errors/ErrorNotice.vue'
 import { searchAddress } from './searchAddress.ts'
 import { addCopyButtons } from './copyableCode.ts'
 import { addHeadingLinks } from './headingLinks.ts'
+import { addLatexCopyButtons, applyMathStyles } from './mathBlocks.ts'
 import { letKeyboardScrollCode, letKeyboardScrollTables } from './scrollableCode.ts'
 
 const props = defineProps<{
@@ -110,6 +111,8 @@ function checkCodeBlocks() {
   if (!article.value) return
   addCopyButtons(article.value)
   addHeadingLinks(article.value)
+  applyMathStyles(article.value)
+  addLatexCopyButtons(article.value)
   letKeyboardScrollCode(article.value)
   letKeyboardScrollTables(article.value)
 }

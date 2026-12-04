@@ -273,3 +273,28 @@ td {
   letter-spacing: normal;
   white-space: nowrap;
 }
+
+/* A formula on its own (point 1, mathBlocks.ts): framed like a code block, its
+   « Copier LaTeX » button in a band of its own above the formula. */
+.math-block {
+  position: relative;
+  margin: 1.25rem 0;
+  padding: 2.75rem 1rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--color-surface) 72%, transparent);
+  overflow-x: auto;
+}
+
+.math-block .katex-display {
+  margin: 0.4rem 0;
+}
+
+.katex {
+  font-size: 1.08em;
+}
+
+/* A formula KaTeX could not read: its source, in the colour of an error. */
+.math-error {
+  color: var(--color-orange);
+}
