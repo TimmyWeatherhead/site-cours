@@ -20,6 +20,8 @@ import ErrorNotice from '../../app/errors/ErrorNotice.vue'
 import { searchAddress } from './searchAddress.ts'
 import { addCopyButtons } from './copyableCode.ts'
 import { addHeadingLinks } from './headingLinks.ts'
+import { addRunButtons } from './runnableCode.ts'
+import { pythonNotLoadedYet, sharedPythonRunner } from '../../app/python/runPython.ts'
 import { letKeyboardScrollCode, letKeyboardScrollTables } from './scrollableCode.ts'
 import { useReadingProgress } from '../../app/progress/useReadingProgress.ts'
 
@@ -105,12 +107,22 @@ const html = computed(() =>
 )
 
 /**
- * Each section title gets its chain-link button (8B), each code block its « Copier » button; one still too wide for the page
+ * Each section title gets its chain-link button (8B), each code block its « Copier » button
+ * and a Python block marked to run its « Exécuter » button (6); one still too wide for the page
  * (a word longer than a line) can be scrolled with the keyboard (2-7).
  */
 function checkCodeBlocks() {
   if (!article.value) return
   addCopyButtons(article.value)
+  addRunButtons(
+    article.value,
+    () => (code) =>
+      sharedPythonRunner(SITE_BASE).run(
+        code,
+        state.value.status === 'found' ? state.value.summary.id : '',
+      ),
+    pythonNotLoadedYet,
+  )
   addHeadingLinks(article.value)
   letKeyboardScrollCode(article.value)
   letKeyboardScrollTables(article.value)
