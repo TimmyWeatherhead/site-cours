@@ -30,6 +30,29 @@ async function mountApp() {
 }
 
 describe('App', () => {
+  it('folds the search, « Réviser », the theme and the text size under a button on smartphones', async () => {
+    const { app, router } = await mountApp()
+    const button = app.find('header button.tools-button')
+    const tools = app.find('header #outils')
+    expect(button.attributes('aria-controls')).toBe('outils')
+    expect(button.attributes('aria-expanded')).toBe('false')
+    expect(tools.find('.search-link').exists()).toBe(true)
+    expect(tools.find('.review-link').exists()).toBe(true)
+    expect(tools.find('button[data-setting="theme"]').exists()).toBe(true)
+    expect(tools.classes()).not.toContain('open')
+    await button.trigger('click')
+    expect(button.attributes('aria-expanded')).toBe('true')
+    expect(tools.classes()).toContain('open')
+    // Another page folds the line again.
+    await router.push('/recherche')
+    await flushPromises()
+    expect(button.attributes('aria-expanded')).toBe('false')
+    // The button and the second line exist only on smartphones.
+    const css = readFileSync('src/App.vue', 'utf8')
+    expect(css).toMatch(/\.tools-button\s*\{\s*display:\s*none;?\s*\}/)
+    expect(css).toMatch(/\.header-tools\s*\{\s*display:\s*contents;?\s*\}/)
+  })
+
   it('shows a link to all the courses, the settings, the catalog, then the current page', async () => {
     const { app } = await mountApp()
     const home = app.find('header a')
@@ -41,7 +64,7 @@ describe('App', () => {
     // On smartphones, « ~/Cours » keeps the header on one line beside the search and « Réviser ».
     expect(home.find('.words-short').text()).toBe('Cours')
     expect(readFileSync('src/App.vue', 'utf8')).toMatch(
-      /@media \(max-width: 29\.99rem\)\s*\{\s*\.words-long\s*\{\s*display:\s*none;?\s*\}\s*\.words-short\s*\{\s*display:\s*inline;?\s*\}/,
+      /@media \(max-width: 39\.99rem\)\s*\{\s*\.words-long\s*\{\s*display:\s*none;?\s*\}\s*\.words-short\s*\{\s*display:\s*inline;?\s*\}/,
     )
     // The animated cube of the tab icon opens the catalog menu; it no longer leads home.
     expect(app.find('header .site-logo svg').attributes('aria-hidden')).toBe('true')
@@ -52,7 +75,10 @@ describe('App', () => {
     expect(app.findAll('header a[href="/"]')).toHaveLength(1)
     expect(app.find('header button[data-setting="theme"]').exists()).toBe(true)
     // The author of the courses, in the middle of the header on wide screens.
-    expect(readFileSync('src/App.vue', 'utf8')).toMatch(/<SiteAuthor \/>\s*<DisplaySettings \/>/)
+    // The author of the courses, in the middle of the header on wide screens.
+    expect(readFileSync('src/App.vue', 'utf8')).toMatch(
+      /<DisplaySettings \/>\s*<\/div>\s*<SiteAuthor \/>/,
+    )
     expect(app.find('aside nav[aria-label="Catalogue"]').exists()).toBe(true)
     expect(app.find('.site-content > :not(footer)').text()).toBe('Page')
     expect(app.find('footer').exists()).toBe(true)

@@ -71,6 +71,35 @@ const parts = computed(() => {
   }
 }
 
+/* Smartphones: on the first line of the header, beside the cube (App.vue). */
+@media (max-width: 39.99rem) {
+  .site-author {
+    display: block;
+    min-width: 0;
+    margin: 0;
+    padding-bottom: 0.2rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 0.8rem;
+    font-weight: 300;
+    letter-spacing: clamp(0.06em, 3vw - 0.6rem, 0.18em);
+    text-transform: uppercase;
+    color: transparent;
+    background:
+      linear-gradient(100deg, var(--color-text) 20%, var(--color-accent) 60%, var(--color-violet))
+        text,
+      linear-gradient(90deg, transparent, var(--color-accent), var(--color-violet), transparent)
+        bottom / 100% 1px no-repeat;
+    -webkit-background-clip: text, border-box;
+    background-clip: text, border-box;
+  }
+
+  .last {
+    font-weight: 600;
+  }
+}
+
 @media (forced-colors: active) {
   .site-author {
     background: none;
