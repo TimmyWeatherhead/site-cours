@@ -21,6 +21,7 @@ import { searchAddress } from './searchAddress.ts'
 import { addCopyButtons } from './copyableCode.ts'
 import { addHeadingLinks } from './headingLinks.ts'
 import { letKeyboardScrollCode, letKeyboardScrollTables } from './scrollableCode.ts'
+import { useReadingProgress } from '../../app/progress/useReadingProgress.ts'
 
 const props = defineProps<{
   /** Course id from the URL, e.g. `informatique/python/poo`. */
@@ -57,6 +58,7 @@ async function load(id: string) {
   if (result.status === 'found') {
     await scrollToAnchor()
     followReading()
+    followProgress()
   }
 }
 watch(() => props.id, load, { immediate: true })
@@ -161,6 +163,37 @@ function followReading() {
   activeAnchor.value = currentSection(headings, headerHeight() + READING_LINE)
 }
 
+/**
+ * Reading progress (point 3): how far down the text the reader is, shown by
+ * the thin bar under the header, and kept with the section being read.
+ */
+const reading = useReadingProgress()
+const pagePercent = ref(0)
+const savedProgress = computed(() =>
+  state.value.status === 'found'
+    ? reading.progress.value.courses[state.value.summary.id]
+    : undefined,
+)
+const courseRead = computed(() => savedProgress.value?.read ?? false)
+const readPercent = computed(() => (courseRead.value ? 100 : (savedProgress.value?.percent ?? 0)))
+function followProgress() {
+  if (state.value.status !== 'found' || !article.value) return
+  const box = article.value.getBoundingClientRect()
+  if (box.height <= 0) return
+  const percent = ((window.innerHeight - box.top) / box.height) * 100
+  pagePercent.value = Math.min(100, Math.max(0, percent))
+  const entry = state.value.document.toc.find(
+    (candidate) => candidate.anchor === activeAnchor.value,
+  )
+  reading.record(state.value.summary.id, {
+    percent,
+    section: entry ? { anchor: entry.anchor, title: `${entry.number} ${entry.text}` } : null,
+  })
+}
+function toggleRead() {
+  if (state.value.status === 'found') reading.setRead(state.value.summary.id, !courseRead.value)
+}
+
 /** Once the reader is a screen down, a button takes them back to the top of the page. */
 const showBackToTop = ref(false)
 function followScrollDepth() {
@@ -176,6 +209,7 @@ function backToTop() {
 onMounted(() => {
   window.addEventListener('scroll', followReading, { passive: true })
   window.addEventListener('scroll', followScrollDepth, { passive: true })
+  window.addEventListener('scroll', followProgress, { passive: true })
   wideToc?.addEventListener('change', followScreenWidth)
   if (typeof ResizeObserver !== 'undefined' && article.value) {
     articleObserver = new ResizeObserver(checkCodeBlocks)
@@ -185,6 +219,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', followReading)
   window.removeEventListener('scroll', followScrollDepth)
+  window.removeEventListener('scroll', followProgress)
   wideToc?.removeEventListener('change', followScreenWidth)
   articleObserver?.disconnect()
   setPageTitle()
@@ -205,6 +240,12 @@ function followCourseLink(event: MouseEvent) {
 
 <template>
   <main class="course-page">
+    <div
+      v-if="state.status === 'found'"
+      class="reading-bar"
+      aria-hidden="true"
+      :style="{ '--reading': pagePercent / 100 }"
+    ></div>
     <p v-if="state.status === 'loading'" aria-live="polite">Chargement du cours…</p>
 
     <div v-else-if="state.status === 'found'" class="course-layout">
@@ -222,6 +263,19 @@ function followCourseLink(event: MouseEvent) {
             <template v-else>{{ fact.text }}</template>
           </li>
         </ul>
+        <div class="review-bar" role="group" aria-label="Réviser ce cours">
+          <span class="review-prompt" aria-hidden="true">$ réviser</span>
+          <button
+            type="button"
+            class="review-button"
+            :class="{ done: courseRead }"
+            :aria-label="courseRead ? 'Lu. Marquer comme non lu' : undefined"
+            @click="toggleRead"
+          >
+            {{ courseRead ? '✓ Lu' : '✓ Marquer comme lu' }}
+          </button>
+          <span class="review-percent">lu à {{ readPercent }} %</span>
+        </div>
         <ul v-if="state.summary.tags.length > 0" aria-label="Étiquettes" class="tags">
           <li v-for="tag in state.summary.tags" :key="tag">
             <RouterLink :to="searchAddress('', { tag })">{{ tag }}</RouterLink>
@@ -492,6 +546,67 @@ function followCourseLink(event: MouseEvent) {
 
 .course-level {
   margin: 0.25rem 0;
+}
+
+.review-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.9rem 0 0;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--color-surface) 72%, transparent);
+  font-family: var(--font-code);
+  font-size: 0.8rem;
+}
+
+.review-prompt {
+  margin-right: 0.25rem;
+  color: var(--color-green);
+}
+
+.review-button {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-background);
+  color: var(--color-text);
+  font: 500 0.8rem var(--font-code);
+  cursor: pointer;
+}
+
+.review-button:hover,
+.review-button:focus-visible {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.review-button.done {
+  border-color: var(--color-green);
+  color: var(--color-green);
+}
+
+.review-percent {
+  margin-left: auto;
+  color: var(--color-muted);
+}
+
+/* How far down the text the reader is, under the fixed header (point 3). */
+.reading-bar {
+  position: fixed;
+  top: var(--header-height, 0px);
+  left: 0;
+  right: 0;
+  z-index: 5;
+  height: 3px;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-violet));
+  transform: scaleX(var(--reading, 0));
+  transform-origin: left;
+  pointer-events: none;
 }
 
 .course-facts {

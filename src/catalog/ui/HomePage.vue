@@ -2,13 +2,15 @@
 /**
  * List of the courses: every subject, chapter and course of the catalog, in
  * its order; or, given a subject (`/matiere/informatique`), only its courses,
- * under its name. A click anywhere on a course card opens the course.
+ * under its name. A click anywhere on a course card opens the course. The
+ * full list starts with the course to take up again, if any (3).
  */
 import { computed, onBeforeUnmount, ref, watchEffect } from 'vue'
 import { RouterLink } from 'vue-router'
 import { browseCatalog, type BrowseCatalogResult } from '../application/browseCatalog.ts'
 import { COURSE_ROUTE, SUBJECT_ROUTE } from '../application/contentPaths.ts'
 import ErrorNotice from '../../app/errors/ErrorNotice.vue'
+import ResumeCard from '../../app/progress/ResumeCard.vue'
 import { useContentRepository } from './contentRepository.ts'
 import { setPageTitle } from './pageTitle.ts'
 
@@ -69,6 +71,7 @@ onBeforeUnmount(() => setPageTitle())
     />
 
     <template v-else-if="state.status === 'found'">
+      <ResumeCard v-if="subject === undefined" :catalog="state.catalog" />
       <p v-if="subjects?.length === 0">Aucun cours n'est publié pour l'instant.</p>
       <section v-for="subject in subjects" :key="subject.id">
         <h2 v-if="!subjectName" class="section-mark">{{ subject.name }}</h2>
