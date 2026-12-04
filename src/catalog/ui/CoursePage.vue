@@ -20,6 +20,7 @@ import ErrorNotice from '../../app/errors/ErrorNotice.vue'
 import { searchAddress } from './searchAddress.ts'
 import { addCopyButtons } from './copyableCode.ts'
 import { addHeadingLinks } from './headingLinks.ts'
+import { addDiagramCards } from './diagramCards.ts'
 import { addLatexCopyButtons, applyMathStyles } from './mathBlocks.ts'
 import { addRunButtons } from './runnableCode.ts'
 import { pythonNotLoadedYet, sharedPythonRunner } from '../../app/python/runPython.ts'
@@ -115,6 +116,7 @@ const html = computed(() =>
 function checkCodeBlocks() {
   if (!article.value) return
   addCopyButtons(article.value)
+  addDiagramCards(article.value)
   addRunButtons(
     article.value,
     () => (code) =>

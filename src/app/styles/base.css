@@ -375,3 +375,118 @@ td {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/*
+ * A Mermaid diagram (point 2, diagramCards.ts): a card like a code block,
+ * « ◇ schéma » at the top left, « Agrandir » and « Code » at the top right,
+ * the image of the theme in use, centred.
+ */
+.diagram {
+  position: relative;
+  margin: 1.25rem 0;
+  padding: 2.75rem 1rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--color-surface) 72%, transparent);
+  box-shadow: 0 0.625rem 1.875rem -0.75rem color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+
+.diagram-label {
+  position: absolute;
+  top: 0.65rem;
+  left: 1rem;
+  color: var(--color-violet);
+  font: 500 0.78rem var(--font-code);
+}
+
+.diagram-tools {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: flex;
+  gap: 0.4rem;
+}
+
+.diagram-button,
+.diagram-close {
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-background);
+  color: var(--color-muted);
+  font: 500 0.8rem var(--font-code);
+  cursor: pointer;
+}
+
+.diagram-button:hover,
+.diagram-button:focus-visible,
+.diagram-button[aria-expanded='true'],
+.diagram-close:hover,
+.diagram-close:focus-visible {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.diagram-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.diagram-light,
+:root[data-theme='light'] .diagram-dark {
+  display: none;
+}
+
+:root[data-theme='light'] .diagram-light {
+  display: block;
+}
+
+.diagram-code pre {
+  margin: 1rem 0 0;
+}
+
+.diagram.without-image .diagram-image {
+  display: none;
+}
+
+.diagram-dialog {
+  box-sizing: border-box;
+  width: min(96vw, 90rem);
+  max-width: none;
+  max-height: 94vh;
+  padding: 2.75rem 1rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.9rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.diagram-dialog::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+
+.diagram-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  font-size: 1rem;
+  line-height: 1.2;
+}
+
+/*
+ * Large: at least as wide as the dialog, and never smaller than its drawing,
+ * so a wide diagram on a phone is read at full size by scrolling it.
+ */
+.diagram-large {
+  overflow: auto;
+  max-height: calc(94vh - 4rem);
+}
+
+.diagram-large .diagram-image {
+  width: auto;
+  min-width: 100%;
+  max-width: none;
+  height: auto;
+}

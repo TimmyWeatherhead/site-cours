@@ -51,6 +51,9 @@
   .heading-link,
   .copy-code,
   .run-code,
+  .diagram-tools,
+  .diagram-label,
+  .diagram-code,
   .copy-latex {
     display: none !important;
   }
@@ -80,6 +83,15 @@
     break-after: avoid;
   }
 
+  .diagram-dark {
+    display: none !important;
+  }
+
+  .diagram-light {
+    display: block !important;
+  }
+
+  .diagram,
   pre,
   table,
   figure,

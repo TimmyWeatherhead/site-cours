@@ -24,6 +24,7 @@ import { CONTENT_FOLDER } from '../src/catalog/application/contentDocuments.ts'
 import { createFsContentWriter } from '../src/catalog/infrastructure/build/fsContentWriter.ts'
 import { createFsCourseSource } from '../src/catalog/infrastructure/build/fsCourseSource.ts'
 import { createMarkdownItRenderer } from '../src/catalog/infrastructure/build/markdownItRenderer.ts'
+import { drawDiagrams } from '../src/catalog/infrastructure/build/mermaidDiagrams.ts'
 
 const DEFAULT_OUTPUT = `public/${CONTENT_FOLDER}`
 const STRICT_OPTION = '--strict'
@@ -48,9 +49,10 @@ if (!contentFromOutput.startsWith('..') && !isAbsolute(contentFromOutput)) {
 }
 
 await rm(outputRoot, { recursive: true, force: true })
+const diagrams = new Map<string, string>()
 const { catalog, warnings } = await buildContent({
   source: createFsCourseSource(contentRoot),
-  renderer: createMarkdownItRenderer(),
+  renderer: createMarkdownItRenderer(diagrams),
   writer: createFsContentWriter(contentRoot, outputRoot),
   generatedAt: new Date().toISOString(),
 })
@@ -58,6 +60,19 @@ const { catalog, warnings } = await buildContent({
 const report = createBuildReport(catalog, warnings)
 await writeFile(resolve(BUILD_REPORT_FILE), `${JSON.stringify(report, null, 2)}\n`, 'utf8')
 console.log(formatBuildReport(report))
+
+// The Mermaid diagrams, drawn once the courses are written (point 2).
+const drawn = await drawDiagrams(diagrams, outputRoot)
+if (drawn === 'unavailable') {
+  console.warn(
+    `Schémas Mermaid : ${diagrams.size} non dessinés, aucun Chrome trouvé (variable CHROME_PATH). Les pages montrent leur code.`,
+  )
+} else if (diagrams.size > 0) {
+  console.log(`Schémas Mermaid : ${diagrams.size - drawn.length} dessinés.`)
+  for (const problem of drawn) {
+    console.warn(`Schéma ${problem.id} illisible : ${problem.message.split('\n')[0]}`)
+  }
+}
 if (strict && report.problems.length > 0) {
   console.error(`Option ${STRICT_OPTION} : le build échoue tant qu'il reste des problèmes.`)
   process.exit(1)

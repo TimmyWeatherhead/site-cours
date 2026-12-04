@@ -1,0 +1,156 @@
+/**
+ * Draws the Mermaid diagrams of the courses (markdownItMermaid.ts) as SVG
+ * images, one per theme, in the colours of the site. Mermaid needs a
+ * browser to measure its text: the Chrome installed on the machine draws
+ * them (GitHub's runners have one), or the Chrome or Chromium named in the
+ * CHROME_PATH variable. Without a browser nothing is drawn, and the page
+ * shows the source of each diagram instead.
+ *
+ * The text is set in Arial (or its look-alike on Linux): an image cannot use
+ * the fonts of the site, and a font found everywhere keeps each label inside
+ * its box.
+ */
+import { mkdir, writeFile } from 'node:fs/promises'
+import { createRequire } from 'node:module'
+import { dirname, resolve } from 'node:path'
+import { chromium } from 'playwright-core'
+import { DIAGRAM_THEMES, diagramFile, type DiagramTheme } from './markdownItMermaid.ts'
+
+/** The colours of base.css, for each theme. */
+const THEME_COLOURS: Record<DiagramTheme, Record<string, string>> = {
+  dark: {
+    surface: '#1e2127',
+    text: '#e6e6e6',
+    muted: '#a8adb7',
+    border: '#3a3f48',
+    accent: '#7cb7ff',
+    violet: '#c792ea',
+    note: '#2b394c',
+  },
+  light: {
+    surface: '#f4f5f7',
+    text: '#1d1f23',
+    muted: '#555b66',
+    border: '#d0d4da',
+    accent: '#0b5cad',
+    violet: '#8b2bb0',
+    note: '#e2ebf5',
+  },
+}
+
+export const DIAGRAM_FONT = 'Arial, Helvetica, "Liberation Sans", sans-serif'
+
+export function mermaidConfig(theme: DiagramTheme) {
+  const c = THEME_COLOURS[theme]
+  return {
+    startOnLoad: false,
+    securityLevel: 'strict',
+    htmlLabels: false,
+    flowchart: { htmlLabels: false },
+    theme: 'base',
+    fontFamily: DIAGRAM_FONT,
+    themeVariables: {
+      darkMode: theme === 'dark',
+      background: 'transparent',
+      fontFamily: DIAGRAM_FONT,
+      fontSize: '15px',
+      primaryColor: c.surface,
+      primaryTextColor: c.text,
+      primaryBorderColor: c.accent,
+      secondaryColor: c.surface,
+      tertiaryColor: c.surface,
+      lineColor: c.violet,
+      textColor: c.text,
+      mainBkg: c.surface,
+      nodeBorder: c.accent,
+      clusterBkg: 'transparent',
+      clusterBorder: c.border,
+      noteBkgColor: c.note,
+      noteTextColor: c.text,
+      noteBorderColor: c.border,
+      actorBkg: c.surface,
+      actorBorder: c.accent,
+      actorTextColor: c.text,
+      signalColor: c.violet,
+      signalTextColor: c.text,
+      labelBoxBkgColor: c.surface,
+      labelTextColor: c.text,
+      edgeLabelBackground: c.surface,
+    },
+  }
+}
+
+export interface DiagramProblem {
+  readonly id: string
+  readonly message: string
+}
+
+/**
+ * Draws every diagram (id → source) under `outputRoot`. Gives the diagrams
+ * Mermaid could not read, or `unavailable` when no browser could be started.
+ */
+export async function drawDiagrams(
+  diagrams: ReadonlyMap<string, string>,
+  outputRoot: string,
+): Promise<DiagramProblem[] | 'unavailable'> {
+  if (diagrams.size === 0) return []
+  const mermaidScript = createRequire(import.meta.url).resolve('mermaid/dist/mermaid.min.js')
+  const executablePath = process.env.CHROME_PATH
+  let browser
+  try {
+    browser = await chromium.launch(executablePath ? { executablePath } : { channel: 'chrome' })
+  } catch {
+    return 'unavailable'
+  }
+  const problems: DiagramProblem[] = []
+  try {
+    const page = await browser.newPage()
+    await page.setContent('<!doctype html><html><body></body></html>')
+    await page.addScriptTag({ path: mermaidScript })
+    for (const theme of DIAGRAM_THEMES) {
+      const drawn = await page.evaluate(
+        async ([config, entries]) => {
+          const mermaid = (window as unknown as { mermaid: MermaidApi }).mermaid
+          mermaid.initialize(config)
+          const results: { id: string; svg?: string; error?: string }[] = []
+          for (const [id, source] of entries) {
+            try {
+              const { svg } = await mermaid.render(`d${id}`, source)
+              // An image needs its own size: the one of its drawing.
+              const holder = document.createElement('div')
+              holder.innerHTML = svg
+              const element = holder.querySelector('svg')!
+              const box = element.viewBox.baseVal
+              element.setAttribute('width', String(Math.ceil(box.width)))
+              element.setAttribute('height', String(Math.ceil(box.height)))
+              element.removeAttribute('style')
+              results.push({ id, svg: element.outerHTML })
+            } catch (error) {
+              results.push({ id, error: error instanceof Error ? error.message : String(error) })
+            }
+          }
+          return results
+          interface MermaidApi {
+            initialize(config: unknown): void
+            render(id: string, source: string): Promise<{ svg: string }>
+          }
+        },
+        [mermaidConfig(theme), [...diagrams]] as const,
+      )
+      for (const result of drawn) {
+        if (result.svg === undefined) {
+          if (theme === DIAGRAM_THEMES[0]) {
+            problems.push({ id: result.id, message: result.error ?? '' })
+          }
+          continue
+        }
+        const target = resolve(outputRoot, diagramFile(result.id, theme))
+        await mkdir(dirname(target), { recursive: true })
+        await writeFile(target, `<?xml version="1.0" encoding="UTF-8"?>\n${result.svg}\n`, 'utf8')
+      }
+    }
+  } finally {
+    await browser.close()
+  }
+  return problems
+}
