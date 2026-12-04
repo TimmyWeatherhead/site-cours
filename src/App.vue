@@ -62,6 +62,13 @@ function isWide(): boolean {
   return window.matchMedia?.(WIDE_SCREEN).matches ?? true
 }
 const menuOpen = ref(isWide())
+/**
+ * Smartphones: the header shows the cube, the author's name, « ~/Cours » and a
+ * button that unfolds a second line with the search, « Réviser », the theme
+ * and the text size (asked by Timmy on 2026-12-04). Wider, the second line
+ * is part of the first and the button is gone.
+ */
+const toolsOpen = ref(false)
 /** Whether the side bar sits beside the page (wide screens) or in a drawer (small ones). */
 const wide = ref(isWide())
 const menuButton = useTemplateRef<HTMLButtonElement>('menuButton')
@@ -91,6 +98,7 @@ watch(
   () => route.fullPath,
   () => {
     if (!isWide()) menuOpen.value = false
+    toolsOpen.value = false
   },
 )
 /** Crossing the wide-screen width starts again from that width's own way. */
@@ -127,24 +135,39 @@ watch(menuOpen, (open) => {
       ><span class="words-long">Tous les cours</span
       ><span class="words-short">Cours</span></RouterLink
     >
-    <RouterLink :to="SEARCH_ROUTE" class="search-link" aria-label="Recherche" title="Recherche">
-      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" class="search-icon">
-        <circle cx="10.5" cy="10.5" r="6.5" />
-        <path d="m15.5 15.5 5 5" />
-      </svg>
-    </RouterLink>
-    <RouterLink
-      :to="REVIEW_ROUTE"
-      class="search-link review-link"
-      aria-label="Réviser"
-      title="Réviser"
+    <button
+      type="button"
+      class="tools-button"
+      aria-controls="outils"
+      :aria-expanded="toolsOpen"
+      aria-label="Outils : recherche, réviser, thème et taille du texte"
+      title="Outils"
+      @click="toolsOpen = !toolsOpen"
     >
-      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" class="search-icon">
-        <path d="m5 12.5 4.5 4.5L19 7" />
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" class="tools-icon">
+        <path d="m6 9 6 6 6-6" />
       </svg>
-    </RouterLink>
+    </button>
+    <div id="outils" class="header-tools" :class="{ open: toolsOpen }">
+      <RouterLink :to="SEARCH_ROUTE" class="search-link" aria-label="Recherche" title="Recherche">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" class="search-icon">
+          <circle cx="10.5" cy="10.5" r="6.5" />
+          <path d="m15.5 15.5 5 5" />
+        </svg>
+      </RouterLink>
+      <RouterLink
+        :to="REVIEW_ROUTE"
+        class="search-link review-link"
+        aria-label="Réviser"
+        title="Réviser"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" class="search-icon">
+          <path d="m5 12.5 4.5 4.5L19 7" />
+        </svg>
+      </RouterLink>
+      <DisplaySettings />
+    </div>
     <SiteAuthor />
-    <DisplaySettings />
   </header>
   <div class="site-body" :class="{ 'without-sidebar': !menuOpen }">
     <aside id="catalogue" class="site-sidebar" :class="{ open: menuOpen }">
@@ -402,14 +425,102 @@ watch(menuOpen, (open) => {
   }
 }
 
-/* Smartphones, with the search and « Réviser » buttons beside it: « ~/Cours ». */
-@media (max-width: 29.99rem) {
+/* Smartphones, beside the author's name: « ~/Cours ». */
+@media (max-width: 39.99rem) {
   .words-long {
     display: none;
   }
 
   .words-short {
     display: inline;
+  }
+}
+
+/* The unfolding button, and the tools inside the header line, wider than a smartphone. */
+.tools-button {
+  display: none;
+}
+
+.header-tools {
+  display: contents;
+}
+
+/*
+ * Smartphones: two lines. The first holds the cube, the author's name,
+ * « ~/Cours » and the unfolding button; the second, shown on demand, the
+ * search, « Réviser », the theme and the text size.
+ */
+@media (max-width: 39.99rem) {
+  .site-header {
+    flex-wrap: wrap;
+    row-gap: 0.6rem;
+  }
+
+  .menu-button {
+    order: 1;
+  }
+
+  .site-header :deep(.site-author) {
+    order: 2;
+    flex: 0 1 auto;
+  }
+
+  .home-link {
+    order: 3;
+    margin-inline-start: auto;
+  }
+
+  .tools-button {
+    order: 4;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.6rem;
+    background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .tools-button[aria-expanded='true'] {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .tools-icon {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.2s ease;
+  }
+
+  .tools-button[aria-expanded='true'] .tools-icon {
+    transform: rotate(180deg);
+  }
+
+  .header-tools {
+    order: 5;
+    display: none;
+    flex-basis: 100%;
+    gap: 0.6rem;
+    align-items: center;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .header-tools.open {
+    display: flex;
+  }
+}
+
+@media (max-width: 39.99rem) and (prefers-reduced-motion: reduce) {
+  .tools-icon {
+    transition: none;
   }
 }
 
