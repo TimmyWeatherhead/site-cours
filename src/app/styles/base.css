@@ -298,3 +298,8 @@ td {
 .math-error {
   color: var(--color-orange);
 }
+
+/* The last word of a section title and its chain link stay on one line. */
+.heading-tail {
+  white-space: nowrap;
+}
