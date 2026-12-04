@@ -38,10 +38,10 @@ describe('App', () => {
     expect(home.find('.prompt').attributes('aria-hidden')).toBe('true')
     expect(home.find('.prompt').text()).toBe('~/')
     expect(home.find('.words-long').text()).toBe('Tous les cours')
-    // Below the narrowest common smartphone (360 px), « ~/Cours » keeps the header on one line.
+    // On smartphones, « ~/Cours » keeps the header on one line beside the search and « Réviser ».
     expect(home.find('.words-short').text()).toBe('Cours')
     expect(readFileSync('src/App.vue', 'utf8')).toMatch(
-      /@media \(max-width: 22\.49rem\)\s*\{\s*\.words-long\s*\{\s*display:\s*none;?\s*\}\s*\.words-short\s*\{\s*display:\s*inline;?\s*\}/,
+      /@media \(max-width: 29\.99rem\)\s*\{\s*\.words-long\s*\{\s*display:\s*none;?\s*\}\s*\.words-short\s*\{\s*display:\s*inline;?\s*\}/,
     )
     // The animated cube of the tab icon opens the catalog menu; it no longer leads home.
     expect(app.find('header .site-logo svg').attributes('aria-hidden')).toBe('true')
@@ -72,6 +72,14 @@ describe('App', () => {
     await router.push('/recherche')
     await flushPromises()
     expect(search.attributes('aria-current')).toBe('page')
+  })
+
+  it('offers the « Réviser » page from every page, next to the search', async () => {
+    const { app } = await mountApp()
+    const review = app.find('header a.review-link')
+    expect(review.text()).toBe('')
+    expect(review.attributes('aria-label')).toBe('Réviser')
+    expect(review.attributes('href')).toBe('/reviser')
   })
 
   it('draws the glow and the grid behind the top of the page, hidden from screen readers', async () => {

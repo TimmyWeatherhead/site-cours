@@ -1,0 +1,113 @@
+/*
+ * Printed page and PDF (point 4 of « Pour réviser »). Only the course is
+ * kept: no header, menu, table of contents, buttons or footer. Always the
+ * light theme, black on white; the links leaving the site are written out
+ * after their text, so a sheet of paper keeps them; code wraps instead of
+ * being cut, and a title never ends a page alone.
+ */
+@page {
+  margin: 1.8cm 1.6cm;
+}
+
+@media print {
+  :root,
+  :root[data-theme] {
+    color-scheme: light;
+    --color-background: #ffffff;
+    --color-surface: #f4f5f7;
+    --color-text: #111111;
+    --color-muted: #444a55;
+    --color-border: #c4c8cf;
+    --color-accent: #0b5cad;
+    --color-violet: #8b2bb0;
+    --color-green: #2f6f16;
+    --color-orange: #9a4d00;
+    --color-yellow: #7d5600;
+    --color-pink: #b3262f;
+    --color-cyan: #0b6b78;
+    --code-comment: #5b6270;
+    --code-title: #1f5bb8;
+    font-size: 11pt;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: var(--color-text);
+  }
+
+  /* Everything that is only for the screen. */
+  .site-backdrop,
+  .skip-link,
+  .site-header,
+  .site-sidebar,
+  .drawer-backdrop,
+  .site-footer,
+  .reading-bar,
+  .review-bar,
+  .back-to-top,
+  .toc,
+  .neighbours,
+  .versions,
+  .heading-link,
+  .copy-code,
+  .run-code,
+  .copy-latex {
+    display: none !important;
+  }
+
+  .site-body,
+  .site-content,
+  .course-page,
+  .course-body {
+    display: block !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* The gradient titles in plain ink. */
+  .aurora-title {
+    background: none !important;
+    color: #111111 !important;
+    -webkit-text-fill-color: #111111 !important;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  p:has(+ pre, + .code-block, + table) {
+    break-after: avoid;
+  }
+
+  pre,
+  table,
+  figure,
+  img,
+  .math-block {
+    break-inside: avoid;
+  }
+
+  pre,
+  pre code {
+    overflow: visible !important;
+    white-space: pre-wrap !important;
+  }
+
+  img {
+    max-width: 100% !important;
+  }
+
+  .course-content a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    color: var(--color-muted);
+    font-size: 0.85em;
+    word-break: break-all;
+  }
+
+  * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+}
