@@ -11,6 +11,7 @@ import type {
   TocEntry,
 } from '../../application/ports/markdownRenderer.ts'
 import { slugify } from '../../domain/slug.ts'
+import { isMathFence, MATH_BLOCK, mathFence, mathPlugin, renderFormulas } from './markdownItMath.ts'
 
 /**
  * markdown-it implementation of the MarkdownRenderer port.
@@ -27,6 +28,8 @@ import { slugify } from '../../domain/slug.ts'
  *   runs only during the build, so their size does not matter); an unknown
  *   language is shown as plain text. A ```python run block is marked with
  *   data-runnable for the future in-browser execution.
+ * - Maths formulas (`$…$`, `$$…$$`, ```math) are rendered with KaTeX here
+ *   too (markdownItMath.ts); their LaTeX source is searched like code.
  * - The plain text of each section (code included) is given for the search
  *   index, the text before the first heading being a section without anchor.
  */
@@ -41,19 +44,26 @@ export function createMarkdownItRenderer(): MarkdownRenderer {
   }
   md.renderer.rules.table_open = () => '<div class="table-scroll"><table>\n'
   md.renderer.rules.table_close = () => '</table></div>\n'
-  md.renderer.rules.fence = (tokens, index) => renderCodeBlock(md, tokens[index])
+  md.use(mathPlugin)
+  md.renderer.rules.fence = (tokens, index) => {
+    const token = tokens[index]
+    return token && isMathFence(token) ? mathFence(md, token) : renderCodeBlock(md, token)
+  }
 
   return {
     render(body: string, firstLine = 1, context: RenderContext = {}): RenderedCourse {
       const tokens = md.parse(body, {})
       const { toc, warnings } = numberHeadings(tokens, firstLine)
       const targets = rewriteTargets(tokens, firstLine, context)
+      const mathWarnings = renderFormulas(md, tokens, firstLine)
       return {
         html: md.renderer.render(tokens, md.options, {}),
         toc,
         sections: sectionTexts(tokens),
         images: targets.images,
-        warnings: [...warnings, ...targets.warnings].sort((a, b) => a.line - b.line),
+        warnings: [...warnings, ...targets.warnings, ...mathWarnings].sort(
+          (a, b) => a.line - b.line,
+        ),
       }
     },
   }
@@ -142,7 +152,7 @@ function sectionTexts(tokens: Token[]): SectionText[] {
       })
     } else if (token.type === 'inline' && tokens[index - 1]?.type !== 'heading_open') {
       current?.parts.push(inlineText(token))
-    } else if (token.type === 'fence' || token.type === 'code_block') {
+    } else if (token.type === 'fence' || token.type === 'code_block' || token.type === MATH_BLOCK) {
       current?.code.push(token.content)
     }
   })

@@ -12,6 +12,12 @@ function article(): HTMLElement {
   return root
 }
 
+function wrap(element: HTMLElement): HTMLElement {
+  const root = document.createElement('article')
+  root.append(element)
+  return root
+}
+
 describe('sectionAddress', () => {
   it('is the page being read, with the anchor of the section', () => {
     expect(sectionAddress('intro', PAGE)).toBe(
@@ -36,6 +42,38 @@ describe('addHeadingLinks', () => {
     expect(buttons[0]?.getAttribute('aria-label')).toBe('Copier le lien de cette section')
     expect(buttons[0]?.getAttribute('type')).toBe('button')
     expect(buttons[0]?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
+  })
+
+  it('keeps the button with the last word of the title, so it never goes alone to the next line', () => {
+    const root = article()
+    addHeadingLinks(
+      root,
+      () => Promise.resolve(),
+      () => PAGE,
+    )
+    const intro = root.querySelector('#intro')!
+    expect(intro.textContent).toBe('1 Intro')
+    expect(intro.querySelector('.heading-tail')?.textContent).toBe('Intro')
+    expect(intro.querySelector('.heading-tail .heading-link')).not.toBeNull()
+    const long = document.createElement('h2')
+    long.id = 'long'
+    long.textContent = 'Un titre assez long '
+    addHeadingLinks(
+      long.parentElement ?? wrap(long),
+      () => Promise.resolve(),
+      () => PAGE,
+    )
+    expect(long.textContent).toBe('Un titre assez long ')
+    expect(long.querySelector('.heading-tail')?.textContent).toBe('long ')
+    const code = document.createElement('h3')
+    code.id = 'init'
+    code.innerHTML = 'Le constructeur <code>__init__</code>'
+    addHeadingLinks(
+      wrap(code),
+      () => Promise.resolve(),
+      () => PAGE,
+    )
+    expect(code.querySelector('.heading-tail code')?.textContent).toBe('__init__')
   })
 
   it('adds the buttons only once, however often it is called', () => {

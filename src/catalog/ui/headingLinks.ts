@@ -34,6 +34,32 @@ export function sectionAddress(anchor: string, page: string = window.location.hr
   return address.href
 }
 
+/**
+ * The button goes after the last word of the title, the two kept together in
+ * a `.heading-tail` that never breaks, so the chain never ends up alone on a
+ * line of its own on a small screen.
+ */
+function attachToLastWord(heading: HTMLElement, button: HTMLElement): void {
+  const tail = document.createElement('span')
+  tail.className = 'heading-tail'
+  const last = heading.lastChild
+  if (last?.nodeType === Node.TEXT_NODE) {
+    const text = last.textContent ?? ''
+    const cut = text.trimEnd().search(/\S+$/)
+    if (cut > 0) {
+      ;(last as Text).splitText(cut)
+      tail.append(heading.lastChild!)
+    } else if (cut === 0) {
+      tail.append(last)
+    }
+  } else if (last instanceof HTMLElement && !last.classList.contains('heading-number')) {
+    // A title ending with `code`: the code and the button stay together.
+    tail.append(last)
+  }
+  tail.append(button)
+  heading.append(tail)
+}
+
 export function addHeadingLinks(
   root: ParentNode,
   copy: CopyText = (text) => navigator.clipboard.writeText(text),
@@ -69,6 +95,6 @@ export function addHeadingLinks(
         status.textContent = ''
       }, COPIED_MS)
     })
-    heading.append(button)
+    attachToLastWord(heading, button)
   }
 }

@@ -16,7 +16,8 @@ export interface TocEntry {
   readonly depth: number
 }
 
-export type RenderWarningCode = 'heading-level-skip' | 'empty-alt-text' | 'unresolved-link'
+export type RenderWarningCode =
+  'heading-level-skip' | 'empty-alt-text' | 'unresolved-link' | 'invalid-math'
 
 export interface RenderWarning {
   readonly code: RenderWarningCode

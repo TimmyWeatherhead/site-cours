@@ -20,6 +20,7 @@ import ErrorNotice from '../../app/errors/ErrorNotice.vue'
 import { searchAddress } from './searchAddress.ts'
 import { addCopyButtons } from './copyableCode.ts'
 import { addHeadingLinks } from './headingLinks.ts'
+import { addLatexCopyButtons, applyMathStyles } from './mathBlocks.ts'
 import { addRunButtons } from './runnableCode.ts'
 import { pythonNotLoadedYet, sharedPythonRunner } from '../../app/python/runPython.ts'
 import { letKeyboardScrollCode, letKeyboardScrollTables } from './scrollableCode.ts'
@@ -124,6 +125,8 @@ function checkCodeBlocks() {
     pythonNotLoadedYet,
   )
   addHeadingLinks(article.value)
+  applyMathStyles(article.value)
+  addLatexCopyButtons(article.value)
   letKeyboardScrollCode(article.value)
   letKeyboardScrollTables(article.value)
 }
