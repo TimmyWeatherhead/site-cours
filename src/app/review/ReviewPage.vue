@@ -15,6 +15,7 @@ import ErrorNotice from '../errors/ErrorNotice.vue'
 import ResumeCard from '../progress/ResumeCard.vue'
 import { courseState } from '../progress/readingProgress.ts'
 import { useReadingProgress } from '../progress/useReadingProgress.ts'
+import { keepAllCourses, offlineReady, useInstall } from '../offline/offline.ts'
 
 setPageTitle('Réviser')
 onBeforeUnmount(() => setPageTitle())
@@ -70,6 +71,21 @@ const summary = computed(() => {
 const nothingYet = computed(
   () => summary.value !== null && summary.value.started.length + summary.value.read.length === 0,
 )
+
+/** « Hors ligne » (point 5): every course kept on this device, and the site installed. */
+const { canInstall, installed, install } = useInstall()
+const keeping = ref<'idle' | 'busy' | 'done' | 'failed'>('idle')
+const keptFiles = ref(0)
+async function keepAll() {
+  if (state.value.status !== 'found') return
+  keeping.value = 'busy'
+  try {
+    keptFiles.value = await keepAllCourses(state.value.catalog, import.meta.env.BASE_URL)
+    keeping.value = 'done'
+  } catch {
+    keeping.value = 'failed'
+  }
+}
 
 /** « Effacer ma progression » asks once more before forgetting. */
 const confirming = ref(false)
@@ -130,6 +146,45 @@ function forget() {
               >
             </li>
           </ul>
+        </section>
+
+        <section class="review-card" aria-labelledby="review-offline">
+          <h2 id="review-offline" class="section-mark">Hors ligne</h2>
+          <p v-if="offlineReady" class="note">
+            Chaque cours ouvert reste lisible sans connexion sur cet appareil.
+          </p>
+          <p v-else class="note">
+            Ce navigateur ne garde pas le site hors ligne : les cours restent lisibles en ligne.
+          </p>
+          <p v-if="offlineReady" class="actions">
+            <button
+              type="button"
+              class="review-button"
+              :disabled="keeping === 'busy'"
+              @click="keepAll"
+            >
+              <span aria-hidden="true">⤓ </span>Garder tous les cours
+            </button>
+            <span role="status" class="meta">{{
+              keeping === 'busy'
+                ? 'Téléchargement…'
+                : keeping === 'done'
+                  ? `✓ ${keptFiles} fichiers gardés`
+                  : keeping === 'failed'
+                    ? 'Échec : vérifie ta connexion'
+                    : ''
+            }}</span>
+          </p>
+          <p class="actions">
+            <button v-if="canInstall" type="button" class="review-button" @click="install">
+              <span aria-hidden="true">⊕ </span>Installer le site
+            </button>
+            <span v-else-if="installed" class="meta">✓ Site installé</span>
+            <span v-else class="note small"
+              >Pour l'installer : menu du navigateur, « Installer » ou « Sur l'écran d'accueil
+              ».</span
+            >
+          </p>
         </section>
 
         <section class="review-card" aria-labelledby="review-print">
@@ -300,6 +355,23 @@ function forget() {
   margin: 0;
   color: var(--color-muted);
   font-size: 0.9rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.9rem 0 0;
+}
+
+.small {
+  font-size: 0.82rem;
+}
+
+.review-button:disabled {
+  opacity: 0.6;
+  cursor: progress;
 }
 
 .forget {

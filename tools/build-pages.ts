@@ -2,7 +2,8 @@
  * Writes, in the built site, one page per address that can be opened
  * directly (see src/catalog/application/staticPages.ts), each with its own
  * metadata (pageMetadata.ts) and structured data (structuredData.ts), then
- * sitemap.xml (sitemap.ts), which lists the indexed ones. GitHub Pages
+ * sitemap.xml (sitemap.ts), which lists the indexed ones, and the manifest
+ * of the installable site (webManifest.ts). GitHub Pages
  * serves each course and subject with the HTTP status 200, and search
  * engines and shared links read its title and description without running
  * the application.
@@ -28,6 +29,7 @@ import {
 } from '../src/catalog/application/pageMetadata.ts'
 import { renderSitemap, SITEMAP_FILE } from '../src/catalog/application/sitemap.ts'
 import { HOME_FILE, staticPages } from '../src/catalog/application/staticPages.ts'
+import { MANIFEST_FILE, webManifest } from '../src/app/offline/webManifest.ts'
 import { renderStructuredData, structuredData } from '../src/catalog/application/structuredData.ts'
 
 const SITE_URL_OPTION = '--site-url='
@@ -75,6 +77,11 @@ for (const page of pages) {
     'utf8',
   )
 }
+await writeFile(
+  resolve(siteRoot, MANIFEST_FILE),
+  JSON.stringify(webManifest(siteName, catalog.description, language), null, 2),
+  'utf8',
+)
 // The sitemap lists public addresses: none without the address of the site.
 if (siteUrl !== undefined) {
   await writeFile(resolve(siteRoot, SITEMAP_FILE), renderSitemap(allMetadata, siteUrl), 'utf8')

@@ -17,6 +17,7 @@
     "share-image": "node tools/build-share-image.ts dist",
     "content": "node tools/build-content.ts ../Cours",
     "favicon": "node tools/build-favicon.ts",
+    "app-icons": "node tools/build-app-icons.ts",
     "type-check": "vue-tsc --build",
     "lint": "run-s \"lint:*\"",
     "lint:oxlint": "oxlint . --fix",
