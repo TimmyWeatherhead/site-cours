@@ -75,9 +75,9 @@ const licenceLink = computed(() => (licence.value ? licenceUrl(licence.value) : 
     <ul>
       <li>Aucun cookie, aucune mesure d'audience, aucun compte.</li>
       <li>
-        Tes réglages (thème, taille du texte, sommaire ouvert) et ta progression de lecture restent
-        dans ton navigateur et ne sont jamais envoyés. La page « Réviser » permet d'effacer ta
-        progression.
+        Tes réglages (thème, taille du texte, sommaire ouvert), ta progression de lecture et les
+        cours gardés hors ligne restent dans ton navigateur et ne sont jamais envoyés. La page «
+        Réviser » permet d'effacer ta progression.
       </li>
       <li>
         Comme tout hébergeur, GitHub enregistre l'adresse IP des visiteurs pour la sécurité du
