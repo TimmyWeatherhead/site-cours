@@ -39,6 +39,7 @@ export const SHARE_IMAGE = { file: 'partage.png', width: 1200, height: 630 } as 
 const SEARCH_TITLE = 'Recherche'
 const NOT_FOUND_TITLE = 'Page introuvable'
 const LEGAL_TITLE = 'Mentions légales'
+const REVIEW_TITLE = 'Réviser'
 
 export function pageMetadata(
   page: StaticPage,
@@ -85,6 +86,8 @@ export function pageMetadata(
       }
     case 'search':
       return { ...titled(SEARCH_TITLE), path, type: 'website', indexed: false }
+    case 'review':
+      return { ...titled(REVIEW_TITLE), path, type: 'website', indexed: false }
     case 'legal':
       return { ...titled(LEGAL_TITLE), path, type: 'website', indexed: false }
     case 'not-found':

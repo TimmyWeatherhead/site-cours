@@ -1,5 +1,6 @@
 import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import { useProgressStorage } from '../../../app/progress/useReadingProgress.ts'
 import type { CatalogDocument } from '../../application/contentDocuments.ts'
 import type { ContentRepository } from '../../application/ports/contentRepository.ts'
 import HomePage from '../HomePage.vue'
@@ -149,5 +150,33 @@ describe('HomePage', () => {
     expect(page.text()).toContain('/matiere/chimie')
     expect(page.text()).toContain("Cette matière n'existe pas.")
     expect(window.document.title.startsWith('Matière introuvable')).toBe(true)
+  })
+
+  describe('with a course started', () => {
+    afterEach(() => useProgressStorage(null))
+    const saved = JSON.stringify({
+      version: 1,
+      courses: {
+        'informatique/uml/uml2': { percent: 12, section: null, read: false, visitedAt: 'x' },
+      },
+    })
+    const storage = { getItem: () => saved, setItem: () => {}, removeItem: () => {} }
+
+    it('offers to take it up again above the list', async () => {
+      useProgressStorage(storage)
+      const page = mountPage(() => Promise.resolve(catalog))
+      await flushPromises()
+      const resume = page.find('.resume-card')
+      expect(resume.text()).toContain('UML 2 par la pratique')
+      expect(resume.text()).toContain('lu à 12 %')
+      expect(resume.findComponent(RouterLinkStub).props('to')).toBe('/cours/informatique/uml/uml2')
+    })
+
+    it('not on the page of one subject', async () => {
+      useProgressStorage(storage)
+      const page = mountPage(() => Promise.resolve(catalog), 'informatique')
+      await flushPromises()
+      expect(page.find('.resume-card').exists()).toBe(false)
+    })
   })
 })

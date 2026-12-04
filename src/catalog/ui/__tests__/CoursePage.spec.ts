@@ -3,6 +3,11 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import type { CatalogDocument, CourseDocument } from '../../application/contentDocuments.ts'
 import type { ContentRepository } from '../../application/ports/contentRepository.ts'
+import {
+  PROGRESS_STORAGE_KEY,
+  type ProgressStorage,
+} from '../../../app/progress/readingProgress.ts'
+import { useProgressStorage } from '../../../app/progress/useReadingProgress.ts'
 import CoursePage from '../CoursePage.vue'
 import { contentRepositoryKey } from '../contentRepository.ts'
 
@@ -483,5 +488,58 @@ describe('CoursePage', () => {
     await flushPromises()
     expect(button().exists()).toBe(false)
     vi.unstubAllGlobals()
+  })
+
+  describe('« $ réviser »', () => {
+    function memoryStorage(): ProgressStorage & { data: Record<string, string> } {
+      const data: Record<string, string> = {}
+      return {
+        data,
+        getItem: (key) => data[key] ?? null,
+        setItem: (key, value) => void (data[key] = value),
+        removeItem: (key) => void delete data[key],
+      }
+    }
+    afterEach(() => useProgressStorage(null))
+
+    it('marks the course read by hand, or takes it back, and keeps it in the browser', async () => {
+      const storage = memoryStorage()
+      useProgressStorage(storage)
+      const page = mountPage('informatique/python/poo')
+      await flushPromises()
+      const bar = page.get('[role="group"][aria-label="Réviser ce cours"]')
+      expect(bar.text()).toContain('lu à 0 %')
+      const button = bar.get('button')
+      expect(button.text()).toBe('✓ Marquer comme lu')
+
+      await button.trigger('click')
+      expect(button.text()).toBe('✓ Lu')
+      expect(button.attributes('aria-label')).toBe('Lu. Marquer comme non lu')
+      expect(bar.text()).toContain('lu à 100 %')
+      expect(
+        JSON.parse(storage.data[PROGRESS_STORAGE_KEY]!).courses['informatique/python/poo'],
+      ).toMatchObject({ read: true })
+
+      await button.trigger('click')
+      expect(button.text()).toBe('✓ Marquer comme lu')
+      page.unmount()
+    })
+
+    it('records how far down the text the reader is', async () => {
+      const storage = memoryStorage()
+      useProgressStorage(storage)
+      const page = mountPage('informatique/python/poo')
+      await flushPromises()
+      const article = page.get('article').element
+      vi.spyOn(article, 'getBoundingClientRect').mockReturnValue({
+        top: -400,
+        height: 2000,
+      } as DOMRect)
+      window.dispatchEvent(new Event('scroll'))
+      await flushPromises()
+      // (innerHeight 768 + 400) / 2000
+      expect(page.text()).toContain('lu à 58 %')
+      page.unmount()
+    })
   })
 })

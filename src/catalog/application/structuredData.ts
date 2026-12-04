@@ -90,6 +90,7 @@ export function structuredData(
         },
       ]
     case 'search':
+    case 'review':
     case 'legal':
     case 'not-found':
       return []
