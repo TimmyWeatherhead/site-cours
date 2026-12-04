@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest'
+import { addCopyButtons } from '../copyableCode.ts'
+import { addDiagramCards } from '../diagramCards.ts'
+
+function page(): HTMLElement {
+  const root = document.createElement('article')
+  root.innerHTML =
+    '<figure class="diagram" data-diagram="abc">' +
+    '<img class="diagram-image diagram-dark" src="media/diagrams/abc-dark.svg" alt="Schéma">' +
+    '<img class="diagram-image diagram-light" src="media/diagrams/abc-light.svg" alt="Schéma">' +
+    '<div class="diagram-code" hidden><pre><code>flowchart LR</code></pre></div></figure>'
+  addCopyButtons(root)
+  document.body.append(root)
+  return root
+}
+
+describe('diagram cards', () => {
+  it('adds « ◇ schéma », « Agrandir » and « Code » once', () => {
+    const root = page()
+    addDiagramCards(root)
+    addDiagramCards(root)
+    expect(root.querySelectorAll('.diagram-tools')).toHaveLength(1)
+    expect(root.querySelector('.diagram-label')!.textContent).toBe('◇ schéma')
+    const buttons = [...root.querySelectorAll('.diagram-button')]
+    expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual([
+      'Agrandir le schéma 1',
+      'Code du schéma 1',
+    ])
+    root.remove()
+  })
+
+  it('shows and hides the source, with its « Copier » button', () => {
+    const root = page()
+    addDiagramCards(root)
+    const toggle = root.querySelector<HTMLButtonElement>('.diagram-toggle')!
+    const code = root.querySelector<HTMLElement>('.diagram-code')!
+    expect(toggle.getAttribute('aria-controls')).toBe(code.id)
+    toggle.click()
+    expect(code.hidden).toBe(false)
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    expect(code.querySelector('.copy-code')).not.toBeNull()
+    toggle.click()
+    expect(code.hidden).toBe(true)
+    root.remove()
+  })
+
+  it('shows the diagram large in a dialog, gone once closed', () => {
+    const root = page()
+    addDiagramCards(root)
+    root.querySelector<HTMLButtonElement>('.diagram-enlarge')!.click()
+    const dialog = document.querySelector('dialog.diagram-dialog')!
+    expect(dialog.querySelectorAll('img.diagram-image')).toHaveLength(2)
+    dialog.querySelector<HTMLButtonElement>('.diagram-close')!.click()
+    dialog.dispatchEvent(new Event('close'))
+    expect(document.querySelector('dialog.diagram-dialog')).toBeNull()
+    root.remove()
+  })
+
+  it('shows the source when the image is missing', () => {
+    const root = page()
+    addDiagramCards(root)
+    root.querySelector('img')!.dispatchEvent(new Event('error'))
+    expect(root.querySelector('figure')!.classList).toContain('without-image')
+    expect(root.querySelector<HTMLElement>('.diagram-code')!.hidden).toBe(false)
+    expect(root.querySelector<HTMLButtonElement>('.diagram-enlarge')!.hidden).toBe(true)
+    root.remove()
+  })
+})
