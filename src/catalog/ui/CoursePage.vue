@@ -26,6 +26,7 @@ import { addRunButtons } from './runnableCode.ts'
 import { pythonNotLoadedYet, sharedPythonRunner } from '../../app/python/runPython.ts'
 import { letKeyboardScrollCode, letKeyboardScrollTables } from './scrollableCode.ts'
 import { useReadingProgress } from '../../app/progress/useReadingProgress.ts'
+import PrintCredits from './PrintCredits.vue'
 
 const props = defineProps<{
   /** Course id from the URL, e.g. `informatique/python/poo`. */
@@ -347,6 +348,8 @@ function followCourseLink(event: MouseEvent) {
           @click="followCourseLink"
           v-html="html"
         ></article>
+
+        <PrintCredits :title="state.summary.title" :updated-at="state.document.updatedAt" />
 
         <nav
           v-if="
