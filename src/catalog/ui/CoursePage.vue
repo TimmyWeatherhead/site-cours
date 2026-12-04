@@ -541,6 +541,17 @@ function followCourseLink(event: MouseEvent) {
 /* A long address or bit of code breaks inside the text rather than widen the page. */
 .course-content {
   overflow-wrap: break-word;
+  line-height: 1.8;
+}
+
+/* Air between list items and paragraphs, so lines holding formulas
+   (fractions, exponents) do not touch the next ones. */
+.course-content :deep(li) {
+  margin-block: 0.45em;
+}
+
+.course-content :deep(li > p) {
+  margin-block: 0.45em;
 }
 
 .breadcrumb,
