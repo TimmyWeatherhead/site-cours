@@ -26,6 +26,7 @@ import { addRunButtons } from './runnableCode.ts'
 import { pythonNotLoadedYet, sharedPythonRunner } from '../../app/python/runPython.ts'
 import { letKeyboardScrollCode, letKeyboardScrollTables } from './scrollableCode.ts'
 import { useReadingProgress } from '../../app/progress/useReadingProgress.ts'
+import PrintCredits from './PrintCredits.vue'
 
 const props = defineProps<{
   /** Course id from the URL, e.g. `informatique/python/poo`. */
@@ -348,6 +349,8 @@ function followCourseLink(event: MouseEvent) {
           v-html="html"
         ></article>
 
+        <PrintCredits :title="state.summary.title" :updated-at="state.document.updatedAt" />
+
         <nav
           v-if="
             state.neighbours.previous || state.neighbours.next || state.neighbours.others.length > 0
@@ -538,6 +541,17 @@ function followCourseLink(event: MouseEvent) {
 /* A long address or bit of code breaks inside the text rather than widen the page. */
 .course-content {
   overflow-wrap: break-word;
+  line-height: 1.8;
+}
+
+/* Air between list items and paragraphs, so lines holding formulas
+   (fractions, exponents) do not touch the next ones. */
+.course-content :deep(li) {
+  margin-block: 0.45em;
+}
+
+.course-content :deep(li > p) {
+  margin-block: 0.45em;
 }
 
 .breadcrumb,
@@ -631,6 +645,20 @@ function followCourseLink(event: MouseEvent) {
   transform: scaleX(var(--reading, 0));
   transform-origin: left;
   pointer-events: none;
+  /* Only the slide is animated (translate), not the progress (transform). */
+  transition: translate var(--header-motion);
+}
+
+/* Small screens: when the header slides away, the bar slides with it, at the
+   same pace, to the top edge of the screen instead of hanging over the text. */
+:global(html.header-tucked .reading-bar) {
+  translate: 0 calc(-1 * var(--header-height, 0px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reading-bar {
+    transition: none;
+  }
 }
 
 .course-facts {
