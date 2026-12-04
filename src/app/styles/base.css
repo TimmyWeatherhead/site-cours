@@ -134,6 +134,68 @@ pre {
   color: var(--color-accent);
 }
 
+/*
+ * A Python block that runs (point 6): « ▶ Exécuter » in green beside
+ * « Copier », over a band of its own so no code hides under the buttons,
+ * and the output just below, in the same frame.
+ */
+.code-block.runnable pre {
+  padding-top: 2.75rem;
+}
+
+.run-code {
+  position: absolute;
+  top: 0.5rem;
+  right: 5.25rem;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--color-green);
+  border-radius: 0.5rem;
+  background: var(--color-background);
+  color: var(--color-green);
+  font: 500 0.8rem var(--font-code);
+  cursor: pointer;
+}
+
+.run-code:hover,
+.run-code:focus-visible {
+  background: color-mix(in srgb, var(--color-green) 14%, var(--color-background));
+}
+
+.run-code:disabled {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+.code-output {
+  margin: -0.75rem 0 1.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-top: 1px dashed var(--color-border);
+  border-radius: 0 0 0.75rem 0.75rem;
+  background: var(--color-background);
+}
+
+.code-output-title {
+  margin: 0 0 0.25rem;
+  color: var(--color-muted);
+  font: 400 0.78rem var(--font-code);
+}
+
+.code-output pre {
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font: 400 0.85rem/1.6 var(--font-code);
+  white-space: pre-wrap;
+}
+
+.code-output.failed pre {
+  color: var(--color-pink);
+}
+
 /* The page stays still behind the menu drawer open on a small screen (App.vue). */
 html.menu-locked {
   overflow: hidden;
