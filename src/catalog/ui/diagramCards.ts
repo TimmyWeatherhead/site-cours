@@ -83,7 +83,7 @@ export function addImageEnlargers(root: ParentNode): void {
     image.replaceWith(card)
     const enlarge = button('diagram-enlarge', '⤢', ENLARGE, `Agrandir le dessin ${number}`)
     enlarge.addEventListener('click', () => showLarge([image], `Dessin ${number}`))
-    card.append(image, enlarge)
+    card.append(enlarge, image)
   }
 }
 
