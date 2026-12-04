@@ -15,6 +15,7 @@ async function mountApp() {
       { path: '/', component: { template: '<p>Page</p>' } },
       { path: '/cours/:id(.*)', component: { template: '<p>Cours</p>' } },
       { path: '/recherche', component: { template: '<p>Recherche</p>' } },
+      { path: '/reviser', component: { template: '<p>Réviser</p>' } },
     ],
   })
   await router.push('/')
@@ -106,6 +107,28 @@ describe('App', () => {
     expect(review.text()).toBe('')
     expect(review.attributes('aria-label')).toBe('Réviser')
     expect(review.attributes('href')).toBe('/reviser')
+  })
+
+  it('leads back from « Réviser » to the page it was opened from', async () => {
+    const { app, router } = await mountApp()
+    await router.push('/cours/maths/fil-1/derivation?x=1')
+    await app.find('header a.review-link').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.path).toBe('/reviser')
+    const back = app.find('header a.review-link')
+    expect(back.attributes('aria-label')).toBe('Revenir à la page précédente')
+    expect(back.attributes('href')).toBe('/cours/maths/fil-1/derivation?x=1')
+    expect(back.classes()).toContain('on-review')
+    await back.trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.fullPath).toBe('/cours/maths/fil-1/derivation?x=1')
+  })
+
+  it('leads from « Réviser » opened first to the home page', async () => {
+    const { app, router } = await mountApp()
+    await router.push('/reviser')
+    await flushPromises()
+    expect(app.find('header a.review-link').attributes('href')).toBe('/')
   })
 
   it('draws the glow and the grid behind the top of the page, hidden from screen readers', async () => {
