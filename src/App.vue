@@ -31,15 +31,24 @@ const tucked = ref(false)
 /* The reading bar of a course (CoursePage.vue) follows the header to the top edge. */
 watch(tucked, (value) => document.documentElement.classList.toggle('header-tucked', value))
 let previousY = 0
+let previousHeaderHeight = 0
 function followScroll() {
   const y = window.scrollY
-  tucked.value = shouldTuckHeader({
-    wide: isWide(),
-    headerHeight: header.value?.offsetHeight ?? 0,
-    tucked: tucked.value,
-    previousY,
-    y,
-  })
+  const headerHeight = header.value?.offsetHeight ?? 0
+  /* When the header grows or shrinks (its second line unfolded on a smartphone),
+     the browser shifts the page to keep the text in place: that shift is not the
+     reader scrolling, so it must not slide the header away. */
+  const headerResized = headerHeight !== previousHeaderHeight
+  previousHeaderHeight = headerHeight
+  if (!headerResized) {
+    tucked.value = shouldTuckHeader({
+      wide: isWide(),
+      headerHeight,
+      tucked: tucked.value,
+      previousY,
+      y,
+    })
+  }
   previousY = y
 }
 
@@ -47,6 +56,7 @@ let resizeObserver: ResizeObserver | undefined
 onMounted(() => {
   shareHeaderHeight()
   previousY = window.scrollY
+  previousHeaderHeight = header.value?.offsetHeight ?? 0
   window.addEventListener('scroll', followScroll, { passive: true })
   window.addEventListener('resize', shareHeaderHeight)
   if (typeof ResizeObserver !== 'undefined' && header.value) {
