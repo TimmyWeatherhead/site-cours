@@ -60,6 +60,12 @@
   font-size: 120%;
 }
 
+/* How the header slides away on small screens; the reading bar of a course
+   moves with it, at the same pace, so both travel as one piece. */
+:root {
+  --header-motion: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
 body {
   margin: 0;
   background: var(--color-background);
