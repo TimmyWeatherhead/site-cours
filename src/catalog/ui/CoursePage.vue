@@ -190,6 +190,10 @@ function followProgress() {
     section: entry ? { anchor: entry.anchor, title: `${entry.number} ${entry.text}` } : null,
   })
 }
+/** Print, or « Enregistrer au format PDF » in the print window of the browser (point 4). */
+function printCourse() {
+  window.print()
+}
 function toggleRead() {
   if (state.value.status === 'found') reading.setRead(state.value.summary.id, !courseRead.value)
 }
@@ -273,6 +277,9 @@ function followCourseLink(event: MouseEvent) {
             @click="toggleRead"
           >
             {{ courseRead ? '✓ Lu' : '✓ Marquer comme lu' }}
+          </button>
+          <button type="button" class="review-button" @click="printCourse">
+            <span aria-hidden="true">⎙ </span>Imprimer / PDF
           </button>
           <span class="review-percent">lu à {{ readPercent }} %</span>
         </div>

@@ -525,6 +525,20 @@ describe('CoursePage', () => {
       page.unmount()
     })
 
+    it('prints the course, or saves it as PDF, from the same bar', async () => {
+      useProgressStorage(memoryStorage())
+      const print = vi.spyOn(window, 'print').mockImplementation(() => {})
+      const page = mountPage('informatique/python/poo')
+      await flushPromises()
+      const button = page
+        .findAll('[aria-label="Réviser ce cours"] button')
+        .find((candidate) => candidate.text().includes('Imprimer / PDF'))!
+      await button.trigger('click')
+      expect(print).toHaveBeenCalledOnce()
+      print.mockRestore()
+      page.unmount()
+    })
+
     it('records how far down the text the reader is', async () => {
       const storage = memoryStorage()
       useProgressStorage(storage)
