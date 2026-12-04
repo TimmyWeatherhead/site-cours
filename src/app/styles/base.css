@@ -490,10 +490,15 @@ td {
   max-height: calc(94vh - 4rem);
 }
 
-/* A drawing of a course (addImageEnlargers): « Agrandir » sits on its top right corner. */
+/*
+ * A drawing of a course (addImageEnlargers): « Agrandir » sits on its own row
+ * above the top right corner, so it hides no text and no part of the drawing.
+ */
 .course-image {
-  position: relative;
-  display: block;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.4rem;
   width: fit-content;
   max-width: 100%;
   margin: 1.25rem auto;
@@ -503,12 +508,6 @@ td {
   display: block;
   max-width: 100%;
   height: auto;
-}
-
-.course-image .diagram-enlarge {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
 }
 
 .diagram-large img,
