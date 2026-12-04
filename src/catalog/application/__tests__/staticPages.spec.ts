@@ -91,6 +91,7 @@ describe('staticPages', () => {
     expect(staticPages({ ...catalog, subjects: [] })).toEqual([
       { kind: 'home', file: 'index.html' },
       { kind: 'search', file: 'recherche.html' },
+      { kind: 'review', file: 'reviser.html' },
       { kind: 'legal', file: 'mentions-legales.html' },
       { kind: 'not-found', file: '404.html' },
     ])

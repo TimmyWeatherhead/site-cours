@@ -122,6 +122,11 @@ describe('pageMetadata', () => {
       indexed: false,
     })
   })
+
+  it('titles the « Réviser » page, kept out of search engines', () => {
+    const review = pageMetadata({ kind: 'review', file: 'reviser.html' }, catalog, site.name)
+    expect(review).toMatchObject({ title: 'Réviser · Cours', path: 'reviser', indexed: false })
+  })
 })
 
 describe('renderMetadata', () => {
