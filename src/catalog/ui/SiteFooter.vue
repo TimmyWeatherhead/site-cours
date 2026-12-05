@@ -5,11 +5,12 @@
  * browse, the sources and the licence, then the credits of the courses (V16)
  * as written in the root index.md. Without the catalog, the subjects and the
  * credits are left out; the rest still shows. The link to the legal notice
- * (9) closes the footer.
+ * (9) closes the footer, after who made the site (MakerCredit).
  */
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { SOURCE_LINKS } from '../../app/footer/sourceLinks.ts'
+import MakerCredit from '../../app/maker/MakerCredit.vue'
 import { browseCatalog } from '../application/browseCatalog.ts'
 import type { CatalogDocument } from '../application/contentDocuments.ts'
 import { LEGAL_ROUTE, SEARCH_ROUTE, SUBJECT_ROUTE } from '../application/contentPaths.ts'
@@ -90,6 +91,7 @@ const authorParts = computed(() => {
       >
     </p>
     <p v-else-if="licence" class="credits">Cours sous licence {{ licence }}</p>
+    <MakerCredit class="maker" />
     <p class="licence">
       <RouterLink :to="LEGAL_ROUTE" class="legal">Mentions légales</RouterLink
       ><template v-if="licence"> · {{ licence }}</template
@@ -193,6 +195,10 @@ a:hover {
 /* On the right, even when no credits come before it. */
 .licence {
   margin-left: auto;
+}
+
+.maker {
+  align-self: center;
 }
 
 /* A code comment; the « / '' » alt text keeps it from screen readers. */
