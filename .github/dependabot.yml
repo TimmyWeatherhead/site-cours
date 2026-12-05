@@ -5,6 +5,12 @@ updates:
     schedule:
       interval: monthly
     open-pull-requests-limit: 5
+    ignore:
+      # typescript-eslint ne lit pas encore TypeScript 7 ; Node 24 tourne en CI.
+      - dependency-name: typescript
+        versions: ['>=7']
+      - dependency-name: '@types/node'
+        versions: ['>=25']
     groups:
       development-dependencies:
         dependency-type: development

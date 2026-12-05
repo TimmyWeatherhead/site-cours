@@ -9,8 +9,7 @@
  * unchanged keeps its files.
  */
 import { createHash } from 'node:crypto'
-import type MarkdownIt from 'markdown-it'
-import type Token from 'markdown-it/lib/token.mjs'
+import type { MarkdownIt, Token } from 'markdown-it'
 
 export const DIAGRAM_FOLDER = 'media/diagrams'
 export const DIAGRAM_THEMES = ['dark', 'light'] as const

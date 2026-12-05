@@ -1,6 +1,5 @@
 import hljs from 'highlight.js'
-import MarkdownIt from 'markdown-it'
-import type Token from 'markdown-it/lib/token.mjs'
+import markdownIt, { type MarkdownIt, type Token } from 'markdown-it'
 import type {
   ImageReference,
   MarkdownRenderer,
@@ -39,7 +38,7 @@ import { isMermaidFence, mermaidFence } from './markdownItMermaid.ts'
 export function createMarkdownItRenderer(
   diagrams: Map<string, string> = new Map(),
 ): MarkdownRenderer {
-  const md = new MarkdownIt({ html: false, linkify: true, typographer: false })
+  const md = markdownIt({ html: false, linkify: true, typographer: false })
 
   md.renderer.rules.heading_open = (tokens, index, options, _env, self) => {
     const token = tokens[index]
@@ -152,7 +151,7 @@ function sectionTexts(tokens: Token[]): SectionText[] {
     const current = sections[sections.length - 1]
     if (token.type === 'heading_open') {
       sections.push({
-        anchor: token.attrGet('id'),
+        anchor: attributeText(token.attrGet('id')),
         heading: plainText(tokens[index + 1]),
         parts: [],
         code: [],
@@ -209,7 +208,7 @@ function rewriteTargets(tokens: Token[], firstLine: number, context: RenderConte
     const line = firstLine + (inline.map?.[0] ?? 0)
     for (const child of inline.children ?? []) {
       if (child.type === 'image') {
-        const source = child.attrGet('src') ?? ''
+        const source = String(child.attrGet('src') ?? '')
         if (child.content.trim() === '') {
           warnings.push({ code: 'empty-alt-text', line, detail: source })
         }
@@ -219,7 +218,7 @@ function rewriteTargets(tokens: Token[], firstLine: number, context: RenderConte
           images.push({ source, line })
         }
       } else if (child.type === 'link_open') {
-        const href = child.attrGet('href') ?? ''
+        const href = String(child.attrGet('href') ?? '')
         const target = context.resolveLink?.(href)
         if (target === 'unresolved') warnings.push({ code: 'unresolved-link', line, detail: href })
         else if (target !== undefined) child.attrSet('href', target)
@@ -227,4 +226,9 @@ function rewriteTargets(tokens: Token[], firstLine: number, context: RenderConte
     }
   }
   return { images, warnings }
+}
+
+/** An attribute of a token as text (markdown-it 15 also allows numbers). */
+function attributeText(value: string | number | null): string | null {
+  return value === null ? null : String(value)
 }
