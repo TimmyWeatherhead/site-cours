@@ -28,11 +28,13 @@ import { drawDiagrams } from '../src/catalog/infrastructure/build/mermaidDiagram
 
 const DEFAULT_OUTPUT = `public/${CONTENT_FOLDER}`
 const STRICT_OPTION = '--strict'
+/** Fails the build when the text of a diagram is not centred in its shape. */
+const CHECK_DIAGRAMS_OPTION = '--check-diagrams'
 
 const options = process.argv.slice(2)
 const strict = options.includes(STRICT_OPTION)
 const [contentArgument, outputArgument = DEFAULT_OUTPUT] = options.filter(
-  (option) => option !== STRICT_OPTION,
+  (option) => !option.startsWith('--'),
 )
 if (contentArgument === undefined) {
   console.error(
@@ -68,9 +70,15 @@ if (drawn === 'unavailable') {
     `Schémas Mermaid : ${diagrams.size} non dessinés, aucun Chrome trouvé (variable CHROME_PATH). Les pages montrent leur code.`,
   )
 } else if (diagrams.size > 0) {
-  console.log(`Schémas Mermaid : ${diagrams.size - drawn.length} dessinés.`)
+  const unreadable = drawn.filter((problem) => problem.kind === 'unreadable')
+  console.log(`Schémas Mermaid : ${diagrams.size - unreadable.length} dessinés.`)
   for (const problem of drawn) {
-    console.warn(`Schéma ${problem.id} illisible : ${problem.message.split('\n')[0]}`)
+    const what = problem.kind === 'unreadable' ? 'illisible' : 'mal centré'
+    console.warn(`Schéma ${problem.id} ${what} : ${problem.message.split('\n')[0]}`)
+  }
+  if (options.includes(CHECK_DIAGRAMS_OPTION) && drawn.some((problem) => problem.kind === 'off-centre')) {
+    console.error(`Option ${CHECK_DIAGRAMS_OPTION} : un texte de schéma n'est pas centré dans sa forme.`)
+    process.exit(1)
   }
 }
 if (strict && report.problems.length > 0) {

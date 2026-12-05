@@ -82,12 +82,16 @@ export function mermaidConfig(theme: DiagramTheme) {
 
 export interface DiagramProblem {
   readonly id: string
+  /** `unreadable`: Mermaid could not read it ; `off-centre`: some text stays off the middle of its shape. */
+  readonly kind: 'unreadable' | 'off-centre'
   readonly message: string
 }
 
 /**
- * Draws every diagram (id → source) under `outputRoot`. Gives the diagrams
- * Mermaid could not read, or `unavailable` when no browser could be started.
+ * Draws every diagram (id → source) under `outputRoot`, with the text of
+ * each box, oval or circle centred in it. Gives the diagrams Mermaid could
+ * not read and those whose text stayed off-centre, or `unavailable` when no
+ * browser could be started.
  */
 export async function drawDiagrams(
   diagrams: ReadonlyMap<string, string>,
@@ -112,7 +116,7 @@ export async function drawDiagrams(
         async ([config, entries]) => {
           const mermaid = (window as unknown as { mermaid: MermaidApi }).mermaid
           mermaid.initialize(config)
-          const results: { id: string; svg?: string; error?: string }[] = []
+          const results: { id: string; svg?: string; offCentre?: number; error?: string }[] = []
           for (const [id, source] of entries) {
             try {
               const { svg } = await mermaid.render(`d${id}`, source)
@@ -124,12 +128,57 @@ export async function drawDiagrams(
               element.setAttribute('width', String(Math.ceil(box.width)))
               element.setAttribute('height', String(Math.ceil(box.height)))
               element.removeAttribute('style')
-              results.push({ id, svg: element.outerHTML })
+              // The text must sit in the middle of its box, oval or circle:
+              // some kinds of diagram place it from its left edge.
+              document.body.append(holder)
+              centreLabels(element)
+              const offCentre = centreLabels(element)
+              holder.remove()
+              results.push({ id, svg: element.outerHTML, offCentre })
             } catch (error) {
               results.push({ id, error: error instanceof Error ? error.message : String(error) })
             }
           }
           return results
+
+          /**
+           * Moves the label of each single-label shape so that its centre is
+           * the one of the shape, and gives how many labels were more than
+           * one pixel off before the move. Called twice, the second call
+           * checks the first: it must find nothing left to move.
+           */
+          function centreLabels(svgElement: SVGSVGElement): number {
+            const shapes = 'rect.label-container, ellipse, circle, polygon, path.label-container'
+            let moved = 0
+            // A label of several lines: each line centred on the longest.
+            for (const text of svgElement.querySelectorAll<SVGTextElement>('g.node g.label text')) {
+              if (getComputedStyle(text).textAnchor === 'middle') continue
+              const rows = [...text.querySelectorAll<SVGTSpanElement>('tspan.row')]
+              if (rows.length < 2) continue
+              const widest = Math.max(...rows.map((row) => row.getComputedTextLength()))
+              text.setAttribute('text-anchor', 'middle')
+              for (const row of rows) row.setAttribute('x', (widest / 2).toFixed(2))
+            }
+            for (const node of svgElement.querySelectorAll<SVGGElement>('g.node')) {
+              const labels = [...node.children].filter((child) => child.matches('g.label'))
+              const shape = [...node.children].find((child) => child.matches(shapes))
+              if (labels.length !== 1 || shape === undefined) continue
+              const label = labels[0] as SVGGElement
+              const scale = (shape as SVGGraphicsElement).getBBox().width
+              const shapeBox = shape.getBoundingClientRect()
+              const labelBox = label.getBoundingClientRect()
+              if (scale === 0 || labelBox.width === 0) continue
+              const ratio = shapeBox.width / scale
+              const dx =
+                (shapeBox.left + shapeBox.width / 2 - (labelBox.left + labelBox.width / 2)) / ratio
+              if (Math.abs(dx) <= 1) continue
+              moved += 1
+              const transform = label.getAttribute('transform') ?? ''
+              label.setAttribute('transform', `${transform} translate(${dx.toFixed(2)}, 0)`.trim())
+            }
+            return moved
+          }
+
           interface MermaidApi {
             initialize(config: unknown): void
             render(id: string, source: string): Promise<{ svg: string }>
@@ -140,9 +189,16 @@ export async function drawDiagrams(
       for (const result of drawn) {
         if (result.svg === undefined) {
           if (theme === DIAGRAM_THEMES[0]) {
-            problems.push({ id: result.id, message: result.error ?? '' })
+            problems.push({ id: result.id, kind: 'unreadable', message: result.error ?? '' })
           }
           continue
+        }
+        if ((result.offCentre ?? 0) > 0) {
+          problems.push({
+            id: result.id,
+            kind: 'off-centre',
+            message: `${result.offCentre} texte(s) décentré(s) dans leur forme (thème ${theme})`,
+          })
         }
         const target = resolve(outputRoot, diagramFile(result.id, theme))
         await mkdir(dirname(target), { recursive: true })
