@@ -15,10 +15,7 @@
  * cannot read is shown as its source, with an `invalid-math` warning.
  */
 import katex from 'katex'
-import type MarkdownIt from 'markdown-it'
-import type StateBlock from 'markdown-it/lib/rules_block/state_block.mjs'
-import type StateInline from 'markdown-it/lib/rules_inline/state_inline.mjs'
-import type Token from 'markdown-it/lib/token.mjs'
+import type { MarkdownIt, StateBlock, StateInline, Token } from 'markdown-it'
 import type { RenderWarning } from '../../application/ports/markdownRenderer.ts'
 
 export const MATH_INLINE = 'math_inline'
@@ -92,7 +89,7 @@ export function mathPlugin(md: MarkdownIt): void {
   md.block.ruler.before('fence', MATH_BLOCK, mathBlock, {
     alt: ['paragraph', 'reference', 'blockquote', 'list'],
   })
-  md.renderer.rules[MATH_INLINE] = (tokens, index) => tokens[index]?.meta?.html ?? ''
+  md.renderer.rules[MATH_INLINE] = (tokens, index) => String(tokens[index]?.meta?.html ?? '')
   md.renderer.rules[MATH_BLOCK] = (tokens, index) => mathBlockHtml(md, tokens[index]!)
 }
 
