@@ -1,0 +1,1676 @@
+# Inventaire des tests
+
+Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, et ce qu'il simule (les « mocks »). Il se trouve dans `tests/README.md` du dépôt Cours et dans `TESTS.md` du dépôt site-cours. Il est écrit à la main en tête de section et généré pour les listes de tests ; on le régénère quand on ajoute des tests.
+
+**En tout : 661 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test.
+
+| Dépôt | Suite | Tests | Lancer | En CI |
+|---|---|---|---|---|
+| Cours | vérificateur de mise en forme `tests/test_check_format.py` | 75 | `python3 -m unittest discover -s tests -v` | `check-format.yml`, à chaque PR et push sur main |
+| Cours | vérificateur de liens `tests/test_check_links.py` | 13 | même commande | `check-format.yml` |
+| Cours | liens externes `tools/check_links.py` | tous les liens web | `python3 tools/check_links.py .` (`--reparer` le lundi) | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket) |
+| Cours | vérification des cours `tools/check_format.py` | tous les cours et dessins | `python3 tools/check_format.py .` | `check-format.yml` |
+| site-cours | tests unitaires et de composants (Vitest) | 573 dans 79 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
+| site-cours | construction stricte du contenu | tous les cours | `node tools/build-content.ts ../Cours /tmp/out --strict --check-diagrams` | `deploy.yml` |
+| site-cours | types et style du code | tout le code | `npm run type-check` et `npm run lint` | `ci.yml` |
+
+## Mots utilisés
+
+- **Test unitaire** : appelle une fonction avec des données écrites dans le test et compare le résultat attendu. Aucune simulation n'est nécessaire.
+- **Test de composant** : monte une page ou un composant Vue dans **jsdom**, un faux navigateur en mémoire, puis clique, tape et lit le texte affiché comme le ferait un visiteur.
+- **Mock (simulation)** : un faux objet qui remplace une partie lente, imprévisible ou absente pendant le test. Ceux du projet :
+  - **faux dépôt** : un dossier temporaire où le test écrit quelques cours, puis qu'il efface à la fin ;
+  - **catalogue fabriqué** : un petit catalogue de 2 ou 3 cours écrit dans le test, à la place du vrai catalog.json ;
+  - **faux `fetch`** : renvoie des réponses HTTP choisies par le test, sans réseau ;
+  - **faux `matchMedia`** : fait croire au composant que l'écran est un smartphone ou un ordinateur, ou que le visiteur a demandé moins d'animation ;
+  - **horloge simulée** (`vi.useFakeTimers`) : avance le temps d'un coup, pour tester une animation de 144 s en quelques millisecondes ;
+  - **espion** (`vi.spyOn`) : observe ou force une valeur du navigateur, par exemple la hauteur de l'en-tête que jsdom ne calcule pas ;
+  - **fonction factice** (`vi.fn()`) : remplace une fonction et retient comment elle a été appelée ;
+  - **routeur en mémoire** : les adresses du site sans barre d'adresse réelle.
+
+# 1. Dépôt Cours : le vérificateur de mise en forme
+
+`tools/check_format.py` relit chaque fichier `.md` et chaque dessin `.svg` et vérifie toutes les règles de rédaction demandées pour les cours. Une **erreur** fait échouer la CI ; un **avertissement** est seulement signalé.
+
+**Comment marchent ses tests.** Chaque test crée un **faux dépôt** dans un dossier temporaire avec :
+
+- `CHAPITRE_MODELE` : un cours de maths complet (Intégrales, F211) qui respecte toutes les règles ;
+- `SVG_MODELE` : un dessin conforme (fond blanc, titre, texte ≥ 12 px, couleurs de la palette) ;
+- `COURS_INFO` : un cours d'informatique simple ;
+- les 6 images du cours modèle.
+
+Puis le test **abîme un seul point** du modèle (enlève une section, met une fraction au milieu d'une phrase, écrit un texte en 11 px…) et vérifie que le vérificateur signale **exactement ce code**, et rien d'autre. Le premier test vérifie que le modèle intact ne déclenche rien : c'est ce qui garantit que chaque test ne mesure qu'une seule règle.
+
+
+### Le chapitre modèle passe sans rien signaler ; code de sortie (2)
+
+| Test | Code vérifié |
+|---|---|
+| Le chapitre modèle ne déclenche rien | — |
+| Code de sortie | — |
+
+### Règles communes à tous les cours (dont les liens entre cours) (13)
+
+| Test | Code vérifié |
+|---|---|
+| Champ obligatoire absent | `en-tete-champ` |
+| En tête absent | `en-tete-absent` |
+| Niveau dans le titre | `titre-niveau` |
+| Titre repete en tête du texte | `titre-repete` |
+| Saut de niveau de titre | `titre-saut` |
+| Pourcent dans text | `katex-pourcent` |
+| Pourcent échappé permis | — |
+| Bloc katex non fermé | `katex-bloc-ouvert` |
+| Image sans texte alternatif | `image-alt` |
+| Lien vers un cours introuvable | — |
+| Lien avec ancre vers un cours present | — |
+| Lien externe non verifie ici | — |
+| Un bloc de code n'est pas lu comme du texte | — |
+
+### En-tête des cours de maths (8)
+
+| Test | Code vérifié |
+|---|---|
+| Classe absente en première étiquette | `maths-classe` |
+| Niveau incohérent avec la classe | `maths-niveau` |
+| Plage de niveaux qui commence au bon niveau | — |
+| Fiche du titre absente des étiquettes | `maths-fiche` |
+| KaTeX dans le résumé | `maths-entete-katex` |
+| Ligne fil rouge absente | `maths-fil-rouge` |
+| Ligne fil rouge sans vient de | `maths-fil-rouge` |
+| Premier maillon point de départ | — |
+
+### Les 9 sections des cours de maths (13)
+
+| Test | Code vérifié |
+|---|---|
+| Section manquante | `maths-sections` |
+| Sections dans le désordre | `maths-sections` |
+| Une seule sous partie dans représentation | `maths-representation` |
+| Pas de mermaid dans représentation | `maths-representation` |
+| Deux à retenir | `maths-a-retenir` |
+| Citation non prevue | `maths-citation` |
+| Formules sans ce que cela représente | `maths-formules` |
+| Formules sans dessin | `maths-formules` |
+| Formules sans tableau des symboles est un avertissement | `maths-symboles` |
+| Lien fil rouge sans schéma | `maths-lien-fil` |
+| Exemple sans étapes | `maths-exemple` |
+| Exemple sans sur le graphe | `maths-exemple` |
+| Deux pièges seulement | `maths-pieges` |
+
+### Les trois exercices et l'exercice pivot (10)
+
+| Test | Code vérifié |
+|---|---|
+| Phrase d'introduction absente | `maths-exercices` |
+| Titre d'exercice mal formé | `maths-exercices` |
+| Exercices mal numérotés | `maths-exercices` |
+| Dernier exercice pas pivot | `maths-pivot` |
+| Pivot sans dessin avant la solution | `maths-pivot` |
+| Correction sans graphe | `maths-graphe-exact` |
+| Graphe dans le dessin de l'énoncé | — |
+| Correction sans sur le graphe | `maths-graphe-exact` |
+| Texte alternatif avec crochets et graphes au pluriel | — |
+| Exercice sans solution | `maths-solution` |
+
+### « Ce qu'il faut retenir », antisèche, ressources (7)
+
+| Test | Code vérifié |
+|---|---|
+| Formule pas en gras | `maths-retenir-gras` |
+| Formule dans la phrase d'une puce | `maths-retenir-ligne` |
+| Texte à côté de la formule en gras est un avertissement | `maths-retenir-ligne` |
+| Antisèche sans son tableau | `maths-antiseche` |
+| Annuaire pas en dernière ligne | `maths-ressources` |
+| Vidéo dans le corps du cours | `maths-video` |
+| Vidéo intégrée | `maths-video` |
+
+### Mise en forme des formules (7)
+
+| Test | Code vérifié |
+|---|---|
+| Calcul à fraction dans la phrase | `maths-fraction` |
+| Fraction qui nomme une fonction permise | — |
+| Est calcul à fraction | — |
+| Question d'énoncé permise | — |
+| Bloc collé au texte | `maths-espace` |
+| Bloc suivi sans ligne vide | `maths-espace` |
+| Point décimal | `maths-virgule` |
+
+### Schémas Mermaid (4)
+
+| Test | Code vérifié |
+|---|---|
+| Schéma de gauche à droite | `mermaid-sens` |
+| KaTeX dans une étiquette | `mermaid-katex` |
+| Ligne d'étiquette trop longue est un avertissement | `mermaid-ligne-longue` |
+| Parcours aussi de haut en bas | `mermaid-sens` |
+
+### Dessins SVG (10)
+
+| Test | Code vérifié |
+|---|---|
+| Dessin introuvable | `svg-absent` |
+| SVG mal formé | `svg-invalide` |
+| SVG sans titre | `svg-titre` |
+| SVG sans fond blanc | `svg-fond` |
+| SVG avec lien externe | `svg-externe` |
+| Texte trop petit | `svg-texte-petit` |
+| Indice plus petit permis | — |
+| Texte trop clair | `svg-texte-clair` |
+| Couleur héritée d'un groupe | `svg-texte-clair` |
+| Texte blanc sur forme colorée permis | — |
+
+### Le rapport affiché et le fichier JSON (1)
+
+| Test | Code vérifié |
+|---|---|
+| Json et résumé GitHub | `maths-sections` |
+
+### Les règles vérifiées (codes)
+
+Le détail de chaque règle et son message sont dans `tools/check_format.py`. En résumé :
+
+- **tous les cours** : en-tête complet (titre, niveau, tags, ordre, resume) ; pas de niveau dans le titre ; pas de titre répété ; pas de saut de niveau de titre ; `%` échappé dans KaTeX ; blocs `$$` fermés ; texte alternatif sur chaque image ; chaque lien vers un autre cours mène à un fichier qui existe (`lien-cours`) ;
+- **cours de maths** : classe en première étiquette et niveau cohérent avec elle ; fiche (F111…) en étiquette ; pas de KaTeX dans le titre et le résumé ; « Point de départ du fil » ; les 9 sections dans l'ordre ; « Ce que la notion représente » détaillé ; « À retenir » en citation ; dans « Les formules », chaque formule expliquée par « **Ce que cela représente.** » avec un dessin ; tableau des symboles (avertissement) ; schéma Mermaid du fil rouge ; exemple travaillé ; pièges ; trois exercices numérotés, le dernier « exercice pivot » avec un dessin de la pièce avant la solution, chaque correction finie par un graphe exact et « **Sur le graphe.** » ; « Ce qu'il faut retenir » une formule en gras par ligne ; antisèche ; ressources et vidéo ; calculs à fraction sur leur propre ligne ; espaces autour de `=` ; virgule décimale `{,}` ;
+- **Mermaid** : de haut en bas (TB/TD) ; pas de KaTeX dans un schéma ; lignes courtes (avertissement) ;
+- **dessins SVG** : fichier présent et lisible ; titre `<title>` ; pas de ressource externe ; fond blanc ; texte d'au moins 12 px (9 px pour un indice) ; couleurs de texte assez foncées.
+
+
+# 1 bis. Dépôt Cours : le vérificateur de liens externes (13)
+
+`tools/check_links.py` essaie chaque lien web des cours : la page doit répondre, une vidéo YouTube doit encore se lancer (oEmbed de YouTube), une recherche YouTube est listée à part. Un site qui refuse les robots est « à vérifier à la main ».
+
+**Traitement des liens morts (choix de Timmy, A + C)** : rien n'est bloqué. Chaque lundi, le workflow `check-links.yml` remplace une page morte par sa copie sur archive.org quand elle existe, dans une PR « Liens morts remplacés par leur archive », et met à jour le ticket GitHub « Liens morts ». Une vidéo morte n'est jamais remplacée par une archive : elle reste dans le ticket.
+
+**Comment marchent ses tests.** Aucun accès au réseau : la fonction `status` (code HTTP d'une adresse) et la fonction `archived` (copie sur archive.org) sont remplacées par des **simulations** (`unittest.mock.patch`) ; `urlopen` est simulé pour lire une réponse d'archive.org fabriquée. Le cours testé est écrit dans un **faux dépôt** temporaire avec quatre liens : une page qui répond, une vidéo, une recherche YouTube et une page morte.
+
+
+### Classer chaque lien (3)
+
+- Classe les liens
+- Vidéo supprimée est morte
+- Site qui refuse les robots est à vérifier
+
+### Traiter les liens morts (choix A + C) (7)
+
+- Rien n'est bloqué par défaut
+- Strict bloque sur un lien mort
+- Sans réparer le cours ne change pas
+- Réparer remplace par la copie archivée
+- Réparer sans copie archivée laisse le lien mort
+- Une vidéo n'est jamais remplacée par une archive
+- Rapport pour le ticket
+
+### Lire la copie sur archive.org (3)
+
+- Lit la copie la plus proche
+- Aucune copie
+- Archive injoignable
+
+# 2. Dépôt site-cours : les tests du site (573)
+
+Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le code ; il décrit un comportement visible.
+
+## Application entière
+
+### `src/__tests__/App.spec.ts` (24)
+
+**Vérifie** : L'ossature de l'appli : en-tête (cube, recherche, Réviser, thème, Aa), en-tête qui se cache en descendant, tiroir du menu sur smartphone, lien d'évitement.
+
+**Simule** : faux `matchMedia` (largeur d'écran, animation réduite) ; espion sur `HTMLElement.prototype.offsetHeight` ; routeur en mémoire ; composant monté dans jsdom (@vue/test-utils) ; lit les vrais fichiers sources ou CSS.
+
+<details><summary>Les tests</summary>
+
+- folds the search, « Réviser », the theme and the text size under a button on smartphones
+- shows a link to all the courses, the settings, the catalog, then the current page
+- offers the search from every page, next to all the courses
+- offers the « Réviser » page from every page, next to the search
+- leads back from « Réviser » to the page it was opened from
+- leads from « Réviser » opened first to the home page
+- draws the glow and the grid behind the top of the page, hidden from screen readers
+- keeps the header at the top while the page scrolls, and shares its height
+- tucks the header away on small screens when scrolling down, and brings it back when scrolling up
+- keeps the header shown when unfolding its second line shifts the page
+- frosts the header strongly enough to blur the text passing under it
+- starts with a link that skips straight to the content
+- keeps the whole header on one line, without a « Menu » button
+- gives the cube no coloured background when tapped or clicked
+- turns the cube green after a first press, and back to its colours after a second one
+- keeps the cube green on small screens while the menu is open, until a course closes it
+- opens and closes the catalog menu with the cube on small screens
+- closes the catalog menu once a course is chosen on small screens
+- closes the drawer on small screens with a tap beside it or the Escape key
+- locks the page behind the open drawer on small screens, so the course cannot scroll
+- never locks the page on wide screens, where the side bar sits beside it
+- opens the drawer across the whole width of a smartphone
+- slides the drawer in from the left on small screens, under the header
+- hides and shows the side bar with the cube on wide screens, and leaves it as chosen
+
+</details>
+
+### `src/__tests__/accessibility.spec.ts` (3)
+
+**Vérifie** : Audit d'accessibilité automatique (axe-core) de l'accueil, de la recherche et d'une page de cours.
+
+**Simule** : routeur en mémoire ; composant monté dans jsdom (@vue/test-utils) ; catalogue de cours fabriqué pour le test.
+
+<details><summary>Les tests</summary>
+
+- finds no problem on the home page
+- finds no problem on the search page with results
+- finds no problem on a course page
+
+</details>
+
+## Fonctions de l'appli (affichage, erreurs, icône, en-tête, hors ligne, impression, progression, Python, styles)
+
+### `src/app/display/__tests__/DisplaySettings.spec.ts` (4)
+
+**Vérifie** : L'interrupteur de thème et le menu « Aa » des tailles de texte.
+
+**Simule** : composant monté dans jsdom (@vue/test-utils).
+
+<details><summary>Les tests</summary>
+
+- switches between the dark and the light theme with a switch, and remembers it
+- offers the three text sizes in a menu opened by the « Aa » button
+- closes the text size menu when a click lands elsewhere
+- starts from the choice saved at the previous visit
+
+</details>
+
+### `src/app/display/__tests__/displayPreferences.spec.ts` (6)
+
+**Vérifie** : La mémoire du thème et de la taille du texte dans le navigateur, y compris quand le stockage est refusé ou abîmé.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- starts with the dark theme and the normal text size
+- reads the choice saved in the browser
+- keeps the default for a value it does not know or a damaged save
+- works when the browser refuses access to its storage
+- saves the choice so that the next visit finds it
+- sets the theme and the text size on the page root, for the style sheet
+
+</details>
+
+### `src/app/display/__tests__/themeSwitchGeometry.spec.ts` (1)
+
+**Vérifie** : Le rond de l'interrupteur de thème reste centré dans son ovale (le bug des 2 px).
+
+**Simule** : lit les vrais fichiers sources ou CSS.
+
+<details><summary>Les tests</summary>
+
+- keeps the knob centred in the oval, as far from each edge it touches
+
+</details>
+
+### `src/app/errors/__tests__/ErrorNotice.spec.ts` (11)
+
+**Vérifie** : Les pages d'erreur (introuvable, réseau, site mis à jour) et leur rosace de couleur.
+
+**Simule** : composant monté dans jsdom (@vue/test-utils) ; lit les vrais fichiers sources ou CSS.
+
+<details><summary>Les tests</summary>
+
+- says the page cannot be found, with the address asked, and names the tab
+- leads back to every course and to the search when nothing is found
+- offers to try again after a network error
+- offers to reload the page once the site was updated
+- writes its title at the level asked
+- paints the rosette in the colours of the kind of error
+- is a decoration screen readers skip, with two rosettes of 4 petals
+- keeps ids of its own, so two rosettes can share a page
+- takes every colour from the palette of the site
+- writes the title in the colours of the rosette, readable on both themes
+- shows a single still rosette when the visitor asked for less motion
+
+</details>
+
+### `src/app/errors/__tests__/goldenSpiral.spec.ts` (6)
+
+**Vérifie** : La géométrie de la spirale d'or : carrés de Fibonacci sans chevauchement, quarts de cercle qui s'enchaînent.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- lays squares whose sides follow the Fibonacci sequence
+- tiles a golden rectangle of 21 by 34 without overlap
+- draws one quarter circle per square, each starting where the last one ended
+- turns always the same way, so the curve is one spiral
+- writes the whole curve as one SVG path
+- finds the eye of the spiral inside its two smallest squares
+
+</details>
+
+### `src/app/favicon/__tests__/animateFavicon.spec.ts` (4)
+
+**Vérifie** : L'animation de l'icône d'onglet : changement d'image, pause quand l'onglet est caché.
+
+**Simule** : faux `matchMedia` (largeur d'écran, animation réduite) ; horloge simulée (vi.useFakeTimers).
+
+<details><summary>Les tests</summary>
+
+- shows in the tab each image of the change, from the site folder
+- changes the icon only when the image changes
+- rests while the tab is in the background
+- keeps the still cube when the visitor asked for less motion
+
+</details>
+
+### `src/app/favicon/__tests__/faviconMorph.spec.ts` (7)
+
+**Vérifie** : Le dessin cube → sphère de l'icône d'onglet, image par image.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- holds the cube, turns it into a sphere, holds the sphere, then turns back
+- eases in and out of each change
+- draws the cube as a hexagon and the sphere as a circle
+- never draws over the top face of the cube while it turns into a sphere
+- names one image per step of the change, from the cube to the sphere
+- can hold each shape longer, as the header logo does (45 s, then a short change)
+- gives the shapes on their own, so that a page can draw them inline
+
+</details>
+
+### `src/app/header/__tests__/SiteLogo.spec.ts` (4)
+
+**Vérifie** : Le cube du logo : rythme de Fibonacci, forme inverse au survol.
+
+**Simule** : faux `matchMedia` (largeur d'écran, animation réduite) ; horloge simulée (vi.useFakeTimers) ; composant monté dans jsdom (@vue/test-utils).
+
+<details><summary>Les tests</summary>
+
+- draws the cube of the tab icon, as a decoration screen readers skip
+- changes shape after 1, 1, 2 then 3 seconds, as in the Fibonacci sequence
+- shows the other shape while hovered, then takes its cycle back
+- keeps the still cube when the visitor asked for less motion, and swaps on hover
+
+</details>
+
+### `src/app/header/__tests__/headerTucking.spec.ts` (5)
+
+**Vérifie** : La règle qui cache l'en-tête en descendant et le ramène en remontant.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- tucks the header away when the reader scrolls down past it
+- brings it back as soon as the reader scrolls up
+- keeps it while the top of the page is still under it
+- ignores tiny moves, so a trembling finger does not make it blink
+- never tucks it on a wide screen
+
+</details>
+
+### `src/app/header/__tests__/logoRhythm.spec.ts` (4)
+
+**Vérifie** : La suite 1, 1, 2, 3… 144 s du logo, qui recommence au cube.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- follows the Fibonacci sequence in seconds, from 1 to 144
+- holds each shape for the next number of the sequence, then changes
+- starts the sequence again once it reaches the end, on the cube
+- moves a value toward its target by a step, without going past it
+
+</details>
+
+### `src/app/infrastructure/build/__tests__/securityPolicy.spec.ts` (5)
+
+**Vérifie** : La politique de sécurité (CSP, referrer) écrite dans les pages publiées.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- lets the page load only what the site itself serves
+- runs no script but the site’s own files, and allows no plugin or foreign base
+- tells no other site which page of the course was being read
+- keeps every asset as a file of the site, since the policy refuses data: addresses
+- writes both policies at the top of the built page, and leaves the dev server alone
+
+</details>
+
+### `src/app/legal/__tests__/LegalPage.spec.ts` (2)
+
+**Vérifie** : La page « Mentions légales ».
+
+**Simule** : composant monté dans jsdom (@vue/test-utils) ; catalogue de cours fabriqué pour le test.
+
+<details><summary>Les tests</summary>
+
+- names the publisher, the contact, the host, the licence and what is done with data
+- still reads well when the catalog cannot be loaded
+
+</details>
+
+### `src/app/offline/__tests__/cachePolicy.spec.ts` (4)
+
+**Vérifie** : Les règles du cache hors ligne : réseau d'abord pour le contenu, copie d'abord pour les fichiers fixes.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- asks the network first for the pages and the content, to show the last publication
+- uses the copy kept first for files that never change under one address
+- leaves alone other sites and anything but reading
+- keeps one copy per page, whatever the anchor or the search words
+
+</details>
+
+### `src/app/offline/__tests__/offline.spec.ts` (5)
+
+**Vérifie** : Le téléchargement de tous les cours pour la lecture hors ligne et le service worker.
+
+**Simule** : espion sur `globalThis.fetch` ; réponses `Response` fabriquées ; catalogue de cours fabriqué pour le test.
+
+<details><summary>Les tests</summary>
+
+- lists the content and the images of every course, once each
+- keeps them all by fetching them, and tells how many were kept
+- starts the service worker of the site, then fetches again what the page loaded
+- does without where the browser refuses it
+- describes the installable site, under any base address
+
+</details>
+
+### `src/app/print/__tests__/printCredits.spec.ts` (5)
+
+**Vérifie** : Le pied de page des pages imprimées ou en PDF.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- escapes quotes, backslashes and line breaks
+- puts the title on the left, the credits and page number on the right
+- leaves out what is unknown
+- says what a Creative Commons licence allows
+- says nothing about an unknown licence
+
+</details>
+
+### `src/app/progress/__tests__/readingProgress.spec.ts` (8)
+
+**Vérifie** : La progression de lecture : point le plus loin, section en cours, cours lus.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- keeps the furthest point reached and the section being read
+- counts a course read once its end is reached, and keeps it read
+- marks a course read by hand, or takes it back
+- offers to take up the last course visited that is not read, among those published
+- reads back what it saved
+- starts empty from nothing, a damaged save or another version, and drops bad entries
+- survives a storage that refuses everything
+- forgets everything on demand
+
+</details>
+
+### `src/app/python/__tests__/runPython.spec.ts` (4)
+
+**Vérifie** : L'exécution des blocs Python dans le navigateur (Pyodide) : sortie, erreurs, programme trop long.
+
+**Simule** : horloge simulée (vi.useFakeTimers).
+
+<details><summary>Les tests</summary>
+
+- sends the code, the course and the copy of Python in the site, and gives what it printed
+- gives the traceback of an error after what was printed
+- stops a program that runs too long, and starts a new Python for the next one
+- says when Python could not be loaded
+
+</details>
+
+### `src/app/review/__tests__/ReviewPage.spec.ts` (3)
+
+**Vérifie** : La page « Réviser » : cours à reprendre, progression par matière, oubli après confirmation.
+
+**Simule** : composant monté dans jsdom (@vue/test-utils) ; catalogue de cours fabriqué pour le test.
+
+<details><summary>Les tests</summary>
+
+- invites to open a course while nothing is read
+- shows the course to take up, the progress of each subject, the courses started and read
+- forgets the progress after a second confirmation
+
+</details>
+
+### `src/app/shareImage/__tests__/shareImage.spec.ts` (6)
+
+**Vérifie** : L'image de partage (réseaux sociaux) générée à la publication.
+
+**Simule** : catalogue de cours fabriqué pour le test.
+
+<details><summary>Les tests</summary>
+
+- names the site, its author and its subjects
+- gives the description of the site when the subjects would not fit
+- leaves out what the site does not give
+- keeps a single-word author whole
+- draws the cube of the logo and writes the texts
+- escapes the texts of the courses
+
+</details>
+
+### `src/app/styles/__tests__/base.spec.ts` (10)
+
+**Vérifie** : Les contrastes de couleurs (WCAG) sur les deux thèmes, et les styles de base.
+
+**Simule** : lit les vrais fichiers sources ou CSS.
+
+<details><summary>Les tests</summary>
+
+- keeps text, muted text and links readable on every background (dark theme)
+- keeps text, muted text and links readable on every background (light theme)
+- keeps the six palette colours readable on every background (dark theme)
+- keeps the six palette colours readable on every background (light theme)
+- keeps the text readable on the glow at the top of the page (dark theme)
+- keeps the text readable on the glow at the top of the page (light theme)
+- reads the text in Inter and the code in JetBrains Mono, served with the site
+- stops a section reached by its anchor below the fixed header
+- shows where the keyboard focus is, in the accent colour
+- lets a wide table scroll sideways in its own frame, not the whole page
+
+</details>
+
+### `src/app/styles/__tests__/print.spec.ts` (3)
+
+**Vérifie** : La feuille de style d'impression : seul le cours sur le papier, liens écrits en clair.
+
+**Simule** : lit les vrais fichiers sources ou CSS.
+
+<details><summary>Les tests</summary>
+
+- is loaded with the rest of the style
+- keeps only the course on paper
+- writes out the links leaving the site, and wraps the code
+
+</details>
+
+### `src/app/styles/__tests__/syntax.spec.ts` (29)
+
+**Vérifie** : Chaque type de mot du code coloré a sa couleur.
+
+**Simule** : lit les vrais fichiers sources ou CSS.
+
+<details><summary>Les tests</summary>
+
+- gives the scope keyword a colour token
+- gives the scope built_in a colour token
+- gives the scope type a colour token
+- gives the scope literal a colour token
+- gives the scope number a colour token
+- gives the scope string a colour token
+- gives the scope subst a colour token
+- gives the scope regexp a colour token
+- gives the scope comment a colour token
+- gives the scope doctag a colour token
+- gives the scope meta a colour token
+- gives the scope title a colour token
+- gives the scope params a colour token
+- gives the scope variable a colour token
+- gives the scope attr a colour token
+- gives the scope attribute a colour token
+- gives the scope property a colour token
+- gives the scope symbol a colour token
+- gives the scope tag a colour token
+- gives the scope name a colour token
+- gives the scope selector-tag a colour token
+- gives the scope section a colour token
+- gives the scope bullet a colour token
+- defines every colour token in the dark theme
+- defines every colour token in the light theme
+- colours the code with the palette of the site (dark theme)
+- colours the code with the palette of the site (light theme)
+- keeps every colour readable on the code background (dark theme)
+- keeps every colour readable on the code background (light theme)
+
+</details>
+
+## Règles du catalogue (domaine)
+
+### `src/catalog/domain/__tests__/catalog.spec.ts` (9)
+
+**Vérifie** : L'assemblage matière → chapitre → cours et leur tri.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- builds subject, chapter and course from one course
+- derives a missing folder name from the folder, with a warning
+- sorts subjects, chapters and courses by order, then name
+- leaves drafts out of the catalog, silently
+- places a course with matiere and chapitre, and names the folders it lands in
+- leaves out a course at the root and passes on location warnings with the file
+- series › groups the courses of a chapter with the same series, by level then order
+- series › keeps a series used in two chapters as two series, with a warning
+- gives a duplicate course id a -2 suffix, with a warning
+
+</details>
+
+### `src/catalog/domain/__tests__/course.spec.ts` (10)
+
+**Vérifie** : La lecture de l'en-tête d'un cours (titre, niveau, tags, ordre, résumé…).
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- reads every field of the contract
+- is a course with only a title
+- is not a course without a title, and says so for the report
+- marks a draft
+- accepts a single tag written as text and removes repeated tags
+- ignores wrong values with a warning on their line, and keeps the course
+- warns about an unknown field, on its line
+- reports level warnings on the line of the level and returns the extended scale
+- passes on the front matter warnings
+- counts lines the same way with Windows line endings
+
+</details>
+
+### `src/catalog/domain/__tests__/credits.spec.ts` (3)
+
+**Vérifie** : L'auteur et la licence lus dans index.md.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- reads the author and the licence of the courses
+- reads nothing, without warning, when the fields are absent
+- ignores a list given as author or licence, with a warning
+
+</details>
+
+### `src/catalog/domain/__tests__/displayName.spec.ts` (5)
+
+**Vérifie** : Le nom affiché d'un dossier sans index.md (tirets → espaces, majuscule).
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- capitalises a single word
+- turns hyphens into spaces and capitalises only the first letter
+- keeps digits and collapses repeated separators
+- ignores leading and trailing separators
+- returns an empty name for an empty slug
+
+</details>
+
+### `src/catalog/domain/__tests__/folderMetadata.spec.ts` (8)
+
+**Vérifie** : Le index.md d'une matière ou d'un chapitre (nom, ordre, description).
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- reads name, order and description
+- returns empty metadata without warning when the folder has no index.md fields
+- keeps a name written as a number as text
+- ignores an order that is not a whole number, with a warning
+- ignores a list where a text is expected, with a warning
+- warns about an unknown field without refusing the rest
+- accepts the levels field only in the root index.md
+- accepts the author and licence fields only in the root index.md
+
+</details>
+
+### `src/catalog/domain/__tests__/frontMatter.spec.ts` (12)
+
+**Vérifie** : L'analyse de l'en-tête YAML (texte, nombres, listes).
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- returns no fields and the whole text as body when there is no front matter
+- reads text, integer and flat list values
+- keeps a value that only looks partly numeric as text
+- reads an empty list and drops empty list items
+- removes matching quotes around a value or a list item
+- ignores comments and blank lines
+- accepts CRLF line endings and a byte order mark
+- warns about a line that is not "key: value" and skips it
+- warns about an empty value and skips the key
+- keeps the first value of a duplicated key and warns
+- warns about an unclosed list and reads it as text
+- treats an unclosed front matter as body and warns
+
+</details>
+
+### `src/catalog/domain/__tests__/levels.spec.ts` (13)
+
+**Vérifie** : L'échelle des niveaux (débutant, intermédiaire…).
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- keeps the declared order and gives each level an id and a rank
+- returns an empty scale without warning when no levels are declared
+- accepts a single level written as text
+- ignores a number with a warning
+- refuses a level name that is not a single word, since a dash separates a range
+- refuses a level that repeats another one once accents and case are ignored
+- finds a single level written in short form
+- finds a level written with accents and capitals
+- reads a range
+- puts a reversed range back in order with a warning
+- adds an unknown level at the end of the scale, never as an error
+- returns no level without warning when the field is absent
+- ignores a value it cannot read, with a warning
+
+</details>
+
+### `src/catalog/domain/__tests__/licenceUrl.spec.ts` (3)
+
+**Vérifie** : Le lien vers le texte de la licence Creative Commons.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- links a Creative Commons licence to its French deed
+- links CC0 to the public domain dedication
+- gives no link for any other licence
+
+</details>
+
+### `src/catalog/domain/__tests__/location.spec.ts` (7)
+
+**Vérifie** : La matière et le chapitre déduits du chemin du fichier.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- takes the subject and the chapter from the two folders of the path
+- accepts Windows separators
+- lets matiere and chapitre replace the folders, as slugs
+- puts a course with one folder in a chapter named like its subject, with a warning
+- keeps the first two folders of a deeper course, with a warning
+- never places a course at the root of the content directory: an error
+- does not warn about depth when matiere and chapitre place the course
+
+</details>
+
+### `src/catalog/domain/__tests__/ordering.spec.ts` (5)
+
+**Vérifie** : Le tri par ordre puis par nom, à la française.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- sorts by ascending order first
+- puts items without order after the ordered ones
+- sorts by name, in French alphabetical order, when orders are equal or missing
+- ignores case and compares numbers in names by value
+- falls back on the id so that the result never depends on the input order
+
+</details>
+
+### `src/catalog/domain/__tests__/readingTime.spec.ts` (3)
+
+**Vérifie** : Le temps de lecture (200 mots par minute, code deux fois plus lent).
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- reads 200 words of text a minute
+- reads code at half that pace, across every section
+- never says less than one minute
+
+</details>
+
+### `src/catalog/domain/__tests__/slug.spec.ts` (3)
+
+**Vérifie** : Les adresses (minuscules, sans accents, tirets).
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- lowercases and removes accents
+- joins words with a single dash and trims dashes
+- returns an empty text when nothing is left
+
+</details>
+
+## Cas d'utilisation du catalogue
+
+### `src/catalog/application/__tests__/browseCatalog.spec.ts` (2)
+
+**Vérifie** : La lecture du catalogue et le refus d'un catalogue d'une autre version.
+
+**Simule** : catalogue de cours fabriqué pour le test.
+
+<details><summary>Les tests</summary>
+
+- gives the catalog
+- answers unsupported-format for a catalog of another schema version
+
+</details>
+
+### `src/catalog/application/__tests__/buildContent.spec.ts` (11)
+
+**Vérifie** : La construction du contenu publié (catalog.json et un fichier par cours) à partir du dépôt Cours.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- writes catalog.json and one file per course, named after the course id
+- dates each course by the last change of its file, when the source knows it
+- gives every warning its file, from reading, assembling and rendering
+- writes the search index of the published courses, in catalog order, without drafts
+- ignores readme.md and files that are not Markdown
+- copies each image once to the media folder of its chapter and rewrites it
+- reports two different images published under the same name, and keeps the first
+- rewrites links to other courses with their id, and reports links to unknown files
+- uses the id given by the catalog when two courses share a name
+- checks a draft but neither writes it nor copies its images nor links to it
+- leaves a course at the root out of the site and does not render it
+
+</details>
+
+### `src/catalog/application/__tests__/buildReport.spec.ts` (4)
+
+**Vérifie** : Le rapport en français des erreurs et avertissements de la construction.
+
+**Simule** : catalogue de cours fabriqué pour le test.
+
+<details><summary>Les tests</summary>
+
+- counts courses, errors and warnings, and sorts problems by file then line
+- groups the problems by file, in French, with the total
+- says so when everything is clean, with French singular for 0 and 1
+- leaves out the parentheses when a problem has no detail
+
+</details>
+
+### `src/catalog/application/__tests__/contentDocuments.spec.ts` (8)
+
+**Vérifie** : Les fichiers JSON écrits pour le site (catalogue, auteur, licence, nom du site).
+
+**Simule** : catalogue de cours fabriqué pour le test.
+
+<details><summary>Les tests</summary>
+
+- writes the catalog without bodies, with null for what is absent
+- writes the author and the licence of the courses
+- writes the name and the description of the site
+- survives a JSON round trip unchanged
+- holds the rendered page of one course
+- has no date when the history of the file is unknown
+- is relative to the content root, under courses/
+- holds the text of every section of the published courses, by course id
+
+</details>
+
+### `src/catalog/application/__tests__/contentPaths.spec.ts` (8)
+
+**Vérifie** : Le chemin des images des cours (../, espaces %20, images externes).
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- maps an image next to the course to the media folder of its chapter
+- follows ../ and decodes spaces written as %20
+- leaves external, absolute and data images alone
+- places a course of another location in its own chapter folder
+- turns a relative link to another course into the route of that course
+- keeps the anchor
+- reports a link to a course that does not exist
+- ignores external links, anchors and links to other files
+
+</details>
+
+### `src/catalog/application/__tests__/filterCatalog.spec.ts` (6)
+
+**Vérifie** : Le filtre du menu : titre, étiquettes, chapitre, matière, sans accents.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- counts the courses of a subject, all chapters together
+- keeps everything when the filter is empty or blank
+- keeps the courses whose title matches, without minding case or accents
+- keeps a whole chapter or subject when its name matches
+- finds a course by one of its tags
+- needs every word of the filter, in any order
+
+</details>
+
+### `src/catalog/application/__tests__/neighbours.spec.ts` (3)
+
+**Vérifie** : Les liens « cours précédent / suivant ».
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- gives the previous and next courses of the chapter, then the others in chapter order
+- has no previous course for the first one and no next course for the last one
+- has nothing for the only course of a chapter
+
+</details>
+
+### `src/catalog/application/__tests__/openCourse.spec.ts` (8)
+
+**Vérifie** : L'ouverture d'un cours : recherche dans le catalogue, chargement, noms des niveaux.
+
+**Simule** : catalogue de cours fabriqué pour le test.
+
+<details><summary>Les tests</summary>
+
+- finds the course in the catalog, then loads its content from its contentPath
+- names the levels of the course from the level scale of the catalog
+- keeps the id of a level missing from the scale, rather than hiding it
+- offers the versions of the course, each with its level names
+- answers not-found for an id missing from the catalog, without loading anything
+- answers unsupported-format when the catalog has another schema version
+- answers unsupported-format when the course file has another schema version
+- lets a loading failure through, for the page to show an error
+
+</details>
+
+### `src/catalog/application/__tests__/pageMetadata.spec.ts` (16)
+
+**Vérifie** : Les titres et descriptions des pages pour les moteurs de recherche et le partage.
+
+**Simule** : catalogue de cours fabriqué pour le test.
+
+<details><summary>Les tests</summary>
+
+- describes a course by its title and summary
+- describes a subject by its name and description
+- leaves out the description of a subject that has none
+- names the home page after the site
+- describes the home page by the description of the site
+- keeps the search page and the error page out of search engines
+- titles the legal notice, kept out of search engines
+- titles the « Réviser » page, kept out of search engines
+- writes the title, description, canonical address and Open Graph tags
+- asks search engines not to index a page kept out
+- writes no address without the address of the site
+- escapes the text written from the courses
+- replaces the title of the page with the tags
+- fails on a page without a title, rather than publishing it bare
+- reads the name of the site from the title of the page
+- reads the language of the page
+
+</details>
+
+### `src/catalog/application/__tests__/searchCourses.spec.ts` (12)
+
+**Vérifie** : La recherche : un résultat par cours, extrait autour du mot, filtres.
+
+**Simule** : catalogue de cours fabriqué pour le test.
+
+<details><summary>Les tests</summary>
+
+- indexes every section with the title and tags of its course
+- gives one result per course, at its best section, with an excerpt around the word
+- takes the excerpt from the text, never from the code
+- takes the summary of the course as excerpt when the section has only code
+- starts the excerpt at the beginning of the section when no matched word is found in it
+- answers nothing for an empty query, without loading the index
+- loads the index once for every search
+- answers unsupported-format for an index written in another format
+- keeps the courses found within the filters chosen
+- keeps the courses whose level range holds the level chosen
+- lists every course of the filters, with its summary, when no words are asked
+- offers the subjects, the chapters, the tags in alphabetical order and the levels
+
+</details>
+
+### `src/catalog/application/__tests__/sitemap.spec.ts` (3)
+
+**Vérifie** : Le plan du site pour Google (sitemap.xml).
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- lists the address of every indexed page
+- leaves out the pages kept out of search engines
+- escapes the characters XML reserves
+
+</details>
+
+### `src/catalog/application/__tests__/staticPages.spec.ts` (6)
+
+**Vérifie** : Les pages pré-générées (une par cours, par matière, recherche).
+
+**Simule** : catalogue de cours fabriqué pour le test.
+
+<details><summary>Les tests</summary>
+
+- gives one page per course, named after its address
+- gives one page per subject, even without a course
+- gives the search page, opened by a shared search address
+- says which course or subject each page shows
+- gives the home page and the page shown for an unknown address
+- gives only the pages of the site itself for an empty catalog
+
+</details>
+
+### `src/catalog/application/__tests__/structuredData.spec.ts` (9)
+
+**Vérifie** : Les données structurées JSON-LD (ressource pédagogique) pour Google.
+
+**Simule** : catalogue de cours fabriqué pour le test.
+
+<details><summary>Les tests</summary>
+
+- describes a course as a learning resource, with its place in the site
+- leaves out what a course does not say
+- leaves out the author and the licence the site does not give
+- places a subject in the site
+- describes the site on the home page
+- gives nothing for the search page and the error page
+- writes the data in one JSON-LD block
+- writes nothing without data
+- cannot be closed early by a text of the courses
+
+</details>
+
+### `src/catalog/application/__tests__/versions.spec.ts` (5)
+
+**Vérifie** : Les versions d'un même cours à plusieurs niveaux.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- gives the courses of the chapter in the same series, easiest level first
+- keeps the chapter order between versions of the same level, and puts unknown levels last
+- gives nothing for a course outside any series
+- gives nothing for the only course of its series
+- gives nothing for a course missing from the chapter
+
+</details>
+
+## Rendu Markdown, réseau et moteur de recherche
+
+### `src/catalog/infrastructure/build/__tests__/markdownItMath.spec.ts` (8)
+
+**Vérifie** : Les formules KaTeX ($…$ et $$…$$), sommes d'argent laissées en texte.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- renders $…$ as a formula in the text, with MathML for screen readers
+- leaves amounts of money and escaped dollars as text
+- renders $$ … $$ on its own lines as a formula block that keeps its source
+- accepts $$ … $$ on one line and a ```math fence
+- writes no style attribute, which the security policy of the site would block
+- shows a formula KaTeX cannot read as its source, with a warning on its line
+- searches the source of a formula block like code
+- moves every style attribute to data-style
+
+</details>
+
+### `src/catalog/infrastructure/build/__tests__/markdownItMermaid.spec.ts` (4)
+
+**Vérifie** : Les schémas Mermaid dessinés à la publication, une image par thème.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- turns a ```mermaid block into a figure with one image per theme and its source
+- keeps the same files for the same diagram
+- reads out the title and the description written in the diagram, else « Schéma »
+- draws in the colours of each theme, with labels an image can show
+
+</details>
+
+### `src/catalog/infrastructure/build/__tests__/markdownItRenderer.spec.ts` (21)
+
+**Vérifie** : Le rendu Markdown → HTML (titres décalés, HTML brut échappé, tableaux, code).
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- renders plain Markdown to HTML
+- escapes raw HTML instead of rendering it
+- shifts headings one level down, so the course title stays the only h1
+- numbers the headings and puts the number in the heading and in the table of contents
+- builds readable anchors without accents or punctuation
+- makes anchors unique within the page
+- never reuses an anchor, even when a heading looks like a numbered duplicate
+- uses the plain text of a heading that contains inline code
+- warns about a skipped heading level and renders it one level below its parent
+- wraps tables so that they can scroll horizontally on small screens
+- code blocks › highlights a known language at build time, with the language as a class
+- code blocks › escapes and keeps a language unknown to the highlighter without colouring it
+- code blocks › marks a "run" block as runnable, for the future in-browser execution
+- code blocks › renders a block without language as plain text
+- images and links › rewrites a local image and lists it with its line
+- images and links › leaves an external image as it is and does not list it
+- images and links › warns about an image without alternative text
+- images and links › rewrites a link to another course and warns about a link to a missing one
+- images and links › lists no images and changes no links without a context
+- gives the plain text of each section apart from its code, for the search index
+- gives no section before the first heading when the course starts with one
+
+</details>
+
+### `src/catalog/infrastructure/http/__tests__/httpContentRepository.spec.ts` (7)
+
+**Vérifie** : Le chargement du contenu sur le réseau (cache: no-cache, catalogue chargé une fois).
+
+**Simule** : faux `fetch` (réponses HTTP fabriquées) ; réponses `Response` fabriquées.
+
+<details><summary>Les tests</summary>
+
+- asks the server whether the content changed at each page load, not the browser cache
+- reads catalog.json under the content URL of the site
+- loads the catalog only once
+- reads a course from its contentPath, relative to catalog.json
+- fails with the URL and the HTTP status when a file is missing
+- tries the catalog again after a failure
+- reads the search index next to the catalog, once
+
+</details>
+
+### `src/catalog/infrastructure/search/__tests__/miniSearchTextSearch.spec.ts` (8)
+
+**Vérifie** : Le moteur MiniSearch : accents, début de mot, petite faute de frappe.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- finds a section by a word of its text, ignoring accents and case
+- finds a word from its first letters
+- forgives a small typo
+- finds a section by a tag of its course
+- ranks a match in the course title above a match in the text
+- finds every word asked, not any of them
+- finds a section by a word of its code, below a match in the text
+- finds nothing for an empty query
+
+</details>
+
+## Pages et composants affichés
+
+### `src/catalog/ui/__tests__/CatalogSidebar.spec.ts` (12)
+
+**Vérifie** : Le menu de gauche : matières repliables, pastilles, cours en cours de lecture.
+
+**Simule** : routeur en mémoire ; composant monté dans jsdom (@vue/test-utils) ; lit les vrais fichiers sources ou CSS ; catalogue de cours fabriqué pour le test.
+
+<details><summary>Les tests</summary>
+
+- lists the subjects, their chapters and their courses, in the catalog order
+- leads from a subject to the list of its courses, marked while shown
+- marks the course being read
+- shows how many courses each subject and chapter holds
+- unfolds only the subject of the course being read
+- folds and unfolds a subject and a chapter at a click
+- unfolds the only subject when nothing is being read
+- filters the courses as the visitor types, unfolding what matches
+- says when the catalog cannot be loaded, and tries again on demand
+- asks to reload when the site was updated
+- writes the chapters in the code font and shows the open course as a pill
+- marks each course read, started or not opened yet, in words for screen readers
+
+</details>
+
+### `src/catalog/ui/__tests__/CoursePage.spec.ts` (31)
+
+**Vérifie** : La page de cours : chargement, sommaire, temps de lecture, barre « $ réviser », erreurs.
+
+**Simule** : faux `matchMedia` (largeur d'écran, animation réduite) ; faux `scrollTo` (vi.stubGlobal) ; espion sur `HTMLElement.prototype.clientWidth` ; espion sur `HTMLElement.prototype.scrollWidth` ; espion sur `article.getBoundingClientRect` ; espion sur `window.print` ; routeur en mémoire ; composant monté dans jsdom (@vue/test-utils) ; catalogue de cours fabriqué pour le test.
+
+<details><summary>Les tests</summary>
+
+- says the course is loading, until it arrives
+- shows the place, the title, the summary, the table of contents and the course
+- shows the reading time and the date of the last change, when the build gave them
+- shows neither for a course built before them
+- table of contents on small screens › folds the table of contents under « Sommaire » when the screen is too small
+- table of contents on small screens › keeps it unfolded on wide screens, and folds it when the screen gets small
+- shows the levels and the tags of the course under its title
+- links each tag to the courses that have it (V18)
+- names a single level once
+- shows no level and no tags for a course that has none
+- highlights in the table of contents the section being read
+- places the reading line below the fixed header
+- lets the visitor switch to another version of the course
+- offers no version choice for a course outside any series
+- names the browser tab after the course, and gives the name back on leaving
+- loads the images from the content folder of the site
+- opens a linked course inside the site, without reloading it
+- lets the keyboard scroll a code block too wide for the page
+- lands on the section named in the address
+- lets the browser open a linked course in a new tab when asked
+- ends with links to the neighbouring courses of the chapter
+- has no such section when the course is alone in its chapter
+- says when the course does not exist
+- shows the golden rosette of the page not found, with the way back
+- asks to reload when the content has a newer format
+- says when the course could not be loaded, and tries again on demand
+- loads the new course when the id changes
+- offers a button to go back to the top while the reader scrolls up, a screen down
+- « $ réviser » › marks the course read by hand, or takes it back, and keeps it in the browser
+- « $ réviser » › prints the course, or saves it as PDF, from the same bar
+- « $ réviser » › records how far down the text the reader is
+
+</details>
+
+### `src/catalog/ui/__tests__/CoursePage.style.spec.ts` (10)
+
+**Vérifie** : Le style de la page de cours (« $ cd », « ## » violet, largeur sans menu).
+
+**Simule** : lit les vrais fichiers sources ou CSS.
+
+<details><summary>Les tests</summary>
+
+- writes the path as a « $ cd » command, a decoration screen readers skip
+- marks each section title with a violet « ## », a decoration screen readers skip
+- takes the room of a hidden side bar on its left, the table of contents staying in place
+- keeps the back-to-top button in view at the bottom right of the text column
+- breaks a long address or bit of code in the text rather than widen the page
+- shows the table of contents without underlined links, on every screen
+- writes the tags as #tags in the code font, in cyan
+- lifts the code blocks off the page with rounded corners and a glow
+- wraps long lines inside the code blocks instead of letting them run out of the frame
+- puts the copy button in the top right corner of its code block
+
+</details>
+
+### `src/catalog/ui/__tests__/HomePage.spec.ts` (9)
+
+**Vérifie** : La page « Tous les cours » : cartes cliquables, séparateurs de chapitres.
+
+**Simule** : composant monté dans jsdom (@vue/test-utils) ; catalogue de cours fabriqué pour le test.
+
+<details><summary>Les tests</summary>
+
+- lists subjects, chapters and courses in the order of the catalog
+- shows each course as a card with its summary under the title
+- says when no course is published yet
+- asks to reload when the content has a newer format
+- says when the courses could not be loaded, and tries again on demand
+- lists only the courses of one subject, under its name
+- shows the golden rosette when the subject does not exist
+- with a course started › offers to take it up again above the list
+- with a course started › not on the page of one subject
+
+</details>
+
+### `src/catalog/ui/__tests__/SearchPage.spec.ts` (11)
+
+**Vérifie** : La page de recherche : mots et filtres dans l'adresse, résultats.
+
+**Simule** : routeur en mémoire ; composant monté dans jsdom (@vue/test-utils) ; catalogue de cours fabriqué pour le test.
+
+<details><summary>Les tests</summary>
+
+- searches the words of the address and lists each course found at its section
+- links to the top of the course when the text found is before its first section
+- puts the words searched in the address
+- says when no course matches
+- shows neither results nor message before any search
+- puts the cursor in the field when the page opens before any search
+- leaves the cursor alone when the page opens on a search, to read the results
+- says when the search cannot be loaded, and tries again on demand
+- offers the filters of the catalog, set from the address
+- puts the filter chosen in the address at once
+- forgets the chapter of another subject when the subject changes
+
+</details>
+
+### `src/catalog/ui/__tests__/SiteAuthor.spec.ts` (4)
+
+**Vérifie** : Le nom de l'auteur au milieu de l'en-tête.
+
+**Simule** : composant monté dans jsdom (@vue/test-utils) ; lit les vrais fichiers sources ou CSS ; catalogue de cours fabriqué pour le test.
+
+<details><summary>Les tests</summary>
+
+- writes the author of the courses, the first name light and the rest bold
+- writes a single-word name all bold
+- shows nothing when the courses name no author
+- shows on wide screens only, in spaced capitals with the aurora gradient
+
+</details>
+
+### `src/catalog/ui/__tests__/SiteFooter.spec.ts` (6)
+
+**Vérifie** : Le pied de page « Plan du site », auteur et licence.
+
+**Simule** : routeur en mémoire ; composant monté dans jsdom (@vue/test-utils) ; catalogue de cours fabriqué pour le test.
+
+<details><summary>Les tests</summary>
+
+- lists the subjects with their number of courses, the pages to browse and the sources
+- credits the author, then the licence and the year of the publication
+- names only the licence when no author is given
+- gives no licence link for a licence it does not know
+- leaves out the credits without author nor licence, even from a catalog written before them
+- still offers the pages and the sources when the catalog cannot be loaded
+
+</details>
+
+### `src/catalog/ui/__tests__/copyableCode.spec.ts` (4)
+
+**Vérifie** : Le bouton « Copier » des blocs de code.
+
+**Simule** : horloge simulée (vi.useFakeTimers).
+
+<details><summary>Les tests</summary>
+
+- adds a « Copier » button in the frame of each code block, named after its place
+- adds the buttons only once, however often it is called
+- copies the text of its block, says so, then shows « Copier » again
+- says when the copy failed
+
+</details>
+
+### `src/catalog/ui/__tests__/courseHtml.spec.ts` (6)
+
+**Vérifie** : Les liens et images du HTML d'un cours réécrits pour le site.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- points the images of the course to the content folder of the site
+- leaves external and absolute images alone
+- puts the base of the site in front of links to other courses
+- leaves other links alone
+- gives the route of a link to a course, without the base of the site
+- answers undefined for any other link
+
+</details>
+
+### `src/catalog/ui/__tests__/currentSection.spec.ts` (4)
+
+**Vérifie** : La section en cours de lecture (surlignée dans le sommaire).
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- is the last section whose heading has gone past the reading line
+- is the next section as soon as its heading reaches the reading line
+- is the first section before any heading reaches the reading line
+- is nothing for a course without sections
+
+</details>
+
+### `src/catalog/ui/__tests__/diagramCards.spec.ts` (5)
+
+**Vérifie** : Les cartes des schémas Mermaid : « Agrandir », « Code ».
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- adds « ◇ schéma », « Agrandir » and « Code » once
+- shows and hides the source, with its « Copier » button
+- shows the diagram large in a dialog, gone once closed
+- shows the source when the image is missing
+- adds « Agrandir » to the drawings of a course, not to diagrams or links
+
+</details>
+
+### `src/catalog/ui/__tests__/headingLinks.spec.ts` (6)
+
+**Vérifie** : Le maillon de copie du lien d'une section, collé au dernier mot.
+
+**Simule** : horloge simulée (vi.useFakeTimers).
+
+<details><summary>Les tests</summary>
+
+- is the page being read, with the anchor of the section
+- adds a chain-link button after the text of each h2 and h3 that has an anchor
+- keeps the button with the last word of the title, so it never goes alone to the next line
+- adds the buttons only once, however often it is called
+- copies the address of its section, says so, then goes back to the chain
+- says when the copy failed
+
+</details>
+
+### `src/catalog/ui/__tests__/mathBlocks.spec.ts` (3)
+
+**Vérifie** : Les blocs de formules et leur bouton « Copier LaTeX ».
+
+**Simule** : horloge simulée (vi.useFakeTimers).
+
+<details><summary>Les tests</summary>
+
+- gives each box the size the build wrote in data-style
+- adds one « Copier LaTeX » button per formula block, only once
+- copies the LaTeX source of its block, says so, then reads « Copier LaTeX » again
+
+</details>
+
+### `src/catalog/ui/__tests__/pageTitle.spec.ts` (2)
+
+**Vérifie** : Le titre de l'onglet.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- follows the page title with the name of the site
+- reads the name of the site from a pre-generated page, whose title is already the page’s
+
+</details>
+
+### `src/catalog/ui/__tests__/pages.style.spec.ts` (9)
+
+**Vérifie** : Le style commun des pages (titre en dégradé lisible, verre dépoli).
+
+**Simule** : lit les vrais fichiers sources ou CSS.
+
+<details><summary>Les tests</summary>
+
+- paints the page titles with a gradient whose every colour stays readable
+- marks a section title with a violet « ## », a decoration screen readers skip
+- floats the cards on frosted glass, with an accent glow under the pointer
+- sets the courses of a chapter out as a grid of cards, chapters in the code font
+- lights the search field up when it has the focus, and shows each result as a card
+- writes the credits as a « // » comment, a decoration screen readers skip
+- marks the column titles with a « ## » screen readers skip
+- open the course by a click anywhere on the card, title and summary
+- separates the chapters of the list with the gradient line of the author name
+
+</details>
+
+### `src/catalog/ui/__tests__/runnableCode.spec.ts` (3)
+
+**Vérifie** : Le bouton « Exécuter » des blocs Python.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- adds « Exécuter » to the Python blocks marked to run only, once
+- runs the code of the block and shows what it printed under it
+- shows an error, a stopped program or a missing Python in the colour of errors
+
+</details>
+
+### `src/catalog/ui/__tests__/scrollableCode.spec.ts` (3)
+
+**Vérifie** : Les blocs de code et tableaux trop larges atteignables au clavier.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- lets the keyboard reach a code block wider than its box, so its arrows scroll it
+- leaves out of the tab order a code block that fits, even one that used to overflow
+- lets the keyboard reach a table wider than the screen, and only that one
+
+</details>
+
+### `src/catalog/ui/__tests__/searchAddress.spec.ts` (4)
+
+**Vérifie** : Les mots et filtres de recherche écrits dans l'adresse.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- writes the words and the filters chosen in the address, in French
+- leaves out the empty words and the filters not chosen
+- reads the words and the filters of the address
+- ignores the parameters given twice or empty
+
+</details>
+
+## Adresses et navigation
+
+### `src/router/__tests__/router.spec.ts` (4)
+
+**Vérifie** : Les adresses du site (/, /cours/…, /matiere/…).
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- shows the home page at the root of the site
+- gives the whole path after /cours/ to the course page as its id
+- gives the subject of /matiere/<subject> to the list of its courses
+- sends any other address to the page not found, with the address asked
+
+</details>
+
+### `src/router/__tests__/savedScroll.spec.ts` (3)
+
+**Vérifie** : Le retour à la même hauteur de page après « Réviser ».
+
+**Simule** : horloge simulée (vi.useFakeTimers).
+
+<details><summary>Les tests</summary>
+
+- resolves at once when the page already reaches the saved position
+- waits for the text to load, then resolves
+- gives up after a short wait when the page stays short
+
+</details>
+
+## Outils de publication
+
+### `tools/__tests__/build-content.spec.ts` (8)
+
+**Vérifie** : L'outil de construction : lecture des fichiers, date du dernier commit.
+
+**Simule** : faux dépôt dans un dossier temporaire ; catalogue de cours fabriqué pour le test.
+
+<details><summary>Les tests</summary>
+
+- lists files with / separators and skips hidden folders
+- tells whether a file exists
+- dates a file by its last commit, and gives no date outside a git repository
+- runs with Node alone and writes the catalog, the courses and the images
+- prints the report in French and writes build-report.json in the current directory
+- exits with 0 despite warnings, and with 1 when --strict is given
+- empties the output directory first, so a removed course disappears
+- refuses an output directory that contains the course directory
+
+</details>
+
+### `tools/__tests__/clean-markdown.spec.mjs` (29)
+
+**Vérifie** : Le nettoyeur de Markdown (sommaires écrits à la main, lignes ::: parasites).
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- removes a hand-written table of contents
+- removes a table of contents introduced by its own heading
+- removes stray ::: lines
+- unescapes Pandoc escapes in prose but not in code
+- normalizes code fences
+- handles Pandoc attribute fences and keeps the run flag
+- keeps a long fence when it contains a nested fence
+- does not treat comments inside code as headings
+- removes manual numbers and attributes from headings
+- keeps headings that merely start with a number
+- demotes a second level-1 heading and its children
+- preserves front matter and adds a final newline
+- converts Windows line endings
+- is idempotent
+- accepts a clean document
+- reports a missing title unless the front matter has one
+- reports several level-1 headings
+- reports skipped heading levels
+- reports unclosed fences and fences without language
+- reports poor image alternative text
+- reports leftovers from an AI assistant
+- numbers lines starting at 1, front matter included
+- lists relative images only
+- keeps several level-1 headings as chapters
+- does not report several level-1 headings or a missing title
+- strips a byte order mark so that the front matter is recognized
+- accepts Markdown files whatever their case
+- ignores other files
+- ignores README.md and the reserved index.md
+
+</details>
+
+### `tools/__tests__/favicon.spec.ts` (2)
+
+**Vérifie** : Les images de l'icône d'onglet sont à jour avec leur dessin.
+
+**Simule** : lit les vrais fichiers sources ou CSS.
+
+<details><summary>Les tests</summary>
+
+- are up to date with the drawing (npm run favicon writes them)
+- show the still cube in the tab before the site starts
+
+</details>
+
+### `tools/__tests__/workflows.spec.ts` (2)
+
+**Vérifie** : Les workflows GitHub : actions épinglées par commit, jeton jamais laissé dans les dossiers.
+
+**Simule** : lit les vrais fichiers sources ou CSS.
+
+<details><summary>Les tests</summary>
+
+- pins every action to the exact commit of a release, named in a comment
+- keeps the GitHub token out of every checked-out folder
+
+</details>
+
+# 3. Contrôles sans tests écrits
+
+- **Construction stricte** (`build-content --strict --check-diagrams`) : relit tous les cours comme pour la publication ; échoue sur un en-tête invalide, une image manquante, un titre mal hiérarchisé ou un schéma Mermaid qui ne se dessine pas ou n'est pas centré.
+- **Types** (`vue-tsc`) et **style** (`eslint`, `oxlint`) du code du site.
