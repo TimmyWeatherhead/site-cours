@@ -5,6 +5,7 @@
  * every printed page (title, author, licence, page number, site address).
  */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import MakerCredit from '../../app/maker/MakerCredit.vue'
 import { licenceMeaning, pageMarginRules } from '../../app/print/printCredits.ts'
 import { usePrintMargins } from '../../app/print/usePrintMargins.ts'
 import { browseCatalog } from '../application/browseCatalog.ts'
@@ -90,6 +91,7 @@ usePrintMargins(
       {{ printedOn }}
     </p>
     <p>Version en ligne, à jour : {{ address }}</p>
+    <MakerCredit />
   </aside>
 </template>
 

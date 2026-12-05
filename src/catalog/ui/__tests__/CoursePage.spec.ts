@@ -242,6 +242,12 @@ describe('CoursePage', () => {
     expect(page.find('.course-level').text()).toBe('Niveau : Avancé')
   })
 
+  it('says who made the site in the head of the course', async () => {
+    const page = mountPage('informatique/python/heritage')
+    await flushPromises()
+    expect(page.find('.course-head .maker-credit').text()).toBe('Réalisé par Marklhor')
+  })
+
   it('shows no level and no tags for a course that has none', async () => {
     const page = mountPage('informatique/python/heritage')
     await flushPromises()
