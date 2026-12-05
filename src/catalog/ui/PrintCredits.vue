@@ -80,8 +80,9 @@ usePrintMargins(
       >
       <template v-if="author && licence"> · </template>
       <template v-if="licence"
-        >Licence <strong>{{ licence }}</strong
-        ><template v-if="licenceLink"> ({{ licenceLink }})</template></template
+        >Licence <strong>{{ licence }}</strong><template v-if="licenceLink">
+          ({{ licenceLink }})</template
+        ></template
       ><template v-if="meaning"> : {{ meaning }}</template>
     </p>
     <p>

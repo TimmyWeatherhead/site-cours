@@ -47,9 +47,8 @@ const licenceLink = computed(() => (licence.value ? licenceUrl(licence.value) : 
     <h2 class="section-mark">Éditeur du site</h2>
     <p>
       Ce site est un site personnel et non commercial, édité par
-      <strong v-if="author">{{ author }}</strong
-      ><template v-else>l'auteur des cours</template>, qui en est aussi le directeur de la
-      publication.
+      <strong v-if="author">{{ author }}</strong><template v-else>l'auteur des cours</template>, qui
+      en est aussi le directeur de la publication.
     </p>
     <p>Contact : <a :href="CONTACT_LINK" class="external">ouvrir une demande sur GitHub</a></p>
 
@@ -64,8 +63,9 @@ const licenceLink = computed(() => (licence.value ? licenceUrl(licence.value) : 
     <p>
       <template v-if="licence">
         Les cours sont publiés sous licence
-        <a v-if="licenceLink" :href="licenceLink" class="external">{{ licence }}</a
-        ><template v-else>{{ licence }}</template
+        <a v-if="licenceLink" :href="licenceLink" class="external">{{ licence }}</a><template
+          v-else
+          >{{ licence }}</template
         >.
       </template>
       Le code du site est sous licence MIT.
