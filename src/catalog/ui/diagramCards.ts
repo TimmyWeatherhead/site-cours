@@ -67,11 +67,31 @@ export function addDiagramCards(root: ParentNode): void {
   }
 }
 
+/**
+ * Each drawing of a course (an image of the course itself, not a Mermaid diagram)
+ * gets the same « Agrandir » button, at its top right: a detailed drawing shrunk to
+ * a phone's width is then read at full size. Calling it again adds nothing.
+ */
+export function addImageEnlargers(root: ParentNode): void {
+  const drawings = [...root.querySelectorAll<HTMLImageElement>('img')].filter(
+    (image) => !image.closest('figure.diagram, .course-image, a'),
+  )
+  for (const [index, image] of drawings.entries()) {
+    const number = index + 1
+    const card = document.createElement('span')
+    card.className = 'course-image'
+    image.replaceWith(card)
+    const enlarge = button('diagram-enlarge', '⤢', ENLARGE, `Agrandir le dessin ${number}`)
+    enlarge.addEventListener('click', () => showLarge([image], `Dessin ${number}`))
+    card.append(enlarge, image)
+  }
+}
+
 /** The diagram over the whole page, in a dialog closed by Échap, × or a touch beside it. */
-function showLarge(images: HTMLImageElement[], number: number): void {
+function showLarge(images: HTMLImageElement[], name: number | string): void {
   const dialog = document.createElement('dialog')
   dialog.className = 'diagram-dialog'
-  dialog.setAttribute('aria-label', `Schéma ${number}`)
+  dialog.setAttribute('aria-label', typeof name === 'number' ? `Schéma ${name}` : name)
   const close = document.createElement('button')
   close.type = 'button'
   close.className = 'diagram-close'
