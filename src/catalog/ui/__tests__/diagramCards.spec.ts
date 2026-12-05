@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { addCopyButtons } from '../copyableCode.ts'
-import { addDiagramCards } from '../diagramCards.ts'
+import { addDiagramCards, addImageEnlargers } from '../diagramCards.ts'
 
 function page(): HTMLElement {
   const root = document.createElement('article')
@@ -63,6 +63,27 @@ describe('diagram cards', () => {
     expect(root.querySelector('figure')!.classList).toContain('without-image')
     expect(root.querySelector<HTMLElement>('.diagram-code')!.hidden).toBe(false)
     expect(root.querySelector<HTMLButtonElement>('.diagram-enlarge')!.hidden).toBe(true)
+    root.remove()
+  })
+
+  it('adds « Agrandir » to the drawings of a course, not to diagrams or links', () => {
+    const root = page()
+    root.insertAdjacentHTML(
+      'beforeend',
+      '<p><img src="media/plaque.svg" alt="Plaque"></p><p><a href="x"><img src="logo.svg" alt=""></a></p>',
+    )
+    addDiagramCards(root)
+    addImageEnlargers(root)
+    addImageEnlargers(root)
+    const cards = root.querySelectorAll('.course-image')
+    expect(cards).toHaveLength(1)
+    const enlarge = cards[0]!.querySelector<HTMLButtonElement>('.diagram-enlarge')!
+    expect(enlarge.getAttribute('aria-label')).toBe('Agrandir le dessin 1')
+    enlarge.click()
+    const dialog = document.querySelector('dialog.diagram-dialog')!
+    expect(dialog.getAttribute('aria-label')).toBe('Dessin 1')
+    expect(dialog.querySelector('.diagram-large img')!.getAttribute('src')).toBe('media/plaque.svg')
+    dialog.remove()
     root.remove()
   })
 })
