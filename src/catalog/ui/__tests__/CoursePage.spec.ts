@@ -466,7 +466,7 @@ describe('CoursePage', () => {
     expect(page.find('h1').text()).toBe('Programmation objet')
   })
 
-  it('offers a button to go back to the top once the reader has scrolled a screen down', async () => {
+  it('offers a button to go back to the top while the reader scrolls up, a screen down', async () => {
     const scrollTo = vi.fn<(options: ScrollToOptions) => void>()
     vi.stubGlobal('scrollTo', scrollTo)
     const page = mountPage('informatique/python/poo')
@@ -474,6 +474,13 @@ describe('CoursePage', () => {
     const button = () => page.find('button.back-to-top')
     expect(button().exists()).toBe(false)
 
+    // Reading, going down: the button hides nothing.
+    Object.defineProperty(window, 'scrollY', { value: 2 * window.innerHeight, configurable: true })
+    window.dispatchEvent(new Event('scroll'))
+    await flushPromises()
+    expect(button().exists()).toBe(false)
+
+    // Going back up: it shows.
     Object.defineProperty(window, 'scrollY', { value: window.innerHeight + 10, configurable: true })
     window.dispatchEvent(new Event('scroll'))
     await flushPromises()
