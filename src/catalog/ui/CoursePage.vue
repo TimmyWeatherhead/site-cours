@@ -228,8 +228,17 @@ function showCalculations() {
   showDetail(article.value, detailRank.value)
 }
 watch([html, detailRank], showCalculations, { flush: 'post' })
-// The article changes size with the window and with the text size.
+// The article changes size with the window and with the text size. It only
+// exists once the course has arrived, after the page is mounted: it is
+// followed from the moment it appears.
 let articleObserver: ResizeObserver | undefined
+watch(article, (element) => {
+  articleObserver?.disconnect()
+  articleObserver = undefined
+  if (!element || typeof ResizeObserver === 'undefined') return
+  articleObserver = new ResizeObserver(checkCodeBlocks)
+  articleObserver.observe(element)
+})
 /** Formulas are measured again once the KaTeX fonts have arrived. */
 let stopRefitting = () => {}
 
@@ -340,10 +349,6 @@ onMounted(() => {
   window.addEventListener('scroll', followScrollDepth, { passive: true })
   window.addEventListener('scroll', followProgress, { passive: true })
   wideToc?.addEventListener('change', followScreenWidth)
-  if (typeof ResizeObserver !== 'undefined' && article.value) {
-    articleObserver = new ResizeObserver(checkCodeBlocks)
-    articleObserver.observe(article.value)
-  }
   stopRefitting = refitWhenFontsLoad(() => article.value && fitWideFormulas(article.value))
 })
 onBeforeUnmount(() => {

@@ -130,6 +130,23 @@ describe('CoursePage', () => {
     expect(page.find('article h2#les-classes .heading-link').exists()).toBe(true)
   })
 
+  it('follows the size of the course once it has arrived, to fit its formulas when the window narrows', async () => {
+    const watched: Element[] = []
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe(element: Element) {
+          watched.push(element)
+        }
+        disconnect() {}
+      },
+    )
+    const page = mountPage('informatique/python/poo')
+    await flushPromises()
+    expect(watched).toContain(page.find('article').element)
+    vi.unstubAllGlobals()
+  })
+
   it('shows the reading time and the date of the last change, when the build gave them', async () => {
     const page = mountPage('informatique/python/poo', {
       loadCourse: () =>
