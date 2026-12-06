@@ -56,6 +56,13 @@ const MESSAGES: Readonly<Record<BuildWarningCode, string>> = {
   'unresolved-link': 'Lien vers un cours introuvable',
   'missing-image': 'Image introuvable',
   'duplicate-image-name': "Une autre image du chapitre porte ce nom : celle-ci n'est pas copiée",
+  'invalid-grades': 'Le champ classes doit être une liste de classes',
+  'duplicate-grade': 'Classe déclarée deux fois',
+  'unknown-grade': "Classe absente du champ classes de l'index.md racine",
+  'missing-learned-grade': 'Notion du glossaire sans « apprise en » : elle est ignorée',
+  'missing-definition': 'Notion du glossaire sans définition : elle est ignorée',
+  'invalid-glossary-line': 'Ligne du glossaire illisible : « - clé : texte » attendu',
+  'duplicate-term': 'Notion déjà écrite dans le glossaire',
 }
 
 const SEVERITY_LABELS: Readonly<Record<Severity, string>> = {

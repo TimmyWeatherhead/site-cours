@@ -1,0 +1,122 @@
+/*
+ * Reading levels in the text of a course: words explained (B) and deep
+ * sections folded (C). Global, because the course HTML is set with v-html.
+ */
+
+/* A word explained: never underlined, lightly coloured with the gradient of the site. */
+.glossary-term {
+  position: relative;
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: help;
+}
+
+.glossary-word {
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--color-text) 40%, var(--color-accent)),
+    color-mix(in srgb, var(--color-text) 40%, var(--color-violet))
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.glossary-term:focus-visible {
+  outline: 2px solid var(--color-violet);
+  outline-offset: 2px;
+  border-radius: 0.2rem;
+}
+
+.glossary-pop {
+  position: absolute;
+  inset-inline-start: 0;
+  top: calc(100% + 0.375rem);
+  z-index: 5;
+  display: none;
+  width: max-content;
+  max-width: min(28rem, 80vw);
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--color-violet);
+  border-radius: 0.6rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.25);
+  font-size: 0.9rem;
+  font-weight: 400;
+  line-height: 1.55;
+  text-align: start;
+  white-space: normal;
+}
+
+.glossary-pop strong {
+  color: var(--color-violet);
+}
+
+.glossary-pop small {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--color-muted);
+  font-family: var(--font-code);
+  font-size: 0.75rem;
+}
+
+.glossary-term[aria-expanded='true'] .glossary-pop,
+.glossary-term:focus-visible .glossary-pop {
+  display: block;
+}
+
+@media (hover: hover) {
+  .glossary-term:hover .glossary-pop {
+    display: block;
+  }
+}
+
+@media (forced-colors: active) {
+  .glossary-word {
+    background: none;
+    color: LinkText;
+  }
+}
+
+/* A deep section folded for a reader before the year of the course; printed whole. */
+@media screen {
+  .deep-folded {
+    display: none !important;
+  }
+}
+
+.deep-toggle {
+  display: block;
+  margin: 0.5rem 0 1rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px dashed var(--color-border);
+  border-radius: 0.6rem;
+  background: none;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.deep-toggle:hover,
+.deep-toggle:focus-visible {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+@media print {
+  .deep-toggle,
+  .glossary-pop {
+    display: none !important;
+  }
+
+  .glossary-word {
+    background: none;
+    color: inherit;
+  }
+}

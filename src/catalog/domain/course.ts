@@ -7,6 +7,7 @@
  *   titre: La POO en Python     tags: [python, poo]     niveau: debutant-avance
  *   ordre: 1                    resume: Texte court.     serie: poo
  *   matiere: informatique       chapitre: python         brouillon: oui | non
+ *   classe: terminale           (school year, for the reading levels)
  *
  * Reading is tolerant: a wrong value or an unknown field gives a warning on
  * its line and is ignored; the course is kept. Where the course goes in the
@@ -19,6 +20,7 @@ import {
   type FrontMatterWarningCode,
 } from './frontMatter.ts'
 import { resolveLevel, type LevelRange, type LevelScale, type LevelWarningCode } from './levels.ts'
+import { GRADE_FIELD } from '../../reading/domain/readingRules.ts'
 import { optional } from './optional.ts'
 import { slugify } from './slug.ts'
 
@@ -36,6 +38,8 @@ export interface Course {
   readonly subject?: string
   /** Chapter declared in the front matter, instead of the folder. */
   readonly chapter?: string
+  /** School year of the course as written (`classe`), checked against the scale by the build. */
+  readonly grade?: string
   /** A draft is read and checked but not published. */
   readonly draft: boolean
   /** Markdown text after the front matter. */
@@ -64,6 +68,7 @@ const FIELDS = {
   subject: 'matiere',
   chapter: 'chapitre',
   draft: 'brouillon',
+  grade: GRADE_FIELD,
 } as const
 const KNOWN_FIELDS: readonly string[] = Object.values(FIELDS)
 const DRAFT_VALUES: Readonly<Record<string, boolean>> = { oui: true, non: false }
@@ -117,6 +122,7 @@ export function readCourse(
     ...optional('series', series === undefined ? undefined : slugify(series)),
     ...optional('subject', textField(FIELDS.subject)),
     ...optional('chapter', textField(FIELDS.chapter)),
+    ...optional('grade', textField(FIELDS.grade)),
     draft: draft ?? false,
     body,
     bodyFirstLine: normalized.split('\n').length - body.split('\n').length + 1,
