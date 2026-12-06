@@ -68,6 +68,8 @@ Deux acteurs seulement (cas d'utilisation validés le 1er décembre 2026).
 | ----------------- | --------------- | --------------------------------------------------------------------------------------------- |
 | Onglets d'accueil | Home tabs       | ~/Cours (tous les cours), ~/Parcours (chapitres « parcours »), ~/Métiers ; l'en-tête suit     |
 | Profils métier    | Career profiles | Fichier `metiers.md` de Cours : secteurs, fonctions (par famille) et postes, avec leurs cours |
+| Famille           | Family          | Grand domaine des fonctions dans le menu : Industrie, Numérique                               |
+| Sous-famille      | Subfamily       | Sous-domaine d'une famille : Acquisition et Production dans Industrie                         |
 | Classe visée      | Target grade    | Classe la plus haute d'un poste : un cours plus difficile est remplacé par ses prérequis      |
 | Cours essentiel   | Essential step  | Cours nommé par le secteur, la fonction ou le poste, et non seulement lu avant                |
 | Feuille de route  | Roadmap         | Les cours d'un métier dans l'ordre où les lire, par classe ; vue des smartphones et du papier |
