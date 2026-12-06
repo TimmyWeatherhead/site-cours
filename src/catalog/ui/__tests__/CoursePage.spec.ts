@@ -9,6 +9,7 @@ import {
 } from '../../../app/progress/readingProgress.ts'
 import { useProgressStorage } from '../../../app/progress/useReadingProgress.ts'
 import CoursePage from '../CoursePage.vue'
+import { PATH_CHAPTER_ID } from '../../domain/pageKind.ts'
 import { contentRepositoryKey } from '../contentRepository.ts'
 import type { ReadingGuideDocument } from '../../../reading/application/readingGuide.ts'
 import { readingGuideSourceKey } from '../../../reading/ui/readingGuideSource.ts'
@@ -643,22 +644,22 @@ describe('CoursePage, reading levels (B + C)', () => {
       },
     ],
   }
-  const withGuide: ContentRepository = {
-    loadCatalog: () => Promise.resolve(catalog),
+  const withGuide = (shelf: CatalogDocument = catalog): ContentRepository => ({
+    loadCatalog: () => Promise.resolve(shelf),
     loadCourse: () =>
       Promise.resolve({
         ...document,
         html:
           document.html + '<h2 id="plus">Approfondissement : métaclasses</h2><p>Très avancé.</p>',
       }),
-  }
-  function mountWithGuide(readingGuide: ReadingGuideDocument = guide) {
+  })
+  function mountWithGuide(readingGuide: ReadingGuideDocument = guide, shelf = catalog) {
     return mount(CoursePage, {
       props: { id: 'informatique/python/poo' },
       global: {
         plugins: [testRouter()],
         provide: {
-          [contentRepositoryKey as symbol]: withGuide,
+          [contentRepositoryKey as symbol]: withGuide(shelf),
           [readingGuideSourceKey as symbol]: {
             loadReadingGuide: () => Promise.resolve(readingGuide),
           },
@@ -684,6 +685,21 @@ describe('CoursePage, reading levels (B + C)', () => {
     await flushPromises()
     expect(page.find('.word-cloud').exists()).toBe(true)
     expect(page.findAll('.cloud-word').map((word) => word.text())).toEqual(['classe'])
+    page.unmount()
+  })
+
+  it('keeps the cloud for real courses: none on a page of a path, like its resources', async () => {
+    const [subject] = catalog.subjects
+    const [chapter] = subject!.chapters
+    const asPath: CatalogDocument = {
+      ...catalog,
+      subjects: [{ ...subject!, chapters: [{ ...chapter!, id: PATH_CHAPTER_ID }] }],
+    }
+    const page = mountWithGuide(guide, asPath)
+    await flushPromises()
+    expect(page.find('article').exists()).toBe(true)
+    expect(page.find('.word-cloud').exists()).toBe(false)
+    expect(page.text()).not.toContain('Les mots du cours')
     page.unmount()
   })
 
