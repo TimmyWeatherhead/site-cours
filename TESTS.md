@@ -11,7 +11,7 @@ Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, 
 | Cours | messages des commits `tests/test_check_commits.py` | 8 | même commande | `check-format.yml` (les commits de chaque PR : en-tête conventionnel, Marklhor seul auteur) |
 | Cours | liens externes `tools/check_links.py` | tous les liens web | `python3 tools/check_links.py .` (`--repair` le lundi) | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket) |
 | Cours | vérification des cours `tools/check_format.py` | tous les cours et leurs dessins (règles dans `tools/format-rules.json`) | `python3 tools/check_format.py .` | `check-format.yml` |
-| site-cours | tests unitaires et de composants (Vitest) | 779 dans 118 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
+| site-cours | tests unitaires et de composants (Vitest) | 780 dans 118 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
 | site-cours | construction stricte du contenu | tous les cours | `node tools/build-content.ts ../Cours /tmp/out --strict --check-diagrams` | `deploy.yml` |
 | site-cours | types et style du code | tout le code, `src/` et `tools/` | `npm run check` (lint, format, types, tests) | `ci.yml`, et le crochet de commit |
 | site-cours | messages des commits | chaque commit | crochet `commit-msg` et `node tools/check-commits.mjs origin/main` | `ci.yml`, à chaque PR |
@@ -260,7 +260,7 @@ Le détail de chaque règle et son message sont dans `tools/check_format.py`. En
 - Un seul commit avec un coauteur fait échouer
 - Les commits déjà dans la base ne sont pas relus
 
-# 2. Dépôt site-cours : les tests du site (779)
+# 2. Dépôt site-cours : les tests du site (780)
 
 Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le code ; il décrit un comportement visible.
 
@@ -684,7 +684,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/app/styles/__tests__/base.spec.ts` (10)
+### `src/app/styles/__tests__/base.spec.ts` (11)
 
 **Vérifie** : Les contrastes de couleurs (WCAG) sur les deux thèmes, et les styles de base.
 
@@ -700,6 +700,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - keeps the text readable on the glow at the top of the page (light theme)
 - reads the text in Inter and the code in JetBrains Mono, served with the site
 - stops a section reached by its anchor below the fixed header
+- paints the light theme in cream, not pure white, to rest the eyes
 - shows where the keyboard focus is, in the accent colour
 - lets a wide table scroll sideways in its own frame, not the whole page
 
