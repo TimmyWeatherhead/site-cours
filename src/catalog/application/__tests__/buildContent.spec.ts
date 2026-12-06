@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildContent } from '../buildContent.ts'
+import { buildContent, type BuildContentInput } from '../buildContent.ts'
 import type { CourseDocument, SearchIndexDocument } from '../contentDocuments.ts'
 import type { ContentWriter } from '../ports/contentWriter.ts'
 import type { CourseSource } from '../ports/courseSource.ts'
@@ -75,13 +75,14 @@ const fakeRenderer: MarkdownRenderer = {
   },
 }
 
-async function build(files: Record<string, string>) {
+async function build(files: Record<string, string>, extra: Partial<BuildContentInput> = {}) {
   const output = fakeWriter()
   const result = await buildContent({
     source: fakeSource(files),
     renderer: fakeRenderer,
     writer: output.writer,
     generatedAt: '2026-12-01T10:00:00.000Z',
+    ...extra,
   })
   return { ...result, ...output }
 }
@@ -312,6 +313,26 @@ describe('buildContent', () => {
     expect(warnings).toEqual([
       { file: 'poo.md', code: 'course-at-root', line: 1, detail: 'poo.md' },
     ])
+  })
+
+  it('writes the publication: the commit of the site and each course with its date', async () => {
+    const { json } = await build(
+      {
+        'maths/fil/index.md': '---\nnom: Fil\n---\n',
+        'maths/fil/integrales.md': course('Intégrales'),
+        'maths/parcours/index.md': '---\nnom: Parcours\n---\n',
+        'maths/parcours/progression.md': course('Progression'),
+      },
+      { site: { commit: 'abc123', date: '2026-12-06T10:00:00Z' } },
+    )
+    expect(json.get('version.json')).toMatchObject({
+      schemaVersion: 1,
+      site: { commit: 'abc123', date: '2026-12-06T10:00:00Z' },
+      courses: [
+        { id: 'maths/fil/integrales', title: 'Intégrales', updatedAt: null, path: false },
+        { id: 'maths/parcours/progression', title: 'Progression', updatedAt: null, path: true },
+      ],
+    })
   })
 
   it('writes the reading guide: years, prerequisites of each course and glossary', async () => {
