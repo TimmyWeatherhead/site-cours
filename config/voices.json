@@ -27,6 +27,8 @@
   "sample": "Bonjour. Je vais te lire ce cours, phrase après phrase, à la vitesse qui te convient.",
   "speeds": [0.75, 1, 1.25, 1.5],
   "maxSentenceLength": 300,
+  "$phonemizer": "eSpeak NG (piper_phonemize) s'use : il casse après une centaine de textes (mesuré : 103 à 155 dans Node, la page plante dans un navigateur). Il est rechargé tous les phonemizerRunsPerLoad textes.",
+  "phonemizerRunsPerLoad": 50,
   "models": [
     {
       "id": "fr_FR-mls-medium",
@@ -64,6 +66,14 @@
       "gender": "homme",
       "model": "fr_FR-mls-medium",
       "speaker": "753"
+    },
+    {
+      "id": "mls-9242-grave",
+      "label": "Grave et rauque",
+      "gender": "homme",
+      "model": "fr_FR-mls-medium",
+      "speaker": "9242",
+      "timbre": 0.9
     },
     {
       "id": "mls-62",
@@ -106,53 +116,6 @@
       "reason": "Licence AGPLv3, une licence de logiciel, pas dans les licences acceptées."
     }
   ],
-  "math": {
-    "$comment": "Mots lus pour les formules (MathML de KaTeX) : opérateurs et structures.",
-    "operators": {
-      "=": "égale",
-      "+": "plus",
-      "-": "moins",
-      "−": "moins",
-      "×": "fois",
-      "⋅": "fois",
-      "·": "fois",
-      "*": "fois",
-      "/": "sur",
-      "÷": "divisé par",
-      "<": "inférieur à",
-      ">": "supérieur à",
-      "≤": "inférieur ou égal à",
-      "≥": "supérieur ou égal à",
-      "≠": "différent de",
-      "≈": "environ égal à",
-      "±": "plus ou moins",
-      "→": "tend vers",
-      "∞": "l'infini",
-      "∈": "appartient à",
-      "π": "pi",
-      "Δ": "delta",
-      "∑": "somme",
-      "∫": "intégrale",
-      "%": "pour cent",
-      "(": "",
-      ")": "",
-      "{": "",
-      "}": "",
-      "[": "",
-      "]": "",
-      "⁡": "",
-      ",": "virgule"
-    },
-    "squared": "au carré",
-    "cubed": "au cube",
-    "power": "puissance",
-    "subscript": "indice",
-    "fraction": "sur",
-    "squareRoot": "racine carrée de",
-    "root": "racine",
-    "endRoot": "",
-    "formula": "formule"
-  },
   "engine": [
     {
       "name": "Piper (voix et format des modèles)",

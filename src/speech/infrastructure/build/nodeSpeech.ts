@@ -23,10 +23,12 @@ const PHONEMIZER = '@diffusionstudio/piper-wasm/build/piper_phonemize.js'
 
 let phonemizer: Promise<Phonemize> | undefined
 
-function nodePhonemizer(): Promise<Phonemize> {
+function nodePhonemizer(runsPerLoad: number): Promise<Phonemize> {
   const script = require.resolve(PHONEMIZER)
-  phonemizer ??= createPhonemizer(require(script) as PhonemizerFactory, (file) =>
-    join(dirname(script), file),
+  phonemizer ??= createPhonemizer(
+    require(script) as PhonemizerFactory,
+    (file) => join(dirname(script), file),
+    runsPerLoad,
   )
   return phonemizer
 }
@@ -39,6 +41,15 @@ function nodeRuntime(): OnnxRuntime {
   return ort as unknown as OnnxRuntime
 }
 
-export async function loadNodeVoice(model: Uint8Array, configJson: unknown): Promise<PiperVoice> {
-  return createPiperVoice(nodeRuntime(), model, readPiperConfig(configJson), await nodePhonemizer())
+export async function loadNodeVoice(
+  model: Uint8Array,
+  configJson: unknown,
+  phonemizerRunsPerLoad = Number.POSITIVE_INFINITY,
+): Promise<PiperVoice> {
+  return createPiperVoice(
+    nodeRuntime(),
+    model,
+    readPiperConfig(configJson),
+    await nodePhonemizer(phonemizerRunsPerLoad),
+  )
 }
