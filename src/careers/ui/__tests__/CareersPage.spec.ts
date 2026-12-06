@@ -16,11 +16,13 @@ const guide: CareerGuideDocument = {
   families: [
     {
       name: 'Industrie',
+      subfamily: 'Production',
       functions: [
         {
           id: 'methodes',
           name: 'Méthodes',
           family: 'Industrie',
+          subfamily: 'Production',
           courses: ['maths/f/integrales'],
           upcoming: ['RDM'],
         },
@@ -82,6 +84,14 @@ describe('CareersPage', () => {
     ])
     expect(items[1]?.classes()).toContain('essential')
     expect(page.find('.upcoming').text()).toContain('RDM')
+  })
+
+  it('groups the functions by domain and sub-domain in the menu', async () => {
+    const { page } = await mountPage(() => Promise.resolve(guide))
+    expect(page.findAll('optgroup').map((group) => group.attributes('label'))).toEqual([
+      'Industrie › Production',
+    ])
+    page.unmount()
   })
 
   it('names each course of the graph by the words before the colon', async () => {

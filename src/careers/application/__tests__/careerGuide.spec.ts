@@ -46,6 +46,57 @@ function guide(): ReturnType<typeof toCareerGuideDocument> {
 }
 
 describe('toCareerGuideDocument', () => {
+  it('splits a family into its sub-domains, in the order of the file', () => {
+    const { document } = toCareerGuideDocument({
+      grades: scale.grades,
+      subjects: [],
+      courses: [],
+      profiles: {
+        sectors: [],
+        functions: [
+          {
+            id: 'achats',
+            name: 'Achats',
+            family: 'Industrie',
+            subfamily: 'Acquisition',
+            courses: [],
+            upcoming: [],
+          },
+          {
+            id: 'meth',
+            name: 'Méthodes',
+            family: 'Industrie',
+            subfamily: 'Production',
+            courses: [],
+            upcoming: [],
+          },
+          { id: 'web', name: 'Web', family: 'Numérique', courses: [], upcoming: [] },
+          {
+            id: 'appro',
+            name: 'Appro',
+            family: 'Industrie',
+            subfamily: 'Acquisition',
+            courses: [],
+            upcoming: [],
+          },
+        ],
+        posts: [],
+      },
+      resolve: () => undefined,
+    })
+    expect(
+      document.families.map((family) => [
+        family.name,
+        family.subfamily,
+        family.functions.map((fn) => fn.id),
+      ]),
+    ).toEqual([
+      ['Industrie', 'Acquisition', ['achats', 'appro']],
+      ['Industrie', 'Production', ['meth']],
+      ['Numérique', undefined, ['web']],
+    ])
+  })
+
   it('resolves the course links, groups the functions by family and keeps the courses', () => {
     const { document, unresolved } = guide()
     expect(unresolved).toEqual(['x.md'])
