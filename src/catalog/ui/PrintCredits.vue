@@ -5,6 +5,7 @@
  * every printed page (title, author, licence, page number, site address).
  */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { openDemonstrations } from './demonstrations.ts'
 import MakerCredit from '../../app/maker/MakerCredit.vue'
 import { licenceMeaning, pageMarginRules } from '../../app/print/printCredits.ts'
 import { usePrintMargins } from '../../app/print/usePrintMargins.ts'
@@ -56,6 +57,7 @@ function beforePrint() {
   document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((image) => {
     image.loading = 'eager'
   })
+  openDemonstrations(document)
   printedOn.value = longDate.format(new Date())
   address.value = `${window.location.origin}${window.location.pathname}`
 }
