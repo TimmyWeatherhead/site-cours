@@ -2,16 +2,16 @@
 
 Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, et ce qu'il simule (les « mocks »). Il se trouve dans `tests/README.md` du dépôt Cours et dans `TESTS.md` du dépôt site-cours. Il est écrit à la main en tête de section et généré pour les listes de tests ; on le régénère quand on ajoute des tests.
 
-**En tout : 828 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
+**En tout : 845 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
 
 | Dépôt | Suite | Tests | Lancer | En CI |
 |---|---|---|---|---|
-| Cours | vérificateur de mise en forme `tests/test_check_format.py` | 96 | `python3 -m unittest discover -s tests -v` | `check-format.yml`, à chaque PR et push sur main |
+| Cours | vérificateur de mise en forme `tests/test_check_format.py` | 97 | `python3 -m unittest discover -s tests -v` | `check-format.yml`, à chaque PR et push sur main |
 | Cours | vérificateur de liens `tests/test_check_links.py` | 13 | même commande | `check-format.yml` |
 | Cours | messages des commits `tests/test_check_commits.py` | 8 | même commande | `check-format.yml` (les commits de chaque PR : en-tête conventionnel, Marklhor seul auteur) |
 | Cours | liens externes `tools/check_links.py` | tous les liens web | `python3 tools/check_links.py .` (`--repair` le lundi) | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket) |
 | Cours | vérification des cours `tools/check_format.py` | tous les cours et leurs dessins (règles dans `tools/format-rules.json`) | `python3 tools/check_format.py .` | `check-format.yml` |
-| site-cours | tests unitaires et de composants (Vitest) | 711 dans 107 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
+| site-cours | tests unitaires et de composants (Vitest) | 727 dans 109 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
 | site-cours | construction stricte du contenu | tous les cours | `node tools/build-content.ts ../Cours /tmp/out --strict --check-diagrams` | `deploy.yml` |
 | site-cours | types et style du code | tout le code, `src/` et `tools/` | `npm run check` (lint, format, types, tests) | `ci.yml`, et le crochet de commit |
 | site-cours | messages des commits | chaque commit | crochet `commit-msg` et `node tools/check-commits.mjs origin/main` | `ci.yml`, à chaque PR |
@@ -163,7 +163,7 @@ Puis le test **abîme un seul point** du modèle (enlève une section, met une f
 | Couleur héritée d'un groupe | `svg-texte-clair` |
 | Texte blanc sur forme colorée permis | — |
 
-### Niveaux de lecture : classe des cours, glossaire, approfondissements (11)
+### Niveaux de lecture : classe des cours, glossaire, approfondissements (12)
 
 | Test | Code vérifié |
 |---|---|
@@ -176,6 +176,7 @@ Puis le test **abîme un seul point** du modèle (enlève une section, met une f
 | Mot du glossaire sans aucune définition | `glossaire-definition` |
 | Même forme de mot dans deux entrées du glossaire | `glossaire-doublon` |
 | Ligne de liste du glossaire sans « clé : valeur » | `glossaire-ligne` |
+| Mot du glossaire sans la norme qui le définit (ligne « source ») | `glossaire-source` |
 | Section « Approfondissement : titre » acceptée | — |
 | Section d'approfondissement sans « : titre » | `approfondissement-titre` |
 
@@ -255,7 +256,7 @@ Le détail de chaque règle et son message sont dans `tools/check_format.py`. En
 - Un seul commit avec un coauteur fait échouer
 - Les commits déjà dans la base ne sont pas relus
 
-# 2. Dépôt site-cours : les tests du site (711)
+# 2. Dépôt site-cours : les tests du site (727)
 
 Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le code ; il décrit un comportement visible.
 
@@ -1315,7 +1316,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/ui/__tests__/CoursePage.spec.ts` (35)
+### `src/catalog/ui/__tests__/CoursePage.spec.ts` (37)
 
 **Vérifie** : La page de cours : chargement, sommaire, temps de lecture, barre « $ réviser », erreurs.
 
@@ -1356,6 +1357,8 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - « $ réviser » › prints the course, or saves it as PDF, from the same bar
 - « $ réviser » › records how far down the text the reader is
 - reads the course at its own level until the visitor picks a year
+- ends the course with the cloud of its words defined by a standard
+- offers no reading level for a course without an easier year
 - for an earlier year: explains the new words, folds the deep sections, shows the path
 - times the course and its path at the pace of the chosen year, time to think included
 
@@ -1631,7 +1634,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 ## Niveaux de lecture (classe, glossaire, chemin, approfondissements)
 
-### `src/reading/application/__tests__/readingGuide.spec.ts` (4)
+### `src/reading/application/__tests__/readingGuide.spec.ts` (5)
 
 **Vérifie** : Le fichier reading.json du niveau de lecture : classes, cours avec classe, prérequis et durée, glossaire.
 
@@ -1643,6 +1646,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - reports a course whose year is not in the scale, and keeps it without year
 - times every course at the pace of the reader, with the time to think
 - keeps the time of each course at its own year when the reader has none
+- offers easier years only for a course with a year after the first one
 
 </details>
 
@@ -1724,6 +1728,37 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
+### `src/reading/domain/__tests__/wordCloud.spec.ts` (6)
+
+**Vérifie** : —
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- goes from the smallest size for the rarest word to the largest for the most frequent
+- places every word once, the most frequent in the middle and the largest
+- never lets two words overlap
+- keeps the words inside the width and the height it gives
+- draws the same cloud each time
+- gives an empty cloud for no word
+
+</details>
+
+### `src/reading/ui/__tests__/WordCloud.spec.ts` (3)
+
+**Vérifie** : —
+
+**Simule** : composant monté dans jsdom (@vue/test-utils).
+
+<details><summary>Les tests</summary>
+
+- draws every word of the course in the cloud, the most used the largest
+- opens the definition of a word at a click or a key, with its source and its count
+- switches to the lexicon, in alphabetical order, each word with its definition
+
+</details>
+
 ### `src/reading/ui/__tests__/deepSections.spec.ts` (4)
 
 **Vérifie** : Les sections « Approfondissement » repliées pour une classe plus simple, et leur bouton pour les ouvrir.
@@ -1739,7 +1774,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/reading/ui/__tests__/explainTerms.spec.ts` (6)
+### `src/reading/ui/__tests__/explainTerms.spec.ts` (10)
 
 **Vérifie** : Les mots du glossaire colorés dans le texte, une fois par section, avec leur définition au survol ou au toucher.
 
@@ -1747,12 +1782,16 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 <details><summary>Les tests</summary>
 
-- marks the notions the reader has not learned, once per section
+- marks every notion of the glossary once per section and counts each use
 - shows the definition written for the reader, with its year and its source
-- leaves alone a notion already learned, titles, links, code and formulas
+- flags a notion the reader has not learned yet
+- read at the level of the course, gives the definition of its year and flags nothing
+- without a year at all, gives the most advanced definition
+- leaves alone titles, links, code and formulas, and does not count them
 - never marks part of a word
 - starts again from the plain text when the year changes
 - opens the explanation of the term touched and closes the others
+- gives each counted notion with the definition shown in the text
 
 </details>
 

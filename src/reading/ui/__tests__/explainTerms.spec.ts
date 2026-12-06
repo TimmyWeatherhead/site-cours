@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createGradeScale } from '../../domain/grades.ts'
 import type { GlossaryEntry } from '../../domain/glossary.ts'
-import { explainTerms, toggleTermFrom } from '../explainTerms.ts'
+import { describeTerms, explainTerms, toggleTermFrom } from '../explainTerms.ts'
 
 const { scale } = createGradeScale(['3ème', 'Seconde', 'Première', 'Terminale'])
 const glossary: GlossaryEntry[] = [
@@ -34,18 +34,22 @@ const terms = (root: HTMLElement) =>
   Array.from(root.querySelectorAll('.glossary-term')).map((term) => term.getAttribute('data-text'))
 
 describe('explainTerms', () => {
-  it('marks the notions the reader has not learned, once per section', () => {
+  it('marks every notion of the glossary once per section and counts each use', () => {
     const root = article(
       '<p>La Dérivée et la fonction. Encore une dérivée.</p><h2>Suite</h2><p>Le nombre dérivé.</p>',
     )
-    explainTerms(root, { glossary, scale, readerRank: 0 })
+    const counts = explainTerms(root, { glossary, scale, readerRank: 0, courseRank: 2 })
     expect(terms(root)).toEqual(['Dérivée', 'fonction', 'nombre dérivé'])
     expect(root.querySelector('p')?.textContent).toContain('Encore une dérivée.')
+    expect(counts.map(({ entry, count }) => [entry.id, count])).toEqual([
+      ['derivee', 3],
+      ['fonction', 1],
+    ])
   })
 
   it('shows the definition written for the reader, with its year and its source', () => {
     const root = article('<p>Une dérivée.</p>')
-    explainTerms(root, { glossary, scale, readerRank: 1 })
+    explainTerms(root, { glossary, scale, readerRank: 1, courseRank: 2 })
     const pop = root.querySelector('.glossary-pop')
     expect(pop?.getAttribute('role')).toBe('tooltip')
     expect(pop?.textContent).toContain('La pente de la courbe.')
@@ -53,26 +57,51 @@ describe('explainTerms', () => {
     expect(pop?.textContent).toContain('ISO 80000-2')
   })
 
-  it('leaves alone a notion already learned, titles, links, code and formulas', () => {
-    const root = article(
-      '<h2>La dérivée</h2><p><a href="#">dérivée</a> <code>dérivée</code> <span class="katex">dérivée</span> fonction</p>',
+  it('flags a notion the reader has not learned yet', () => {
+    const root = article('<p>Une dérivée et une fonction.</p>')
+    explainTerms(root, { glossary, scale, readerRank: 1, courseRank: 2 })
+    const flagged = Array.from(root.querySelectorAll('.glossary-term--new')).map((term) =>
+      term.getAttribute('data-text'),
     )
-    explainTerms(root, { glossary, scale, readerRank: 1 })
+    expect(flagged).toEqual(['dérivée'])
+    expect(root.querySelector('.glossary-term--new .glossary-pop')?.textContent).toContain(
+      'nouveau pour ta classe',
+    )
+  })
+
+  it('read at the level of the course, gives the definition of its year and flags nothing', () => {
+    const root = article('<p>Une dérivée.</p>')
+    explainTerms(root, { glossary, scale, readerRank: undefined, courseRank: 3 })
+    expect(root.querySelector('.glossary-pop')?.textContent).toContain('La pente de la tangente.')
+    expect(root.querySelector('.glossary-term--new')).toBeNull()
+  })
+
+  it('without a year at all, gives the most advanced definition', () => {
+    const root = article('<p>Une dérivée.</p>')
+    explainTerms(root, { glossary, scale, readerRank: undefined, courseRank: undefined })
+    expect(root.querySelector('.glossary-pop')?.textContent).toContain('La pente de la tangente.')
+  })
+
+  it('leaves alone titles, links, code and formulas, and does not count them', () => {
+    const root = article(
+      '<h2>La dérivée</h2><p><a href="#">dérivée</a> <code>dérivée</code> <span class="katex">dérivée</span></p>',
+    )
+    expect(explainTerms(root, { glossary, scale, readerRank: 0, courseRank: 2 })).toEqual([])
     expect(terms(root)).toEqual([])
   })
 
   it('never marks part of a word', () => {
     const root = article('<p>Les fonctionnalités dérivées.</p>')
-    explainTerms(root, { glossary, scale, readerRank: 0 })
+    explainTerms(root, { glossary, scale, readerRank: 0, courseRank: 2 })
     expect(terms(root)).toEqual([])
   })
 
   it('starts again from the plain text when the year changes', () => {
     const root = article('<p>Une dérivée et une fonction.</p>')
-    explainTerms(root, { glossary, scale, readerRank: 0 })
-    explainTerms(root, { glossary, scale, readerRank: 1 })
-    expect(terms(root)).toEqual(['dérivée'])
-    explainTerms(root, { glossary, scale, readerRank: undefined })
+    explainTerms(root, { glossary, scale, readerRank: 0, courseRank: 2 })
+    explainTerms(root, { glossary, scale, readerRank: 1, courseRank: 2 })
+    expect(terms(root)).toEqual(['dérivée', 'fonction'])
+    explainTerms(root, { glossary: [], scale, readerRank: undefined, courseRank: 2 })
     expect(terms(root)).toEqual([])
     expect(root.innerHTML).toBe('<p>Une dérivée et une fonction.</p>')
   })
@@ -81,7 +110,7 @@ describe('explainTerms', () => {
 describe('toggleTermFrom', () => {
   it('opens the explanation of the term touched and closes the others', () => {
     const root = article('<p>Une dérivée et une fonction.</p>')
-    explainTerms(root, { glossary, scale, readerRank: 0 })
+    explainTerms(root, { glossary, scale, readerRank: 0, courseRank: 2 })
     const [first, second] = Array.from(root.querySelectorAll<HTMLElement>('.glossary-term'))
     toggleTermFrom(root, first!)
     expect(first?.getAttribute('aria-expanded')).toBe('true')
@@ -90,5 +119,33 @@ describe('toggleTermFrom', () => {
     expect(second?.getAttribute('aria-expanded')).toBe('true')
     toggleTermFrom(root, root.querySelector('p')!)
     expect(second?.getAttribute('aria-expanded')).toBe('false')
+  })
+})
+
+describe('describeTerms', () => {
+  it('gives each counted notion with the definition shown in the text', () => {
+    const counts = [
+      { entry: glossary[0]!, count: 3 },
+      { entry: glossary[1]!, count: 1 },
+    ]
+    expect(describeTerms(counts, { glossary, scale, readerRank: 1, courseRank: 2 })).toEqual([
+      {
+        id: 'derivee',
+        term: 'Dérivée',
+        count: 3,
+        definition: 'La pente de la courbe.',
+        year: '3ème',
+        source: 'ISO 80000-2',
+        fresh: true,
+      },
+      {
+        id: 'fonction',
+        term: 'Fonction',
+        count: 1,
+        definition: 'Une machine à nombres.',
+        year: '3ème',
+        fresh: false,
+      },
+    ])
   })
 })

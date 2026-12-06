@@ -622,14 +622,16 @@ describe('CoursePage, reading levels (B + C)', () => {
           document.html + '<h2 id="plus">Approfondissement : métaclasses</h2><p>Très avancé.</p>',
       }),
   }
-  function mountWithGuide() {
+  function mountWithGuide(readingGuide: ReadingGuideDocument = guide) {
     return mount(CoursePage, {
       props: { id: 'informatique/python/poo' },
       global: {
         plugins: [testRouter()],
         provide: {
           [contentRepositoryKey as symbol]: withGuide,
-          [readingGuideSourceKey as symbol]: { loadReadingGuide: () => Promise.resolve(guide) },
+          [readingGuideSourceKey as symbol]: {
+            loadReadingGuide: () => Promise.resolve(readingGuide),
+          },
         },
       },
     })
@@ -641,7 +643,36 @@ describe('CoursePage, reading levels (B + C)', () => {
     await flushPromises()
     expect(page.find('.reading-level select').element).toHaveProperty('value', '')
     expect(page.text()).toContain('classe du cours : Terminale')
-    expect(page.find('.glossary-term').exists()).toBe(false)
+    expect(page.find('.glossary-term').text()).toContain('Un moule à objets.')
+    expect(page.find('.glossary-term--new').exists()).toBe(false)
+    expect(page.find('.deep-toggle').exists()).toBe(false)
+    page.unmount()
+  })
+
+  it('ends the course with the cloud of its words defined by a standard', async () => {
+    const page = mountWithGuide()
+    await flushPromises()
+    expect(page.find('.word-cloud').exists()).toBe(true)
+    expect(page.findAll('.cloud-word').map((word) => word.text())).toEqual(['classe'])
+    page.unmount()
+  })
+
+  it('offers no reading level for a course without an easier year', async () => {
+    const withoutYear = {
+      ...guide,
+      courses: {
+        ...guide.courses,
+        'informatique/python/poo': {
+          ...guide.courses['informatique/python/poo']!,
+          gradeRank: null,
+        },
+      },
+    }
+    window.localStorage.setItem(READER_GRADE_STORAGE_KEY, '3eme')
+    const page = mountWithGuide(withoutYear)
+    await flushPromises()
+    expect(page.find('.reading-level').exists()).toBe(false)
+    expect(page.find('.glossary-term--new').exists()).toBe(false)
     expect(page.find('.deep-toggle').exists()).toBe(false)
     page.unmount()
   })
