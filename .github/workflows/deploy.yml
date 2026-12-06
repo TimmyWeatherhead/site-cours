@@ -65,6 +65,12 @@ jobs:
       # Chrome of the runner.
       - name: Draw the image of shared links
         run: npm run share-image
+      # The free voices of the reading aloud (config/voices.json): licences read again in
+      # the model cards, then the models downloaded beside the site with their digests checked.
+      - name: Check and fetch the voices
+        run: |
+          npm run voices -- check
+          npm run voices -- fetch dist/voix
       # The global settings (config/site.json, reserved to the admin): with
       # "maintenance": true, every address shows the maintenance page.
       - name: Apply the site settings
