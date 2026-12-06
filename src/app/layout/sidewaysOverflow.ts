@@ -8,7 +8,7 @@
  * screen). Only the outermost element is named, not each of its pieces.
  *
  * The function holds everything it uses: the width check of the site
- * (tools/check-mobile-width.ts) runs it as is inside the browser.
+ * (tools/check-screens.ts) runs it as is inside the browser.
  */
 
 export interface SidewaysOverflow {
