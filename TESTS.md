@@ -2,11 +2,11 @@
 
 Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, et ce qu'il simule (les « mocks »). Il se trouve dans `tests/README.md` du dépôt Cours et dans `TESTS.md` du dépôt site-cours. Il est écrit à la main en tête de section et généré pour les listes de tests ; on le régénère quand on ajoute des tests.
 
-**En tout : 1283 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
+**En tout : 1322 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
 
 | Dépôt | Suite | Tests | Lancer | En CI |
 |---|---|---|---|---|
-| Cours | vérificateur de mise en forme `tests/test_check_format.py` | 207 | `python3 -m unittest discover -s tests -v` | `check-format.yml`, à chaque PR et push sur main |
+| Cours | vérificateur de mise en forme `tests/test_check_format.py` | 215 | `python3 -m unittest discover -s tests -v` | `check-format.yml`, à chaque PR et push sur main |
 | Cours | outils du humaniseur `tests/test_humanizer.py` | 22 | même commande | `check-format.yml` |
 | Cours | outils de l'agent texte français `tests/test_french_text.py` | 32 | même commande | `check-format.yml` |
 | Cours | vérificateur de Python `tests/test_check_python.py` | 27 | même commande | `check-format.yml` (chaque bloc ```python run exécuté, isolé, deux fois) |
@@ -78,6 +78,19 @@ Puis le test **abîme un seul point** du modèle (enlève une section, met une f
 | Lien de schéma posé sur une case qui n'existe pas | `mermaid-lien` |
 | Case de schéma cliquable vers un cours present | — |
 | Un bloc de code n'est pas lu comme du texte | — |
+
+### Détail des calculs (« :::: calcul ») (8)
+
+| Test | Code vérifié |
+|---|---|
+| Bloc « :::: calcul » bien formé : une puce par étape, niveaux 1 à 4, résultat en dernier | — |
+| Bloc « :::: calcul » jamais refermé par « :::: » | `calcul` |
+| Ligne d'un calcul qui n'est pas une étape « - [niveau] … » | `calcul` |
+| Niveau de détail hors de la liste (1 à 4) | `calcul` |
+| La dernière étape d'un calcul n'est pas le résultat (niveau 1) | `calcul` |
+| Calcul sans aucune étape au niveau « Toutes les étapes » | `calcul` |
+| Étape sans texte ni formule | `calcul` |
+| Un calcul dans une démonstration ne referme pas la démonstration | — |
 
 ### En-tête des cours de maths (8)
 
@@ -420,7 +433,7 @@ Le détail de chaque règle et son message sont dans `tools/check_format.py`. En
 - **dessins SVG** : fichier présent et lisible ; titre `<title>` ; pas de ressource externe ; fond blanc ; texte d'au moins 12 px (9 px pour un indice) ; couleurs de texte assez foncées.
 
 
-# 1 bis. Dépôt Cours : le vérificateur de liens externes (13)
+# 1 bis. Dépôt Cours : le vérificateur de liens externes (17)
 
 `tools/check_links.py` essaie chaque lien web des cours : la page doit répondre, une vidéo YouTube doit encore se lancer (oEmbed de YouTube), une recherche YouTube est listée à part. Un site qui refuse les robots est « à vérifier à la main ».
 
