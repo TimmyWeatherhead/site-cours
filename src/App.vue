@@ -6,6 +6,7 @@
  * once a page is chosen. The header always stays on one line.
  */
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { tabOfRoute } from './app/home/homeTabs.ts'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import DisplaySettings from './app/display/DisplaySettings.vue'
 import SiteLogo from './app/header/SiteLogo.vue'
@@ -108,6 +109,8 @@ onBeforeUnmount(() => document.removeEventListener('keydown', closeDrawerOnEscap
 const toggled = computed(() => menuOpen.value !== isWide())
 const route = useRoute()
 const router = useRouter()
+/** The tab of the home page named in the header: ~/Cours, ~/Parcours or ~/Métiers. */
+const homeTab = computed(() => tabOfRoute(typeof route.name === 'string' ? route.name : undefined))
 
 /**
  * The « Réviser » button goes both ways: from a page A it opens « Réviser »;
@@ -169,10 +172,10 @@ watch(menuOpen, (open) => {
     >
       <SiteLogo />
     </button>
-    <RouterLink to="/" class="home-link"
+    <RouterLink :to="homeTab.route" class="home-link"
       ><span class="prompt" aria-hidden="true">~/</span
-      ><span class="words-long">Tous les cours</span
-      ><span class="words-short">Cours</span></RouterLink
+      ><span class="words-long">{{ homeTab.longLabel }}</span
+      ><span class="words-short">{{ homeTab.label }}</span></RouterLink
     >
     <button
       type="button"
