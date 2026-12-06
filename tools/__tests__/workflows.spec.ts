@@ -26,3 +26,17 @@ describe('GitHub workflows (ANSSI recommendations)', () => {
     }
   })
 })
+
+describe('GitHub workflows (project rules)', () => {
+  it('checks the message of every commit of a pull request', () => {
+    const ci = workflows.find(({ name }) => name === 'ci.yml')?.text ?? ''
+    expect(ci).toMatch(/fetch-depth:\s*0/)
+    expect(ci).toMatch(/node tools\/check-commits\.mjs/)
+  })
+
+  it('formats the tools as well as the application', () => {
+    const scripts = JSON.parse(readFileSync('package.json', 'utf8')).scripts
+    expect(scripts['check:format']).toContain('tools/')
+    expect(scripts.format).toContain('tools/')
+  })
+})
