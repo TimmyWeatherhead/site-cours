@@ -76,6 +76,19 @@ describe('base style', () => {
     expect(baseCss).toMatch(/:focus-visible\s*\{[^}]*outline:\s*[^;]*var\(--color-accent\)/)
   })
 
+  it('paints the light theme in cream, not pure white, to rest the eyes', () => {
+    const variables = themeVariables(baseCss, 'light')
+    for (const background of BACKGROUNDS) {
+      const colour = variables.get(background) ?? ''
+      expect(colour, `${background} is not pure white`).not.toBe('#ffffff')
+      const [red, green, blue] = [1, 3, 5].map((start) =>
+        parseInt(colour.slice(start, start + 2), 16),
+      )
+      expect(red, `${background} is warm`).toBeGreaterThan(blue ?? 0)
+      expect(green, `${background} is warm`).toBeGreaterThan(blue ?? 0)
+    }
+  })
+
   it('lets a wide table scroll sideways in its own frame, not the whole page', () => {
     const frame = /\n\.table-scroll\s*\{([^}]*)\}/.exec(baseCss)?.[1] ?? ''
     expect(frame).toMatch(/overflow-x:\s*auto/)

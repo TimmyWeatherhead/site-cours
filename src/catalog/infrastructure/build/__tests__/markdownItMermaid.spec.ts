@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { linkLayerPlaceholder } from '../diagramLinkLayer.ts'
 import { diagramAlt, diagramFile, diagramId } from '../markdownItMermaid.ts'
 import { createMarkdownItRenderer } from '../markdownItRenderer.ts'
 import { mermaidConfig } from '../mermaidDiagrams.ts'
@@ -16,6 +17,24 @@ describe('Mermaid diagrams', () => {
     expect(html).toContain(`src="media/diagrams/${id}-light.svg" alt="Héritage"`)
     expect(html).toContain('<div class="diagram-code" hidden><pre><code class="language-mermaid">')
     expect(html).toContain('Animal &lt;|-- Chat')
+  })
+
+  it('makes the boxes of a diagram clickable: links resolved like the text, a mark where they go', () => {
+    const diagrams = new Map<string, string>()
+    const links = new Map<string, readonly { node: string; href: string }[]>()
+    const source =
+      'flowchart TB\n  N11["P1.11"]\n  click N11 href "../algo.md"\n  click N2 href "../perdu.md"\n'
+    const { html, warnings } = createMarkdownItRenderer(diagrams, links).render(
+      `\`\`\`mermaid\n${source}\`\`\`\n`,
+      1,
+      { resolveLink: (href) => (href === '../algo.md' ? '/cours/maths/algo' : 'unresolved') },
+    )
+    const id = diagramId(source)
+    expect(diagrams.get(id)).not.toContain('click')
+    expect(links.get(id)).toEqual([{ node: 'N11', href: '/cours/maths/algo' }])
+    expect(html).toContain(`<div class="diagram-canvas">`)
+    expect(html).toContain(linkLayerPlaceholder(id))
+    expect(warnings).toEqual([{ code: 'unresolved-link', line: 1, detail: '../perdu.md' }])
   })
 
   it('keeps the same files for the same diagram', () => {

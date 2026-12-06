@@ -32,6 +32,8 @@ import { CONTENT_FOLDER } from '../src/catalog/application/contentDocuments.ts'
 import { createFsContentWriter } from '../src/catalog/infrastructure/build/fsContentWriter.ts'
 import { createFsCourseSource } from '../src/catalog/infrastructure/build/fsCourseSource.ts'
 import { createMarkdownItRenderer } from '../src/catalog/infrastructure/build/markdownItRenderer.ts'
+import { fillLinkLayersIn } from '../src/catalog/infrastructure/build/diagramLinkFiles.ts'
+import type { DiagramLink } from '../src/catalog/infrastructure/build/diagramLinkLayer.ts'
 import { drawDiagrams } from '../src/catalog/infrastructure/build/mermaidDiagrams.ts'
 
 const DEFAULT_OUTPUT = `public/${CONTENT_FOLDER}`
@@ -86,9 +88,10 @@ function siteCommit(): { commit: string; date: string | null } {
 
 await rm(outputRoot, { recursive: true, force: true })
 const diagrams = new Map<string, string>()
+const diagramLinks = new Map<string, readonly DiagramLink[]>()
 const { catalog, warnings } = await buildContent({
   source: createFsCourseSource(contentRoot),
-  renderer: createMarkdownItRenderer(diagrams),
+  renderer: createMarkdownItRenderer(diagrams, diagramLinks),
   writer: createFsContentWriter(contentRoot, outputRoot),
   generatedAt: new Date().toISOString(),
   reading: settings.config.reading,
@@ -100,7 +103,10 @@ await writeFile(resolve(BUILD_REPORT_FILE), `${JSON.stringify(report, null, 2)}\
 console.log(formatBuildReport(report))
 
 // The Mermaid diagrams, drawn once the courses are written (point 2).
-const drawn = await drawDiagrams(diagrams, outputRoot)
+const linkLayers = new Map<string, string>()
+const drawn = await drawDiagrams(diagrams, outputRoot, diagramLinks, linkLayers)
+// The clickable boxes of the diagrams, laid over their images.
+await fillLinkLayersIn(outputRoot, linkLayers)
 if (drawn === 'unavailable') {
   console.warn(
     `Schémas Mermaid : ${diagrams.size} non dessinés, aucun Chrome trouvé (variable CHROME_PATH). Les pages montrent leur code.`,
