@@ -2,13 +2,15 @@
 
 Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, et ce qu'il simule (les « mocks »). Il se trouve dans `tests/README.md` du dépôt Cours et dans `TESTS.md` du dépôt site-cours. Il est écrit à la main en tête de section et généré pour les listes de tests ; on le régénère quand on ajoute des tests.
 
-**En tout : 1322 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
+**En tout : 1349 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
 
 | Dépôt | Suite | Tests | Lancer | En CI |
 |---|---|---|---|---|
-| Cours | vérificateur de mise en forme `tests/test_check_format.py` | 215 | `python3 -m unittest discover -s tests -v` | `check-format.yml`, à chaque PR et push sur main |
+| Cours | vérificateur de mise en forme `tests/test_check_format.py` | 225 | `python3 -m unittest discover -s tests -v` | `check-format.yml`, à chaque PR et push sur main |
 | Cours | outils du humaniseur `tests/test_humanizer.py` | 22 | même commande | `check-format.yml` |
 | Cours | outils de l'agent texte français `tests/test_french_text.py` | 32 | même commande | `check-format.yml` |
+| Cours | lecture des dessins par l'agent schémas `tests/test_figure_reading.py` | 17 | même commande | `check-format.yml` |
+| Cours | planche de lecture de l'agent schémas `tools/check_figures.py` | tous les dessins d'un cours | `python3 tools/check_figures.py <cours.md> --sheet planche.html` | non (outil de l'agent, rendu par un navigateur) |
 | Cours | vérificateur de Python `tests/test_check_python.py` | 27 | même commande | `check-format.yml` (chaque bloc ```python run exécuté, isolé, deux fois) |
 | Cours | vérificateur de liens `tests/test_check_links.py` | 17 | même commande | `check-format.yml` |
 | Cours | agents dans Claude Code et GitHub `tests/test_agent_definitions.py`, `tests/test_agent_pipeline.py`, `tests/test_agents_maintenance.py` | 40 | même commande | `check-format.yml` (et `agents-new-course.yml`, `check-sources.yml`) |
@@ -405,6 +407,45 @@ Tests unitaires du paquet `tools/official_sources/` (conception par le domaine) 
 | Texte français : une faute d'usage (« quelque soit ») dans un cours relu est une erreur « orthographe ». | `orthographe` |
 | Texte français : une passe dont l'empreinte des invariants (formules, nombres, code, liens, titres) diffère de la passe précédente est une erreur « sens-modifie ». | `sens-modifie` |
 
+### Agent schémas : dessins lus comme une image, passes sur les cours à dessins (`tests/test_check_format.py`) (10)
+
+| Test | Code vérifié |
+|---|---|
+| Agent schémas : la passe garde l'empreinte du cours et de ses dessins. | — |
+| Agent schémas : le registre nomme l'agent, sa fonction de lecture par image, sa passe par cours et les dossiers qu'il lit. | — |
+| Agent schémas : les dessins des dossiers hors de la liste « figures » ne sont pas relus. | — |
+| Agent schémas : un cours qui a des dessins sans passe de l'agent schémas est une erreur. | `agents` |
+| Agent schémas : un cours sans dessin n'attend pas de passe de l'agent schémas. | — |
+| Agent schémas : un dessin dont le texte contient des crochets (« sur [0 ; 5] ») est bien lu avec ce texte. | — |
+| Agent schémas : un dessin modifié après la passe demande une nouvelle passe, même si le texte du cours n'a pas changé. | `agents` |
+| Agent schémas : une coquille dans un dessin (point décimal, vocabulaire) est signalée (schema-coquille). | `schema-coquille` |
+| Agent schémas : une passe enregistrée sur chaque cours à dessins suffit. | — |
+| Agent schémas : une étiquette de dessin hors du cadre est signalée (schema-hors-cadre). | `schema-hors-cadre` |
+
+### Agent schémas : lecture automatique d'un dessin, largeur des étiquettes, planche (`tests/test_figure_reading.py`) (17)
+
+**Comment marchent ses tests.** Chaque dessin est un petit SVG écrit dans le test (dossier temporaire) ou des étiquettes fabriquées à la main ; les métriques de police du test sont un petit tableau (« i », « W ») ; aucune image n'est rendue, aucun navigateur n'est lancé.
+
+| Test | Code vérifié |
+|---|---|
+| Schémas : le dessin lu donne son titre, son cadre et chaque étiquette avec sa position. | — |
+| Schémas : une étiquette hérite la taille et l'ancrage du groupe qui l'entoure. | — |
+| Schémas : une étiquette hérite le gras (font-weight) du groupe qui l'entoure. | — |
+| Schémas : le contour blanc d'une étiquette (halo) ne compte pas comme une seconde étiquette. | — |
+| Schémas : un dessin mal formé est refusé avec un message clair. | — |
+| Schémas : la largeur d'une étiquette suit la police, caractère par caractère (« W » est plus large que « i »). | — |
+| Schémas : une étiquette en gras prend la largeur du gras. | — |
+| Schémas : un caractère absent des métriques compte pour la largeur moyenne des règles. | — |
+| Schémas : les métriques du dépôt sont celles d'Arial (« a » vaut 556 millièmes, « W » 944). | — |
+| Schémas : un dessin propre, dont les valeurs annoncées se voient, ne déclenche rien. | — |
+| Schémas : une étiquette posée hors du cadre du dessin est une erreur (elle n'apparaît pas à l'image). | `schema-hors-cadre` |
+| Schémas : une étiquette ancrée dans le cadre mais coupée par son bord est une erreur. | `schema-hors-cadre` |
+| Schémas : deux étiquettes qui se recouvrent sont signalées en avertissement. | `schema-chevauchement` |
+| Schémas : une coquille dans une étiquette ou dans le titre du dessin est une erreur. | `schema-coquille` |
+| Schémas : une valeur que le texte annonce pour le dessin et qu'on ne lit pas dessus est signalée en avertissement. | `schema-valeur` |
+| Schémas : la planche montre chaque dessin du cours, numéroté, avec le texte que le cours en donne. | — |
+| Schémas : les règles du dépôt couvrent les mathématiques (statistiques comprises) et la physique. | — |
+
 ### Texte facile à lire : blocs « ::: facile » dans tous les cours (3)
 
 | Test | Code vérifié |
@@ -430,7 +471,8 @@ Le détail de chaque règle et son message sont dans `tools/check_format.py`. En
 - **guide de rédaction** (dossiers réécrits, `writing.folders`) : ligne « Programme officiel » avec un programme de la classe du cours ; termes officiels (`vocabulaire`) ; virgule décimale et espace avant l'unité ; chaque exercice avec sa démonstration `::: demonstration` finie par « **Conclusion.** » et sa vérification ` ```python run ` (voir `guide-redaction/README.md`) ;
 - **blocs Python** (`tools/check_python.py`, tous les cours) : chaque bloc ```python run compile (avertissements refusés), n'importe que des modules de `python_check.allowed_modules`, n'appelle ni input, open, eval… ; s'exécute sans erreur en moins de `timeout_seconds`, affiche quelque chose et au plus `max_output_lines` lignes, la même sortie deux fois (graine fixée) ; avertissements : nombre non arrondi, aucune valeur de la conclusion retrouvée ;
 - **humaniseur** (dossiers humanisés, `humanizer.folders`) : aucun tic d'IA de la langue du cours (`tic-ia`) ; mots surveillés au plus N fois par cours (`tic-ia-frequent`, avertissement) ; phrase de 30 mots au plus (`phrase-longue`) ; pas de paragraphe aux phrases de même longueur (`rythme`, avertissement) ; 3 passes du humaniseur après celles du prof ; chaque passe garde l'empreinte des invariants (`sens-modifie`) ;
-- **dessins SVG** : fichier présent et lisible ; titre `<title>` ; pas de ressource externe ; fond blanc ; texte d'au moins 12 px (9 px pour un indice) ; couleurs de texte assez foncées.
+- **dessins SVG** : fichier présent et lisible ; titre `<title>` ; pas de ressource externe ; fond blanc ; texte d'au moins 12 px (9 px pour un indice) ; couleurs de texte assez foncées ;
+- **agent schémas** (dossiers `figures.folders` : mathématiques, statistiques comprises, et physique) : aucune étiquette hors du cadre, largeur mesurée caractère par caractère sur la police Arial (`schema-hors-cadre`) ; pas de coquille dans le titre ou une étiquette : vocabulaire du guide, virgule décimale, usage du français (`schema-coquille`) ; étiquettes qui se recouvrent (`schema-chevauchement`, avertissement) ; valeur décimale annoncée par le texte de l'image et absente du dessin (`schema-valeur`, avertissement) ; une passe de l'agent sur chaque cours à dessins, enregistrée avec l'empreinte du cours ET de ses dessins (`agents`).
 
 
 # 1 bis. Dépôt Cours : le vérificateur de liens externes (17)
