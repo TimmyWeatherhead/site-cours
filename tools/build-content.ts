@@ -76,8 +76,13 @@ if (drawn === 'unavailable') {
     const what = problem.kind === 'unreadable' ? 'illisible' : 'mal centré'
     console.warn(`Schéma ${problem.id} ${what} : ${problem.message.split('\n')[0]}`)
   }
-  if (options.includes(CHECK_DIAGRAMS_OPTION) && drawn.some((problem) => problem.kind === 'off-centre')) {
-    console.error(`Option ${CHECK_DIAGRAMS_OPTION} : un texte de schéma n'est pas centré dans sa forme.`)
+  if (
+    options.includes(CHECK_DIAGRAMS_OPTION) &&
+    drawn.some((problem) => problem.kind === 'off-centre')
+  ) {
+    console.error(
+      `Option ${CHECK_DIAGRAMS_OPTION} : un texte de schéma n'est pas centré dans sa forme.`,
+    )
     process.exit(1)
   }
 }
