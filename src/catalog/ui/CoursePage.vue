@@ -643,6 +643,81 @@ function followCourseLink(event: MouseEvent) {
   margin-block: 0.45em;
 }
 
+/* Step-by-step demonstration (`::: demonstration`): the calculation written
+   out as on a squared exercise book, closed until the reader opens it. */
+.course-content :deep(details.demonstration) {
+  margin-block: 1em;
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-violet);
+  border-radius: 0.5rem;
+  background-color: var(--color-surface);
+}
+
+.course-content :deep(details.demonstration[open]) {
+  padding: 0 1rem 0.5rem;
+  background-image:
+    linear-gradient(var(--color-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+  background-size: 0.9rem 0.9rem;
+}
+
+.course-content :deep(details.demonstration > summary) {
+  padding: 0.5rem 0.9rem;
+  color: var(--color-violet);
+  font: 500 0.9rem var(--font-code);
+  cursor: pointer;
+}
+
+.course-content :deep(details.demonstration[open] > summary) {
+  margin-inline: -1rem;
+  border-bottom: 1px dashed var(--color-border);
+}
+
+.course-content :deep(details.demonstration > summary)::before {
+  content: '✎ ' / '';
+}
+
+/* Easy-to-read text (`::: facile`) for readers recognised by the MDPH:
+   closed until opened, then larger, airier and never in italics, as the
+   easy-to-read guides ask (dyslexia, illiteracy). */
+.course-content :deep(details.easy-read) {
+  margin-block: 1em;
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-green);
+  border-radius: 0.5rem;
+  background-color: var(--color-surface);
+}
+
+.course-content :deep(details.easy-read[open]) {
+  padding: 0 1rem 0.5rem;
+  font-size: 1.08em;
+  font-style: normal;
+  line-height: 1.9;
+  letter-spacing: 0.02em;
+  word-spacing: 0.08em;
+  text-align: start;
+}
+
+.course-content :deep(details.easy-read em) {
+  font-style: normal;
+}
+
+.course-content :deep(details.easy-read > summary) {
+  padding: 0.5rem 0.9rem;
+  color: var(--color-green);
+  font: 500 0.9rem var(--font-code);
+  cursor: pointer;
+}
+
+.course-content :deep(details.easy-read[open] > summary) {
+  margin-inline: -1rem;
+  border-bottom: 1px dashed var(--color-border);
+}
+
+.course-content :deep(details.easy-read > summary)::before {
+  content: 'Aa ' / '';
+}
+
 .breadcrumb,
 .summary {
   color: var(--color-muted);
