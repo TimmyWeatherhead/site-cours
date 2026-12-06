@@ -6,6 +6,7 @@ import 'katex/dist/katex.min.css'
 import './app/styles/base.css'
 import './app/styles/syntax.css'
 import './app/styles/print.css'
+import './app/printing/printing.css'
 import './reading/ui/readingLevels.css'
 import App from './App.vue'
 import { animateFavicon } from './app/favicon/animateFavicon.ts'
@@ -17,6 +18,7 @@ import { listenForInstall, startOffline } from './app/offline/offline.ts'
 import { readingGuideSourceKey } from './reading/ui/readingGuideSource.ts'
 import { careerGuideSourceKey } from './careers/ui/careerGuideSource.ts'
 import router from './router/index.ts'
+import { lockPrinting } from './app/printing/printingLock.ts'
 
 const app = createApp(App)
 const content = createHttpContentRepository(import.meta.env.BASE_URL)
@@ -47,6 +49,7 @@ app.provide(readingGuideSourceKey, content)
 app.provide(careerGuideSourceKey, content)
 
 app.mount('#app')
+lockPrinting(window)
 
 const tabIcon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
 if (tabIcon) animateFavicon(tabIcon, import.meta.env.BASE_URL)
