@@ -16,6 +16,7 @@ import { COURSE_ROUTE, SUBJECT_ROUTE } from '../application/contentPaths.ts'
 import { countCourses, filterSubjects } from '../application/filterCatalog.ts'
 import { useContentRepository } from './contentRepository.ts'
 import LoadError from './LoadError.vue'
+import { HOME_TABS } from '../../app/home/homeTabs.ts'
 
 type SidebarState = BrowseCatalogResult | { status: 'loading' } | { status: 'error' }
 const state = ref<SidebarState>({ status: 'loading' })
@@ -82,6 +83,18 @@ const READING_NAMES: Record<CourseState, string> = {
 
 <template>
   <nav aria-label="Catalogue" class="catalog-sidebar">
+    <!-- The home page and its tabs, reachable from the menu as from the name in the header. -->
+    <ul class="home-links" aria-label="Accueil">
+      <li v-for="tab in HOME_TABS" :key="tab.id">
+        <RouterLink
+          :to="tab.route"
+          :aria-current="route.path === tab.route ? 'page' : undefined"
+          class="home-link"
+          ><span class="home-link-prompt" aria-hidden="true">~/</span>{{ tab.label }}</RouterLink
+        >
+      </li>
+    </ul>
+
     <p v-if="state.status === 'loading'" class="muted">Chargement du catalogue…</p>
 
     <template v-else-if="state.status === 'found'">
@@ -190,6 +203,36 @@ const READING_NAMES: Record<CourseState, string> = {
   list-style: none;
   margin: 0;
   padding: 0;
+}
+
+/* The home page and its tabs, on one line above the filter. */
+.catalog-sidebar .home-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.625rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.home-link {
+  font-family: var(--font-code);
+  font-size: 0.85rem;
+  letter-spacing: 0;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.home-link-prompt {
+  color: var(--color-accent);
+}
+
+.home-link:hover,
+.home-link[aria-current='page'] {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-color: var(--color-violet);
+  text-underline-offset: 0.3em;
 }
 
 .filter {

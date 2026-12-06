@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import type { CatalogDocument } from '../../application/contentDocuments.ts'
 import type { ContentRepository } from '../../application/ports/contentRepository.ts'
 import SiteAuthor from '../SiteAuthor.vue'
@@ -22,8 +23,12 @@ async function mountAuthor(author: string | null) {
     loadCatalog: () => Promise.resolve({ ...catalog, author }),
     loadCourse: () => Promise.reject(new Error('not used')),
   }
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/', name: 'home', component: { template: '<div />' } }],
+  })
   const name = mount(SiteAuthor, {
-    global: { provide: { [contentRepositoryKey as symbol]: repository } },
+    global: { plugins: [router], provide: { [contentRepositoryKey as symbol]: repository } },
   })
   await flushPromises()
   return name
@@ -34,6 +39,13 @@ describe('SiteAuthor', () => {
     const name = await mountAuthor('Timmy Weatherhead')
     expect(name.text()).toBe('Timmy Weatherhead')
     expect(name.find('.last').text()).toBe('Weatherhead')
+  })
+
+  it('leads to the home page, with its tabs', async () => {
+    const name = await mountAuthor('Timmy Weatherhead')
+    const link = name.find('a')
+    expect(link.attributes('href')).toBe('/')
+    expect(link.attributes('aria-label')).toBe('Accueil : Timmy Weatherhead')
   })
 
   it('writes a single-word name all bold', async () => {
