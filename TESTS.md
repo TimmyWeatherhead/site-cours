@@ -2,16 +2,16 @@
 
 Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, et ce qu'il simule (les « mocks »). Il se trouve dans `tests/README.md` du dépôt Cours et dans `TESTS.md` du dépôt site-cours. Il est écrit à la main en tête de section et généré pour les listes de tests ; on le régénère quand on ajoute des tests.
 
-**En tout : 847 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
+**En tout : 874 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
 
 | Dépôt | Suite | Tests | Lancer | En CI |
 |---|---|---|---|---|
-| Cours | vérificateur de mise en forme `tests/test_check_format.py` | 97 | `python3 -m unittest discover -s tests -v` | `check-format.yml`, à chaque PR et push sur main |
+| Cours | vérificateur de mise en forme `tests/test_check_format.py` | 99 | `python3 -m unittest discover -s tests -v` | `check-format.yml`, à chaque PR et push sur main |
 | Cours | vérificateur de liens `tests/test_check_links.py` | 13 | même commande | `check-format.yml` |
 | Cours | messages des commits `tests/test_check_commits.py` | 8 | même commande | `check-format.yml` (les commits de chaque PR : en-tête conventionnel, Marklhor seul auteur) |
 | Cours | liens externes `tools/check_links.py` | tous les liens web | `python3 tools/check_links.py .` (`--repair` le lundi) | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket) |
 | Cours | vérification des cours `tools/check_format.py` | tous les cours et leurs dessins (règles dans `tools/format-rules.json`) | `python3 tools/check_format.py .` | `check-format.yml` |
-| site-cours | tests unitaires et de composants (Vitest) | 729 dans 109 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
+| site-cours | tests unitaires et de composants (Vitest) | 754 dans 115 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
 | site-cours | construction stricte du contenu | tous les cours | `node tools/build-content.ts ../Cours /tmp/out --strict --check-diagrams` | `deploy.yml` |
 | site-cours | types et style du code | tout le code, `src/` et `tools/` | `npm run check` (lint, format, types, tests) | `ci.yml`, et le crochet de commit |
 | site-cours | messages des commits | chaque commit | crochet `commit-msg` et `node tools/check-commits.mjs origin/main` | `ci.yml`, à chaque PR |
@@ -180,7 +180,7 @@ Puis le test **abîme un seul point** du modèle (enlève une section, met une f
 | Section « Approfondissement : titre » acceptée | — |
 | Section d'approfondissement sans « : titre » | `approfondissement-titre` |
 
-### TestCareers (10)
+### TestCareers (12)
 
 | Test | Code vérifié |
 |---|---|
@@ -189,6 +189,8 @@ Puis le test **abîme un seul point** du modèle (enlève une section, met une f
 | Ligne « cours » sans lien Markdown | — |
 | Classe visée absente de la liste « classes » de index.md | — |
 | Fonction sans « famille » | — |
+| Fonction rangée dans un sous-domaine de sa famille (« sous-famille »), acceptée | — |
+| « sous-famille » réservée aux fonctions, refusée sur un secteur | — |
 | Clé réservée à un autre genre (classe visée sur un secteur) | — |
 | Ligne de liste sans « clé : valeur » | — |
 | Secteur sans aucun cours ni cours à venir | — |
@@ -256,7 +258,7 @@ Le détail de chaque règle et son message sont dans `tools/check_format.py`. En
 - Un seul commit avec un coauteur fait échouer
 - Les commits déjà dans la base ne sont pas relus
 
-# 2. Dépôt site-cours : les tests du site (729)
+# 2. Dépôt site-cours : les tests du site (754)
 
 Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le code ; il décrit un comportement visible.
 
@@ -938,7 +940,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/application/__tests__/buildContent.spec.ts` (13)
+### `src/catalog/application/__tests__/buildContent.spec.ts` (14)
 
 **Vérifie** : La construction du contenu publié (catalog.json et un fichier par cours) à partir du dépôt Cours.
 
@@ -957,6 +959,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - uses the id given by the catalog when two courses share a name
 - checks a draft but neither writes it nor copies its images nor links to it
 - leaves a course at the root out of the site and does not render it
+- writes the publication: the commit of the site and each course with its date
 - writes the reading guide: years, prerequisites of each course and glossary
 - writes the career guide from metiers.md, and reports a link to no course
 
@@ -2102,7 +2105,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - lists files with / separators and skips hidden folders
 - tells whether a file exists
 - dates a file by its last commit, and gives no date outside a git repository
-- runs with Node alone and writes the catalog, the courses and the images
+- runs with Node alone and writes the catalog, the courses, the images and the publication
 - prints the report in French and writes build-report.json in the current directory
 - exits with 0 despite warnings, and with 1 when --strict is given
 - empties the output directory first, so a removed course disappears
