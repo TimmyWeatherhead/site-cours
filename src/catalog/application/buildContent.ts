@@ -26,7 +26,13 @@ import {
   type CatalogDocument,
 } from './contentDocuments.ts'
 import { linkedCourseId, resolveCourseLink, resolveImage } from './contentPaths.ts'
-import { readingMinutes } from '../domain/readingTime.ts'
+import { readingWords } from '../domain/readingTime.ts'
+import {
+  readingMinutesFor,
+  speedFor,
+  type ReadingSettings,
+} from '../../reading/domain/readingSpeed.ts'
+import { DEFAULT_SITE_CONFIG } from '../../config/siteConfig.ts'
 import {
   readGlossary,
   type GlossaryEntry,
@@ -72,6 +78,8 @@ export interface BuildContentInput {
   readonly writer: ContentWriter
   /** ISO 8601 date written in catalog.json, given so that tests are stable. */
   readonly generatedAt: string
+  /** Paces of reading and time to think (config/site.json); the defaults otherwise. */
+  readonly reading?: ReadingSettings
 }
 
 const FOLDER_FILE = 'index.md'
@@ -83,6 +91,7 @@ export async function buildContent(
   input: BuildContentInput,
 ): Promise<{ catalog: CatalogDocument; warnings: BuildWarning[] }> {
   const { source, writer } = input
+  const reading = input.reading ?? DEFAULT_SITE_CONFIG.reading
   const warnings: BuildWarning[] = []
   const markdownFiles = (await source.listFiles()).filter((path) => MARKDOWN_FILE.test(path)).sort()
 
@@ -145,9 +154,20 @@ export async function buildContent(
     }
 
     if (target !== undefined) {
+      const words = readingWords(rendered.sections)
+      const minutes = readingMinutesFor(
+        words,
+        speedFor(course.grade, grades, reading),
+        reading.reflectionMargin,
+      )
       await writer.writeJson(
         courseContentPath(target.entry.id),
-        toCourseDocument(target.entry, rendered, (await source.lastModified?.(path)) ?? null),
+        toCourseDocument(
+          target.entry,
+          rendered,
+          (await source.lastModified?.(path)) ?? null,
+          minutes,
+        ),
       )
       sectionsById.set(target.entry.id, rendered.sections)
       guideCourses.push({
@@ -158,7 +178,7 @@ export async function buildContent(
         prerequisites: prerequisiteLinks(course.body).flatMap(
           (href) => linkedCourseId(path, href, courseIdByFile) ?? [],
         ),
-        minutes: readingMinutes(rendered.sections),
+        words,
       })
     }
   }
@@ -172,7 +192,7 @@ export async function buildContent(
   }))
   await writer.writeJson(SEARCH_INDEX_FILE, toSearchIndexDocument(searchEntries))
 
-  const guide = toReadingGuideDocument({ scale: grades, courses: guideCourses, glossary })
+  const guide = toReadingGuideDocument({ scale: grades, reading, courses: guideCourses, glossary })
   for (const { courseId, grade } of guide.unknownGrades) {
     const file = guideCourses.find((course) => course.id === courseId)?.file ?? courseId
     warnings.push({ file, code: 'unknown-grade', line: 1, detail: grade })

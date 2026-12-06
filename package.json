@@ -7,6 +7,8 @@
   "scripts": {
     "predev": "npm run content",
     "dev": "vite",
+    "prelocal": "npm run content",
+    "local": "vite --open /apercu-mobile.html",
     "prebuild": "npm run content",
     "build": "run-p type-check \"build-only {@}\" --",
     "preview": "vite preview",

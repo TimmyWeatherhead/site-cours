@@ -7,14 +7,23 @@
 import type { GlossaryEntry } from '../domain/glossary.ts'
 import { findGrade, type Grade, type GradeScale } from '../domain/grades.ts'
 import type { GuideCourse } from '../domain/readingPath.ts'
+import { readingMinutesFor, speedFor, type ReadingSettings } from '../domain/readingSpeed.ts'
 
 export const READING_GUIDE_FILE = 'reading.json'
 const SCHEMA_VERSION = 1
 
+/** A course of the guide: its reading time at its own year, and its words to time it at another. */
+export interface GuideCourseEntry extends GuideCourse {
+  /** Words as read, code counted with its slowdown (readingTime.ts). */
+  readonly words: number
+}
+
 export interface ReadingGuideDocument {
   readonly schemaVersion: number
   readonly grades: readonly Grade[]
-  readonly courses: Readonly<Record<string, GuideCourse>>
+  /** Paces of reading and time to think (config/site.json). */
+  readonly reading: ReadingSettings
+  readonly courses: Readonly<Record<string, GuideCourseEntry>>
   readonly glossary: readonly GlossaryEntry[]
 }
 
@@ -25,11 +34,12 @@ export interface GuideCourseInput {
   readonly grade?: string
   /** Ids of the courses to read before. */
   readonly prerequisites: readonly string[]
-  readonly minutes: number
+  readonly words: number
 }
 
 export function toReadingGuideDocument(input: {
   scale: GradeScale
+  reading: ReadingSettings
   courses: readonly GuideCourseInput[]
   glossary: readonly GlossaryEntry[]
 }): {
@@ -37,7 +47,7 @@ export function toReadingGuideDocument(input: {
   unknownGrades: { courseId: string; grade: string }[]
 } {
   const unknownGrades: { courseId: string; grade: string }[] = []
-  const courses: Record<string, GuideCourse> = {}
+  const courses: Record<string, GuideCourseEntry> = {}
   for (const course of input.courses) {
     const grade = course.grade === undefined ? undefined : findGrade(input.scale, course.grade)
     if (course.grade !== undefined && grade === undefined) {
@@ -47,16 +57,42 @@ export function toReadingGuideDocument(input: {
       title: course.title,
       gradeRank: grade?.rank ?? null,
       prerequisites: course.prerequisites,
-      minutes: course.minutes,
+      words: course.words,
+      minutes: readingMinutesFor(
+        course.words,
+        speedFor(grade?.name, input.scale, input.reading),
+        input.reading.reflectionMargin,
+      ),
     }
   }
   return {
     document: {
       schemaVersion: SCHEMA_VERSION,
       grades: input.scale.grades,
+      reading: input.reading,
       courses,
       glossary: input.glossary,
     },
     unknownGrades,
   }
+}
+
+/**
+ * The courses timed at the pace of a reader of the school year `gradeId`,
+ * the time to think included; unchanged for a reader without a year.
+ */
+export function atReaderPace(
+  guide: ReadingGuideDocument,
+  gradeId: string | undefined,
+): Readonly<Record<string, GuideCourseEntry>> {
+  const reader = guide.grades.find((grade) => grade.id === gradeId)
+  if (reader === undefined) return guide.courses
+  const scale = { grades: guide.grades }
+  const pace = speedFor(reader.name, scale, guide.reading)
+  return Object.fromEntries(
+    Object.entries(guide.courses).map(([id, course]) => [
+      id,
+      { ...course, minutes: readingMinutesFor(course.words, pace, guide.reading.reflectionMargin) },
+    ]),
+  )
 }
