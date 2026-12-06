@@ -18,6 +18,8 @@ const SCHEMA_VERSION = 1
 
 export interface CareerFamily {
   readonly name: string
+  /** Sub-domain of the family the functions belong to, when the file gives one. */
+  readonly subfamily?: string
   readonly functions: readonly CareerFunction[]
 }
 
@@ -59,9 +61,12 @@ export function toCareerGuideDocument(input: CareerGuideInput): {
   const sectors = input.profiles.sectors.map(resolved)
   const functions = input.profiles.functions.map(resolved)
   const posts = input.profiles.posts.map(resolved)
-  const families = [...new Set(functions.map((fn) => fn.family))].map((name) => ({
-    name,
-    functions: functions.filter((fn) => fn.family === name),
+  // One group per family and sub-domain, in the order they first appear in the file.
+  const groupOf = (fn: CareerFunction) => JSON.stringify([fn.family, fn.subfamily ?? null])
+  const families = [...new Map(functions.map((fn) => [groupOf(fn), fn])).values()].map((first) => ({
+    name: first.family,
+    ...(first.subfamily === undefined ? {} : { subfamily: first.subfamily }),
+    functions: functions.filter((fn) => groupOf(fn) === groupOf(first)),
   }))
   const courses = Object.fromEntries(
     input.courses.map(({ id, ...course }) => [id, course] as const),

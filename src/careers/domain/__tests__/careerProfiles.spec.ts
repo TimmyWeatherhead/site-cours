@@ -62,6 +62,16 @@ describe('readCareerProfiles', () => {
     })
   })
 
+  it('reads the sub-domain of a function inside its family', () => {
+    const text = PROFILES.replace(
+      '- famille : Industrie\n',
+      '- famille : Industrie\n- sous-famille : Production\n',
+    )
+    const { profiles, warnings } = readCareerProfiles(text, scale)
+    expect(warnings).toEqual([])
+    expect(profiles.functions[0]).toMatchObject({ family: 'Industrie', subfamily: 'Production' })
+  })
+
   it('skips a title of an unknown kind and its lines', () => {
     const text = PROFILES.replace('## Poste : Technicien supérieur', '## Métier : Technicien')
     const { profiles, warnings } = readCareerProfiles(text, scale)
