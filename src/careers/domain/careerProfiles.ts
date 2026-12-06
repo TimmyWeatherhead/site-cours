@@ -38,6 +38,8 @@ export interface CareerChoice {
 export interface CareerFunction extends CareerChoice {
   /** Wide field grouping the functions, e.g. « Numérique ». */
   readonly family: string
+  /** Sub-domain inside the family, e.g. « Production » in « Industrie ». */
+  readonly subfamily?: string
 }
 
 export interface CareerPost extends CareerChoice {
@@ -77,6 +79,7 @@ interface Draft {
   name: string
   line: number
   family?: string
+  subfamily?: string
   description?: string
   targetGrade?: string
   courses: string[]
@@ -130,7 +133,14 @@ export function readCareerProfiles(
       warnings.push({ code: 'missing-family', line, detail: name })
     } else {
       const { id, courses, upcoming, ...rest } = choice
-      functions.push({ id, ...rest, family: draft.family, courses, upcoming })
+      functions.push({
+        id,
+        ...rest,
+        family: draft.family,
+        ...(draft.subfamily === undefined ? {} : { subfamily: draft.subfamily }),
+        courses,
+        upcoming,
+      })
     }
     draft = undefined
   }
@@ -168,6 +178,9 @@ export function readCareerProfiles(
       switch (key) {
         case 'family':
           draft.family = value
+          return
+        case 'subfamily':
+          draft.subfamily = value
           return
         case 'description':
           draft.description = value

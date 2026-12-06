@@ -235,7 +235,11 @@ function openCourse(event: MouseEvent, id: string) {
             :value="selection.function"
             @change="choose({ function: ($event.target as HTMLSelectElement).value })"
           >
-            <optgroup v-for="family in guide.families" :key="family.name" :label="family.name">
+            <optgroup
+              v-for="family in guide.families"
+              :key="`${family.name}/${family.subfamily ?? ''}`"
+              :label="family.subfamily ? `${family.name} › ${family.subfamily}` : family.name"
+            >
               <option v-for="fn in family.functions" :key="fn.id" :value="fn.id">
                 {{ fn.name }}
               </option>
