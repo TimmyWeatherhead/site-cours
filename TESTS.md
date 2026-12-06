@@ -2,7 +2,7 @@
 
 Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, et ce qu'il simule (les « mocks »). Il se trouve dans `tests/README.md` du dépôt Cours et dans `TESTS.md` du dépôt site-cours. Il est écrit à la main en tête de section et généré pour les listes de tests ; on le régénère quand on ajoute des tests.
 
-**En tout : 1192 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
+**En tout : 1194 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
 
 | Dépôt | Suite | Tests | Lancer | En CI |
 |---|---|---|---|---|
@@ -15,7 +15,7 @@ Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, 
 | Cours | relevé des sources officielles `tools/check_sources.py` | tous les textes du registre | `python3 tools/check_sources.py .` | `check-sources.yml`, le lundi (ticket « Sources officielles à revérifier ») |
 | Cours | liens externes `tools/check_links.py` | tous les liens web | `python3 tools/check_links.py .` (`--repair` le lundi) | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket) |
 | Cours | vérification des cours `tools/check_format.py` | tous les cours et leurs dessins (règles dans `tools/format-rules.json`) | `python3 tools/check_format.py .` | `check-format.yml` |
-| site-cours | tests unitaires et de composants (Vitest) | 904 dans 139 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
+| site-cours | tests unitaires et de composants (Vitest) | 906 dans 139 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
 | site-cours | construction stricte du contenu | tous les cours | `node tools/build-content.ts ../Cours /tmp/out --strict --check-diagrams` | `deploy.yml` |
 | site-cours | types et style du code | tout le code, `src/` et `tools/` | `npm run check` (lint, format, types, tests) | `ci.yml`, et le crochet de commit |
 | site-cours | voix libres `tools/voices.ts` | licences relues, empreintes MD5, genre mesuré de chaque voix | `npm run voices -- check`, `fetch voix-local`, `pitch voix-local --survey` | `ci.yml` (job voices) à chaque PR ; `deploy.yml` (check + fetch) |
@@ -524,7 +524,7 @@ Chaque bloc ```python run est exécuté pour de vrai, deux fois, dans un Python 
 | Humaniseur : échauffements (« Plongeons dans »), récapitulatifs (« En conclusion, ») et mots de robot conversationnel sont refusés. | `tic-ia` |
 
 
-# 2. Dépôt site-cours : les tests du site (904)
+# 2. Dépôt site-cours : les tests du site (906)
 
 Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le code ; il décrit un comportement visible.
 
@@ -2785,7 +2785,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/speech/infrastructure/__tests__/piperSynthesizer.spec.ts` (6)
+### `src/speech/infrastructure/__tests__/piperSynthesizer.spec.ts` (8)
 
 **Vérifie** : Une voix Piper : configuration, phonèmes d'eSpeak NG, entrées du modèle (vitesse, lecteur), silence.
 
@@ -2796,6 +2796,8 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - reads what the voice needs to speak
 - refuses a configuration without phoneme table
 - returns the phonemes printed by eSpeak NG for one text
+- loads eSpeak NG again when a run breaks it (it wears out after about a hundred texts)
+- gives up when a freshly loaded eSpeak NG breaks too
 - feeds the phoneme ids, the speed and the reader to the model
 - refuses a reader the model does not have
 - gives silence for a text without any sound
