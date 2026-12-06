@@ -29,6 +29,8 @@ import { useReadingProgress } from '../../app/progress/useReadingProgress.ts'
 import PrintCredits from './PrintCredits.vue'
 import MakerCredit from '../../app/maker/MakerCredit.vue'
 import ReadingLevel from '../../reading/ui/ReadingLevel.vue'
+import ListenBar from '../../speech/ui/ListenBar.vue'
+import ListenDock from '../../speech/ui/ListenDock.vue'
 import {
   atReaderPace,
   hasReadingLevels,
@@ -388,6 +390,8 @@ function followCourseLink(event: MouseEvent) {
           </button>
           <span class="review-percent">lu à {{ readPercent }} %</span>
         </div>
+        <ListenBar :key="state.summary.id" :article="article" />
+        <ListenDock />
         <ul v-if="state.summary.tags.length > 0" aria-label="Étiquettes" class="tags">
           <li v-for="tag in state.summary.tags" :key="tag">
             <RouterLink :to="searchAddress('', { tag })">{{ tag }}</RouterLink>

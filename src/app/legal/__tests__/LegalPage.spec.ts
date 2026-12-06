@@ -36,6 +36,7 @@ describe('LegalPage', () => {
       'Éditeur du site',
       'Hébergement',
       'Propriété intellectuelle',
+      'Voix de la lecture à voix haute',
       'Données personnelles et cookies',
     ])
     expect(page.text()).toContain('édité par Timmy Weatherhead')
@@ -44,6 +45,18 @@ describe('LegalPage', () => {
     const links = page.findAll('a').map((link) => link.attributes('href'))
     expect(links).toContain('https://github.com/TimmyWeatherhead/Cours/issues')
     expect(links).toContain('https://creativecommons.org/licenses/by-sa/4.0/deed.fr')
+  })
+
+  it('credits each voice and each part of the speech engine with its licence', async () => {
+    const page = await mountPage(Promise.resolve(catalog))
+    const voices = page.find('.voice-credits').text()
+    expect(voices).toContain('Multilingual LibriSpeech')
+    expect(voices).toContain('CC BY 4.0')
+    expect(voices).toContain('eSpeak NG')
+    expect(voices).toContain('GPL-3.0-or-later')
+    const links = page.findAll('.voice-credits a').map((link) => link.attributes('href'))
+    expect(links).toContain('https://github.com/espeak-ng/espeak-ng')
+    expect(links).toContain('https://huggingface.co/rhasspy/piper-voices')
   })
 
   it('still reads well when the catalog cannot be loaded', async () => {
