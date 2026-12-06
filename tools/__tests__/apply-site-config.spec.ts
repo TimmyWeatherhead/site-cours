@@ -46,6 +46,15 @@ describe('tools/apply-site-config.ts', () => {
     expect(await readFile(join(site(), 'catalog.json'), 'utf8')).toBe('{}')
   })
 
+  it('marks every page so that it cannot be printed when printing is off', async () => {
+    await writeFile(join(site(), 'cours/poo.html'), '<html lang="fr"><body>cours</body></html>')
+    expect(await write('{"printing": false}')).toContain('impression désactivée')
+    expect(await readFile(join(site(), 'cours/poo.html'), 'utf8')).toBe(
+      '<html lang="fr" data-printing="off"><body>cours</body></html>',
+    )
+    expect(await readFile(join(site(), 'catalog.json'), 'utf8')).toBe('{}')
+  })
+
   it('stops the publication on an invalid setting, and says why', async () => {
     await expect(write('{"maintenance": "oui"}')).rejects.toThrow(/doit valoir true ou false/)
     expect(await readFile(join(site(), 'index.html'), 'utf8')).toBe('accueil')

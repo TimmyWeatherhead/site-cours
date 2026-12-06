@@ -44,6 +44,7 @@ import {
 } from '../../reading/ui/explainTerms.ts'
 import WordCloud from '../../reading/ui/WordCloud.vue'
 import { foldDeepSections } from '../../reading/ui/deepSections.ts'
+import { printingAllowed } from '../../app/printing/printingLock.ts'
 
 const props = defineProps<{
   /** Course id from the URL, e.g. `informatique/python/poo`. */
@@ -276,6 +277,8 @@ function followProgress() {
     section: entry ? { anchor: entry.anchor, title: `${entry.number} ${entry.text}` } : null,
   })
 }
+/** The admin may publish the site with printing off (config/site.json): no button then. */
+const canPrint = printingAllowed()
 /** Print, or « Enregistrer au format PDF » in the print window of the browser (point 4). */
 function printCourse() {
   window.print()
@@ -380,7 +383,7 @@ function followCourseLink(event: MouseEvent) {
           >
             {{ courseRead ? '✓ Lu' : '✓ Marquer comme lu' }}
           </button>
-          <button type="button" class="review-button" @click="printCourse">
+          <button v-if="canPrint" type="button" class="review-button" @click="printCourse">
             <span aria-hidden="true">⎙ </span>Imprimer / PDF
           </button>
           <span class="review-percent">lu à {{ readPercent }} %</span>
