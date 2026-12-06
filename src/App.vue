@@ -14,6 +14,7 @@ import CatalogSidebar from './catalog/ui/CatalogSidebar.vue'
 import SiteAuthor from './catalog/ui/SiteAuthor.vue'
 import SiteFooter from './catalog/ui/SiteFooter.vue'
 import SiteUpdates from './updates/ui/SiteUpdates.vue'
+import MarginDecor from './decor/ui/MarginDecor.vue'
 import { REVIEW_ROUTE, SEARCH_ROUTE } from './catalog/application/contentPaths.ts'
 import { shouldTuckHeader } from './app/header/headerTucking.ts'
 
@@ -229,6 +230,7 @@ watch(menuOpen, (open) => {
     </div>
   </div>
   <SiteUpdates />
+  <MarginDecor />
 </template>
 
 <style scoped>

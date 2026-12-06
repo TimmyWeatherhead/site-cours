@@ -124,8 +124,18 @@ onBeforeUnmount(() => setPageTitle())
 </template>
 
 <style scoped>
+/*
+ * The column grows with the screen, from 48 rem to 72 rem: on a wide screen
+ * a third column of cards fits, and the free margins on each side hold the
+ * decoration (src/decor).
+ */
 .home-page {
-  max-width: 48rem;
+  --home-column-min: 48rem;
+  --home-column-share: 52vw;
+  --home-column-max: 72rem;
+  --card-min-width: 16rem;
+
+  max-width: clamp(var(--home-column-min), var(--home-column-share), var(--home-column-max));
   margin: 0 auto;
   padding: 1rem;
 }
@@ -177,7 +187,7 @@ h3 {
 
 .course-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(var(--card-min-width), 1fr));
   gap: 0.75rem;
   list-style: none;
   padding: 0;
