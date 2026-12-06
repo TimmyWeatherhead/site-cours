@@ -17,7 +17,7 @@
     "build-only": "vite build",
     "pages": "node tools/build-pages.ts dist",
     "share-image": "node tools/build-share-image.ts dist",
-    "mobile-width": "node tools/check-mobile-width.ts",
+    "screens": "node tools/check-screens.ts",
     "content": "node tools/build-content.ts ../Cours",
     "favicon": "node tools/build-favicon.ts",
     "app-icons": "node tools/build-app-icons.ts",
