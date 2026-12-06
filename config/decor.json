@@ -1,0 +1,11 @@
+{
+  "$comment": "Décor des marges libres sur grand écran (src/decor), réservé à l'admin Marklhor (voir config/README.md). gears : engrenages de Fibonacci de la marge de droite (rayon intérieur, nombre de dents, hauteur d'une dent, points par dent ; la spirale grandit du carré du nombre d'or en un tour). travel : part de la course des engrenages parcourue du haut au bas de la page, loin des bords droits qui ferment les spirales. minimumMarginRem : largeur en rem sous laquelle une marge reste vide.",
+  "gears": {
+    "innerRadius": 40,
+    "teeth": 21,
+    "toothDepth": 7,
+    "samplesPerTooth": 10
+  },
+  "travel": { "start": 0.14, "end": 0.86 },
+  "minimumMarginRem": 15
+}
