@@ -10,13 +10,14 @@
  *   - 3ème : La pente de la courbe en un point.
  *   - Première : La pente de la tangente en a.
  *   - source : ISO 80000-2
+ *   - lien : https://www.iso.org/fr/standard/64973.html
  * Text before the first `##` is free. Reading is tolerant: a wrong line gives a
  * warning on its line and is skipped; an entry without year or definition is
  * skipped.
  */
 import { slugify } from '../../catalog/domain/slug.ts'
 import { findGrade, type GradeScale } from './grades.ts'
-import { FORMS_SEPARATOR, GLOSSARY_KEYS } from './readingRules.ts'
+import { FORMS_SEPARATOR, GLOSSARY_KEYS, GLOSSARY_LINK_PATTERN } from './readingRules.ts'
 
 export interface Definition {
   /** Id of the school year the text is written for. */
@@ -35,6 +36,8 @@ export interface GlossaryEntry {
   /** Definitions, in the order of the years. */
   readonly definitions: readonly Definition[]
   readonly source?: string
+  /** Web address of the page of the standard. */
+  readonly link?: string
 }
 
 export type GlossaryWarningCode =
@@ -43,6 +46,7 @@ export type GlossaryWarningCode =
   | 'unknown-grade'
   | 'invalid-glossary-line'
   | 'duplicate-term'
+  | 'invalid-link'
 
 export interface GlossaryWarning {
   readonly code: GlossaryWarningCode
@@ -63,6 +67,7 @@ interface Draft {
   learnedUnknown?: boolean
   definitions: Definition[]
   source?: string
+  link?: string
 }
 
 export function readGlossary(
@@ -93,6 +98,7 @@ export function readGlossary(
         learnedAt: draft.learnedAt,
         definitions: [...draft.definitions].sort((a, b) => rank(a.grade) - rank(b.grade)),
         ...(draft.source === undefined ? {} : { source: draft.source }),
+        ...(draft.link === undefined ? {} : { link: draft.link }),
       })
     }
     draft = undefined
@@ -127,6 +133,10 @@ export function readGlossary(
           return
         case slugify(GLOSSARY_KEYS.source):
           draft.source = value
+          return
+        case slugify(GLOSSARY_KEYS.link):
+          if (GLOSSARY_LINK_PATTERN.test(value)) draft.link = value
+          else warnings.push({ code: 'invalid-link', line, detail: value })
           return
         case slugify(GLOSSARY_KEYS.learnedAt): {
           const grade = findGrade(scale, value)

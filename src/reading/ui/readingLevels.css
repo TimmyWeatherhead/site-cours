@@ -7,15 +7,12 @@
 .glossary-term {
   position: relative;
   display: inline;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: help;
 }
 
 .glossary-word {
+  display: inline;
+  padding: 0;
+  border: 0;
   background: linear-gradient(
     100deg,
     color-mix(in srgb, var(--color-text) 40%, var(--color-accent)),
@@ -24,9 +21,11 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  font: inherit;
+  cursor: help;
 }
 
-.glossary-term:focus-visible {
+.glossary-word:focus-visible {
   outline: 2px solid var(--color-violet);
   outline-offset: 2px;
   border-radius: 0.2rem;
@@ -65,8 +64,39 @@
   font-size: 0.75rem;
 }
 
-.glossary-term[aria-expanded='true'] .glossary-pop,
-.glossary-term:focus-visible .glossary-pop {
+/* The source line: the standard, then the small link icon to its page. */
+.glossary-source-link {
+  display: inline-flex;
+  vertical-align: -0.15em;
+  color: var(--color-violet);
+}
+
+.glossary-source-link svg {
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.glossary-source-link:hover,
+.glossary-source-link:focus-visible {
+  color: var(--color-accent);
+}
+
+/* A bridge over the gap between the word and its explanation, so the pointer can reach the link. */
+.glossary-pop::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 100%;
+  height: 0.5rem;
+}
+
+.glossary-term--open .glossary-pop,
+.glossary-term:has(:focus-visible) .glossary-pop {
   display: block;
 }
 

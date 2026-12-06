@@ -146,10 +146,24 @@ function onKey(event: KeyboardEvent, id: string) {
         <p class="cloud-text">{{ selected.definition }}</p>
         <p class="cloud-meta">
           <span>{{ selected.count }} fois dans ce cours</span>
-          <span v-if="selected.year">écrit pour : {{ selected.year }}</span>
+          <span v-if="selected.year">niveau {{ selected.year }}</span>
           <span v-if="selected.fresh" class="cloud-new">{{ NEW_NOTE }}</span>
         </p>
-        <p v-if="selected.source" class="cloud-source">Source : {{ selected.source }}</p>
+        <p v-if="selected.source" class="cloud-source">
+          Source : {{ selected.source }}
+          <a
+            v-if="selected.link"
+            :href="selected.link"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="cloud-source-link"
+            :aria-label="`Ouvrir la norme ${selected.source} (nouvel onglet)`"
+            :title="`Ouvrir la norme ${selected.source} (nouvel onglet)`"
+            ><svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" />
+              <path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></svg
+          ></a>
+        </p>
       </div>
     </div>
 
@@ -281,6 +295,27 @@ function onKey(event: KeyboardEvent, id: string) {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1rem;
+}
+
+.cloud-source-link {
+  display: inline-flex;
+  vertical-align: -0.15em;
+  color: var(--color-violet);
+}
+
+.cloud-source-link svg {
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cloud-source-link:hover,
+.cloud-source-link:focus-visible {
+  color: var(--color-accent);
 }
 
 .cloud-new {

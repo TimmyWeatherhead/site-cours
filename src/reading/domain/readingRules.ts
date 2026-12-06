@@ -21,7 +21,12 @@ export const GLOSSARY_KEYS = {
   learnedAt: 'apprise en',
   /** Where the definition comes from (a standard), shown under it. */
   source: 'source',
+  /** Web address of the page of that standard, opened from the link icon. */
+  link: 'lien',
 } as const
+
+/** A link to a standard must be a secure web address. */
+export const GLOSSARY_LINK_PATTERN = /^https:\/\/\S+$/
 
 /** Separator of the forms of an entry. */
 export const FORMS_SEPARATOR = ','

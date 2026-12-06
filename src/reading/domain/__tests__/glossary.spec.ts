@@ -15,6 +15,7 @@ Les notions expliquées au lecteur.
 - 3ème : La pente de la courbe en un point.
 - Première : La pente de la tangente en a.
 - source : ISO 80000-2
+- lien : https://www.iso.org/fr/standard/64973.html
 
 ## Tangente
 
@@ -37,6 +38,7 @@ describe('readGlossary', () => {
           { grade: 'premiere', text: 'La pente de la tangente en a.' },
         ],
         source: 'ISO 80000-2',
+        link: 'https://www.iso.org/fr/standard/64973.html',
       },
       {
         id: 'tangente',
@@ -46,6 +48,15 @@ describe('readGlossary', () => {
         definitions: [{ grade: 'seconde', text: 'La droite qui frôle la courbe.' }],
       },
     ])
+  })
+
+  it('keeps only a secure web address as the link to the standard', () => {
+    const { entries, warnings } = readGlossary(
+      '## Pente\n- apprise en : Seconde\n- Seconde : A\n- lien : javascript:alert(1)\n',
+      scale,
+    )
+    expect(entries[0]?.link).toBeUndefined()
+    expect(warnings).toEqual([{ code: 'invalid-link', line: 4, detail: 'javascript:alert(1)' }])
   })
 
   it('keeps definitions in the order of the years, whatever the order written', () => {
