@@ -29,11 +29,12 @@
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --color-background: #ffffff;
-  --color-surface: #f4f5f7;
+  /* Cream instead of pure white: softer on the eyes (Timmy, 2026-12-06). */
+  --color-background: #faf6ec;
+  --color-surface: #f1ebdc;
   --color-text: #1d1f23;
   --color-muted: #555b66;
-  --color-border: #d0d4da;
+  --color-border: #dad9d5;
   --color-accent: #0b5cad;
   --color-violet: #8b2bb0;
   --color-green: #2f6f16;
@@ -41,9 +42,9 @@
   --color-yellow: #7d5600;
   --color-pink: #b3262f;
   --color-cyan: #0b6b78;
-  --color-glow-accent: #e2ebf5;
-  --color-glow-violet: #f4ebf7;
-  --color-grid: #eceef2;
+  --color-glow-accent: #edf0f1;
+  --color-glow-violet: #f7f0f2;
+  --color-grid: #e8e0cd;
 }
 
 :root {
