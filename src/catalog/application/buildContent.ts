@@ -54,6 +54,9 @@ import {
 import { readCareerProfiles, type CareerWarningCode } from '../../careers/domain/careerProfiles.ts'
 import { CAREERS_FILE } from '../../careers/domain/careerRules.ts'
 import { CAREER_GUIDE_FILE, toCareerGuideDocument } from '../../careers/application/careerGuide.ts'
+import { SITE_VERSION_FILE, toSiteVersion } from '../../updates/application/siteVersion.ts'
+import type { PublishedCourse, SiteVersion } from '../../updates/domain/releaseNotes.ts'
+import { PATH_CHAPTER_ID } from '../../app/home/homeTabs.ts'
 import type { ContentWriter } from './ports/contentWriter.ts'
 import type { CourseSource } from './ports/courseSource.ts'
 import type { MarkdownRenderer, RenderWarningCode, SectionText } from './ports/markdownRenderer.ts'
@@ -86,6 +89,12 @@ export interface BuildContentInput {
   readonly generatedAt: string
   /** Paces of reading and time to think (config/site.json); the defaults otherwise. */
   readonly reading?: ReadingSettings
+  /**
+   * The code of the site being built (its last commit): given, the build also
+   * writes `version.json`, which the installed application reads to announce
+   * a new publication (« Nouveautés »).
+   */
+  readonly site?: SiteVersion['site']
 }
 
 const FOLDER_FILE = 'index.md'
@@ -114,6 +123,7 @@ export async function buildContent(
   warnings.push(...assembled.warnings)
 
   const published = new Map<string, { entry: CourseEntry; location: CourseLocation }>()
+  const publishedCourses = new Map<string, PublishedCourse>()
   for (const subject of assembled.catalog.subjects) {
     for (const chapter of subject.chapters) {
       for (const entry of chapter.courses) {
@@ -160,6 +170,13 @@ export async function buildContent(
     }
 
     if (target !== undefined) {
+      const updatedAt = (await source.lastModified?.(path)) ?? null
+      publishedCourses.set(target.entry.id, {
+        id: target.entry.id,
+        title: course.title,
+        updatedAt,
+        path: target.location.chapter === PATH_CHAPTER_ID,
+      })
       const words = readingWords(rendered.sections)
       const minutes = readingMinutesFor(
         words,
@@ -168,12 +185,7 @@ export async function buildContent(
       )
       await writer.writeJson(
         courseContentPath(target.entry.id),
-        toCourseDocument(
-          target.entry,
-          rendered,
-          (await source.lastModified?.(path)) ?? null,
-          minutes,
-        ),
+        toCourseDocument(target.entry, rendered, updatedAt, minutes),
       )
       sectionsById.set(target.entry.id, rendered.sections)
       guideCourses.push({
@@ -204,6 +216,13 @@ export async function buildContent(
     warnings.push({ file, code: 'unknown-grade', line: 1, detail: grade })
   }
   await writer.writeJson(READING_GUIDE_FILE, guide.document)
+  if (input.site !== undefined) {
+    // In catalog order, like the search index.
+    const courses = [...published.values()].flatMap(
+      ({ entry }) => publishedCourses.get(entry.id) ?? [],
+    )
+    await writer.writeJson(SITE_VERSION_FILE, toSiteVersion({ site: input.site, courses }))
+  }
   await writeCareerGuide(
     input,
     markdownFiles,

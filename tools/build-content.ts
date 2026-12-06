@@ -4,7 +4,8 @@
  *   node tools/build-content.ts <course directory> [output directory] [--strict]
  *
  * The output directory (default `public/content`) is emptied, then filled
- * with catalog.json, courses/ and media/. The report is printed in French and
+ * with catalog.json, courses/, media/ and version.json (the publication, read
+ * by the installed application to announce what is new). The report is printed in French and
  * written to `build-report.json` in the current directory (the site root).
  *
  * The paces of reading and the time to think come from config/site.json, the
@@ -16,6 +17,7 @@
  * arguments are wrong. Node runs this TypeScript file directly, so every
  * relative import names its `.ts` file.
  */
+import { execFileSync } from 'node:child_process'
 import { readFile, rm, writeFile } from 'node:fs/promises'
 import { isAbsolute, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -63,6 +65,25 @@ if (settings.problems.length > 0) {
   process.exit(2)
 }
 
+/**
+ * The code of the site being built, for version.json (« Nouveautés »): its last
+ * commit and date. Outside a Git clone, a fixed name, so nothing is announced.
+ */
+const UNKNOWN_COMMIT = 'inconnu'
+function siteCommit(): { commit: string; date: string | null } {
+  try {
+    const [commit, date] = execFileSync('git', ['log', '-1', '--format=%H%n%cI'], {
+      cwd: fileURLToPath(new URL('..', import.meta.url)),
+      encoding: 'utf8',
+    })
+      .trim()
+      .split('\n')
+    return { commit: commit || UNKNOWN_COMMIT, date: date || null }
+  } catch {
+    return { commit: UNKNOWN_COMMIT, date: null }
+  }
+}
+
 await rm(outputRoot, { recursive: true, force: true })
 const diagrams = new Map<string, string>()
 const { catalog, warnings } = await buildContent({
@@ -71,6 +92,7 @@ const { catalog, warnings } = await buildContent({
   writer: createFsContentWriter(contentRoot, outputRoot),
   generatedAt: new Date().toISOString(),
   reading: settings.config.reading,
+  site: siteCommit(),
 })
 
 const report = createBuildReport(catalog, warnings)
