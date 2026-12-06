@@ -2,16 +2,16 @@
 
 Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, et ce qu'il simule (les « mocks »). Il se trouve dans `tests/README.md` du dépôt Cours et dans `TESTS.md` du dépôt site-cours. Il est écrit à la main en tête de section et généré pour les listes de tests ; on le régénère quand on ajoute des tests.
 
-**En tout : 683 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
+**En tout : 739 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
 
 | Dépôt | Suite | Tests | Lancer | En CI |
 |---|---|---|---|---|
-| Cours | vérificateur de mise en forme `tests/test_check_format.py` | 75 | `python3 -m unittest discover -s tests -v` | `check-format.yml`, à chaque PR et push sur main |
+| Cours | vérificateur de mise en forme `tests/test_check_format.py` | 86 | `python3 -m unittest discover -s tests -v` | `check-format.yml`, à chaque PR et push sur main |
 | Cours | vérificateur de liens `tests/test_check_links.py` | 13 | même commande | `check-format.yml` |
 | Cours | messages des commits `tests/test_check_commits.py` | 8 | même commande | `check-format.yml` (les commits de chaque PR : en-tête conventionnel, Marklhor seul auteur) |
 | Cours | liens externes `tools/check_links.py` | tous les liens web | `python3 tools/check_links.py .` (`--repair` le lundi) | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket) |
 | Cours | vérification des cours `tools/check_format.py` | tous les cours et leurs dessins (règles dans `tools/format-rules.json`) | `python3 tools/check_format.py .` | `check-format.yml` |
-| site-cours | tests unitaires et de composants (Vitest) | 587 dans 81 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
+| site-cours | tests unitaires et de composants (Vitest) | 632 dans 89 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
 | site-cours | construction stricte du contenu | tous les cours | `node tools/build-content.ts ../Cours /tmp/out --strict --check-diagrams` | `deploy.yml` |
 | site-cours | types et style du code | tout le code, `src/` et `tools/` | `npm run check` (lint, format, types, tests) | `ci.yml`, et le crochet de commit |
 | site-cours | messages des commits | chaque commit | crochet `commit-msg` et `node tools/check-commits.mjs origin/main` | `ci.yml`, à chaque PR |
@@ -64,7 +64,7 @@ Puis le test **abîme un seul point** du modèle (enlève une section, met une f
 | Pourcent échappé permis | — |
 | Bloc KaTeX non fermé | `katex-bloc-ouvert` |
 | Image sans texte alternatif | `image-alt` |
-| Lien vers un cours introuvable | — |
+| Lien vers un cours introuvable | `lien-cours` |
 | Lien avec ancre vers un cours present | — |
 | Lien externe non verifie ici | — |
 | Un bloc de code n'est pas lu comme du texte | — |
@@ -163,6 +163,22 @@ Puis le test **abîme un seul point** du modèle (enlève une section, met une f
 | Couleur héritée d'un groupe | `svg-texte-clair` |
 | Texte blanc sur forme colorée permis | — |
 
+### Niveaux de lecture : classe des cours, glossaire, approfondissements (11)
+
+| Test | Code vérifié |
+|---|---|
+| Classe d'un cours absente de la liste « classes » de index.md | `classe-inconnue` |
+| Classe d'un cours prise dans la liste : rien à signaler | — |
+| Cours de maths sans champ « classe » | `maths-classe-lecture` |
+| Classe de lecture incohérente avec la classe en étiquette | `maths-classe-lecture` |
+| Mot du glossaire sans « apprise en » | `glossaire-apprise` |
+| Définition écrite pour une classe inconnue | `glossaire-classe` |
+| Mot du glossaire sans aucune définition | `glossaire-definition` |
+| Même forme de mot dans deux entrées du glossaire | `glossaire-doublon` |
+| Ligne de liste du glossaire sans « clé : valeur » | `glossaire-ligne` |
+| Section « Approfondissement : titre » acceptée | — |
+| Section d'approfondissement sans « : titre » | `approfondissement-titre` |
+
 ### Le rapport affiché et le fichier JSON (1)
 
 | Test | Code vérifié |
@@ -176,6 +192,7 @@ Le détail de chaque règle et son message sont dans `tools/check_format.py`. En
 - **tous les cours** : en-tête complet (titre, niveau, tags, ordre, resume) ; pas de niveau dans le titre ; pas de titre répété ; pas de saut de niveau de titre ; `%` échappé dans KaTeX ; blocs `$$` fermés ; texte alternatif sur chaque image ; chaque lien vers un autre cours mène à un fichier qui existe (`lien-cours`) ;
 - **cours de maths** : classe en première étiquette et niveau cohérent avec elle ; fiche (F111…) en étiquette ; pas de KaTeX dans le titre et le résumé ; « Point de départ du fil » ; les 9 sections dans l'ordre ; « Ce que la notion représente » détaillé ; « À retenir » en citation ; dans « Les formules », chaque formule expliquée par « **Ce que cela représente.** » avec un dessin ; tableau des symboles (avertissement) ; schéma Mermaid du fil rouge ; exemple travaillé ; pièges ; trois exercices numérotés, le dernier « exercice pivot » avec un dessin de la pièce avant la solution, chaque correction finie par un graphe exact et « **Sur le graphe.** » ; « Ce qu'il faut retenir » une formule en gras par ligne ; antisèche ; ressources et vidéo ; calculs à fraction sur leur propre ligne ; espaces autour de `=` ; virgule décimale `{,}` ;
 - **Mermaid** : de haut en bas (TB/TD) ; pas de KaTeX dans un schéma ; lignes courtes (avertissement) ;
+- **niveaux de lecture** : `classe` d'un cours prise dans la liste `classes` de `index.md` ; pour les maths, classe cohérente avec la classe en étiquette (`but-gmp` → BAC+1 à BAC+3) ; glossaire `glossaire.md` : chaque mot a « apprise en », au moins une définition, des classes connues, aucune forme en double, des lignes « clé : valeur » ; sous-partie « ## Approfondissement : <titre> » ;
 - **dessins SVG** : fichier présent et lisible ; titre `<title>` ; pas de ressource externe ; fond blanc ; texte d'au moins 12 px (9 px pour un indice) ; couleurs de texte assez foncées.
 
 
@@ -223,7 +240,7 @@ Le détail de chaque règle et son message sont dans `tools/check_format.py`. En
 - Un seul commit avec un coauteur fait échouer
 - Les commits déjà dans la base ne sont pas relus
 
-# 2. Dépôt site-cours : les tests du site (587)
+# 2. Dépôt site-cours : les tests du site (632)
 
 Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le code ; il décrit un comportement visible.
 
@@ -502,7 +519,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/app/print/__tests__/printCredits.spec.ts` (5)
+### `src/app/print/__tests__/printCredits.spec.ts` (6)
 
 **Vérifie** : Le pied de page des pages imprimées ou en PDF.
 
@@ -512,6 +529,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 - escapes quotes, backslashes and line breaks
 - puts the title on the left, the credits and page number on the right
+- says who made the site in the middle, in the pixel font
 - leaves out what is unknown
 - says what a Creative Commons licence allows
 - says nothing about an unknown licence
@@ -680,7 +698,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/domain/__tests__/course.spec.ts` (10)
+### `src/catalog/domain/__tests__/course.spec.ts` (11)
 
 **Vérifie** : La lecture de l'en-tête d'un cours (titre, niveau, tags, ordre, résumé…).
 
@@ -689,6 +707,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 <details><summary>Les tests</summary>
 
 - reads every field of the contract
+- keeps the school year of the course as written, for the reading levels
 - is a course with only a title
 - is not a course without a title, and says so for the report
 - marks a draft
@@ -731,7 +750,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/domain/__tests__/folderMetadata.spec.ts` (8)
+### `src/catalog/domain/__tests__/folderMetadata.spec.ts` (9)
 
 **Vérifie** : Le index.md d'une matière ou d'un chapitre (nom, ordre, description).
 
@@ -746,6 +765,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - ignores a list where a text is expected, with a warning
 - warns about an unknown field without refusing the rest
 - accepts the levels field only in the root index.md
+- accepts the school years field only in the root index.md
 - accepts the author and licence fields only in the root index.md
 
 </details>
@@ -888,7 +908,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/application/__tests__/buildContent.spec.ts` (11)
+### `src/catalog/application/__tests__/buildContent.spec.ts` (12)
 
 **Vérifie** : La construction du contenu publié (catalog.json et un fichier par cours) à partir du dépôt Cours.
 
@@ -907,6 +927,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - uses the id given by the catalog when two courses share a name
 - checks a draft but neither writes it nor copies its images nor links to it
 - leaves a course at the root out of the site and does not render it
+- writes the reading guide: years, prerequisites of each course and glossary
 
 </details>
 
@@ -944,7 +965,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/application/__tests__/contentPaths.spec.ts` (8)
+### `src/catalog/application/__tests__/contentPaths.spec.ts` (10)
 
 **Vérifie** : Le chemin des images des cours (../, espaces %20, images externes).
 
@@ -960,6 +981,8 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - keeps the anchor
 - reports a link to a course that does not exist
 - ignores external links, anchors and links to other files
+- gives the id of the course a relative link leads to, without its anchor
+- gives nothing for an absolute link, an image or an unknown course
 
 </details>
 
@@ -1198,7 +1221,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/infrastructure/http/__tests__/httpContentRepository.spec.ts` (7)
+### `src/catalog/infrastructure/http/__tests__/httpContentRepository.spec.ts` (8)
 
 **Vérifie** : Le chargement du contenu sur le réseau (cache: no-cache, catalogue chargé une fois).
 
@@ -1213,6 +1236,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - fails with the URL and the HTTP status when a file is missing
 - tries the catalog again after a failure
 - reads the search index next to the catalog, once
+- reads the reading guide next to the catalog, once, and again after a failure
 
 </details>
 
@@ -1260,7 +1284,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/ui/__tests__/CoursePage.spec.ts` (31)
+### `src/catalog/ui/__tests__/CoursePage.spec.ts` (34)
 
 **Vérifie** : La page de cours : chargement, sommaire, temps de lecture, barre « $ réviser », erreurs.
 
@@ -1277,6 +1301,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - shows the levels and the tags of the course under its title
 - links each tag to the courses that have it (V18)
 - names a single level once
+- says who made the site in the head of the course
 - shows no level and no tags for a course that has none
 - highlights in the table of contents the section being read
 - places the reading line below the fixed header
@@ -1299,6 +1324,8 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - « $ réviser » › marks the course read by hand, or takes it back, and keeps it in the browser
 - « $ réviser » › prints the course, or saves it as PDF, from the same bar
 - « $ réviser » › records how far down the text the reader is
+- reads the course at its own level until the visitor picks a year
+- for an earlier year: explains the new words, folds the deep sections, shows the path
 
 </details>
 
@@ -1380,7 +1407,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/ui/__tests__/SiteFooter.spec.ts` (6)
+### `src/catalog/ui/__tests__/SiteFooter.spec.ts` (7)
 
 **Vérifie** : Le pied de page « Plan du site », auteur et licence.
 
@@ -1394,6 +1421,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - gives no licence link for a licence it does not know
 - leaves out the credits without author nor licence, even from a catalog written before them
 - still offers the pages and the sources when the catalog cannot be loaded
+- says who made the site, even without the catalog
 
 </details>
 
@@ -1564,6 +1592,130 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - leaves out the empty words and the filters not chosen
 - reads the words and the filters of the address
 - ignores the parameters given twice or empty
+
+</details>
+
+## Niveaux de lecture (classe, glossaire, chemin, approfondissements)
+
+### `src/reading/application/__tests__/readingGuide.spec.ts` (2)
+
+**Vérifie** : Le fichier reading.json du niveau de lecture : classes, cours avec classe, prérequis et durée, glossaire.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- gives the years, each course with the rank of its year, and the glossary
+- reports a course whose year is not in the scale, and keeps it without year
+
+</details>
+
+### `src/reading/domain/__tests__/glossary.spec.ts` (7)
+
+**Vérifie** : La lecture du glossaire commun (glossaire.md) : formes, classe où le mot est appris, définition par classe, erreurs signalées.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- reads each entry: its words, its year and its definitions by year
+- keeps definitions in the order of the years, whatever the order written
+- skips an entry without year or without definition, with a warning on its line
+- warns about an unknown year, an unknown line and a term written twice
+- explains a notion only to a reader in a year before the one where it is learned
+- gives the definition written for the latest year the reader has reached
+- falls back on the simplest definition for a reader before all of them
+
+</details>
+
+### `src/reading/domain/__tests__/grades.spec.ts` (5)
+
+**Vérifie** : L'échelle des classes (3ème → BAC+3) lue dans index.md, sans doublon, comparée sans accents.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- reads the declared school years in order, easiest first
+- gives an empty scale when nothing is declared
+- warns about a number and about a duplicate year
+- finds a year whatever its accents and capitals
+- finds nothing for an unknown year
+
+</details>
+
+### `src/reading/domain/__tests__/prerequisites.spec.ts` (3)
+
+**Vérifie** : Les cours prérequis lus dans la ligne « Vient de » d'un cours.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- reads the links after « Vient de », up to the next bold label
+- reads a list that ends the line, and links with a section anchor
+- finds nothing in a course without « Vient de »
+
+</details>
+
+### `src/reading/domain/__tests__/readingPath.spec.ts` (4)
+
+**Vérifie** : Le chemin de prérequis entre la classe du lecteur et celle du cours, avec sa durée.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- lists every earlier course from the year of the reader, easiest first, with the time
+- starts at the year of the reader: a course of an earlier year is known
+- is empty for a reader at the year of the course or above, or a course without year
+- never loops on prerequisites that lead back to the course
+
+</details>
+
+### `src/reading/ui/__tests__/deepSections.spec.ts` (4)
+
+**Vérifie** : Les sections « Approfondissement » repliées pour une classe plus simple, et leur bouton pour les ouvrir.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- folds the text of a deep section, up to the next title of its level, keeping its title
+- recognises a numbered title, as the courses render them
+- opens a folded section when the reader asks, and only that one
+- shows everything when the reader is at the year of the course, and folds once only
+
+</details>
+
+### `src/reading/ui/__tests__/explainTerms.spec.ts` (6)
+
+**Vérifie** : Les mots du glossaire colorés dans le texte, une fois par section, avec leur définition au survol ou au toucher.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- marks the notions the reader has not learned, once per section
+- shows the definition written for the reader, with its year and its source
+- leaves alone a notion already learned, titles, links, code and formulas
+- never marks part of a word
+- starts again from the plain text when the year changes
+- opens the explanation of the term touched and closes the others
+
+</details>
+
+### `src/reading/ui/__tests__/readerGrade.spec.ts` (3)
+
+**Vérifie** : La classe de lecture choisie par le visiteur, gardée dans son navigateur.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- keeps the year chosen by the visitor in the browser
+- forgets it when the visitor goes back to the level of the course
+- reads nothing when the storage refuses
 
 </details>
 

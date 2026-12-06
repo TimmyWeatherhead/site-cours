@@ -25,7 +25,25 @@ import {
   toSearchIndexDocument,
   type CatalogDocument,
 } from './contentDocuments.ts'
-import { resolveCourseLink, resolveImage } from './contentPaths.ts'
+import { linkedCourseId, resolveCourseLink, resolveImage } from './contentPaths.ts'
+import { readingMinutes } from '../domain/readingTime.ts'
+import {
+  readGlossary,
+  type GlossaryEntry,
+  type GlossaryWarningCode,
+} from '../../reading/domain/glossary.ts'
+import {
+  createGradeScale,
+  type GradeScale,
+  type GradeWarningCode,
+} from '../../reading/domain/grades.ts'
+import { prerequisiteLinks } from '../../reading/domain/prerequisites.ts'
+import { GLOSSARY_FILE, GRADES_FIELD } from '../../reading/domain/readingRules.ts'
+import {
+  READING_GUIDE_FILE,
+  toReadingGuideDocument,
+  type GuideCourseInput,
+} from '../../reading/application/readingGuide.ts'
 import type { ContentWriter } from './ports/contentWriter.ts'
 import type { CourseSource } from './ports/courseSource.ts'
 import type { MarkdownRenderer, RenderWarningCode, SectionText } from './ports/markdownRenderer.ts'
@@ -36,6 +54,8 @@ export type BuildWarningCode =
   | RenderWarningCode
   | 'missing-image'
   | 'duplicate-image-name'
+  | GradeWarningCode
+  | GlossaryWarningCode
 
 export interface BuildWarning {
   /** File or folder concerned, relative to the content directory. */
@@ -66,7 +86,12 @@ export async function buildContent(
   const warnings: BuildWarning[] = []
   const markdownFiles = (await source.listFiles()).filter((path) => MARKDOWN_FILE.test(path)).sort()
 
-  const { folders, scale, credits, site } = await readFolders(source, markdownFiles, warnings)
+  const { folders, scale, credits, site, grades } = await readFolders(
+    source,
+    markdownFiles,
+    warnings,
+  )
+  const glossary = await readGlossaryFile(source, markdownFiles, grades, warnings)
   const read = await readCourses(source, markdownFiles, scale, warnings)
   const courses = read.courses
 
@@ -84,6 +109,7 @@ export async function buildContent(
   const courseIdByFile = new Map([...published].map(([path, { entry }]) => [path, entry.id]))
   const copiedImages = new Map<string, string>()
   const sectionsById = new Map<string, readonly SectionText[]>()
+  const guideCourses: (GuideCourseInput & { file: string })[] = []
 
   for (const { path, course } of courses) {
     const target = published.get(path)
@@ -124,6 +150,16 @@ export async function buildContent(
         toCourseDocument(target.entry, rendered, (await source.lastModified?.(path)) ?? null),
       )
       sectionsById.set(target.entry.id, rendered.sections)
+      guideCourses.push({
+        file: path,
+        id: target.entry.id,
+        title: course.title,
+        ...(course.grade === undefined ? {} : { grade: course.grade }),
+        prerequisites: prerequisiteLinks(course.body).flatMap(
+          (href) => linkedCourseId(path, href, courseIdByFile) ?? [],
+        ),
+        minutes: readingMinutes(rendered.sections),
+      })
     }
   }
 
@@ -135,6 +171,13 @@ export async function buildContent(
     sections: sectionsById.get(entry.id) ?? [],
   }))
   await writer.writeJson(SEARCH_INDEX_FILE, toSearchIndexDocument(searchEntries))
+
+  const guide = toReadingGuideDocument({ scale: grades, courses: guideCourses, glossary })
+  for (const { courseId, grade } of guide.unknownGrades) {
+    const file = guideCourses.find((course) => course.id === courseId)?.file ?? courseId
+    warnings.push({ file, code: 'unknown-grade', line: 1, detail: grade })
+  }
+  await writer.writeJson(READING_GUIDE_FILE, guide.document)
   return { catalog, warnings }
 }
 
@@ -151,11 +194,13 @@ async function readFolders(
   scale: LevelScale
   credits: Credits
   site: FolderMetadata
+  grades: GradeScale
 }> {
   const folders = new Map<string, FolderMetadata>()
   let scale: LevelScale = { levels: [] }
   let credits: Credits = {}
   let site: FolderMetadata = {}
+  let grades: GradeScale = { grades: [] }
 
   for (const path of markdownFiles.filter((file) => fileName(file) === FOLDER_FILE)) {
     const { fields, warnings: frontMatterWarnings } = readFrontMatter(await source.readText(path))
@@ -167,6 +212,9 @@ async function readFolders(
       const levels = createLevelScale(fields.get(LEVELS_FIELD))
       scale = levels.scale
       warnings.push(...levels.warnings.map((warning) => ({ file: path, line: 1, ...warning })))
+      const years = createGradeScale(fields.get(GRADES_FIELD))
+      grades = years.scale
+      warnings.push(...years.warnings.map((warning) => ({ file: path, line: 1, ...warning })))
       const read = readCredits(fields)
       credits = read.credits
       warnings.push(...read.warnings.map((warning) => ({ file: path, line: 1, ...warning })))
@@ -176,7 +224,25 @@ async function readFolders(
     if (isRoot) site = metadata
     else folders.set(folder, metadata)
   }
-  return { folders, scale, credits, site }
+  return { folders, scale, credits, site, grades }
+}
+
+/** Reads the shared glossary at the root of the content directory, when there is one. */
+async function readGlossaryFile(
+  source: CourseSource,
+  markdownFiles: readonly string[],
+  grades: GradeScale,
+  warnings: BuildWarning[],
+): Promise<GlossaryEntry[]> {
+  const path = markdownFiles.find((file) => isGlossary(file))
+  if (path === undefined) return []
+  const read = readGlossary(await source.readText(path), grades)
+  warnings.push(...read.warnings.map((warning) => ({ file: path, ...warning })))
+  return read.entries
+}
+
+function isGlossary(path: string): boolean {
+  return path.toLowerCase() === GLOSSARY_FILE
 }
 
 /** Reads every course file; the scale grows with the unknown levels courses use. */
@@ -191,7 +257,7 @@ async function readCourses(
 
   for (const path of markdownFiles) {
     const name = fileName(path)
-    if (name === FOLDER_FILE || IGNORED_FILES.includes(name)) continue
+    if (name === FOLDER_FILE || IGNORED_FILES.includes(name) || isGlossary(path)) continue
     const read = readCourse(path.split('/').pop() ?? path, await source.readText(path), scale)
     scale = read.scale
     warnings.push(...read.warnings.map((warning) => ({ file: path, ...warning })))

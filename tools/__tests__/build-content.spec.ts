@@ -85,6 +85,7 @@ describe('tools/build-content.ts', () => {
       'courses/informatique/python/poo-avance.json',
       'courses/informatique/python/poo.json',
       'media/informatique/python/classe.svg',
+      'reading.json',
       'search-index.json',
     ])
     const course = JSON.parse(

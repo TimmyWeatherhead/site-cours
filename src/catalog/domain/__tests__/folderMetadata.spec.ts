@@ -54,6 +54,14 @@ describe('readFolderMetadata', () => {
     ])
   })
 
+  it('accepts the school years field only in the root index.md', () => {
+    const grades = fields({ classes: ['3ème', 'BAC+1'] })
+    expect(readFolderMetadata(grades, { isRoot: true }).warnings).toEqual([])
+    expect(readFolderMetadata(grades).warnings).toEqual([
+      { code: 'unknown-field', detail: 'classes' },
+    ])
+  })
+
   it('accepts the author and licence fields only in the root index.md', () => {
     const credits = fields({ auteur: 'Timmy Weatherhead', licence: 'CC BY-SA 4.0' })
     expect(readFolderMetadata(credits, { isRoot: true }).warnings).toEqual([])

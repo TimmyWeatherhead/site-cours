@@ -28,6 +28,12 @@ import { letKeyboardScrollCode, letKeyboardScrollTables } from './scrollableCode
 import { useReadingProgress } from '../../app/progress/useReadingProgress.ts'
 import PrintCredits from './PrintCredits.vue'
 import MakerCredit from '../../app/maker/MakerCredit.vue'
+import ReadingLevel from '../../reading/ui/ReadingLevel.vue'
+import type { ReadingGuideDocument } from '../../reading/application/readingGuide.ts'
+import { useReadingGuideSource } from '../../reading/ui/readingGuideSource.ts'
+import { useReaderGrade } from '../../reading/ui/readerGrade.ts'
+import { explainTerms, toggleTermFrom } from '../../reading/ui/explainTerms.ts'
+import { foldDeepSections } from '../../reading/ui/deepSections.ts'
 
 const props = defineProps<{
   /** Course id from the URL, e.g. `informatique/python/poo`. */
@@ -136,6 +142,35 @@ function checkCodeBlocks() {
   letKeyboardScrollTables(article.value)
 }
 watch(html, checkCodeBlocks, { flush: 'post' })
+
+/**
+ * Reading levels (B + C): the guide gives the school years and the glossary;
+ * a reader in a year before the course gets its new words explained and its
+ * deep sections folded. Without guide, the course is read at its own level.
+ */
+const guideSource = useReadingGuideSource()
+const guide = ref<ReadingGuideDocument | undefined>()
+guideSource?.loadReadingGuide().then(
+  (document) => (guide.value = document),
+  () => (guide.value = undefined),
+)
+const { grade: readerGradeId } = useReaderGrade()
+const readerRank = computed(
+  () => guide.value?.grades.find((grade) => grade.id === readerGradeId.value)?.rank,
+)
+function adaptToReader() {
+  if (!article.value || state.value.status !== 'found') return
+  const current = guide.value
+  const courseRank = current?.courses[state.value.summary.id]?.gradeRank ?? null
+  const rank = readerRank.value
+  explainTerms(article.value, {
+    glossary: current?.glossary ?? [],
+    scale: { grades: current?.grades ?? [] },
+    readerRank: rank,
+  })
+  foldDeepSections(article.value, rank !== undefined && courseRank !== null && rank < courseRank)
+}
+watch([html, guide, readerRank], adaptToReader, { flush: 'post' })
 // The article changes size with the window and with the text size.
 let articleObserver: ResizeObserver | undefined
 
@@ -260,6 +295,7 @@ onBeforeUnmount(() => {
 
 /** Opens a linked course inside the site, unless the visitor asked for a new tab or window. */
 function followCourseLink(event: MouseEvent) {
+  if (article.value && event.target instanceof Element) toggleTermFrom(article.value, event.target)
   if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
     return
   }
@@ -289,6 +325,11 @@ function followCourseLink(event: MouseEvent) {
         <h1 class="aurora-title">{{ state.summary.title }}</h1>
         <p v-if="state.summary.summary" class="summary">{{ state.summary.summary }}</p>
         <p v-if="state.level" class="course-level">Niveau : {{ levelText(state.level) }}</p>
+        <ReadingLevel
+          v-if="guide && guide.grades.length > 0"
+          :guide="guide"
+          :course-id="state.summary.id"
+        />
         <MakerCredit class="course-maker" />
         <ul v-if="facts.length > 0" class="course-facts">
           <li v-for="fact in facts" :key="fact.icon">

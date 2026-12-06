@@ -39,6 +39,16 @@ describe('readCourse', () => {
     expect([course?.level?.from.name, course?.level?.to.name]).toEqual(['Débutant', 'Avancé'])
   })
 
+  it('keeps the school year of the course as written, for the reading levels', () => {
+    const { course, warnings } = readCourse(
+      'derivees.md',
+      doc('---', 'titre: Dérivées', 'classe: BAC+1', '---', 'Texte'),
+      scale,
+    )
+    expect(warnings).toEqual([])
+    expect(course?.grade).toBe('BAC+1')
+  })
+
   it('is a course with only a title', () => {
     const { course, warnings } = readCourse(
       'Design-Patterns.md',
