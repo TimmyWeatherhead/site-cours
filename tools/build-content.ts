@@ -7,13 +7,19 @@
  * with catalog.json, courses/ and media/. The report is printed in French and
  * written to `build-report.json` in the current directory (the site root).
  *
+ * The paces of reading and the time to think come from config/site.json, the
+ * global settings of the site (next to this tool's folder); an invalid file
+ * stops the build with the exit code 2.
+ *
  * Exit code: 0 even with warnings, since an imperfect course still appears;
  * with `--strict`, 1 as soon as there is an error or a warning. 2 when the
  * arguments are wrong. Node runs this TypeScript file directly, so every
  * relative import names its `.ts` file.
  */
-import { rm, writeFile } from 'node:fs/promises'
+import { readFile, rm, writeFile } from 'node:fs/promises'
 import { isAbsolute, relative, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { readSiteConfig, SITE_CONFIG_FILE } from '../src/config/siteConfig.ts'
 import { buildContent } from '../src/catalog/application/buildContent.ts'
 import {
   BUILD_REPORT_FILE,
@@ -50,6 +56,13 @@ if (!contentFromOutput.startsWith('..') && !isAbsolute(contentFromOutput)) {
   process.exit(2)
 }
 
+const configFile = fileURLToPath(new URL(`../${SITE_CONFIG_FILE}`, import.meta.url))
+const settings = readSiteConfig(await readFile(configFile, 'utf8'))
+if (settings.problems.length > 0) {
+  console.error(`${SITE_CONFIG_FILE} : ${settings.problems.join(' ; ')}`)
+  process.exit(2)
+}
+
 await rm(outputRoot, { recursive: true, force: true })
 const diagrams = new Map<string, string>()
 const { catalog, warnings } = await buildContent({
@@ -57,6 +70,7 @@ const { catalog, warnings } = await buildContent({
   renderer: createMarkdownItRenderer(diagrams),
   writer: createFsContentWriter(contentRoot, outputRoot),
   generatedAt: new Date().toISOString(),
+  reading: settings.config.reading,
 })
 
 const report = createBuildReport(catalog, warnings)

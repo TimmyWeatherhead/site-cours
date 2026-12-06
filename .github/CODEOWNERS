@@ -1,0 +1,4 @@
+# Les réglages globaux du site (config/site.json : maintenance…) sont réservés
+# à l'admin, Marklhor (compte GitHub TimmyWeatherhead).
+/config/ @TimmyWeatherhead
+/.github/ @TimmyWeatherhead

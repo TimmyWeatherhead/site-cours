@@ -582,18 +582,25 @@ describe('CoursePage, reading levels (B + C)', () => {
       { id: 'seconde', name: 'Seconde', rank: 1 },
       { id: 'terminale', name: 'Terminale', rank: 2 },
     ],
+    reading: {
+      reflectionMargin: 0.5,
+      defaultWordsPerMinute: 200,
+      wordsPerMinute: { '3ème': 100, Terminale: 200 },
+    },
     courses: {
       'informatique/python/heritage': {
         title: 'Héritage',
         gradeRank: 1,
         prerequisites: [],
+        words: 1000,
         minutes: 20,
       },
       'informatique/python/poo': {
         title: 'Programmation objet',
         gradeRank: 2,
         prerequisites: ['informatique/python/heritage'],
-        minutes: 30,
+        words: 2000,
+        minutes: 15,
       },
     },
     glossary: [
@@ -653,6 +660,17 @@ describe('CoursePage, reading levels (B + C)', () => {
       'ce cours',
     ])
     expect(window.localStorage.getItem(READER_GRADE_STORAGE_KEY)).toBe('3eme')
+    page.unmount()
+  })
+
+  it('times the course and its path at the pace of the chosen year, time to think included', async () => {
+    const page = mountWithGuide()
+    await flushPromises()
+    await page.find('.reading-level select').setValue('3eme')
+    await flushPromises()
+    // 2 000 words at 100 a minute, plus half of it to think; the path: 1 000 words.
+    expect(page.text()).toContain('≈ 30 min de lecture')
+    expect(page.find('.reading-path').text()).toContain('(≈ 15 min)')
     page.unmount()
   })
 })

@@ -13,10 +13,15 @@ export interface ReadableText {
 
 const countWords = (text: string) => text.split(/\s+/).filter(Boolean).length
 
-export function readingMinutes(sections: readonly ReadableText[]): number {
+/** Words of a course as read: each word of code counts as many as it slows the reader. */
+export function readingWords(sections: readonly ReadableText[]): number {
   let words = 0
   for (const section of sections) {
     words += countWords(section.text) + countWords(section.code) * CODE_SLOWDOWN
   }
-  return Math.max(1, Math.round(words / WORDS_PER_MINUTE))
+  return words
+}
+
+export function readingMinutes(sections: readonly ReadableText[]): number {
+  return Math.max(1, Math.round(readingWords(sections) / WORDS_PER_MINUTE))
 }

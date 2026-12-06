@@ -1,0 +1,17 @@
+{
+  "$comment": "Réglages globaux du site, lus à chaque publication (deploy.yml). Réservé à l'admin Marklhor (voir .github/CODEOWNERS). maintenance : true publie la page de maintenance à toutes les adresses, false publie le site. reading : vitesse de lecture en mots par minute pour chaque classe (defaultWordsPerMinute pour un cours ou un lecteur sans classe) et marge de réflexion ajoutée au temps de lecture (0.5 = moitié du temps de lecture en plus).",
+  "maintenance": false,
+  "reading": {
+    "reflectionMargin": 0.5,
+    "defaultWordsPerMinute": 180,
+    "wordsPerMinute": {
+      "3ème": 130,
+      "Seconde": 140,
+      "Première": 150,
+      "Terminale": 160,
+      "BAC+1": 170,
+      "BAC+2": 180,
+      "BAC+3": 190
+    }
+  }
+}
