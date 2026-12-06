@@ -13,6 +13,8 @@ import type { ReadingSettings } from '../reading/domain/readingSpeed.ts'
 export interface SiteConfig {
   /** true: every address of the published site shows the maintenance page. */
   readonly maintenance: boolean
+  /** false: the pages of the site cannot be printed (no button, no shortcut, nothing on paper). */
+  readonly printing: boolean
   /** Paces of reading by school year and time to think (reading levels). */
   readonly reading: ReadingSettings
 }
@@ -20,6 +22,7 @@ export interface SiteConfig {
 export const SITE_CONFIG_FILE = 'config/site.json'
 export const DEFAULT_SITE_CONFIG: SiteConfig = {
   maintenance: false,
+  printing: true,
   reading: { reflectionMargin: 0, defaultWordsPerMinute: 200, wordsPerMinute: {} },
 }
 
@@ -47,14 +50,20 @@ export function readSiteConfig(text: string): SiteConfigReading {
     return { config: DEFAULT_SITE_CONFIG, problems: ['le fichier doit contenir un objet { … }'] }
   }
   const problems: string[] = []
-  unknownKeys(raw, ['maintenance', 'reading'], '', problems)
-  const maintenance = raw.maintenance ?? DEFAULT_SITE_CONFIG.maintenance
-  if (typeof maintenance !== 'boolean') {
-    problems.push(`« maintenance » doit valoir true ou false, pas ${JSON.stringify(maintenance)}`)
-  }
+  unknownKeys(raw, ['maintenance', 'printing', 'reading'], '', problems)
+  const maintenance = readSwitch(raw, 'maintenance', problems)
+  const printing = readSwitch(raw, 'printing', problems)
   const reading = readReading(raw.reading, problems)
   if (problems.length > 0) return { config: DEFAULT_SITE_CONFIG, problems }
-  return { config: { maintenance: maintenance === true, reading }, problems }
+  return { config: { maintenance, printing, reading }, problems }
+}
+
+/** A true/false setting, its default value when missing. */
+function readSwitch(raw: Fields, key: 'maintenance' | 'printing', problems: string[]): boolean {
+  const value = raw[key] ?? DEFAULT_SITE_CONFIG[key]
+  if (typeof value === 'boolean') return value
+  problems.push(`« ${key} » doit valoir true ou false, pas ${JSON.stringify(value)}`)
+  return DEFAULT_SITE_CONFIG[key]
 }
 
 function readReading(raw: unknown, problems: string[]): ReadingSettings {

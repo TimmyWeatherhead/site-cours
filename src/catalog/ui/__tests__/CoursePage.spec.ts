@@ -555,6 +555,17 @@ describe('CoursePage', () => {
       page.unmount()
     })
 
+    it('has no print button when the site is published with printing off', async () => {
+      useProgressStorage(memoryStorage())
+      window.document.documentElement.setAttribute('data-printing', 'off')
+      const page = mountPage('informatique/python/poo')
+      await flushPromises()
+      const labels = page.findAll('[aria-label="Réviser ce cours"] button').map((b) => b.text())
+      expect(labels.some((label) => label.includes('Imprimer'))).toBe(false)
+      window.document.documentElement.removeAttribute('data-printing')
+      page.unmount()
+    })
+
     it('records how far down the text the reader is', async () => {
       const storage = memoryStorage()
       useProgressStorage(storage)
