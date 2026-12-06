@@ -2,17 +2,19 @@
 
 Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, et ce qu'il simule (les « mocks »). Il se trouve dans `tests/README.md` du dépôt Cours et dans `TESTS.md` du dépôt site-cours. Il est écrit à la main en tête de section et généré pour les listes de tests ; on le régénère quand on ajoute des tests.
 
-**En tout : 661 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test.
+**En tout : 683 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
 
 | Dépôt | Suite | Tests | Lancer | En CI |
 |---|---|---|---|---|
 | Cours | vérificateur de mise en forme `tests/test_check_format.py` | 75 | `python3 -m unittest discover -s tests -v` | `check-format.yml`, à chaque PR et push sur main |
 | Cours | vérificateur de liens `tests/test_check_links.py` | 13 | même commande | `check-format.yml` |
-| Cours | liens externes `tools/check_links.py` | tous les liens web | `python3 tools/check_links.py .` (`--reparer` le lundi) | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket) |
-| Cours | vérification des cours `tools/check_format.py` | tous les cours et dessins | `python3 tools/check_format.py .` | `check-format.yml` |
-| site-cours | tests unitaires et de composants (Vitest) | 573 dans 79 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
+| Cours | messages des commits `tests/test_check_commits.py` | 8 | même commande | `check-format.yml` (les commits de chaque PR : en-tête conventionnel, Marklhor seul auteur) |
+| Cours | liens externes `tools/check_links.py` | tous les liens web | `python3 tools/check_links.py .` (`--repair` le lundi) | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket) |
+| Cours | vérification des cours `tools/check_format.py` | tous les cours et leurs dessins (règles dans `tools/format-rules.json`) | `python3 tools/check_format.py .` | `check-format.yml` |
+| site-cours | tests unitaires et de composants (Vitest) | 587 dans 81 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
 | site-cours | construction stricte du contenu | tous les cours | `node tools/build-content.ts ../Cours /tmp/out --strict --check-diagrams` | `deploy.yml` |
-| site-cours | types et style du code | tout le code | `npm run type-check` et `npm run lint` | `ci.yml` |
+| site-cours | types et style du code | tout le code, `src/` et `tools/` | `npm run check` (lint, format, types, tests) | `ci.yml`, et le crochet de commit |
+| site-cours | messages des commits | chaque commit | crochet `commit-msg` et `node tools/check-commits.mjs origin/main` | `ci.yml`, à chaque PR |
 
 ## Mots utilisés
 
@@ -34,9 +36,9 @@ Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, 
 
 **Comment marchent ses tests.** Chaque test crée un **faux dépôt** dans un dossier temporaire avec :
 
-- `CHAPITRE_MODELE` : un cours de maths complet (Intégrales, F211) qui respecte toutes les règles ;
-- `SVG_MODELE` : un dessin conforme (fond blanc, titre, texte ≥ 12 px, couleurs de la palette) ;
-- `COURS_INFO` : un cours d'informatique simple ;
+- `MODEL_CHAPTER` : un cours de maths complet (Intégrales, F211) qui respecte toutes les règles ;
+- `MODEL_SVG` : un dessin conforme (fond blanc, titre, texte ≥ 12 px, couleurs de la palette) ;
+- `IT_COURSE` : un cours d'informatique simple ;
 - les 6 images du cours modèle.
 
 Puis le test **abîme un seul point** du modèle (enlève une section, met une fraction au milieu d'une phrase, écrit un texte en 11 px…) et vérifie que le vérificateur signale **exactement ce code**, et rien d'autre. Le premier test vérifie que le modèle intact ne déclenche rien : c'est ce qui garantit que chaque test ne mesure qu'une seule règle.
@@ -60,7 +62,7 @@ Puis le test **abîme un seul point** du modèle (enlève une section, met une f
 | Saut de niveau de titre | `titre-saut` |
 | Pourcent dans text | `katex-pourcent` |
 | Pourcent échappé permis | — |
-| Bloc katex non fermé | `katex-bloc-ouvert` |
+| Bloc KaTeX non fermé | `katex-bloc-ouvert` |
 | Image sans texte alternatif | `image-alt` |
 | Lien vers un cours introuvable | — |
 | Lien avec ancre vers un cours present | — |
@@ -89,7 +91,7 @@ Puis le test **abîme un seul point** du modèle (enlève une section, met une f
 | Une seule sous partie dans représentation | `maths-representation` |
 | Pas de mermaid dans représentation | `maths-representation` |
 | Deux à retenir | `maths-a-retenir` |
-| Citation non prevue | `maths-citation` |
+| Citation non prévue | `maths-citation` |
 | Formules sans ce que cela représente | `maths-formules` |
 | Formules sans dessin | `maths-formules` |
 | Formules sans tableau des symboles est un avertissement | `maths-symboles` |
@@ -165,7 +167,7 @@ Puis le test **abîme un seul point** du modèle (enlève une section, met une f
 
 | Test | Code vérifié |
 |---|---|
-| Json et résumé GitHub | `maths-sections` |
+| JSON et résumé GitHub | `maths-sections` |
 
 ### Les règles vérifiées (codes)
 
@@ -188,14 +190,14 @@ Le détail de chaque règle et son message sont dans `tools/check_format.py`. En
 
 ### Classer chaque lien (3)
 
-- Classe les liens
+- Classe les liens (bons, morts, recherches)
 - Vidéo supprimée est morte
 - Site qui refuse les robots est à vérifier
 
 ### Traiter les liens morts (choix A + C) (7)
 
 - Rien n'est bloqué par défaut
-- Strict bloque sur un lien mort
+- Avec --strict, un lien mort fait échouer
 - Sans réparer le cours ne change pas
 - Réparer remplace par la copie archivée
 - Réparer sans copie archivée laisse le lien mort
@@ -208,7 +210,20 @@ Le détail de chaque règle et son message sont dans `tools/check_format.py`. En
 - Aucune copie
 - Archive injoignable
 
-# 2. Dépôt site-cours : les tests du site (573)
+# 1 ter. Dépôt Cours : les messages des commits (8)
+
+`tools/check_commits.py` relit les commits d'une PR : en-tête au format conventionnel (`feat:`, `fix:`, `docs:`…) et aucune ligne `Co-Authored-By` ni `Claude-Session`, car Marklhor est le seul auteur (règle de Timmy). Ses tests de messages sont unitaires ; ses tests de PR créent un **vrai dépôt Git temporaire** avec quelques commits.
+
+- Un en-tête conventionnel est accepté
+- Les en-têtes écrits par Git (fusion, annulation) sont acceptés
+- Un en-tête sans type est refusé
+- Une ligne de coauteur est refusée : Marklhor est le seul auteur
+- Une ligne de lien de session est refusée
+- Des commits conformes après la base passent
+- Un seul commit avec un coauteur fait échouer
+- Les commits déjà dans la base ne sont pas relus
+
+# 2. Dépôt site-cours : les tests du site (587)
 
 Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le code ; il décrit un comportement visible.
 
@@ -1604,6 +1619,21 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
+### `tools/__tests__/check-commits.spec.mjs` (4)
+
+**Vérifie** : Le contrôle des commits d'une PR, dans un vrai dépôt Git temporaire.
+
+**Simule** : faux dépôt dans un dossier temporaire.
+
+<details><summary>Les tests</summary>
+
+- passes when every commit after the base follows the rules
+- fails when one commit has a co-author
+- fails when one commit header is not conventional
+- ignores the commits already in the base
+
+</details>
+
 ### `tools/__tests__/clean-markdown.spec.mjs` (29)
 
 **Vérifie** : Le nettoyeur de Markdown (sommaires écrits à la main, lignes ::: parasites).
@@ -1644,6 +1674,25 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
+### `tools/__tests__/commit-message.spec.mjs` (8)
+
+**Vérifie** : Les règles des messages de commit : en-tête conventionnel, aucun coauteur (Marklhor seul auteur).
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- accepts a Conventional Commits header
+- accepts merge, revert and fixup headers as Git writes them
+- rejects a header without a type
+- rejects a description longer than 72 characters
+- rejects a co-author trailer: the owner is the only author
+- rejects a co-author trailer whatever its case
+- rejects a session link trailer
+- reports every problem of a message
+
+</details>
+
 ### `tools/__tests__/favicon.spec.ts` (2)
 
 **Vérifie** : Les images de l'icône d'onglet sont à jour avec leur dessin.
@@ -1657,9 +1706,9 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `tools/__tests__/workflows.spec.ts` (2)
+### `tools/__tests__/workflows.spec.ts` (4)
 
-**Vérifie** : Les workflows GitHub : actions épinglées par commit, jeton jamais laissé dans les dossiers.
+**Vérifie** : Les workflows GitHub : actions épinglées par commit, jeton jamais laissé dans les dossiers, messages des commits relus en CI, outils formatés.
 
 **Simule** : lit les vrais fichiers sources ou CSS.
 
@@ -1667,6 +1716,8 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 - pins every action to the exact commit of a release, named in a comment
 - keeps the GitHub token out of every checked-out folder
+- checks the message of every commit of a pull request
+- formats the tools as well as the application
 
 </details>
 
