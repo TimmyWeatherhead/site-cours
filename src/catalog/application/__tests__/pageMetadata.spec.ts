@@ -124,6 +124,10 @@ describe('pageMetadata', () => {
   })
 
   it('titles the « Réviser » page, kept out of search engines', () => {
+    const paths = pageMetadata({ kind: 'paths', file: 'parcours.html' }, catalog, site.name)
+    expect(paths).toMatchObject({ title: 'Parcours · Cours', path: 'parcours', indexed: true })
+    const careers = pageMetadata({ kind: 'careers', file: 'metiers.html' }, catalog, site.name)
+    expect(careers).toMatchObject({ title: 'Métiers · Cours', path: 'metiers', indexed: true })
     const review = pageMetadata({ kind: 'review', file: 'reviser.html' }, catalog, site.name)
     expect(review).toMatchObject({ title: 'Réviser · Cours', path: 'reviser', indexed: false })
   })

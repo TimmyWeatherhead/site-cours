@@ -22,6 +22,10 @@ export const SEARCH_ROUTE = '/recherche'
 export const SUBJECT_ROUTE = '/matiere'
 /** Address of the legal notice (« Mentions légales », 9). */
 export const LEGAL_ROUTE = '/mentions-legales'
+/** Tab « Parcours » of the home page: the path chapters of every subject. */
+export const PATHS_ROUTE = '/parcours'
+/** Tab « Métiers » of the home page: the courses a career needs. */
+export const CAREERS_ROUTE = '/metiers'
 /** Address of the « Réviser » page: progress kept in the browser (3). */
 export const REVIEW_ROUTE = '/reviser'
 

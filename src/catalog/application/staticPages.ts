@@ -14,7 +14,9 @@
  * the built site.
  */
 import {
+  CAREERS_ROUTE,
   COURSE_ROUTE,
+  PATHS_ROUTE,
   LEGAL_ROUTE,
   REVIEW_ROUTE,
   SEARCH_ROUTE,
@@ -35,7 +37,10 @@ export type StaticPage =
       readonly courseId: string
     }
   | { readonly kind: 'subject'; readonly file: string; readonly subjectId: string }
-  | { readonly kind: 'home' | 'search' | 'review' | 'legal' | 'not-found'; readonly file: string }
+  | {
+      readonly kind: 'home' | 'paths' | 'careers' | 'search' | 'review' | 'legal' | 'not-found'
+      readonly file: string
+    }
 
 export function staticPages(catalog: CatalogDocument): StaticPage[] {
   const courses = catalog.subjects.flatMap((subject) =>
@@ -57,6 +62,8 @@ export function staticPages(catalog: CatalogDocument): StaticPage[] {
     { kind: 'home', file: HOME_FILE },
     ...courses,
     ...subjects,
+    { kind: 'paths', file: pageFile(PATHS_ROUTE) },
+    { kind: 'careers', file: pageFile(CAREERS_ROUTE) },
     { kind: 'search', file: pageFile(SEARCH_ROUTE) },
     { kind: 'review', file: pageFile(REVIEW_ROUTE) },
     { kind: 'legal', file: pageFile(LEGAL_ROUTE) },

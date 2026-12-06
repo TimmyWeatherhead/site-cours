@@ -1,6 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import {
+  CAREERS_ROUTE,
   COURSE_ROUTE,
+  PATHS_ROUTE,
   LEGAL_ROUTE,
   REVIEW_ROUTE,
   SEARCH_ROUTE,
@@ -22,6 +24,17 @@ const router = createRouter({
   },
   routes: [
     { path: '/', name: 'home', component: () => import('../catalog/ui/HomePage.vue') },
+    {
+      path: PATHS_ROUTE,
+      name: 'paths',
+      component: () => import('../catalog/ui/HomePage.vue'),
+      props: { tab: 'paths' },
+    },
+    {
+      path: CAREERS_ROUTE,
+      name: 'careers',
+      component: () => import('../careers/ui/CareersPage.vue'),
+    },
     {
       path: `${SUBJECT_ROUTE}/:subject`,
       name: 'subject',

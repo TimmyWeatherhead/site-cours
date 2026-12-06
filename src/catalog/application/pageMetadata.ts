@@ -40,6 +40,12 @@ const SEARCH_TITLE = 'Recherche'
 const NOT_FOUND_TITLE = 'Page introuvable'
 const LEGAL_TITLE = 'Mentions légales'
 const REVIEW_TITLE = 'Réviser'
+const PATHS_TITLE = 'Parcours'
+const CAREERS_TITLE = 'Métiers'
+const PATHS_DESCRIPTION =
+  'Les parcours de chaque matière : par où commencer et dans quel ordre lire.'
+const CAREERS_DESCRIPTION =
+  'Les cours utiles à un métier, selon le secteur, la fonction et le poste choisis.'
 
 export function pageMetadata(
   page: StaticPage,
@@ -80,6 +86,22 @@ export function pageMetadata(
         title: siteName,
         shareTitle: siteName,
         ...described(catalog.description),
+        path,
+        type: 'website',
+        indexed: true,
+      }
+    case 'paths':
+      return {
+        ...titled(PATHS_TITLE),
+        description: PATHS_DESCRIPTION,
+        path,
+        type: 'website',
+        indexed: true,
+      }
+    case 'careers':
+      return {
+        ...titled(CAREERS_TITLE),
+        description: CAREERS_DESCRIPTION,
         path,
         type: 'website',
         indexed: true,

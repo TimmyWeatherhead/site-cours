@@ -15,6 +15,7 @@ import { courseSearchKey, type CourseSearch } from './catalog/ui/courseSearch.ts
 import { createHttpContentRepository } from './catalog/infrastructure/http/httpContentRepository.ts'
 import { listenForInstall, startOffline } from './app/offline/offline.ts'
 import { readingGuideSourceKey } from './reading/ui/readingGuideSource.ts'
+import { careerGuideSourceKey } from './careers/ui/careerGuideSource.ts'
 import router from './router/index.ts'
 
 const app = createApp(App)
@@ -43,6 +44,7 @@ app.use(router)
 app.provide(contentRepositoryKey, content)
 app.provide(courseSearchKey, courseSearch)
 app.provide(readingGuideSourceKey, content)
+app.provide(careerGuideSourceKey, content)
 
 app.mount('#app')
 

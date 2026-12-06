@@ -40,6 +40,7 @@ import {
 } from '../../reading/domain/glossary.ts'
 import {
   createGradeScale,
+  findGrade,
   type GradeScale,
   type GradeWarningCode,
 } from '../../reading/domain/grades.ts'
@@ -50,6 +51,9 @@ import {
   toReadingGuideDocument,
   type GuideCourseInput,
 } from '../../reading/application/readingGuide.ts'
+import { readCareerProfiles, type CareerWarningCode } from '../../careers/domain/careerProfiles.ts'
+import { CAREERS_FILE } from '../../careers/domain/careerRules.ts'
+import { CAREER_GUIDE_FILE, toCareerGuideDocument } from '../../careers/application/careerGuide.ts'
 import type { ContentWriter } from './ports/contentWriter.ts'
 import type { CourseSource } from './ports/courseSource.ts'
 import type { MarkdownRenderer, RenderWarningCode, SectionText } from './ports/markdownRenderer.ts'
@@ -62,6 +66,8 @@ export type BuildWarningCode =
   | 'duplicate-image-name'
   | GradeWarningCode
   | GlossaryWarningCode
+  | CareerWarningCode
+  | 'unknown-career-course'
 
 export interface BuildWarning {
   /** File or folder concerned, relative to the content directory. */
@@ -198,6 +204,15 @@ export async function buildContent(
     warnings.push({ file, code: 'unknown-grade', line: 1, detail: grade })
   }
   await writer.writeJson(READING_GUIDE_FILE, guide.document)
+  await writeCareerGuide(
+    input,
+    markdownFiles,
+    grades,
+    assembled.catalog,
+    guideCourses,
+    courseIdByFile,
+    warnings,
+  )
   return { catalog, warnings }
 }
 
@@ -265,6 +280,52 @@ function isGlossary(path: string): boolean {
   return path.toLowerCase() === GLOSSARY_FILE
 }
 
+function isCareers(path: string): boolean {
+  return path.toLowerCase() === CAREERS_FILE
+}
+
+/** Writes the career guide of the « Métiers » tab, when the content has career profiles. */
+async function writeCareerGuide(
+  input: BuildContentInput,
+  markdownFiles: readonly string[],
+  grades: GradeScale,
+  catalog: ReturnType<typeof assembleCatalog>['catalog'],
+  guideCourses: readonly GuideCourseInput[],
+  courseIdByFile: ReadonlyMap<string, string>,
+  warnings: BuildWarning[],
+): Promise<void> {
+  const path = markdownFiles.find((file) => isCareers(file))
+  if (path === undefined) return
+  const read = readCareerProfiles(await input.source.readText(path), grades)
+  warnings.push(...read.warnings.map((warning) => ({ file: path, ...warning })))
+  const subjectOf = new Map(
+    catalog.subjects.flatMap((subject) =>
+      subject.chapters.flatMap((chapter) =>
+        chapter.courses.map((entry) => [entry.id, subject.id] as const),
+      ),
+    ),
+  )
+  const rankOf = (grade: string | undefined) =>
+    grade === undefined ? null : (findGrade(grades, grade)?.rank ?? null)
+  const careers = toCareerGuideDocument({
+    grades: grades.grades,
+    subjects: catalog.subjects.map(({ id, name }) => ({ id, name })),
+    courses: guideCourses.map((course) => ({
+      id: course.id,
+      title: course.title,
+      gradeRank: rankOf(course.grade),
+      prerequisites: course.prerequisites,
+      subject: subjectOf.get(course.id) ?? '',
+    })),
+    profiles: read.profiles,
+    resolve: (href) => linkedCourseId(path, href, courseIdByFile),
+  })
+  for (const href of careers.unresolved) {
+    warnings.push({ file: path, code: 'unknown-career-course', line: 1, detail: href })
+  }
+  await input.writer.writeJson(CAREER_GUIDE_FILE, careers.document)
+}
+
 /** Reads every course file; the scale grows with the unknown levels courses use. */
 async function readCourses(
   source: CourseSource,
@@ -277,7 +338,8 @@ async function readCourses(
 
   for (const path of markdownFiles) {
     const name = fileName(path)
-    if (name === FOLDER_FILE || IGNORED_FILES.includes(name) || isGlossary(path)) continue
+    if (name === FOLDER_FILE || IGNORED_FILES.includes(name) || isGlossary(path) || isCareers(path))
+      continue
     const read = readCourse(path.split('/').pop() ?? path, await source.readText(path), scale)
     scale = read.scale
     warnings.push(...read.warnings.map((warning) => ({ file: path, ...warning })))

@@ -28,6 +28,11 @@ import {
   type ReadingGuideDocument,
 } from '../../../reading/application/readingGuide.ts'
 import type { ReadingGuideSource } from '../../../reading/application/ports/readingGuideSource.ts'
+import {
+  CAREER_GUIDE_FILE,
+  type CareerGuideDocument,
+} from '../../../careers/application/careerGuide.ts'
+import type { CareerGuideSource } from '../../../careers/application/ports/careerGuideSource.ts'
 
 export type FetchJson = (url: string) => Promise<Response>
 
@@ -38,11 +43,12 @@ export type FetchJson = (url: string) => Promise<Response>
 export function createHttpContentRepository(
   baseUrl: string,
   fetchJson: FetchJson = (url) => fetch(url, { cache: 'no-cache' }),
-): ContentRepository & SearchIndexSource & ReadingGuideSource {
+): ContentRepository & SearchIndexSource & ReadingGuideSource & CareerGuideSource {
   const contentUrl = `${baseUrl}${CONTENT_FOLDER}/`
   let catalog: Promise<CatalogDocument> | undefined
   let searchIndex: Promise<SearchIndexDocument> | undefined
   let readingGuide: Promise<ReadingGuideDocument> | undefined
+  let careerGuide: Promise<CareerGuideDocument> | undefined
 
   const load = async <T>(path: string): Promise<T> => {
     const url = contentUrl + path
@@ -73,6 +79,13 @@ export function createHttpContentRepository(
         throw error
       })
       return readingGuide
+    },
+    loadCareerGuide() {
+      careerGuide ??= load<CareerGuideDocument>(CAREER_GUIDE_FILE).catch((error: unknown) => {
+        careerGuide = undefined
+        throw error
+      })
+      return careerGuide
     },
   }
 }

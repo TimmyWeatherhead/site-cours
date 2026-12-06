@@ -1,0 +1,106 @@
+/**
+ * The career guide written by the build (`careers.json`): the sectors, the
+ * functions grouped by family and the posts of `metiers.md` with their course
+ * ids, and for every published course what the roadmap needs (title, school
+ * year, prerequisites, subject). The « Métiers » tab reads it alone.
+ */
+import type { Grade } from '../../reading/domain/grades.ts'
+import type {
+  CareerChoice,
+  CareerFunction,
+  CareerPost,
+  CareerProfiles,
+} from '../domain/careerProfiles.ts'
+import { careerRoadmap, type Roadmap, type RoadmapCourse } from '../domain/careerRoadmap.ts'
+
+export const CAREER_GUIDE_FILE = 'careers.json'
+const SCHEMA_VERSION = 1
+
+export interface CareerFamily {
+  readonly name: string
+  readonly functions: readonly CareerFunction[]
+}
+
+export interface CareerGuideDocument {
+  readonly schemaVersion: number
+  readonly grades: readonly Grade[]
+  readonly subjects: readonly { readonly id: string; readonly name: string }[]
+  readonly sectors: readonly CareerChoice[]
+  /** The functions, by family, in the order of the file. */
+  readonly families: readonly CareerFamily[]
+  readonly posts: readonly CareerPost[]
+  readonly courses: Readonly<Record<string, RoadmapCourse>>
+}
+
+export interface CareerGuideInput {
+  readonly grades: readonly Grade[]
+  readonly subjects: readonly { readonly id: string; readonly name: string }[]
+  readonly courses: readonly (RoadmapCourse & { readonly id: string })[]
+  /** Profiles with their course links as written. */
+  readonly profiles: CareerProfiles
+  /** Id of the published course a link of `metiers.md` leads to, if any. */
+  readonly resolve: (href: string) => string | undefined
+}
+
+export function toCareerGuideDocument(input: CareerGuideInput): {
+  document: CareerGuideDocument
+  /** Links that lead to no published course, in the order of the file. */
+  unresolved: string[]
+} {
+  const unresolved: string[] = []
+  const resolved = <T extends CareerChoice>(choice: T): T => ({
+    ...choice,
+    courses: choice.courses.flatMap((href) => {
+      const id = input.resolve(href)
+      if (id === undefined) unresolved.push(href)
+      return id ?? []
+    }),
+  })
+  const sectors = input.profiles.sectors.map(resolved)
+  const functions = input.profiles.functions.map(resolved)
+  const posts = input.profiles.posts.map(resolved)
+  const families = [...new Set(functions.map((fn) => fn.family))].map((name) => ({
+    name,
+    functions: functions.filter((fn) => fn.family === name),
+  }))
+  const courses = Object.fromEntries(
+    input.courses.map(({ id, ...course }) => [id, course] as const),
+  )
+  return {
+    document: {
+      schemaVersion: SCHEMA_VERSION,
+      grades: input.grades,
+      subjects: input.subjects,
+      sectors,
+      families,
+      posts,
+      courses,
+    },
+    unresolved,
+  }
+}
+
+export interface CareerSelection {
+  readonly sector?: string
+  readonly function: string
+  readonly post: string
+}
+
+/** The roadmap of the choices named by id; undefined when the function or the post is unknown. */
+export function roadmapFor(
+  guide: CareerGuideDocument,
+  selection: CareerSelection,
+): Roadmap | undefined {
+  const fn = guide.families
+    .flatMap((family) => family.functions)
+    .find((candidate) => candidate.id === selection.function)
+  const post = guide.posts.find((candidate) => candidate.id === selection.post)
+  if (fn === undefined || post === undefined) return undefined
+  const sector = guide.sectors.find((candidate) => candidate.id === selection.sector)
+  const target = guide.grades.find((grade) => grade.id === post.targetGrade)
+  return careerRoadmap({
+    choices: [...(sector === undefined ? [] : [sector]), fn, post],
+    targetRank: target?.rank ?? null,
+    courses: guide.courses,
+  })
+}

@@ -351,4 +351,38 @@ describe('buildContent', () => {
     })
     expect(warnings.some((warning) => warning.file === 'glossaire.md')).toBe(false)
   })
+
+  it('writes the career guide from metiers.md, and reports a link to no course', async () => {
+    const { json, warnings } = await build({
+      'index.md': '---\nnom: Cours\nclasses: [Seconde, Terminale]\n---\n',
+      'metiers.md':
+        '# Profils\n\n## Fonction : Méthodes\n- famille : Industrie\n- cours : [I](maths/fil/integrales.md)\n- cours : [X](maths/fil/x.md)\n\n## Poste : Technicien\n- classe visée : Terminale\n',
+      'maths/index.md': '---\nnom: Mathématiques\n---\n',
+      'maths/fil/index.md': '---\nnom: Fil\n---\n',
+      'maths/fil/integrales.md': course('Intégrales', 'classe: terminale\n'),
+    })
+
+    expect(json.get('careers.json')).toMatchObject({
+      subjects: [{ id: 'maths', name: 'Mathématiques' }],
+      families: [
+        { name: 'Industrie', functions: [{ id: 'methodes', courses: ['maths/fil/integrales'] }] },
+      ],
+      posts: [{ id: 'technicien', targetGrade: 'terminale' }],
+      courses: {
+        'maths/fil/integrales': {
+          title: 'Intégrales',
+          gradeRank: 1,
+          prerequisites: [],
+          subject: 'maths',
+        },
+      },
+    })
+    expect(warnings).toContainEqual({
+      file: 'metiers.md',
+      code: 'unknown-career-course',
+      line: 1,
+      detail: 'maths/fil/x.md',
+    })
+    expect(warnings.some((warning) => warning.code === 'not-a-course')).toBe(false)
+  })
 })
