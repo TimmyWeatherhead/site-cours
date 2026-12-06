@@ -2,7 +2,7 @@
 
 Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, et ce qu'il simule (les « mocks »). Il se trouve dans `tests/README.md` du dépôt Cours et dans `TESTS.md` du dépôt site-cours. Il est écrit à la main en tête de section et généré pour les listes de tests ; on le régénère quand on ajoute des tests.
 
-**En tout : 1369 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
+**En tout : 1410 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
 
 | Dépôt | Suite | Tests | Lancer | En CI |
 |---|---|---|---|---|
@@ -19,9 +19,9 @@ Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, 
 | Cours | relevé des sources officielles `tools/check_sources.py` | tous les textes du registre | `python3 tools/check_sources.py .` | `check-sources.yml`, le lundi (ticket « Sources officielles à revérifier ») |
 | Cours | liens externes `tools/check_links.py` | tous les liens web | `python3 tools/check_links.py .` (`--repair` le lundi) | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket) |
 | Cours | vérification des cours `tools/check_format.py` | tous les cours et leurs dessins (règles dans `tools/format-rules.json`) | `python3 tools/check_format.py .` | `check-format.yml` |
-| site-cours | tests unitaires et de composants (Vitest) | 954 dans 144 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
+| site-cours | tests unitaires et de composants (Vitest) | 995 dans 150 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
 | site-cours | construction stricte du contenu | tous les cours | `node tools/build-content.ts ../Cours /tmp/out --strict --check-diagrams` | `deploy.yml` |
-| site-cours | page fixe sur smartphone `tools/check-mobile-width.ts` | toutes les pages, à 360 et 390 px de large : aucun élément ne dépasse le bord de l'écran | `npm run mobile-width -- http://localhost:4173/` (après `npm run build-only` et `npx vite preview`) | `ci.yml`, à chaque PR et push |
+| site-cours | affichage sur chaque écran `tools/check-screens.ts` | toutes les pages, aux 6 tailles de `tools/screens.json` (360 à 1920 px), au chargement, après rechargement et en changeant la taille de la fenêtre sans recharger : en-tête, menu et contenu bien placés, rien ne dépasse le bord de l'écran | `npm run screens -- http://localhost:4173/` (après `npm run build-only` et `npx vite preview`) | `ci.yml`, à chaque PR et push |
 | site-cours | types et style du code | tout le code, `src/` et `tools/` | `npm run check` (lint, format, types, tests) | `ci.yml`, et le crochet de commit |
 | site-cours | voix libres `tools/voices.ts` | licences relues, empreintes MD5, genre mesuré de chaque voix | `npm run voices -- check`, `fetch voix-local`, `pitch voix-local --survey` | `ci.yml` (job voices) à chaque PR ; `deploy.yml` (check + fetch) |
 | site-cours | messages des commits | chaque commit | crochet `commit-msg` et `node tools/check-commits.mjs origin/main` | `ci.yml`, à chaque PR |
@@ -984,9 +984,30 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
+### `src/app/layout/__tests__/screenLayout.spec.ts` (10)
+
+**Vérifie** : La place de l'en-tête, du menu des cours et du contenu sur l'écran, du smartphone au grand écran (utilisée par `npm run screens`).
+
+**Simule** : positions des éléments (getBoundingClientRect).
+
+<details><summary>Les tests</summary>
+
+- finds nothing wrong on a phone: header across, menu tucked away, content below
+- finds nothing wrong on a wide screen: menu beside the content
+- says when the header does not cross the whole screen
+- says when the header is not at the top of the screen
+- says when the content starts under the header, where it cannot be read
+- says when the content leaves the screen sideways
+- says when the drawer of a small screen shows before anyone opens it
+- says when the menu column of a wide screen covers the content
+- says when the menu column of a wide screen is missing
+- says when a part of the page is missing altogether
+
+</details>
+
 ### `src/app/layout/__tests__/sidewaysOverflow.spec.ts` (8)
 
-**Vérifie** : La recherche des éléments qui dépassent le bord de l'écran et font glisser la page sur le côté (utilisée aussi par `npm run mobile-width`).
+**Vérifie** : La recherche des éléments qui dépassent le bord de l'écran et font glisser la page sur le côté (utilisée aussi par `npm run screens`).
 
 **Simule** : positions des éléments (getBoundingClientRect).
 
@@ -1937,7 +1958,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/ui/__tests__/CoursePage.spec.ts` (44)
+### `src/catalog/ui/__tests__/CoursePage.spec.ts` (45)
 
 **Vérifie** : La page de cours : chargement, sommaire, temps de lecture, barre « $ réviser », erreurs.
 
@@ -1947,6 +1968,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 - says the course is loading, until it arrives
 - shows the place, the title, the summary, the table of contents and the course
+- follows the size of the course once it has arrived, to fit its formulas when the window narrows
 - shows the reading time and the date of the last change, when the build gave them
 - shows neither for a course built before them
 - table of contents on small screens › folds the table of contents under « Sommaire » when the screen is too small
@@ -2698,6 +2720,93 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - puts each school year on its own row, the easiest at the bottom, the job on top
 - wraps a crowded year on several rows and puts the courses without year on top
 - keeps room on the left for the names of the years
+
+</details>
+
+## Décor des marges (grands écrans)
+
+### `src/decor/application/__tests__/decorSettings.spec.ts` (3)
+
+**Vérifie** : Les réglages du décor (spirale de Fibonacci, dents des engrenages).
+
+**Simule** : rien.
+
+<details><summary>Les tests</summary>
+
+- grows the spiral by the golden ratio squared over one turn (Fibonacci spiral)
+- gives the gears a number of teeth taken from the Fibonacci sequence
+- keeps the travel of the gears inside their pitch curve
+
+</details>
+
+### `src/decor/domain/__tests__/fibonacciGears.spec.ts` (10)
+
+**Vérifie** : Les engrenages en spirale de Fibonacci : courbes primitives, entraxe, roulement sans glissement, dents.
+
+**Simule** : rien.
+
+<details><summary>Les tests</summary>
+
+- grows the pitch curve by the golden ratio squared over one turn
+- sets the two axles apart by the smallest plus the largest radius
+- refuses settings that cannot draw a gear
+- keeps the two pitch curves touching on the line of the axles
+- rolls without slipping: both curves travel the same length
+- turns the two gears in opposite directions
+- clamps the progress between the top and the bottom of the page
+- draws one closed SVG path
+- stays within a tooth of the pitch curve
+- offsets the teeth of the driven gear by half a tooth, so that they fit in the gaps
+
+</details>
+
+### `src/decor/domain/__tests__/marginDecor.spec.ts` (7)
+
+**Vérifie** : La place du décor dans les marges libres et sa progression avec le défilement de la page.
+
+**Simule** : rien.
+
+<details><summary>Les tests</summary>
+
+- goes from 0 at the top of the page to 1 at the bottom
+- stays at 0 on a page shorter than the window
+- stays between 0 and 1 when the page bounces past its ends
+- keeps the gears away from the straight edges that close their spirals
+- opens both margins when the column leaves room on each side
+- starts the left margin after the side bar, and drops it when too narrow
+- opens no margin on a narrow screen
+
+</details>
+
+### `src/decor/ui/__tests__/MarginDecor.spec.ts` (5)
+
+**Vérifie** : Le décor des marges affiché : nom de l'auteur à gauche, engrenages à droite, rien sur smartphone, mouvement réduit respecté.
+
+**Simule** : mise en page de la page (vi.mock de pageLayout.ts), requêtes média (matchMedia).
+
+<details><summary>Les tests</summary>
+
+- writes the author name on the left and draws the gears on the right of a wide page
+- leaves the left margin to the open side bar
+- draws nothing on a smartphone
+- turns the gears when the page scrolls
+- keeps the gears still when the visitor asks for less motion
+
+</details>
+
+### `src/decor/ui/__tests__/margins.style.spec.ts` (5)
+
+**Vérifie** : Les styles du décor des marges et de la colonne d'accueil élargie.
+
+**Simule** : rien.
+
+<details><summary>Les tests</summary>
+
+- scrolls the tabs sideways only, without the small vertical bar ▲/▼
+- widens the home column with the screen, from 48 rem, so that a third column of cards fits
+- places the margin decoration in the frame of the site, behind the page
+- fades the name into the background, in the gradient of the author name
+- fades the gears as much as the name
 
 </details>
 

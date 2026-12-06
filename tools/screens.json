@@ -1,0 +1,13 @@
+{
+  "$comment": "Tailles d'écran du contrôle d'affichage (tools/check-screens.ts, demandé par Timmy le 2026-12-06) : chaque page est ouverte à chaque taille, puis rechargée, et la fenêtre passe d'une taille à l'autre sans recharger (resizeOrder, aller puis retour). touch : écran tactile de smartphone ou de tablette. settleMs : temps laissé à la page pour dessiner ses formules et ses schémas. parallelPages : pages contrôlées en même temps.",
+  "screens": [
+    { "name": "petit smartphone", "width": 360, "height": 800, "touch": true },
+    { "name": "smartphone", "width": 390, "height": 844, "touch": true },
+    { "name": "tablette", "width": 768, "height": 1024, "touch": true },
+    { "name": "tablette en largeur", "width": 1024, "height": 768, "touch": true },
+    { "name": "portable", "width": 1440, "height": 900, "touch": false },
+    { "name": "grand écran", "width": 1920, "height": 1080, "touch": false }
+  ],
+  "settleMs": 400,
+  "parallelPages": 4
+}
