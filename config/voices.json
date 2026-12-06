@@ -1,0 +1,157 @@
+{
+  "$comment": "Registre des voix de la lecture à voix haute, réservé à l'admin (voir .github/CODEOWNERS). À chaque publication, tools/voices.ts relit la fiche (MODEL_CARD) de chaque modèle à la révision figée « source.revision » et bloque la publication si la licence n'est plus celle déclarée, n'est pas dans « policy.allowed », ou si la voix a été affinée à partir d'une autre voix (sa licence n'est alors pas prouvée). Il vérifie aussi l'empreinte MD5 de chaque fichier téléchargé et mesure la hauteur de chaque voix pour contrôler son genre (« pitch », en hertz). « excluded » garde la trace des modèles refusés et pourquoi. Pour ajouter une voix : un lecteur d'un modèle déjà vérifié (voir le tableau « npm run voices -- pitch voix-local --survey ») ou un nouveau modèle, entraîné de zéro sur des données libres.",
+  "source": {
+    "repository": "https://huggingface.co/rhasspy/piper-voices",
+    "revision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+    "files": "https://huggingface.co/rhasspy/piper-voices/resolve/{revision}/{path}"
+  },
+  "policy": {
+    "allowed": ["CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0"],
+    "aliases": {
+      "CC-BY 4.0": "CC-BY-4.0",
+      "CC BY 4.0": "CC-BY-4.0",
+      "CC-BY-SA 4.0": "CC-BY-SA-4.0",
+      "CC BY-SA 4.0": "CC-BY-SA-4.0",
+      "CC0": "CC0-1.0",
+      "Public Domain": "CC0-1.0",
+      "AGPLv3": "AGPL-3.0",
+      "CC BY-NC-SA 4.0": "CC-BY-NC-SA-4.0"
+    }
+  },
+  "pitch": {
+    "lowestHz": 60,
+    "highestHz": 400,
+    "maleBelowHz": 155,
+    "femaleAboveHz": 170
+  },
+  "sample": "Bonjour. Je vais te lire ce cours, phrase après phrase, à la vitesse qui te convient.",
+  "speeds": [0.75, 1, 1.25, 1.5],
+  "maxSentenceLength": 300,
+  "models": [
+    {
+      "id": "fr_FR-mls-medium",
+      "path": "fr/fr_FR/mls/medium/fr_FR-mls-medium.onnx",
+      "card": "fr/fr_FR/mls/medium/MODEL_CARD",
+      "licence": "CC-BY-4.0",
+      "credit": "Multilingual LibriSpeech (lecteurs bénévoles de livres audio LibriVox), Meta AI, CC BY 4.0 ; voix Piper de Michael Hansen"
+    }
+  ],
+  "voices": [
+    {
+      "id": "mls-1840",
+      "label": "Lectrice 1840",
+      "gender": "femme",
+      "model": "fr_FR-mls-medium",
+      "speaker": "1840"
+    },
+    {
+      "id": "mls-123",
+      "label": "Lecteur 123",
+      "gender": "homme",
+      "model": "fr_FR-mls-medium",
+      "speaker": "123"
+    },
+    {
+      "id": "mls-3698",
+      "label": "Voix 3698",
+      "gender": "autre",
+      "model": "fr_FR-mls-medium",
+      "speaker": "3698"
+    }
+  ],
+  "excluded": [
+    {
+      "model": "fr_FR-siwis-medium",
+      "reason": "CC BY 4.0, mais affinée à partir de la voix de base hifi_tts_92, dont l'entraînement n'est pas publié."
+    },
+    {
+      "model": "fr_FR-siwis-low",
+      "reason": "Affinée à partir d'une autre voix ; licence de la voix de base non prouvée."
+    },
+    {
+      "model": "fr_FR-upmc-medium",
+      "reason": "CC BY-SA 4.0, mais affinée à partir de la voix lessac, sous licence de recherche Blizzard 2013 (usage commercial et redistribution interdits)."
+    },
+    {
+      "model": "fr_FR-gilles-low",
+      "reason": "CC0 (livres audio), mais affinée à partir de la voix Ryan, sous licence CC BY-NC-SA 4.0 (pas d'usage commercial)."
+    },
+    {
+      "model": "fr_FR-mls_1840-low",
+      "reason": "CC BY 4.0, mais affinée à partir de la voix Ryan, sous licence CC BY-NC-SA 4.0."
+    },
+    {
+      "model": "fr_FR-tom-medium",
+      "reason": "Licence AGPLv3, une licence de logiciel, pas dans les licences acceptées."
+    }
+  ],
+  "math": {
+    "$comment": "Mots lus pour les formules (MathML de KaTeX) : opérateurs et structures.",
+    "operators": {
+      "=": "égale",
+      "+": "plus",
+      "-": "moins",
+      "−": "moins",
+      "×": "fois",
+      "⋅": "fois",
+      "·": "fois",
+      "*": "fois",
+      "/": "sur",
+      "÷": "divisé par",
+      "<": "inférieur à",
+      ">": "supérieur à",
+      "≤": "inférieur ou égal à",
+      "≥": "supérieur ou égal à",
+      "≠": "différent de",
+      "≈": "environ égal à",
+      "±": "plus ou moins",
+      "→": "tend vers",
+      "∞": "l'infini",
+      "∈": "appartient à",
+      "π": "pi",
+      "Δ": "delta",
+      "∑": "somme",
+      "∫": "intégrale",
+      "%": "pour cent",
+      "(": "",
+      ")": "",
+      "{": "",
+      "}": "",
+      "[": "",
+      "]": "",
+      "⁡": "",
+      ",": "virgule"
+    },
+    "squared": "au carré",
+    "cubed": "au cube",
+    "power": "puissance",
+    "subscript": "indice",
+    "fraction": "sur",
+    "squareRoot": "racine carrée de",
+    "root": "racine",
+    "endRoot": "",
+    "formula": "formule"
+  },
+  "engine": [
+    {
+      "name": "Piper (voix et format des modèles)",
+      "licence": "MIT",
+      "url": "https://github.com/rhasspy/piper"
+    },
+    {
+      "name": "piper-wasm (eSpeak NG compilé en WebAssembly)",
+      "licence": "MIT",
+      "url": "https://github.com/diffusion-studio/piper-wasm"
+    },
+    {
+      "name": "eSpeak NG (phonèmes du français)",
+      "licence": "GPL-3.0-or-later",
+      "url": "https://github.com/espeak-ng/espeak-ng"
+    },
+    {
+      "name": "ONNX Runtime Web (calcul de la voix)",
+      "licence": "MIT",
+      "url": "https://github.com/microsoft/onnxruntime"
+    }
+  ]
+}
