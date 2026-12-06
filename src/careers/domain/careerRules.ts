@@ -19,6 +19,8 @@ export type CareerKind = keyof typeof CAREER_KINDS
 /** Keys of the « - key : value » lines of an entry. */
 export const CAREER_KEYS = {
   family: 'famille',
+  /** Sub-domain of the family, e.g. « Acquisition » and « Production » in « Industrie ». */
+  subfamily: 'sous-famille',
   description: 'description',
   targetGrade: 'classe visée',
   course: 'cours',
@@ -30,6 +32,6 @@ export type CareerKey = keyof typeof CAREER_KEYS
 /** Keys each kind of choice accepts. */
 export const KEYS_BY_KIND: Readonly<Record<CareerKind, readonly CareerKey[]>> = {
   sector: ['description', 'course', 'upcoming'],
-  function: ['family', 'description', 'course', 'upcoming'],
+  function: ['family', 'subfamily', 'description', 'course', 'upcoming'],
   post: ['description', 'targetGrade', 'course', 'upcoming'],
 }
