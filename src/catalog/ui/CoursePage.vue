@@ -3,6 +3,7 @@
  * Page of one course (visitor reads a course): where it sits, its title,
  * its summary, its table of contents and its rendered content.
  */
+import FavoriteButton from '../../favorites/ui/FavoriteButton.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { COURSE_ROUTE } from '../application/contentPaths.ts'
@@ -421,6 +422,7 @@ function followCourseLink(event: MouseEvent) {
           >
             {{ courseRead ? '✓ Lu' : '✓ Marquer comme lu' }}
           </button>
+          <FavoriteButton :course-id="state.summary.id" :title="state.summary.title" />
           <button v-if="canPrint" type="button" class="review-button" @click="printCourse">
             <span aria-hidden="true">⎙ </span>Imprimer / PDF
           </button>

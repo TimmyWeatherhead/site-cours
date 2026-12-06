@@ -4,7 +4,7 @@
  * catalog, in its order, with the course being read marked. Each subject and
  * chapter folds, shows how many courses it holds, and only the subject being
  * read starts unfolded. A filter at the top keeps the courses that match.
- * A subject leads to the list of its courses. Beside the page on wide
+ * The favorite courses, if any, come first. A subject leads to the list of its courses. Beside the page on wide
  * screens, in a drawer opened by the cube on small ones (App.vue).
  */
 import { courseState, type CourseState } from '../../app/progress/readingProgress.ts'
@@ -17,6 +17,7 @@ import { countCourses, filterSubjects } from '../application/filterCatalog.ts'
 import { useContentRepository } from './contentRepository.ts'
 import LoadError from './LoadError.vue'
 import { HOME_TABS } from '../../app/home/homeTabs.ts'
+import FavoriteList from '../../favorites/ui/FavoriteList.vue'
 
 type SidebarState = BrowseCatalogResult | { status: 'loading' } | { status: 'error' }
 const state = ref<SidebarState>({ status: 'loading' })
@@ -106,6 +107,8 @@ const READING_NAMES: Record<CourseState, string> = {
         placeholder="Filtrer les cours…"
         autocomplete="off"
       />
+
+      <FavoriteList v-if="!filtering" :catalog="state.catalog" variant="sidebar" />
 
       <ul class="subjects">
         <li v-for="subject in subjects" :key="subject.id" class="subject">
