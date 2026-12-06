@@ -1,5 +1,5 @@
 {
-  "$comment": "Réglages globaux du site, lus à chaque publication (deploy.yml). Réservé à l'admin Marklhor (voir .github/CODEOWNERS). maintenance : true publie la page de maintenance à toutes les adresses, false publie le site. printing : false interdit l'impression (plus de bouton « Imprimer / PDF », raccourci Ctrl+P sans effet, et une page imprimée ou enregistrée en PDF ne montre qu'un avis), true la permet. reading : vitesse de lecture en mots par minute pour chaque classe (defaultWordsPerMinute pour un cours ou un lecteur sans classe) et marge de réflexion ajoutée au temps de lecture (0.5 = moitié du temps de lecture en plus).",
+  "$comment": "Réglages globaux du site, lus à chaque publication (deploy.yml). Réservé à l'admin Marklhor (voir .github/CODEOWNERS et config/README.md). Aucun secret ici : les jetons et clés restent dans les secrets GitHub (contrôle npm run check:config). maintenance : true publie la page de maintenance à toutes les adresses, false publie le site. printing : false interdit l'impression (plus de bouton « Imprimer / PDF », raccourci Ctrl+P sans effet, et une page imprimée ou enregistrée en PDF ne montre qu'un avis), true la permet. reading : vitesse de lecture en mots par minute pour chaque classe (defaultWordsPerMinute pour un cours ou un lecteur sans classe) et marge de réflexion ajoutée au temps de lecture (0.5 = moitié du temps de lecture en plus). identity : nom affiché dans « Réalisé par … », compte GitHub propriétaire, dépôt des cours (lu à chaque publication, et ses tickets servent de contact) et dépôt du site. updates : « Nouveautés » de l'appli installée, vérification d'une nouvelle publication toutes les checkEveryMinutes minutes, maxLines lignes affichées.",
   "maintenance": false,
   "printing": false,
   "reading": {
@@ -14,5 +14,15 @@
       "BAC+2": 180,
       "BAC+3": 190
     }
+  },
+  "identity": {
+    "maker": "Marklhor",
+    "githubOwner": "TimmyWeatherhead",
+    "coursesRepository": "Cours",
+    "siteRepository": "site-cours"
+  },
+  "updates": {
+    "checkEveryMinutes": 30,
+    "maxLines": 8
   }
 }
