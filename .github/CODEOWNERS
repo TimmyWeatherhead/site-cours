@@ -1,4 +1,5 @@
-# Les réglages globaux du site (config/site.json : maintenance…) sont réservés
-# à l'admin, Marklhor (compte GitHub TimmyWeatherhead).
+# Les réglages globaux du site (dossier config/, voir config/README.md) et les
+# workflows sont réservés à l'admin, Marklhor (compte GitHub TimmyWeatherhead).
+# Lu aussi par la CI (tools/check-owners.ts), sur la branche de base.
 /config/ @TimmyWeatherhead
 /.github/ @TimmyWeatherhead
