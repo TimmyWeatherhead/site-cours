@@ -63,6 +63,12 @@ const MESSAGES: Readonly<Record<BuildWarningCode, string>> = {
   'missing-definition': 'Notion du glossaire sans définition : elle est ignorée',
   'invalid-glossary-line': 'Ligne du glossaire illisible : « - clé : texte » attendu',
   'duplicate-term': 'Notion déjà écrite dans le glossaire',
+  'unknown-career-kind': 'Profil métier : titre « ## Secteur|Fonction|Poste : nom » attendu',
+  'unknown-career-key': 'Profil métier : clé inconnue pour ce genre de choix',
+  'invalid-career-line': 'Profil métier : ligne illisible, « - clé : valeur » ou lien attendu',
+  'missing-family': 'Fonction sans famille : elle est ignorée',
+  'duplicate-career': 'Profil métier déjà écrit',
+  'unknown-career-course': 'Profil métier : lien vers un cours introuvable',
 }
 
 const SEVERITY_LABELS: Readonly<Record<Severity, string>> = {

@@ -103,4 +103,17 @@ describe('createHttpContentRepository', () => {
     await expect(missing.loadReadingGuide()).rejects.toThrow('404')
     await expect(missing.loadReadingGuide()).rejects.toThrow('404')
   })
+
+  it('loads the career guide once, and again after a failure', async () => {
+    const { fetchJson, requested } = fakeFetch({ '/site-cours/content/careers.json': { d: 4 } })
+    const repository = createHttpContentRepository('/site-cours/', fetchJson)
+
+    expect(await repository.loadCareerGuide()).toEqual({ d: 4 })
+    await repository.loadCareerGuide()
+    expect(requested).toEqual(['/site-cours/content/careers.json'])
+
+    const missing = createHttpContentRepository('/ailleurs/', fetchJson)
+    await expect(missing.loadCareerGuide()).rejects.toThrow('404')
+    await expect(missing.loadCareerGuide()).rejects.toThrow('404')
+  })
 })

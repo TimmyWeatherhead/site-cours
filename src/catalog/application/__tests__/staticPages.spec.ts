@@ -90,6 +90,8 @@ describe('staticPages', () => {
   it('gives only the pages of the site itself for an empty catalog', () => {
     expect(staticPages({ ...catalog, subjects: [] })).toEqual([
       { kind: 'home', file: 'index.html' },
+      { kind: 'paths', file: 'parcours.html' },
+      { kind: 'careers', file: 'metiers.html' },
       { kind: 'search', file: 'recherche.html' },
       { kind: 'review', file: 'reviser.html' },
       { kind: 'legal', file: 'mentions-legales.html' },

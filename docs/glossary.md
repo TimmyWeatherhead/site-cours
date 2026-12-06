@@ -57,3 +57,15 @@ Deux acteurs seulement (cas d'utilisation validés le 1er décembre 2026).
 | Spirale des hauteurs | Pitch spiral   | Une note = un point : angle = son nom, distance au centre doublée à chaque octave   |
 | Partition            | Score          | Notes d'une œuvre du domaine public, jouées par le navigateur (Web Audio)           |
 | Aperçu smartphone    | Device preview | `apercu-mobile.html` du serveur de développement : le site dans 3 écrans            |
+
+## Accueil et métiers
+
+| Terme             | Code            | Définition                                                                                    |
+| ----------------- | --------------- | --------------------------------------------------------------------------------------------- |
+| Onglets d'accueil | Home tabs       | ~/Cours (tous les cours), ~/Parcours (chapitres « parcours »), ~/Métiers ; l'en-tête suit     |
+| Profils métier    | Career profiles | Fichier `metiers.md` de Cours : secteurs, fonctions (par famille) et postes, avec leurs cours |
+| Classe visée      | Target grade    | Classe la plus haute d'un poste : un cours plus difficile est remplacé par ses prérequis      |
+| Cours essentiel   | Essential step  | Cours nommé par le secteur, la fonction ou le poste, et non seulement lu avant                |
+| Feuille de route  | Roadmap         | Les cours d'un métier dans l'ordre où les lire, par classe ; vue des smartphones et du papier |
+| Graphe en couches | Layered graph   | Une bande par classe, la plus simple en bas, les prérequis reliés, le métier en haut          |
+| Guide des métiers | Career guide    | Le fichier `careers.json` écrit à la publication, lu seul par l'onglet Métiers                |
