@@ -38,18 +38,39 @@
   ],
   "voices": [
     {
-      "id": "mls-1840",
-      "label": "Lectrice 1840",
+      "id": "mls-5612",
+      "label": "Lectrice 5612",
       "gender": "femme",
+      "model": "fr_FR-mls-medium",
+      "speaker": "5612"
+    },
+    {
+      "id": "mls-1127",
+      "label": "Lectrice 1127",
+      "gender": "femme",
+      "model": "fr_FR-mls-medium",
+      "speaker": "1127"
+    },
+    {
+      "id": "mls-1840",
+      "label": "Lecteur 1840",
+      "gender": "homme",
       "model": "fr_FR-mls-medium",
       "speaker": "1840"
     },
     {
-      "id": "mls-123",
-      "label": "Lecteur 123",
+      "id": "mls-753",
+      "label": "Lecteur 753",
       "gender": "homme",
       "model": "fr_FR-mls-medium",
-      "speaker": "123"
+      "speaker": "753"
+    },
+    {
+      "id": "mls-62",
+      "label": "Voix 62",
+      "gender": "autre",
+      "model": "fr_FR-mls-medium",
+      "speaker": "62"
     },
     {
       "id": "mls-3698",
