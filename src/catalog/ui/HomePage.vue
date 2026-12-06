@@ -2,7 +2,8 @@
 /**
  * List of the courses: every subject, chapter and course of the catalog, in
  * its order; or, given a subject (`/matiere/informatique`), only its courses,
- * under its name. A click anywhere on a course card opens the course. The
+ * under its name. A click anywhere on a course card opens the course, except
+ * on its star, which adds it to the favorites. The
  * full list starts with the course to take up again, if any (3).
  *
  * The home page has tabs (~/Cours, ~/Parcours, ~/Métiers): this page shows the
@@ -18,6 +19,7 @@ import ResumeCard from '../../app/progress/ResumeCard.vue'
 import HomeTabs from '../../app/home/HomeTabs.vue'
 import { pathChapters } from '../../app/home/homeTabs.ts'
 import { useContentRepository } from './contentRepository.ts'
+import FavoriteButton from '../../favorites/ui/FavoriteButton.vue'
 import { setPageTitle } from './pageTitle.ts'
 
 const props = withDefaults(defineProps<{ subject?: string; tab?: 'courses' | 'paths' }>(), {
@@ -96,6 +98,12 @@ onBeforeUnmount(() => setPageTitle())
           <p v-if="chapter.description">{{ chapter.description }}</p>
           <ul class="course-cards">
             <li v-for="course in chapter.courses" :key="course.id" class="card">
+              <FavoriteButton
+                :course-id="course.id"
+                :title="course.title"
+                compact
+                class="card-star"
+              />
               <RouterLink :to="`${COURSE_ROUTE}/${course.id}`" class="course-title">{{
                 course.title
               }}</RouterLink>
@@ -196,6 +204,12 @@ h3 {
 /* The link of the title covers the whole card: a click anywhere opens the course. */
 .card {
   position: relative;
+}
+
+/* The star of the card, in its top right corner, above the link; the title makes room for it. */
+.card-star {
+  float: right;
+  margin: -0.35rem -0.35rem 0 0.5rem;
 }
 
 .course-title {

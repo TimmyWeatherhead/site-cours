@@ -2,7 +2,7 @@
 /**
  * « Réviser » (3, integration C chosen on 2026-12-04): the overall reading
  * progress of the visitor, kept in this browser only. The course to take up
- * again, how many courses of each subject are read, the courses started and
+ * again, the favorite courses, how many courses of each subject are read, the courses started and
  * those read, and a way to forget it all (asked twice, without a dialog).
  */
 import { computed, onBeforeUnmount, ref } from 'vue'
@@ -17,6 +17,7 @@ import { courseState } from '../progress/readingProgress.ts'
 import { useReadingProgress } from '../progress/useReadingProgress.ts'
 import { keepAllCourses, offlineReady, useInstall } from '../offline/offline.ts'
 import { printingAllowed } from '../printing/printingLock.ts'
+import FavoriteList from '../../favorites/ui/FavoriteList.vue'
 
 /** No word about printing when the site is published with printing off. */
 const canPrint = printingAllowed()
@@ -113,6 +114,8 @@ function forget() {
       </p>
 
       <div class="review-grid">
+        <FavoriteList :catalog="state.catalog" variant="review" />
+
         <section class="review-card" aria-labelledby="review-progress">
           <h2 id="review-progress" class="section-mark">Progression</h2>
           <ul>
