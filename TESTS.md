@@ -2,7 +2,7 @@
 
 Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, et ce qu'il simule (les « mocks »). Il se trouve dans `tests/README.md` du dépôt Cours et dans `TESTS.md` du dépôt site-cours. Il est écrit à la main en tête de section et généré pour les listes de tests ; on le régénère quand on ajoute des tests.
 
-**En tout : 1373 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
+**En tout : 1407 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
 
 | Dépôt | Suite | Tests | Lancer | En CI |
 |---|---|---|---|---|
@@ -19,7 +19,7 @@ Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, 
 | Cours | relevé des sources officielles `tools/check_sources.py` | tous les textes du registre | `python3 tools/check_sources.py .` | `check-sources.yml`, le lundi (ticket « Sources officielles à revérifier ») |
 | Cours | liens externes `tools/check_links.py` | tous les liens web | `python3 tools/check_links.py .` (`--repair` le lundi) | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket) |
 | Cours | vérification des cours `tools/check_format.py` | tous les cours et leurs dessins (règles dans `tools/format-rules.json`) | `python3 tools/check_format.py .` | `check-format.yml` |
-| site-cours | tests unitaires et de composants (Vitest) | 961 dans 144 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
+| site-cours | tests unitaires et de composants (Vitest) | 995 dans 150 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
 | site-cours | construction stricte du contenu | tous les cours | `node tools/build-content.ts ../Cours /tmp/out --strict --check-diagrams` | `deploy.yml` |
 | site-cours | affichage sur chaque écran `tools/check-screens.ts` | toutes les pages, aux 6 tailles de `tools/screens.json` (360 à 1920 px), au chargement, après rechargement et en changeant la taille de la fenêtre sans recharger : en-tête, menu et contenu bien placés, rien ne dépasse le bord de l'écran | `npm run screens -- http://localhost:4173/` (après `npm run build-only` et `npx vite preview`) | `ci.yml`, à chaque PR et push |
 | site-cours | types et style du code | tout le code, `src/` et `tools/` | `npm run check` (lint, format, types, tests) | `ci.yml`, et le crochet de commit |
@@ -1432,6 +1432,20 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
+### `src/catalog/domain/__tests__/pageKind.spec.ts` (3)
+
+**Vérifie** : Quelles pages sont des cours : pas les pages de parcours (mode d'emploi, progressions, ressources) ni les fiches Tips, qui n'ont pas « $ Les mots du cours ».
+
+**Simule** : rien.
+
+<details><summary>Les tests</summary>
+
+- counts a page of a chapter of courses as a course
+- does not count the pages of a path, like its directory of resources
+- does not count the tip sheets
+
+</details>
+
 ### `src/catalog/domain/__tests__/readingTime.spec.ts` (3)
 
 **Vérifie** : Le temps de lecture (200 mots par minute, code deux fois plus lent).
@@ -1941,7 +1955,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/ui/__tests__/CoursePage.spec.ts` (44)
+### `src/catalog/ui/__tests__/CoursePage.spec.ts` (45)
 
 **Vérifie** : La page de cours : chargement, sommaire, temps de lecture, barre « $ réviser », erreurs.
 
@@ -1985,6 +1999,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - « $ réviser » › records how far down the text the reader is
 - reads the course at its own level until the visitor picks a year
 - ends the course with the cloud of its words defined by a standard
+- keeps the cloud for real courses: none on a page of a path, like its resources
 - offers no reading level for a course without an easier year
 - for an earlier year: explains the new words, folds the deep sections, shows the path
 - times the course and its path at the pace of the chosen year, time to think included
@@ -2702,6 +2717,93 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - puts each school year on its own row, the easiest at the bottom, the job on top
 - wraps a crowded year on several rows and puts the courses without year on top
 - keeps room on the left for the names of the years
+
+</details>
+
+## Décor des marges (grands écrans)
+
+### `src/decor/application/__tests__/decorSettings.spec.ts` (3)
+
+**Vérifie** : Les réglages du décor (spirale de Fibonacci, dents des engrenages).
+
+**Simule** : rien.
+
+<details><summary>Les tests</summary>
+
+- grows the spiral by the golden ratio squared over one turn (Fibonacci spiral)
+- gives the gears a number of teeth taken from the Fibonacci sequence
+- keeps the travel of the gears inside their pitch curve
+
+</details>
+
+### `src/decor/domain/__tests__/fibonacciGears.spec.ts` (10)
+
+**Vérifie** : Les engrenages en spirale de Fibonacci : courbes primitives, entraxe, roulement sans glissement, dents.
+
+**Simule** : rien.
+
+<details><summary>Les tests</summary>
+
+- grows the pitch curve by the golden ratio squared over one turn
+- sets the two axles apart by the smallest plus the largest radius
+- refuses settings that cannot draw a gear
+- keeps the two pitch curves touching on the line of the axles
+- rolls without slipping: both curves travel the same length
+- turns the two gears in opposite directions
+- clamps the progress between the top and the bottom of the page
+- draws one closed SVG path
+- stays within a tooth of the pitch curve
+- offsets the teeth of the driven gear by half a tooth, so that they fit in the gaps
+
+</details>
+
+### `src/decor/domain/__tests__/marginDecor.spec.ts` (7)
+
+**Vérifie** : La place du décor dans les marges libres et sa progression avec le défilement de la page.
+
+**Simule** : rien.
+
+<details><summary>Les tests</summary>
+
+- goes from 0 at the top of the page to 1 at the bottom
+- stays at 0 on a page shorter than the window
+- stays between 0 and 1 when the page bounces past its ends
+- keeps the gears away from the straight edges that close their spirals
+- opens both margins when the column leaves room on each side
+- starts the left margin after the side bar, and drops it when too narrow
+- opens no margin on a narrow screen
+
+</details>
+
+### `src/decor/ui/__tests__/MarginDecor.spec.ts` (5)
+
+**Vérifie** : Le décor des marges affiché : nom de l'auteur à gauche, engrenages à droite, rien sur smartphone, mouvement réduit respecté.
+
+**Simule** : mise en page de la page (vi.mock de pageLayout.ts), requêtes média (matchMedia).
+
+<details><summary>Les tests</summary>
+
+- writes the author name on the left and draws the gears on the right of a wide page
+- leaves the left margin to the open side bar
+- draws nothing on a smartphone
+- turns the gears when the page scrolls
+- keeps the gears still when the visitor asks for less motion
+
+</details>
+
+### `src/decor/ui/__tests__/margins.style.spec.ts` (5)
+
+**Vérifie** : Les styles du décor des marges et de la colonne d'accueil élargie.
+
+**Simule** : rien.
+
+<details><summary>Les tests</summary>
+
+- scrolls the tabs sideways only, without the small vertical bar ▲/▼
+- widens the home column with the screen, from 48 rem, so that a third column of cards fits
+- places the margin decoration in the frame of the site, behind the page
+- fades the name into the background, in the gradient of the author name
+- fades the gears as much as the name
 
 </details>
 

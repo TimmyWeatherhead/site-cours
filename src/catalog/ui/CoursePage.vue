@@ -57,6 +57,7 @@ import {
   type DescribedTerm,
 } from '../../reading/ui/explainTerms.ts'
 import WordCloud from '../../reading/ui/WordCloud.vue'
+import { isLesson } from '../domain/pageKind.ts'
 import { foldDeepSections } from '../../reading/ui/deepSections.ts'
 import { printingAllowed } from '../../app/printing/printingLock.ts'
 
@@ -199,6 +200,8 @@ const offersReadingLevels = computed(
 )
 /** The words of the course defined by a standard, for the cloud at its end. */
 const cloudWords = ref<DescribedTerm[]>([])
+/** Only a real course ends with its words: not a page of a path, nor a tip sheet. */
+const lesson = computed(() => state.value.status === 'found' && isLesson(state.value.chapter.id))
 function adaptToReader() {
   if (!article.value || state.value.status !== 'found') return
   const current = guide.value
@@ -473,7 +476,7 @@ function followCourseLink(event: MouseEvent) {
           v-html="html"
         ></article>
 
-        <WordCloud v-if="cloudWords.length > 0" :words="cloudWords" />
+        <WordCloud v-if="lesson && cloudWords.length > 0" :words="cloudWords" />
 
         <PrintCredits :title="state.summary.title" :updated-at="state.document.updatedAt" />
 
