@@ -5,6 +5,7 @@
  * the visitor is in (~/Cours, ~/Parcours, ~/Métiers).
  */
 import { CAREERS_ROUTE, PATHS_ROUTE } from '../../catalog/application/contentPaths.ts'
+import { PATH_CHAPTER_ID } from '../../catalog/domain/pageKind.ts'
 
 export type HomeTabId = 'courses' | 'paths' | 'careers'
 
@@ -36,9 +37,6 @@ export const HOME_TABS: readonly HomeTab[] = [
     longLabel: 'Métiers',
   },
 ]
-
-/** Id of the chapter folder that holds the path of a subject (`mathematiques/parcours/`). */
-export const PATH_CHAPTER_ID = 'parcours'
 
 const [COURSES_TAB] = HOME_TABS as [HomeTab, ...HomeTab[]]
 
