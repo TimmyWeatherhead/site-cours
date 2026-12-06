@@ -18,7 +18,7 @@ jobs:
   check:
     name: Lint, types, tests, build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -51,6 +51,12 @@ jobs:
           path: build-report.json
           if-no-files-found: ignore
       - run: npm run build-only
+      # Asked by Timmy: on a phone, no page may slide sideways (360 and 390 px, every course).
+      - name: No page slides sideways on a phone
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          for attempt in $(seq 1 30); do curl -sf http://localhost:4173/ > /dev/null && break; sleep 1; done
+          npm run mobile-width -- http://localhost:4173/
       - run: npm audit --omit=dev --audit-level=high
 
   voices:

@@ -2,7 +2,7 @@
 
 Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, et ce qu'il simule (les « mocks »). Il se trouve dans `tests/README.md` du dépôt Cours et dans `TESTS.md` du dépôt site-cours. Il est écrit à la main en tête de section et généré pour les listes de tests ; on le régénère quand on ajoute des tests.
 
-**En tout : 1322 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
+**En tout : 1335 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
 
 | Dépôt | Suite | Tests | Lancer | En CI |
 |---|---|---|---|---|
@@ -17,8 +17,9 @@ Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, 
 | Cours | relevé des sources officielles `tools/check_sources.py` | tous les textes du registre | `python3 tools/check_sources.py .` | `check-sources.yml`, le lundi (ticket « Sources officielles à revérifier ») |
 | Cours | liens externes `tools/check_links.py` | tous les liens web | `python3 tools/check_links.py .` (`--repair` le lundi) | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket) |
 | Cours | vérification des cours `tools/check_format.py` | tous les cours et leurs dessins (règles dans `tools/format-rules.json`) | `python3 tools/check_format.py .` | `check-format.yml` |
-| site-cours | tests unitaires et de composants (Vitest) | 937 dans 142 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
+| site-cours | tests unitaires et de composants (Vitest) | 950 dans 143 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
 | site-cours | construction stricte du contenu | tous les cours | `node tools/build-content.ts ../Cours /tmp/out --strict --check-diagrams` | `deploy.yml` |
+| site-cours | page fixe sur smartphone `tools/check-mobile-width.ts` | toutes les pages, à 360 et 390 px de large : aucun élément ne dépasse le bord de l'écran | `npm run mobile-width -- http://localhost:4173/` (après `npm run build-only` et `npx vite preview`) | `ci.yml`, à chaque PR et push |
 | site-cours | types et style du code | tout le code, `src/` et `tools/` | `npm run check` (lint, format, types, tests) | `ci.yml`, et le crochet de commit |
 | site-cours | voix libres `tools/voices.ts` | licences relues, empreintes MD5, genre mesuré de chaque voix | `npm run voices -- check`, `fetch voix-local`, `pitch voix-local --survey` | `ci.yml` (job voices) à chaque PR ; `deploy.yml` (check + fetch) |
 | site-cours | messages des commits | chaque commit | crochet `commit-msg` et `node tools/check-commits.mjs origin/main` | `ci.yml`, à chaque PR |
@@ -935,6 +936,25 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - tells no other site which page of the course was being read
 - keeps every asset as a file of the site, since the policy refuses data: addresses
 - writes both policies at the top of the built page, and leaves the dev server alone
+
+</details>
+
+### `src/app/layout/__tests__/sidewaysOverflow.spec.ts` (8)
+
+**Vérifie** : La recherche des éléments qui dépassent le bord de l'écran et font glisser la page sur le côté (utilisée aussi par `npm run mobile-width`).
+
+**Simule** : positions des éléments (getBoundingClientRect).
+
+<details><summary>Les tests</summary>
+
+- finds nothing on a page that fits the screen
+- names an element that goes past the right edge, which lets the page slide sideways
+- also finds one that goes past the left edge
+- names only the outermost element, not each of its pieces
+- leaves out what scrolls inside its own frame, like a wide table or code block
+- leaves out the menu drawer waiting off screen, and what it holds
+- leaves out what is not shown
+- keeps the start of a long text only
 
 </details>
 
@@ -2119,17 +2139,22 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/ui/__tests__/mathBlocks.spec.ts` (3)
+### `src/catalog/ui/__tests__/mathBlocks.spec.ts` (8)
 
-**Vérifie** : Les blocs de formules et leur bouton « Copier LaTeX ».
+**Vérifie** : Les blocs de formules et leur bouton « Copier LaTeX » ; les formules du texte trop larges pour leur ligne, qui défilent dans leur propre cadre sur smartphone.
 
-**Simule** : horloge simulée (vi.useFakeTimers).
+**Simule** : horloge simulée (vi.useFakeTimers), largeurs mesurées (getBoundingClientRect), arrivée des polices (EventTarget).
 
 <details><summary>Les tests</summary>
 
 - gives each box the size the build wrote in data-style
 - adds one « Copier LaTeX » button per formula block, only once
 - copies the LaTeX source of its block, says so, then reads « Copier LaTeX » again
+- lets a formula of the text wider than its line scroll in its own frame, so the page stays still
+- leaves in the line a formula that fits, even one that was too wide before
+- leaves the formula blocks alone: their frame scrolls already
+- measures the formulas again once the maths fonts have arrived, which widens them
+- does nothing in a browser without font events
 
 </details>
 
