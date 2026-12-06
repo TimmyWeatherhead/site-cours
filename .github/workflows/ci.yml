@@ -29,17 +29,26 @@ jobs:
         env:
           BASE: ${{ github.base_ref }}
         run: node tools/check-commits.mjs "origin/$BASE"
+      - name: Check that only the admin changes the reserved files (config/, .github/)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.base_ref }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: node tools/check-owners.ts "origin/$BASE" "$AUTHOR"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run check
+      - name: Read the course repository in the global settings
+        id: settings
+        run: echo "courses=$(jq -r '.identity.githubOwner + "/" + .identity.coursesRepository' config/site.json)" >> "$GITHUB_OUTPUT"
       - name: Fetch the courses
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          repository: TimmyWeatherhead/Cours
+          repository: ${{ steps.settings.outputs.courses }}
           path: cours-content
       - name: Build the content
         run: node tools/build-content.ts cours-content --check-diagrams

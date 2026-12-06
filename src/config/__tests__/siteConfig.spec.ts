@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_SITE_CONFIG, readSiteConfig } from '../siteConfig.ts'
+import { DEFAULT_SITE_CONFIG, parseSiteConfig, readSiteConfig, siteLinks } from '../siteConfig.ts'
 
 describe('readSiteConfig', () => {
   it('reads the maintenance switch, and ignores the comment', () => {
@@ -33,7 +33,7 @@ describe('readSiteConfig', () => {
 
   it('names an unknown setting, a typing mistake for instance', () => {
     expect(readSiteConfig('{"maintenace": true}').problems).toEqual([
-      'réglage inconnu « maintenace » (réglages connus : maintenance, printing, reading)',
+      'réglage inconnu « maintenace » (réglages connus : maintenance, printing, reading, identity, updates)',
     ])
   })
 
@@ -69,5 +69,49 @@ describe('readSiteConfig', () => {
   it('tells when the file is not JSON or not an object', () => {
     expect(readSiteConfig('{maintenance: true}').problems[0]).toMatch(/^fichier JSON illisible/)
     expect(readSiteConfig('[true]').problems).toEqual(['le fichier doit contenir un objet { … }'])
+  })
+
+  it('reads who made the site and where its repositories are', () => {
+    const identity = {
+      maker: 'Marklhor',
+      githubOwner: 'TimmyWeatherhead',
+      coursesRepository: 'Cours',
+      siteRepository: 'site-cours',
+    }
+    expect(parseSiteConfig({ identity })).toEqual({
+      config: { ...DEFAULT_SITE_CONFIG, identity },
+      problems: [],
+    })
+  })
+
+  it('refuses a name that GitHub would not accept, or an empty maker', () => {
+    const { problems } = parseSiteConfig({
+      identity: { maker: ' ', githubOwner: 'Timmy Weatherhead', coursesRepository: 'Cours/x' },
+    })
+    expect(problems).toEqual([
+      '« identity.maker » doit être un nom non vide, pas " "',
+      '« identity.githubOwner » doit être un compte GitHub (lettres, chiffres, tirets), pas "Timmy Weatherhead"',
+      '« identity.coursesRepository » doit être un nom de dépôt GitHub, pas "Cours/x"',
+    ])
+  })
+
+  it('reads the settings of « Nouveautés », whole numbers from 1', () => {
+    expect(
+      parseSiteConfig({ updates: { checkEveryMinutes: 15, maxLines: 5 } }).config.updates,
+    ).toEqual({ checkEveryMinutes: 15, maxLines: 5 })
+    expect(parseSiteConfig({ updates: { checkEveryMinutes: 0, maxLines: 2.5 } }).problems).toEqual([
+      '« updates.checkEveryMinutes » doit être un nombre entier à partir de 1, pas 0',
+      '« updates.maxLines » doit être un nombre entier à partir de 1, pas 2.5',
+    ])
+  })
+})
+
+describe('siteLinks', () => {
+  it('builds the links of the footer and the contact from the identity', () => {
+    expect(siteLinks(DEFAULT_SITE_CONFIG.identity)).toEqual({
+      courses: 'https://github.com/TimmyWeatherhead/Cours',
+      site: 'https://github.com/TimmyWeatherhead/site-cours',
+      contact: 'https://github.com/TimmyWeatherhead/Cours/issues',
+    })
   })
 })
