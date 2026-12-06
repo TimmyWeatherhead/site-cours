@@ -15,6 +15,7 @@ const glossary: GlossaryEntry[] = [
       { grade: 'premiere', text: 'La pente de la tangente.' },
     ],
     source: 'ISO 80000-2',
+    link: 'https://www.iso.org/fr/standard/64973.html',
   },
   {
     id: 'fonction',
@@ -47,14 +48,27 @@ describe('explainTerms', () => {
     ])
   })
 
-  it('shows the definition written for the reader, with its year and its source', () => {
+  it('shows the definition written for the reader, with its level and its source', () => {
     const root = article('<p>Une dérivée.</p>')
     explainTerms(root, { glossary, scale, readerRank: 1, courseRank: 2 })
     const pop = root.querySelector('.glossary-pop')
     expect(pop?.getAttribute('role')).toBe('tooltip')
     expect(pop?.textContent).toContain('La pente de la courbe.')
-    expect(pop?.textContent).toContain('écrit pour : 3ème')
-    expect(pop?.textContent).toContain('ISO 80000-2')
+    expect(pop?.querySelector('.glossary-level')?.textContent).toContain('niveau 3ème')
+    expect(pop?.querySelector('.glossary-source')?.textContent).toContain('source : ISO 80000-2')
+  })
+
+  it('links the source to the page of the standard, opened in a new tab', () => {
+    const root = article('<p>Une dérivée.</p>')
+    explainTerms(root, { glossary, scale, readerRank: 1, courseRank: 2 })
+    const link = root.querySelector<HTMLAnchorElement>('.glossary-source a')
+    expect(link?.getAttribute('href')).toBe('https://www.iso.org/fr/standard/64973.html')
+    expect(link?.getAttribute('target')).toBe('_blank')
+    expect(link?.getAttribute('rel')).toBe('noopener noreferrer')
+    expect(link?.getAttribute('aria-label')).toBe('Ouvrir la norme ISO 80000-2 (nouvel onglet)')
+    expect(link?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
+    // The link sits beside the word, never inside its button.
+    expect(link?.closest('button')).toBeNull()
   })
 
   it('flags a notion the reader has not learned yet', () => {
@@ -112,13 +126,26 @@ describe('toggleTermFrom', () => {
     const root = article('<p>Une dérivée et une fonction.</p>')
     explainTerms(root, { glossary, scale, readerRank: 0, courseRank: 2 })
     const [first, second] = Array.from(root.querySelectorAll<HTMLElement>('.glossary-term'))
+    const expanded = (term: HTMLElement | undefined) =>
+      term?.querySelector('button')?.getAttribute('aria-expanded')
     toggleTermFrom(root, first!)
-    expect(first?.getAttribute('aria-expanded')).toBe('true')
+    expect(expanded(first)).toBe('true')
+    expect(first?.classList.contains('glossary-term--open')).toBe(true)
     toggleTermFrom(root, second!.querySelector('.glossary-word')!)
-    expect(first?.getAttribute('aria-expanded')).toBe('false')
-    expect(second?.getAttribute('aria-expanded')).toBe('true')
+    expect(expanded(first)).toBe('false')
+    expect(expanded(second)).toBe('true')
     toggleTermFrom(root, root.querySelector('p')!)
-    expect(second?.getAttribute('aria-expanded')).toBe('false')
+    expect(expanded(second)).toBe('false')
+    expect(second?.classList.contains('glossary-term--open')).toBe(false)
+  })
+
+  it('leaves the explanation open when the reader touches inside it, to follow the source link', () => {
+    const root = article('<p>Une dérivée.</p>')
+    explainTerms(root, { glossary, scale, readerRank: 1, courseRank: 2 })
+    const term = root.querySelector<HTMLElement>('.glossary-term')!
+    toggleTermFrom(root, term)
+    toggleTermFrom(root, term.querySelector('.glossary-source a')!)
+    expect(term.querySelector('button')?.getAttribute('aria-expanded')).toBe('true')
   })
 })
 
@@ -136,6 +163,7 @@ describe('describeTerms', () => {
         definition: 'La pente de la courbe.',
         year: '3ème',
         source: 'ISO 80000-2',
+        link: 'https://www.iso.org/fr/standard/64973.html',
         fresh: true,
       },
       {
