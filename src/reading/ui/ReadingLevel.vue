@@ -9,7 +9,7 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { COURSE_ROUTE } from '../../catalog/application/contentPaths.ts'
-import type { ReadingGuideDocument } from '../application/readingGuide.ts'
+import { atReaderPace, type ReadingGuideDocument } from '../application/readingGuide.ts'
 import { readingPath } from '../domain/readingPath.ts'
 import { useReaderGrade } from './readerGrade.ts'
 
@@ -29,7 +29,7 @@ const courseGrade = computed(() => {
 const path = computed(() =>
   reader.value === undefined
     ? { steps: [], minutes: 0 }
-    : readingPath(props.courseId, props.guide.courses, reader.value.rank),
+    : readingPath(props.courseId, atReaderPace(props.guide, reader.value.id), reader.value.rank),
 )
 
 /** « 1 h 35 » or « 40 min ». */

@@ -29,7 +29,7 @@ import { useReadingProgress } from '../../app/progress/useReadingProgress.ts'
 import PrintCredits from './PrintCredits.vue'
 import MakerCredit from '../../app/maker/MakerCredit.vue'
 import ReadingLevel from '../../reading/ui/ReadingLevel.vue'
-import type { ReadingGuideDocument } from '../../reading/application/readingGuide.ts'
+import { atReaderPace, type ReadingGuideDocument } from '../../reading/application/readingGuide.ts'
 import { useReadingGuideSource } from '../../reading/ui/readingGuideSource.ts'
 import { useReaderGrade } from '../../reading/ui/readerGrade.ts'
 import { explainTerms, toggleTermFrom } from '../../reading/ui/explainTerms.ts'
@@ -98,7 +98,13 @@ const shortDate = new Intl.DateTimeFormat('fr-FR', {
 /** Reading time and date of the last change (7B), when the build gave them. */
 const facts = computed(() => {
   if (state.value.status !== 'found') return []
-  const { readingMinutes, updatedAt } = state.value.document
+  const { updatedAt } = state.value.document
+  // At the pace of the year chosen by the reader (reading levels), else as built.
+  const readingMinutes =
+    guide.value === undefined || readerGradeId.value === null
+      ? state.value.document.readingMinutes
+      : (atReaderPace(guide.value, readerGradeId.value)[state.value.summary.id]?.minutes ??
+        state.value.document.readingMinutes)
   const list: { icon: string; text: string; datetime?: string }[] = []
   if (readingMinutes) list.push({ icon: '◷', text: `≈ ${readingMinutes} min de lecture` })
   const day = updatedAt?.slice(0, 10)

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aperçu smartphone · développement</title>
+    <style>
+      body { margin: 0; padding: 16px; background: #14161a; color: #e6e6e6; font-family: system-ui, sans-serif; }
+      .preview-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 16px; }
+      .preview-bar input, .preview-bar button { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid #3a3f48; background: #1e2127; color: inherit; }
+      .preview-devices { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; }
+      figure { margin: 0; }
+      .preview-screen { overflow: hidden; border: 10px solid #000; border-radius: 28px; box-shadow: 0 0 0 1px #3a3f48; }
+      .preview-screen iframe { border: 0; transform-origin: 0 0; background: #fff; }
+      figcaption { margin-top: 6px; text-align: center; color: #a8adb7; font-size: 14px; }
+    </style>
+  </head>
+  <body>
+    <div id="preview"></div>
+    <script type="module" src="/src/dev/main.ts"></script>
+  </body>
+</html>
