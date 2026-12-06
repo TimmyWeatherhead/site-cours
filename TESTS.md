@@ -2,7 +2,7 @@
 
 Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, et ce qu'il simule (les « mocks »). Il se trouve dans `tests/README.md` du dépôt Cours et dans `TESTS.md` du dépôt site-cours. Il est écrit à la main en tête de section et généré pour les listes de tests ; on le régénère quand on ajoute des tests.
 
-**En tout : 845 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
+**En tout : 847 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
 
 | Dépôt | Suite | Tests | Lancer | En CI |
 |---|---|---|---|---|
@@ -11,7 +11,7 @@ Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, 
 | Cours | messages des commits `tests/test_check_commits.py` | 8 | même commande | `check-format.yml` (les commits de chaque PR : en-tête conventionnel, Marklhor seul auteur) |
 | Cours | liens externes `tools/check_links.py` | tous les liens web | `python3 tools/check_links.py .` (`--repair` le lundi) | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket) |
 | Cours | vérification des cours `tools/check_format.py` | tous les cours et leurs dessins (règles dans `tools/format-rules.json`) | `python3 tools/check_format.py .` | `check-format.yml` |
-| site-cours | tests unitaires et de composants (Vitest) | 727 dans 109 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
+| site-cours | tests unitaires et de composants (Vitest) | 729 dans 109 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
 | site-cours | construction stricte du contenu | tous les cours | `node tools/build-content.ts ../Cours /tmp/out --strict --check-diagrams` | `deploy.yml` |
 | site-cours | types et style du code | tout le code, `src/` et `tools/` | `npm run check` (lint, format, types, tests) | `ci.yml`, et le crochet de commit |
 | site-cours | messages des commits | chaque commit | crochet `commit-msg` et `node tools/check-commits.mjs origin/main` | `ci.yml`, à chaque PR |
@@ -256,7 +256,7 @@ Le détail de chaque règle et son message sont dans `tools/check_format.py`. En
 - Un seul commit avec un coauteur fait échouer
 - Les commits déjà dans la base ne sont pas relus
 
-# 2. Dépôt site-cours : les tests du site (727)
+# 2. Dépôt site-cours : les tests du site (729)
 
 Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le code ; il décrit un comportement visible.
 
@@ -1293,7 +1293,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 ## Pages et composants affichés
 
-### `src/catalog/ui/__tests__/CatalogSidebar.spec.ts` (12)
+### `src/catalog/ui/__tests__/CatalogSidebar.spec.ts` (13)
 
 **Vérifie** : Le menu de gauche : matières repliables, pastilles, cours en cours de lecture.
 
@@ -1302,6 +1302,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 <details><summary>Les tests</summary>
 
 - lists the subjects, their chapters and their courses, in the catalog order
+- leads first to the home page and its tabs, the current one marked
 - leads from a subject to the list of its courses, marked while shown
 - marks the course being read
 - shows how many courses each subject and chapter holds
@@ -1429,15 +1430,16 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/ui/__tests__/SiteAuthor.spec.ts` (4)
+### `src/catalog/ui/__tests__/SiteAuthor.spec.ts` (5)
 
 **Vérifie** : Le nom de l'auteur au milieu de l'en-tête.
 
-**Simule** : composant monté dans jsdom (@vue/test-utils) ; lit les vrais fichiers sources ou CSS ; catalogue de cours fabriqué pour le test.
+**Simule** : routeur en mémoire ; composant monté dans jsdom (@vue/test-utils) ; lit les vrais fichiers sources ou CSS ; catalogue de cours fabriqué pour le test.
 
 <details><summary>Les tests</summary>
 
 - writes the author of the courses, the first name light and the rest bold
+- leads to the home page, with its tabs
 - writes a single-word name all bold
 - shows nothing when the courses name no author
 - shows on wide screens only, in spaced capitals with the aurora gradient
