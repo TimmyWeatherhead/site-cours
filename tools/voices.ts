@@ -78,7 +78,11 @@ if (command === 'check') {
     const configJson: unknown = JSON.parse(
       await readFile(join(folder, modelConfigFile(model.id)), 'utf8'),
     )
-    const voice = await loadNodeVoice(await readFile(join(folder, modelFile(model.id))), configJson)
+    const voice = await loadNodeVoice(
+      await readFile(join(folder, modelFile(model.id))),
+      configJson,
+      catalog.phonemizerRunsPerLoad,
+    )
     const readers = Object.keys((configJson as { speaker_id_map?: object }).speaker_id_map ?? {})
     return {
       readers,
@@ -87,13 +91,14 @@ if (command === 'check') {
     }
   }
   const lines = await measureVoices(catalog, loadSpeaker, survey)
-  console.log('modèle\tlecteur\thauteur (Hz)\tmesuré\tdéclaré')
+  console.log('voix\tlecteur\thauteur (Hz)\tnetteté (dB)\tmesuré\tdéclaré')
   for (const line of lines)
     console.log(
       [
-        line.model,
+        line.voice ?? line.model,
         line.speaker ?? '-',
         Math.round(line.hertz ?? 0),
+        (line.clarity ?? 0).toFixed(1),
         line.measured,
         line.declared ?? '',
       ].join('\t'),

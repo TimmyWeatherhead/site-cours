@@ -60,13 +60,16 @@ const ESPEAK_DATA = '/espeak-ng-data'
 /**
  * Loads eSpeak NG once; each call then phonemizes one text. The module does
  * not free everything between two runs and breaks after about a hundred
- * texts ("null function or function signature mismatch"): it is then loaded
- * again and the text tried once more. A fresh module that breaks too is a
- * real error.
+ * texts ("null function or function signature mismatch" in Node; in a
+ * browser, the page crashes): it is loaded again after `runsPerLoad` texts
+ * (config/voices.json, "phonemizerRunsPerLoad"), and after a run that breaks,
+ * the text being tried once more. A fresh module that breaks too is a real
+ * error.
  */
 export async function createPhonemizer(
   factory: PhonemizerFactory,
   locateFile: (file: string) => string,
+  runsPerLoad = Number.POSITIVE_INFINITY,
 ): Promise<Phonemize> {
   let printed = ''
   const load = () =>
@@ -90,7 +93,13 @@ export async function createPhonemizer(
     const result = fields(printed ? JSON.parse(printed) : {})
     return Array.isArray(result.phonemes) ? result.phonemes.map(String) : []
   }
+  let runs = 0
   return async (text, language) => {
+    if (runs >= runsPerLoad) {
+      module = await load()
+      runs = 0
+    }
+    runs++
     try {
       return run(text, language)
     } catch {
