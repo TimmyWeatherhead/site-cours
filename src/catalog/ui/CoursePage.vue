@@ -21,7 +21,12 @@ import { searchAddress } from './searchAddress.ts'
 import { addCopyButtons } from './copyableCode.ts'
 import { addHeadingLinks } from './headingLinks.ts'
 import { addDiagramCards, addImageEnlargers } from './diagramCards.ts'
-import { addLatexCopyButtons, applyMathStyles } from './mathBlocks.ts'
+import {
+  addLatexCopyButtons,
+  applyMathStyles,
+  fitWideFormulas,
+  refitWhenFontsLoad,
+} from './mathBlocks.ts'
 import { addRunButtons } from './runnableCode.ts'
 import { pythonNotLoadedYet, sharedPythonRunner } from '../../app/python/runPython.ts'
 import { letKeyboardScrollCode, letKeyboardScrollTables } from './scrollableCode.ts'
@@ -164,6 +169,7 @@ function checkCodeBlocks() {
   addHeadingLinks(article.value)
   applyMathStyles(article.value)
   addLatexCopyButtons(article.value)
+  fitWideFormulas(article.value)
   letKeyboardScrollCode(article.value)
   letKeyboardScrollTables(article.value)
 }
@@ -224,6 +230,8 @@ function showCalculations() {
 watch([html, detailRank], showCalculations, { flush: 'post' })
 // The article changes size with the window and with the text size.
 let articleObserver: ResizeObserver | undefined
+/** Formulas are measured again once the KaTeX fonts have arrived. */
+let stopRefitting = () => {}
 
 /** A link to a section of a course (`/cours/<id>#acteurs`) lands on that section. */
 async function scrollToAnchor() {
@@ -336,6 +344,7 @@ onMounted(() => {
     articleObserver = new ResizeObserver(checkCodeBlocks)
     articleObserver.observe(article.value)
   }
+  stopRefitting = refitWhenFontsLoad(() => article.value && fitWideFormulas(article.value))
 })
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', followReading)
@@ -343,6 +352,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('scroll', followProgress)
   wideToc?.removeEventListener('change', followScreenWidth)
   articleObserver?.disconnect()
+  stopRefitting()
   setPageTitle()
 })
 

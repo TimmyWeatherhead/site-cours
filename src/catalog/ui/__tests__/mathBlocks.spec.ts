@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { COPIED_MS } from '../copyableCode.ts'
-import { addLatexCopyButtons, applyMathStyles } from '../mathBlocks.ts'
+import {
+  addLatexCopyButtons,
+  applyMathStyles,
+  fitWideFormulas,
+  refitWhenFontsLoad,
+  WIDE_FORMULA_CLASS,
+} from '../mathBlocks.ts'
 
 function article(): HTMLElement {
   const root = document.createElement('article')
@@ -47,5 +53,66 @@ describe('addLatexCopyButtons', () => {
     expect(copied).toEqual(['x = \\frac{1}{2}'])
     vi.advanceTimersByTime(COPIED_MS)
     expect(button.textContent).toBe('Copier LaTeX')
+  })
+})
+
+describe('fitWideFormulas', () => {
+  /** A formula in the text, `width` pixels wide, in a paragraph `room` pixels wide. */
+  function inlineFormula(width: number, room: number) {
+    const root = document.createElement('article')
+    const paragraph = document.createElement('p')
+    Object.defineProperty(paragraph, 'clientWidth', { value: room, configurable: true })
+    const formula = document.createElement('span')
+    formula.className = 'katex'
+    formula.getBoundingClientRect = () => ({ width }) as DOMRect
+    paragraph.append('Texte ', formula)
+    root.append(paragraph)
+    return { root, formula }
+  }
+
+  it('lets a formula of the text wider than its line scroll in its own frame, so the page stays still', () => {
+    const { root, formula } = inlineFormula(420, 328)
+    fitWideFormulas(root)
+    expect(formula.classList.contains(WIDE_FORMULA_CLASS)).toBe(true)
+    expect(formula.getAttribute('tabindex')).toBe('0')
+    expect(formula.getAttribute('role')).toBe('region')
+    expect(formula.getAttribute('aria-label')).toBe('Formule 1')
+  })
+
+  it('leaves in the line a formula that fits, even one that was too wide before', () => {
+    const { root, formula } = inlineFormula(120, 328)
+    formula.classList.add(WIDE_FORMULA_CLASS)
+    formula.setAttribute('tabindex', '0')
+    fitWideFormulas(root)
+    expect(formula.classList.contains(WIDE_FORMULA_CLASS)).toBe(false)
+    expect(formula.hasAttribute('tabindex')).toBe(false)
+    expect(formula.hasAttribute('role')).toBe(false)
+  })
+
+  it('leaves the formula blocks alone: their frame scrolls already', () => {
+    const root = document.createElement('article')
+    root.innerHTML =
+      '<div class="math-block"><span class="katex-display"><span class="katex"></span></span></div>'
+    const formula = root.querySelector<HTMLElement>('.katex')!
+    formula.getBoundingClientRect = () => ({ width: 900 }) as DOMRect
+    fitWideFormulas(root)
+    expect(formula.classList.contains(WIDE_FORMULA_CLASS)).toBe(false)
+  })
+})
+
+describe('refitWhenFontsLoad', () => {
+  it('measures the formulas again once the maths fonts have arrived, which widens them', () => {
+    const fonts = new EventTarget()
+    const refit = vi.fn<() => void>()
+    const stop = refitWhenFontsLoad(refit, fonts)
+    fonts.dispatchEvent(new Event('loadingdone'))
+    expect(refit).toHaveBeenCalledTimes(1)
+    stop()
+    fonts.dispatchEvent(new Event('loadingdone'))
+    expect(refit).toHaveBeenCalledTimes(1)
+  })
+
+  it('does nothing in a browser without font events', () => {
+    expect(() => refitWhenFontsLoad(vi.fn<() => void>(), undefined)()).not.toThrow()
   })
 })
