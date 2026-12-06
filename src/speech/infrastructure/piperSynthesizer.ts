@@ -52,24 +52,32 @@ export interface PhonemizerOptions {
   noExitRuntime?: boolean
 }
 export type PhonemizerFactory = (options: PhonemizerOptions) => Promise<PhonemizerModule>
-export type Phonemize = (text: string, language: string) => string[]
+export type Phonemize = (text: string, language: string) => Promise<string[]>
 
 /** Where eSpeak NG keeps its data inside the module (piper_phonemize.data). */
 const ESPEAK_DATA = '/espeak-ng-data'
 
-/** Loads eSpeak NG once; each call then phonemizes one text. */
+/**
+ * Loads eSpeak NG once; each call then phonemizes one text. The module does
+ * not free everything between two runs and breaks after about a hundred
+ * texts ("null function or function signature mismatch"): it is then loaded
+ * again and the text tried once more. A fresh module that breaks too is a
+ * real error.
+ */
 export async function createPhonemizer(
   factory: PhonemizerFactory,
   locateFile: (file: string) => string,
 ): Promise<Phonemize> {
   let printed = ''
-  const module = await factory({
-    print: (text) => (printed = text),
-    printErr: () => {},
-    locateFile,
-    noExitRuntime: true,
-  })
-  return (text, language) => {
+  const load = () =>
+    factory({
+      print: (text) => (printed = text),
+      printErr: () => {},
+      locateFile,
+      noExitRuntime: true,
+    })
+  let module = await load()
+  const run = (text: string, language: string) => {
     printed = ''
     module.callMain([
       '-l',
@@ -81,6 +89,14 @@ export async function createPhonemizer(
     ])
     const result = fields(printed ? JSON.parse(printed) : {})
     return Array.isArray(result.phonemes) ? result.phonemes.map(String) : []
+  }
+  return async (text, language) => {
+    try {
+      return run(text, language)
+    } catch {
+      module = await load()
+      return run(text, language)
+    }
   }
 }
 
@@ -123,7 +139,7 @@ export async function createPiperVoice(
   const multiSpeaker = Object.keys(config.speakers).length > 0
   return {
     async speak(text, { speaker, speed }) {
-      const ids = phonemeIds(phonemize(text, config.language), config.phonemes)
+      const ids = phonemeIds(await phonemize(text, config.language), config.phonemes)
       // Only start, pad and end: nothing to say.
       if (ids.length <= 3) return { samples: new Float32Array(), sampleRate: config.sampleRate }
       const feeds: Record<string, unknown> = {

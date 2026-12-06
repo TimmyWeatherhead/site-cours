@@ -65,8 +65,40 @@ describe('readPiperConfig', () => {
 describe('createPhonemizer', () => {
   it('returns the phonemes printed by eSpeak NG for one text', async () => {
     const phonemize = await createPhonemizer(factory, (file) => file)
-    expect(phonemize('ab', 'fr')).toEqual(['a', 'b'])
-    expect(phonemize('ba', 'fr')).toEqual(['b', 'a'])
+    expect(await phonemize('ab', 'fr')).toEqual(['a', 'b'])
+    expect(await phonemize('ba', 'fr')).toEqual(['b', 'a'])
+  })
+
+  it('loads eSpeak NG again when a run breaks it (it wears out after about a hundred texts)', async () => {
+    const RUNS_BEFORE_BREAK = 2
+    const created = vi.fn<() => void>()
+    const wearing: PhonemizerFactory = async (module) => {
+      created()
+      const inner = await factory(module)
+      let runs = 0
+      return {
+        callMain(args: string[]) {
+          runs += 1
+          if (runs > RUNS_BEFORE_BREAK)
+            throw new Error('null function or function signature mismatch')
+          inner.callMain(args)
+        },
+      }
+    }
+    const phonemize = await createPhonemizer(wearing, (file) => file)
+    for (const text of ['ab', 'ba', 'aa', 'bb', 'ab'])
+      expect(await phonemize(text, 'fr')).toEqual([...text])
+    expect(created).toHaveBeenCalledTimes(3)
+  })
+
+  it('gives up when a freshly loaded eSpeak NG breaks too', async () => {
+    const broken: PhonemizerFactory = async () => ({
+      callMain() {
+        throw new Error('null function or function signature mismatch')
+      },
+    })
+    const phonemize = await createPhonemizer(broken, (file) => file)
+    await expect(phonemize('ab', 'fr')).rejects.toThrow('signature mismatch')
   })
 })
 
