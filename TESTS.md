@@ -11,7 +11,7 @@ Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, 
 | Cours | messages des commits `tests/test_check_commits.py` | 8 | même commande | `check-format.yml` (les commits de chaque PR : en-tête conventionnel, Marklhor seul auteur) |
 | Cours | liens externes `tools/check_links.py` | tous les liens web | `python3 tools/check_links.py .` (`--repair` le lundi) | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket) |
 | Cours | vérification des cours `tools/check_format.py` | tous les cours et leurs dessins (règles dans `tools/format-rules.json`) | `python3 tools/check_format.py .` | `check-format.yml` |
-| site-cours | tests unitaires et de composants (Vitest) | 787 dans 120 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
+| site-cours | tests unitaires et de composants (Vitest) | 799 dans 123 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
 | site-cours | construction stricte du contenu | tous les cours | `node tools/build-content.ts ../Cours /tmp/out --strict --check-diagrams` | `deploy.yml` |
 | site-cours | types et style du code | tout le code, `src/` et `tools/` | `npm run check` (lint, format, types, tests) | `ci.yml`, et le crochet de commit |
 | site-cours | messages des commits | chaque commit | crochet `commit-msg` et `node tools/check-commits.mjs origin/main` | `ci.yml`, à chaque PR |
@@ -272,7 +272,7 @@ Le détail de chaque règle et son message sont dans `tools/check_format.py`. En
 - Un seul commit avec un coauteur fait échouer
 - Les commits déjà dans la base ne sont pas relus
 
-# 2. Dépôt site-cours : les tests du site (787)
+# 2. Dépôt site-cours : les tests du site (799)
 
 Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le code ; il décrit un comportement visible.
 
@@ -1289,7 +1289,35 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/infrastructure/build/__tests__/markdownItMermaid.spec.ts` (4)
+### `src/catalog/infrastructure/build/__tests__/diagramLinkFiles.spec.ts` (1)
+
+**Vérifie** : Les liens des cases de schéma écrits dans les pages publiées, à la place de leur marque.
+
+**Simule** : dossier temporaire sur le disque.
+
+<details><summary>Les tests</summary>
+
+- fills the pages that hold a mark, in every folder, and leaves the others untouched
+
+</details>
+
+### `src/catalog/infrastructure/build/__tests__/diagramLinkLayer.spec.ts` (5)
+
+**Vérifie** : Les cases cliquables d'un schéma Mermaid : lignes `click`, calque de liens posé sur l'image.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- reads the « click » lines of a diagram: which box leads where
+- draws the diagram without its « click » lines
+- lays one link over each box, in the units of the drawing, named after the box
+- skips a link whose box is not in the drawing, and escapes the texts
+- puts each layer in place of its mark in a written page, and drops the marks left over
+
+</details>
+
+### `src/catalog/infrastructure/build/__tests__/markdownItMermaid.spec.ts` (5)
 
 **Vérifie** : Les schémas Mermaid dessinés à la publication, une image par thème.
 
@@ -1298,6 +1326,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 <details><summary>Les tests</summary>
 
 - turns a ```mermaid block into a figure with one image per theme and its source
+- makes the boxes of a diagram clickable: links resolved like the text, a mark where they go
 - keeps the same files for the same diagram
 - reads out the title and the description written in the diagram, else « Schéma »
 - draws in the colours of each theme, with labels an image can show
@@ -1621,6 +1650,22 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - shows the diagram large in a dialog, gone once closed
 - shows the source when the image is missing
 - adds « Agrandir » to the drawings of a course, not to diagrams or links
+
+</details>
+
+### `src/catalog/ui/__tests__/diagramTaps.spec.ts` (5)
+
+**Vérifie** : Sur écran tactile, une case de schéma ouvre son cours sur un appui court, pas quand le doigt fait défiler la page.
+
+**Simule** : événements de pointeur créés dans jsdom.
+
+<details><summary>Les tests</summary>
+
+- opens the course on a short tap
+- opens nothing when the finger was put on a box to scroll the page
+- opens nothing when the finger stays long on a box
+- opens nothing when the browser takes the touch over for a scroll
+- leaves the mouse alone: a click opens the course
 
 </details>
 
