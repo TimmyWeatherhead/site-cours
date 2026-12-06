@@ -17,9 +17,19 @@ import { findGrade, type GradeScale } from '../domain/grades.ts'
 
 const TERM_CLASS = 'glossary-term'
 const NEW_CLASS = 'glossary-term--new'
+const OPEN_CLASS = 'glossary-term--open'
+const POP_CLASS = 'glossary-pop'
 const NEW_NOTE = 'nouveau pour ta classe'
 const SKIPPED = `h1, h2, h3, h4, h5, h6, a, code, pre, button, summary, svg, figure, .katex, .mermaid, .${TERM_CLASS}`
-const WRITTEN_FOR = 'écrit pour : '
+/** The definition is written for this year (not where it comes from: that is the source). */
+const LEVEL = 'niveau '
+const SOURCE = 'source : '
+const SVG_NS = 'http://www.w3.org/2000/svg'
+/** The chain link icon of the source, drawn like the link of the titles. */
+const LINK_ICON_PATHS = [
+  'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7',
+  'M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7',
+]
 
 export interface ExplainOptions {
   readonly glossary: readonly GlossaryEntry[]
@@ -99,12 +109,13 @@ export function definitionRank(options: ExplainOptions): number {
 
 /** Opens the explanation of the term `target` belongs to and closes the others. */
 export function toggleTermFrom(root: HTMLElement, target: Element): void {
+  /* A touch inside an open explanation (its source link) leaves it open. */
+  if (target.closest(`.${POP_CLASS}`)) return
   const term = target.closest(`.${TERM_CLASS}`)
   for (const other of Array.from(root.querySelectorAll(`.${TERM_CLASS}`))) {
-    other.setAttribute(
-      'aria-expanded',
-      String(other === term && other.getAttribute('aria-expanded') !== 'true'),
-    )
+    const open = other === term && !other.classList.contains(OPEN_CLASS)
+    other.classList.toggle(OPEN_CLASS, open)
+    other.querySelector('button')?.setAttribute('aria-expanded', String(open))
   }
 }
 
@@ -135,27 +146,60 @@ function termButton(word: string, entry: GlossaryEntry, options: ExplainOptions)
   const definition = definitionFor(entry, definitionRank(options), options.scale)
   const fresh =
     options.readerRank !== undefined && needsExplanation(entry, options.readerRank, options.scale)
+  /* The word is a button; its explanation sits beside it, so that the source link is a real link. */
+  const term = document.createElement('span')
+  term.className = fresh ? `${TERM_CLASS} ${NEW_CLASS}` : TERM_CLASS
+  term.dataset.text = word
   const button = document.createElement('button')
   button.type = 'button'
-  button.className = fresh ? `${TERM_CLASS} ${NEW_CLASS}` : TERM_CLASS
-  button.dataset.text = word
+  button.className = 'glossary-word'
+  button.textContent = word
   button.setAttribute('aria-expanded', 'false')
-  const shown = document.createElement('span')
-  shown.className = 'glossary-word'
-  shown.textContent = word
   const pop = document.createElement('span')
-  pop.className = 'glossary-pop'
+  pop.className = POP_CLASS
   pop.setAttribute('role', 'tooltip')
   const strong = document.createElement('strong')
   strong.textContent = entry.term
-  const note = document.createElement('small')
+  pop.append(strong, ` : ${definition?.text ?? ''}`)
   const year = definition && findGrade(options.scale, definition.grade)?.name
-  note.textContent = [fresh && NEW_NOTE, year && WRITTEN_FOR + year, entry.source]
-    .filter(Boolean)
-    .join(' · ')
-  pop.append(strong, ` : ${definition?.text ?? ''}`, note)
-  button.append(shown, pop)
-  return button
+  const level = [fresh && NEW_NOTE, year && LEVEL + year].filter(Boolean).join(' · ')
+  if (level !== '') pop.append(note('glossary-level', level))
+  if (entry.source !== undefined) {
+    const source = note('glossary-source', SOURCE + entry.source)
+    if (entry.link !== undefined) source.append(' ', sourceLink(entry.link, entry.source))
+    pop.append(source)
+  }
+  term.append(button, pop)
+  return term
+}
+
+function note(className: string, text: string): HTMLElement {
+  const small = document.createElement('small')
+  small.className = className
+  small.textContent = text
+  return small
+}
+
+/** The small link icon that opens the page of the standard in a new tab. */
+function sourceLink(href: string, source: string): HTMLAnchorElement {
+  const link = document.createElement('a')
+  link.href = href
+  link.target = '_blank'
+  link.rel = 'noopener noreferrer'
+  link.className = 'glossary-source-link'
+  const label = `Ouvrir la norme ${source} (nouvel onglet)`
+  link.setAttribute('aria-label', label)
+  link.title = label
+  const icon = document.createElementNS(SVG_NS, 'svg')
+  icon.setAttribute('viewBox', '0 0 24 24')
+  icon.setAttribute('aria-hidden', 'true')
+  for (const d of LINK_ICON_PATHS) {
+    const path = document.createElementNS(SVG_NS, 'path')
+    path.setAttribute('d', d)
+    icon.append(path)
+  }
+  link.append(icon)
+  return link
 }
 
 function normalize(word: string): string {
@@ -175,6 +219,8 @@ export interface DescribedTerm {
   /** Name of the year the definition is written for. */
   readonly year?: string
   readonly source?: string
+  /** Web address of the page of the standard. */
+  readonly link?: string
   /** Not learned yet by the reader's year. */
   readonly fresh: boolean
 }
@@ -194,6 +240,7 @@ export function describeTerms(
       definition: definition?.text ?? '',
       ...(year === undefined ? {} : { year }),
       ...(entry.source === undefined ? {} : { source: entry.source }),
+      ...(entry.link === undefined ? {} : { link: entry.link }),
       fresh:
         options.readerRank !== undefined &&
         needsExplanation(entry, options.readerRank, options.scale),
