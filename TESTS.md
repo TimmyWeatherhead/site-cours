@@ -2,7 +2,7 @@
 
 Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, et ce qu'il simule (les « mocks »). Il se trouve dans `tests/README.md` du dépôt Cours et dans `TESTS.md` du dépôt site-cours. Il est écrit à la main en tête de section et généré pour les listes de tests ; on le régénère quand on ajoute des tests.
 
-**En tout : 874 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
+**En tout : 877 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
 
 | Dépôt | Suite | Tests | Lancer | En CI |
 |---|---|---|---|---|
@@ -11,7 +11,7 @@ Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, 
 | Cours | messages des commits `tests/test_check_commits.py` | 8 | même commande | `check-format.yml` (les commits de chaque PR : en-tête conventionnel, Marklhor seul auteur) |
 | Cours | liens externes `tools/check_links.py` | tous les liens web | `python3 tools/check_links.py .` (`--repair` le lundi) | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket) |
 | Cours | vérification des cours `tools/check_format.py` | tous les cours et leurs dessins (règles dans `tools/format-rules.json`) | `python3 tools/check_format.py .` | `check-format.yml` |
-| site-cours | tests unitaires et de composants (Vitest) | 754 dans 115 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
+| site-cours | tests unitaires et de composants (Vitest) | 757 dans 115 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
 | site-cours | construction stricte du contenu | tous les cours | `node tools/build-content.ts ../Cours /tmp/out --strict --check-diagrams` | `deploy.yml` |
 | site-cours | types et style du code | tout le code, `src/` et `tools/` | `npm run check` (lint, format, types, tests) | `ci.yml`, et le crochet de commit |
 | site-cours | messages des commits | chaque commit | crochet `commit-msg` et `node tools/check-commits.mjs origin/main` | `ci.yml`, à chaque PR |
@@ -258,7 +258,7 @@ Le détail de chaque règle et son message sont dans `tools/check_format.py`. En
 - Un seul commit avec un coauteur fait échouer
 - Les commits déjà dans la base ne sont pas relus
 
-# 2. Dépôt site-cours : les tests du site (754)
+# 2. Dépôt site-cours : les tests du site (757)
 
 Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le code ; il décrit un comportement visible.
 
@@ -1816,7 +1816,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 ## Profils métier (onglet Métiers)
 
-### `src/careers/application/__tests__/careerGuide.spec.ts` (4)
+### `src/careers/application/__tests__/careerGuide.spec.ts` (5)
 
 **Vérifie** : Le guide des métiers careers.json : liens résolus en cours, fonctions par famille, feuille de route d'un choix.
 
@@ -1824,6 +1824,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 <details><summary>Les tests</summary>
 
+- splits a family into its sub-domains, in the order of the file
 - resolves the course links, groups the functions by family and keeps the courses
 - builds the roadmap of a sector, a function and a post chosen by id
 - stops at the year of the post
@@ -1831,7 +1832,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/careers/domain/__tests__/careerProfiles.spec.ts` (6)
+### `src/careers/domain/__tests__/careerProfiles.spec.ts` (7)
 
 **Vérifie** : La lecture de metiers.md : secteurs, fonctions par famille, postes et leurs cours ; lignes fautives signalées.
 
@@ -1840,6 +1841,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 <details><summary>Les tests</summary>
 
 - reads the sectors, functions and posts with their courses as written
+- reads the sub-domain of a function inside its family
 - skips a title of an unknown kind and its lines
 - skips a function without family
 - warns about a key of another kind, a line without key, a course without link
@@ -1865,7 +1867,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/careers/ui/__tests__/CareersPage.spec.ts` (4)
+### `src/careers/ui/__tests__/CareersPage.spec.ts` (5)
 
 **Vérifie** : L'onglet Métiers : feuille de route par classe, titres courts du graphe, choix gardés dans l'adresse, erreur de chargement.
 
@@ -1874,6 +1876,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 <details><summary>Les tests</summary>
 
 - shows the roadmap of the first function and post, by school year, easiest first
+- groups the functions by domain and sub-domain in the menu
 - names each course of the graph by the words before the colon
 - writes a new choice in the address
 - offers to try again when the guide cannot be loaded
