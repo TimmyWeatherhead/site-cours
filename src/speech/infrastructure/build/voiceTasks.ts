@@ -12,7 +12,7 @@
  */
 import { createHash } from 'node:crypto'
 import { checkVoiceModel, type LicenceFinding } from '../../domain/licence.ts'
-import { genderFromPitch, medianPitch } from '../../domain/pitch.ts'
+import { genderFromPitch, harmonicity, medianPitch } from '../../domain/pitch.ts'
 import type { VoiceCatalog, VoiceGender, VoiceModel } from '../../domain/voice.ts'
 import { modelConfigFile, modelFile } from '../voiceFiles.ts'
 
@@ -114,13 +114,20 @@ export interface Speaker {
 export interface PitchLine {
   readonly model: string
   readonly speaker: string | undefined
+  /** The voice of the site measured, with its timbre; none for a reader of a survey. */
+  readonly voice?: string
   readonly hertz: number | undefined
+  /** How clear (high) or husky (low) the voice is, in decibels. */
+  readonly clarity: number | undefined
   readonly measured: VoiceGender
   /** Gender written in the registry, for a voice of the site. */
   readonly declared?: VoiceGender
 }
 
-/** Measures each voice of the registry, or with `survey` every reader of the models used. */
+/**
+ * Measures each voice of the registry as the visitor hears it (a timbre
+ * below 1 lowers it), and with `survey` every reader of the models used.
+ */
 export async function measureVoices(
   catalog: VoiceCatalog,
   loadSpeaker: (model: VoiceModel) => Promise<Speaker & { readers: readonly string[] }>,
@@ -129,28 +136,28 @@ export async function measureVoices(
   const lines: PitchLine[] = []
   for (const model of usedModels(catalog)) {
     const speaker = await loadSpeaker(model)
-    const declared = new Map(
-      catalog.voices
-        .filter((voice) => voice.model === model.id)
-        .map((voice) => [voice.speaker, voice.gender]),
-    )
-    const readers = survey
-      ? speaker.readers.length > 0
-        ? speaker.readers
-        : [undefined]
-      : [...declared.keys()]
-    for (const reader of readers) {
+    const measure = async (reader: string | undefined, timbre = 1) => {
       const { samples, sampleRate } = await speaker.speak(catalog.sample, reader)
-      const hertz = medianPitch(samples, sampleRate, catalog.pitch)
-      const gender = declared.get(reader)
-      lines.push({
+      // Played `timbre` times slower: every frequency is `timbre` times lower.
+      const heard = sampleRate * timbre
+      const hertz = medianPitch(samples, heard, catalog.pitch)
+      return {
         model: model.id,
         speaker: reader,
         hertz,
+        clarity: harmonicity(samples, heard, catalog.pitch),
         measured: genderFromPitch(hertz, catalog.pitch),
-        ...(gender ? { declared: gender } : {}),
-      })
+      }
     }
+    for (const voice of catalog.voices.filter((entry) => entry.model === model.id))
+      lines.push({
+        ...(await measure(voice.speaker, voice.timbre)),
+        voice: voice.id,
+        declared: voice.gender,
+      })
+    if (survey)
+      for (const reader of speaker.readers.length > 0 ? speaker.readers : [undefined])
+        lines.push(await measure(reader))
   }
   return lines
 }
@@ -161,6 +168,6 @@ export function pitchProblems(lines: readonly PitchLine[]): string[] {
     .filter((line) => line.declared && line.declared !== 'autre' && line.declared !== line.measured)
     .map(
       (line) =>
-        `Voix ${line.model}/${line.speaker ?? '-'} : déclarée ${line.declared}, mesurée ${line.measured} (${Math.round(line.hertz ?? 0)} Hz).`,
+        `Voix ${line.voice ?? line.model}/${line.speaker ?? '-'} : déclarée ${line.declared}, mesurée ${line.measured} (${Math.round(line.hertz ?? 0)} Hz).`,
     )
 }

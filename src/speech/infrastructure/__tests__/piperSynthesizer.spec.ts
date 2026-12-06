@@ -91,6 +91,17 @@ describe('createPhonemizer', () => {
     expect(created).toHaveBeenCalledTimes(3)
   })
 
+  it('loads eSpeak NG again after the number of texts asked, before it wears out', async () => {
+    const created = vi.fn<() => void>()
+    const counting: PhonemizerFactory = async (module) => {
+      created()
+      return factory(module)
+    }
+    const phonemize = await createPhonemizer(counting, (file) => file, 2)
+    for (const text of ['ab', 'ba', 'aa', 'bb', 'ab']) await phonemize(text, 'fr')
+    expect(created).toHaveBeenCalledTimes(3)
+  })
+
   it('gives up when a freshly loaded eSpeak NG breaks too', async () => {
     const broken: PhonemizerFactory = async () => ({
       callMain() {

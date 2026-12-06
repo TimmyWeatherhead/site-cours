@@ -145,17 +145,38 @@ describe('measureVoices and pitchProblems', () => {
 
   it('reports a voice declared as a man that sounds like a woman', async () => {
     const lines = await measureVoices(catalog, loadSpeaker, false)
-    expect(lines.map((line) => [line.speaker, line.measured, line.declared])).toEqual([
-      ['1', 'femme', 'femme'],
-      ['2', 'femme', 'homme'],
+    expect(lines.map((line) => [line.voice, line.speaker, line.measured, line.declared])).toEqual([
+      ['f', '1', 'femme', 'femme'],
+      ['h', '2', 'femme', 'homme'],
     ])
     expect(pitchProblems(lines)).toHaveLength(1)
     expect(pitchProblems(lines)[0]).toContain('déclarée homme, mesurée femme')
   })
 
-  it('measures every reader of a model for a survey', async () => {
+  it('measures a voice with its timbre, as the visitor hears it', async () => {
+    const deep = {
+      ...catalog,
+      voices: [
+        {
+          id: 'grave',
+          label: 'G',
+          gender: 'homme' as const,
+          model: 'm',
+          speaker: '3',
+          timbre: 0.8,
+        },
+      ],
+    }
+    const [line] = await measureVoices(deep, loadSpeaker, false)
+    expect(line?.hertz).toBeCloseTo(88, -1)
+    expect(line?.clarity).toBeGreaterThan(0)
+  })
+
+  it('measures every reader of a model for a survey, after the voices of the site', async () => {
     const lines = await measureVoices(catalog, loadSpeaker, true)
-    expect(lines.map((line) => [line.speaker, line.measured])).toEqual([
+    expect(
+      lines.filter((line) => !line.voice).map((line) => [line.speaker, line.measured]),
+    ).toEqual([
       ['1', 'femme'],
       ['2', 'femme'],
       ['3', 'homme'],
