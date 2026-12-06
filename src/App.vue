@@ -6,10 +6,10 @@
  * once a page is chosen. The header always stays on one line.
  */
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
-import { tabOfRoute } from './app/home/homeTabs.ts'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import DisplaySettings from './app/display/DisplaySettings.vue'
 import SiteLogo from './app/header/SiteLogo.vue'
+import HeaderTabName from './app/header/HeaderTabName.vue'
 import CatalogSidebar from './catalog/ui/CatalogSidebar.vue'
 import SiteAuthor from './catalog/ui/SiteAuthor.vue'
 import SiteFooter from './catalog/ui/SiteFooter.vue'
@@ -110,8 +110,6 @@ onBeforeUnmount(() => document.removeEventListener('keydown', closeDrawerOnEscap
 const toggled = computed(() => menuOpen.value !== isWide())
 const route = useRoute()
 const router = useRouter()
-/** The tab of the home page named in the header: ~/Cours, ~/Parcours or ~/Métiers. */
-const homeTab = computed(() => tabOfRoute(typeof route.name === 'string' ? route.name : undefined))
 
 /**
  * The « Réviser » button goes both ways: from a page A it opens « Réviser »;
@@ -173,11 +171,7 @@ watch(menuOpen, (open) => {
     >
       <SiteLogo />
     </button>
-    <RouterLink :to="homeTab.route" class="home-link"
-      ><span class="prompt" aria-hidden="true">~/</span
-      ><span class="words-long">{{ homeTab.longLabel }}</span
-      ><span class="words-short">{{ homeTab.label }}</span></RouterLink
-    >
+    <HeaderTabName />
     <button
       type="button"
       class="tools-button"
@@ -279,29 +273,6 @@ watch(menuOpen, (open) => {
   .site-header {
     transition: none;
   }
-}
-
-.home-link {
-  display: inline-flex;
-  align-items: center;
-  color: var(--color-text);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.home-link:hover {
-  color: var(--color-accent);
-}
-
-.home-link {
-  min-width: 0;
-  white-space: nowrap;
-}
-
-.home-link .prompt {
-  color: var(--color-green);
-  font-family: var(--font-code);
-  font-weight: 500;
 }
 
 .site-header :deep(.display-settings) {
@@ -458,10 +429,6 @@ watch(menuOpen, (open) => {
   padding: 0 1rem 1.5rem;
 }
 
-.words-short {
-  display: none;
-}
-
 /* Smartphones: a little less room around each item, so that it all stays on one line from 360 px. */
 @media (max-width: 29.99rem) {
   .site-header {
@@ -472,17 +439,6 @@ watch(menuOpen, (open) => {
   .search-link {
     width: 2.25rem;
     height: 2.25rem;
-  }
-}
-
-/* Smartphones, beside the author's name: « ~/Cours ». */
-@media (max-width: 39.99rem) {
-  .words-long {
-    display: none;
-  }
-
-  .words-short {
-    display: inline;
   }
 }
 
@@ -515,9 +471,8 @@ watch(menuOpen, (open) => {
     flex: 0 1 auto;
   }
 
-  .home-link {
+  .site-header :deep(.home-link) {
     order: 3;
-    margin-inline-start: auto;
   }
 
   .tools-button {
