@@ -2,7 +2,7 @@
 
 Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, et ce qu'il simule (les « mocks »). Il se trouve dans `tests/README.md` du dépôt Cours et dans `TESTS.md` du dépôt site-cours. Il est écrit à la main en tête de section et généré pour les listes de tests ; on le régénère quand on ajoute des tests.
 
-**En tout : 1362 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
+**En tout : 1366 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
 
 | Dépôt | Suite | Tests | Lancer | En CI |
 |---|---|---|---|---|
@@ -19,7 +19,7 @@ Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, 
 | Cours | relevé des sources officielles `tools/check_sources.py` | tous les textes du registre | `python3 tools/check_sources.py .` | `check-sources.yml`, le lundi (ticket « Sources officielles à revérifier ») |
 | Cours | liens externes `tools/check_links.py` | tous les liens web | `python3 tools/check_links.py .` (`--repair` le lundi) | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket) |
 | Cours | vérification des cours `tools/check_format.py` | tous les cours et leurs dessins (règles dans `tools/format-rules.json`) | `python3 tools/check_format.py .` | `check-format.yml` |
-| site-cours | tests unitaires et de composants (Vitest) | 950 dans 143 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
+| site-cours | tests unitaires et de composants (Vitest) | 954 dans 144 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
 | site-cours | construction stricte du contenu | tous les cours | `node tools/build-content.ts ../Cours /tmp/out --strict --check-diagrams` | `deploy.yml` |
 | site-cours | page fixe sur smartphone `tools/check-mobile-width.ts` | toutes les pages, à 360 et 390 px de large : aucun élément ne dépasse le bord de l'écran | `npm run mobile-width -- http://localhost:4173/` (après `npm run build-only` et `npx vite preview`) | `ci.yml`, à chaque PR et push |
 | site-cours | types et style du code | tout le code, `src/` et `tools/` | `npm run check` (lint, format, types, tests) | `ci.yml`, et le crochet de commit |
@@ -1411,6 +1411,20 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
+### `src/catalog/domain/__tests__/pageKind.spec.ts` (3)
+
+**Vérifie** : Quelles pages sont des cours : pas les pages de parcours (mode d'emploi, progressions, ressources) ni les fiches Tips, qui n'ont pas « $ Les mots du cours ».
+
+**Simule** : rien.
+
+<details><summary>Les tests</summary>
+
+- counts a page of a chapter of courses as a course
+- does not count the pages of a path, like its directory of resources
+- does not count the tip sheets
+
+</details>
+
 ### `src/catalog/domain/__tests__/readingTime.spec.ts` (3)
 
 **Vérifie** : Le temps de lecture (200 mots par minute, code deux fois plus lent).
@@ -1920,7 +1934,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/ui/__tests__/CoursePage.spec.ts` (43)
+### `src/catalog/ui/__tests__/CoursePage.spec.ts` (44)
 
 **Vérifie** : La page de cours : chargement, sommaire, temps de lecture, barre « $ réviser », erreurs.
 
@@ -1963,6 +1977,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - « $ réviser » › records how far down the text the reader is
 - reads the course at its own level until the visitor picks a year
 - ends the course with the cloud of its words defined by a standard
+- keeps the cloud for real courses: none on a page of a path, like its resources
 - offers no reading level for a course without an easier year
 - for an earlier year: explains the new words, folds the deep sections, shows the path
 - times the course and its path at the pace of the chosen year, time to think included
