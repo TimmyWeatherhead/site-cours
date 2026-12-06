@@ -45,3 +45,64 @@ export function addLatexCopyButtons(
     block.append(button)
   }
 }
+
+/** Class of a formula of the text too wide for its line: it scrolls in its own frame. */
+export const WIDE_FORMULA_CLASS = 'math-wide'
+const WIDE_FORMULA_NAME = 'Formule'
+/** The block a formula of the text sits in, whose width it must fit. */
+const LINE_SELECTOR = 'p, li, td, th, dd, blockquote, figcaption, div'
+
+/**
+ * A formula of the text cannot break like words when it is one group (a
+ * whole `\boldsymbol{…}` for instance): on a phone it would stick out and
+ * let the page slide sideways. A formula wider than its line becomes a frame
+ * of its own that scrolls sideways, reachable at the keyboard like a wide
+ * code block; one that fits stays in the line. Called again when the article
+ * changes width.
+ */
+/** Width of the text inside a block, without its padding. */
+function contentWidth(block: HTMLElement): number {
+  const style = getComputedStyle(block)
+  return (
+    block.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0)
+  )
+}
+
+export function fitWideFormulas(root: ParentNode): void {
+  const formulas = Array.from(root.querySelectorAll<HTMLElement>('.katex')).filter(
+    (formula) => formula.closest('.katex-display') === null,
+  )
+  let wide = 0
+  for (const formula of formulas) {
+    formula.classList.remove(WIDE_FORMULA_CLASS)
+    const line = formula.parentElement?.closest<HTMLElement>(LINE_SELECTOR)
+    const room = line ? contentWidth(line) : 0
+    if (room > 0 && formula.getBoundingClientRect().width > room) {
+      wide += 1
+      formula.classList.add(WIDE_FORMULA_CLASS)
+      formula.setAttribute('tabindex', '0')
+      formula.setAttribute('role', 'region')
+      formula.setAttribute('aria-label', `${WIDE_FORMULA_NAME} ${wide}`)
+    } else {
+      formula.removeAttribute('tabindex')
+      formula.removeAttribute('role')
+      formula.removeAttribute('aria-label')
+    }
+  }
+}
+
+const FONTS_LOADED = 'loadingdone'
+
+/**
+ * KaTeX draws with its own fonts; until they arrive, a formula is measured in
+ * a narrower fallback font and looks like it fits. Measures again each time
+ * fonts finish loading; returns the function that stops listening.
+ */
+export function refitWhenFontsLoad(
+  refit: () => void,
+  fonts: EventTarget | undefined = typeof document === 'undefined' ? undefined : document.fonts,
+): () => void {
+  if (fonts === undefined) return () => {}
+  fonts.addEventListener(FONTS_LOADED, refit)
+  return () => fonts.removeEventListener(FONTS_LOADED, refit)
+}

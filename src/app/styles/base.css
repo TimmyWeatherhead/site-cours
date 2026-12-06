@@ -67,6 +67,13 @@
   --header-motion: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* Safety net only: each wide element scrolls in its own frame (checked by
+   `npm run mobile-width`), so a phone never shows empty space at the side.
+   `clip`, unlike `hidden`, keeps the sticky header and bars working. */
+html {
+  overflow-x: clip;
+}
+
 body {
   margin: 0;
   background: var(--color-background);
@@ -355,6 +362,16 @@ td {
   overflow-x: auto;
 }
 
+/* A formula of the text wider than its line (mathBlocks.ts, fitWideFormulas):
+   on a line of its own, it scrolls sideways in its frame and the page stays still. */
+.katex.math-wide {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.3em;
+}
+
 .math-block .katex-display {
   margin: 0.4rem 0;
 }
@@ -371,6 +388,12 @@ td {
 /* The last word of a section title and its chain link stay on one line. */
 .heading-tail {
   white-space: nowrap;
+}
+
+/* A title ending with a long group (emphasis, code) may still break inside it,
+   so that it never sticks out of a phone screen. */
+.heading-tail > :not(.heading-link) {
+  white-space: normal;
 }
 
 /* Read out by screen readers, not shown. */
