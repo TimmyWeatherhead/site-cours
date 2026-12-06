@@ -12,6 +12,7 @@ import type {
 import { slugify } from '../../domain/slug.ts'
 import { demonstrationPlugin } from './markdownItDemonstration.ts'
 import { easyReadPlugin } from './markdownItEasyRead.ts'
+import { calculationPlugin } from './markdownItCalculation.ts'
 import { isMathFence, MATH_BLOCK, mathFence, mathPlugin, renderFormulas } from './markdownItMath.ts'
 import type { DiagramLink } from './diagramLinkLayer.ts'
 import { isMermaidFence, mermaidFence, type DiagramEnvironment } from './markdownItMermaid.ts'
@@ -39,6 +40,8 @@ import { isMermaidFence, mermaidFence, type DiagramEnvironment } from './markdow
  *   (markdownItDemonstration.ts).
  * - A `::: facile` block (easy-to-read text) becomes a closed details element
  *   too (markdownItEasyRead.ts).
+ * - A `:::: calcul` block becomes a group of steps, each marked with its
+ *   detail level (markdownItCalculation.ts).
  * - The plain text of each section (code included) is given for the search
  *   index, the text before the first heading being a section without anchor.
  */
@@ -59,6 +62,7 @@ export function createMarkdownItRenderer(
   md.use(mathPlugin)
   md.use(demonstrationPlugin)
   md.use(easyReadPlugin)
+  md.use(calculationPlugin)
   md.renderer.rules.fence = (tokens, index, _options, env) => {
     const token = tokens[index]
     if (token && isMathFence(token)) return mathFence(md, token)
