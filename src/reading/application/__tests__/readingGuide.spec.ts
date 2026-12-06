@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createGradeScale } from '../../domain/grades.ts'
 import type { ReadingSettings } from '../../domain/readingSpeed.ts'
-import { atReaderPace, toReadingGuideDocument } from '../readingGuide.ts'
+import { atReaderPace, hasReadingLevels, toReadingGuideDocument } from '../readingGuide.ts'
 
 const { scale } = createGradeScale(['3ème', 'Seconde', 'BAC+1'])
 const reading: ReadingSettings = {
@@ -73,5 +73,25 @@ describe('atReaderPace', () => {
   it('keeps the time of each course at its own year when the reader has none', () => {
     const { document } = guide()
     expect(atReaderPace(document, undefined)).toBe(document.courses)
+  })
+})
+
+describe('hasReadingLevels', () => {
+  const { document } = toReadingGuideDocument({
+    scale,
+    reading,
+    courses: [
+      { id: 'maths/a', title: 'A', grade: 'seconde', prerequisites: [], words: 10 },
+      { id: 'maths/first', title: 'Premier', grade: '3ème', prerequisites: [], words: 10 },
+      { id: 'info/c', title: 'C', prerequisites: [], words: 10 },
+    ],
+    glossary: [],
+  })
+
+  it('offers easier years only for a course with a year after the first one', () => {
+    expect(hasReadingLevels(document, 'maths/a')).toBe(true)
+    expect(hasReadingLevels(document, 'maths/first')).toBe(false)
+    expect(hasReadingLevels(document, 'info/c')).toBe(false)
+    expect(hasReadingLevels(document, 'absent')).toBe(false)
   })
 })
