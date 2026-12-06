@@ -29,10 +29,20 @@ import { useReadingProgress } from '../../app/progress/useReadingProgress.ts'
 import PrintCredits from './PrintCredits.vue'
 import MakerCredit from '../../app/maker/MakerCredit.vue'
 import ReadingLevel from '../../reading/ui/ReadingLevel.vue'
-import { atReaderPace, type ReadingGuideDocument } from '../../reading/application/readingGuide.ts'
+import {
+  atReaderPace,
+  hasReadingLevels,
+  type ReadingGuideDocument,
+} from '../../reading/application/readingGuide.ts'
 import { useReadingGuideSource } from '../../reading/ui/readingGuideSource.ts'
 import { useReaderGrade } from '../../reading/ui/readerGrade.ts'
-import { explainTerms, toggleTermFrom } from '../../reading/ui/explainTerms.ts'
+import {
+  describeTerms,
+  explainTerms,
+  toggleTermFrom,
+  type DescribedTerm,
+} from '../../reading/ui/explainTerms.ts'
+import WordCloud from '../../reading/ui/WordCloud.vue'
 import { foldDeepSections } from '../../reading/ui/deepSections.ts'
 
 const props = defineProps<{
@@ -164,17 +174,32 @@ const { grade: readerGradeId } = useReaderGrade()
 const readerRank = computed(
   () => guide.value?.grades.find((grade) => grade.id === readerGradeId.value)?.rank,
 )
+/** « Lire au niveau » is offered only for a course written for a later year than the first. */
+const offersReadingLevels = computed(
+  () =>
+    guide.value !== undefined &&
+    state.value.status === 'found' &&
+    hasReadingLevels(guide.value, state.value.summary.id),
+)
+/** The words of the course defined by a standard, for the cloud at its end. */
+const cloudWords = ref<DescribedTerm[]>([])
 function adaptToReader() {
   if (!article.value || state.value.status !== 'found') return
   const current = guide.value
-  const courseRank = current?.courses[state.value.summary.id]?.gradeRank ?? null
-  const rank = readerRank.value
-  explainTerms(article.value, {
+  const courseRank = current?.courses[state.value.summary.id]?.gradeRank ?? undefined
+  // A course without easier years is always read at its own level.
+  const rank = offersReadingLevels.value ? readerRank.value : undefined
+  const options = {
     glossary: current?.glossary ?? [],
     scale: { grades: current?.grades ?? [] },
     readerRank: rank,
-  })
-  foldDeepSections(article.value, rank !== undefined && courseRank !== null && rank < courseRank)
+    courseRank,
+  }
+  cloudWords.value = describeTerms(explainTerms(article.value, options), options)
+  foldDeepSections(
+    article.value,
+    rank !== undefined && courseRank !== undefined && rank < courseRank,
+  )
 }
 watch([html, guide, readerRank], adaptToReader, { flush: 'post' })
 // The article changes size with the window and with the text size.
@@ -332,7 +357,7 @@ function followCourseLink(event: MouseEvent) {
         <p v-if="state.summary.summary" class="summary">{{ state.summary.summary }}</p>
         <p v-if="state.level" class="course-level">Niveau : {{ levelText(state.level) }}</p>
         <ReadingLevel
-          v-if="guide && guide.grades.length > 0"
+          v-if="guide && offersReadingLevels"
           :guide="guide"
           :course-id="state.summary.id"
         />
@@ -407,6 +432,8 @@ function followCourseLink(event: MouseEvent) {
           @click="followCourseLink"
           v-html="html"
         ></article>
+
+        <WordCloud v-if="cloudWords.length > 0" :words="cloudWords" />
 
         <PrintCredits :title="state.summary.title" :updated-at="state.document.updatedAt" />
 

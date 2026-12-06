@@ -96,3 +96,12 @@ export function atReaderPace(
     ]),
   )
 }
+
+/**
+ * Whether « Lire au niveau » has anything to offer for a course: only a course
+ * written for a year after the first one can be read at an easier year.
+ */
+export function hasReadingLevels(guide: ReadingGuideDocument, courseId: string): boolean {
+  const rank = guide.courses[courseId]?.gradeRank
+  return rank !== null && rank !== undefined && rank > 0
+}
