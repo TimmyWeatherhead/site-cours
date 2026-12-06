@@ -103,6 +103,7 @@ describe('buildContent', () => {
       'courses/informatique/python/poo.json',
       'catalog.json',
       'search-index.json',
+      'reading.json',
     ])
     expect(json.get('catalog.json')).toMatchObject({
       generatedAt: '2026-12-01T10:00:00.000Z',
@@ -208,6 +209,7 @@ describe('buildContent', () => {
       'courses/informatique/python/poo.json',
       'catalog.json',
       'search-index.json',
+      'reading.json',
     ])
   })
 
@@ -286,6 +288,7 @@ describe('buildContent', () => {
       'courses/informatique/python/poo.json',
       'catalog.json',
       'search-index.json',
+      'reading.json',
     ])
     expect(copies).toEqual([])
     expect(warnings).toContainEqual({
@@ -305,9 +308,47 @@ describe('buildContent', () => {
   it('leaves a course at the root out of the site and does not render it', async () => {
     const { json, warnings } = await build({ 'poo.md': course('POO') + '![](x.png)\n' })
 
-    expect([...json.keys()]).toEqual(['catalog.json', 'search-index.json'])
+    expect([...json.keys()]).toEqual(['catalog.json', 'search-index.json', 'reading.json'])
     expect(warnings).toEqual([
       { file: 'poo.md', code: 'course-at-root', line: 1, detail: 'poo.md' },
     ])
+  })
+
+  it('writes the reading guide: years, prerequisites of each course and glossary', async () => {
+    const { json, warnings } = await build({
+      'index.md': '---\nnom: Cours\nclasses: [Seconde, Terminale, BAC+1]\n---\n',
+      'glossaire.md':
+        '# Glossaire\n\n## Pente\n- apprise en : Seconde\n- Seconde : La montée pour 1.\n',
+      'maths/fil/index.md': '---\nnom: Fil\n---\n',
+      'maths/fil/integrales.md': course('Intégrales', 'classe: terminale\n'),
+      'maths/fil/derivees.md':
+        '---\ntitre: Dérivées\nclasse: BAC+1\n---\n> **Vient de** : [intégrales](integrales.md) · **Sert à** : [x](x.md)\n',
+      'maths/fil/sans.md': course('Sans', 'classe: master\n'),
+    })
+
+    expect(json.get('reading.json')).toMatchObject({
+      grades: [
+        { id: 'seconde', name: 'Seconde', rank: 0 },
+        { id: 'terminale', name: 'Terminale', rank: 1 },
+        { id: 'bac-1', name: 'BAC+1', rank: 2 },
+      ],
+      courses: {
+        'maths/fil/derivees': {
+          title: 'Dérivées',
+          gradeRank: 2,
+          prerequisites: ['maths/fil/integrales'],
+        },
+        'maths/fil/integrales': { title: 'Intégrales', gradeRank: 1, prerequisites: [] },
+        'maths/fil/sans': { gradeRank: null },
+      },
+      glossary: [{ id: 'pente', learnedAt: 'seconde' }],
+    })
+    expect(warnings).toContainEqual({
+      file: 'maths/fil/sans.md',
+      code: 'unknown-grade',
+      line: 1,
+      detail: 'master',
+    })
+    expect(warnings.some((warning) => warning.file === 'glossaire.md')).toBe(false)
   })
 })

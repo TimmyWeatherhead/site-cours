@@ -2,7 +2,8 @@
  * Adapter: reads the content of the site over HTTP, from the `content/`
  * folder next to the site (`<base URL>content/catalog.json`).
  *
- * Also reads the search index (search-index.json) for the search page.
+ * Also reads the search index (search-index.json) for the search page, and
+ * the reading guide (reading.json) for the reading levels of the course page.
  * The catalog and the search index are loaded once and kept; after a failure the next call tries
  * again. A missing file or an HTTP error is thrown with its URL and status.
  *
@@ -22,6 +23,11 @@ import {
 } from '../../application/contentDocuments.ts'
 import type { ContentRepository } from '../../application/ports/contentRepository.ts'
 import type { SearchIndexSource } from '../../application/ports/searchIndexSource.ts'
+import {
+  READING_GUIDE_FILE,
+  type ReadingGuideDocument,
+} from '../../../reading/application/readingGuide.ts'
+import type { ReadingGuideSource } from '../../../reading/application/ports/readingGuideSource.ts'
 
 export type FetchJson = (url: string) => Promise<Response>
 
@@ -32,10 +38,11 @@ export type FetchJson = (url: string) => Promise<Response>
 export function createHttpContentRepository(
   baseUrl: string,
   fetchJson: FetchJson = (url) => fetch(url, { cache: 'no-cache' }),
-): ContentRepository & SearchIndexSource {
+): ContentRepository & SearchIndexSource & ReadingGuideSource {
   const contentUrl = `${baseUrl}${CONTENT_FOLDER}/`
   let catalog: Promise<CatalogDocument> | undefined
   let searchIndex: Promise<SearchIndexDocument> | undefined
+  let readingGuide: Promise<ReadingGuideDocument> | undefined
 
   const load = async <T>(path: string): Promise<T> => {
     const url = contentUrl + path
@@ -59,6 +66,13 @@ export function createHttpContentRepository(
         throw error
       })
       return searchIndex
+    },
+    loadReadingGuide() {
+      readingGuide ??= load<ReadingGuideDocument>(READING_GUIDE_FILE).catch((error: unknown) => {
+        readingGuide = undefined
+        throw error
+      })
+      return readingGuide
     },
   }
 }

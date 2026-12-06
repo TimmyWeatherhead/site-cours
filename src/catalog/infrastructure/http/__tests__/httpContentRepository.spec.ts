@@ -90,4 +90,17 @@ describe('createHttpContentRepository', () => {
     await repository.loadSearchIndex()
     expect(requested).toEqual(['/site-cours/content/search-index.json'])
   })
+
+  it('reads the reading guide next to the catalog, once, and again after a failure', async () => {
+    const { fetchJson, requested } = fakeFetch({ '/site-cours/content/reading.json': { c: 3 } })
+    const repository = createHttpContentRepository('/site-cours/', fetchJson)
+
+    expect(await repository.loadReadingGuide()).toEqual({ c: 3 })
+    await repository.loadReadingGuide()
+    expect(requested).toEqual(['/site-cours/content/reading.json'])
+
+    const missing = createHttpContentRepository('/ailleurs/', fetchJson)
+    await expect(missing.loadReadingGuide()).rejects.toThrow('404')
+    await expect(missing.loadReadingGuide()).rejects.toThrow('404')
+  })
 })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { resolveCourseLink, resolveImage } from '../contentPaths.ts'
+import { linkedCourseId, resolveCourseLink, resolveImage } from '../contentPaths.ts'
 
 const location = { subject: 'informatique', chapter: 'python' }
 
@@ -63,5 +63,24 @@ describe('resolveCourseLink', () => {
     for (const href of ['https://x.org/a.md', '#section', 'mailto:a@b.c', 'img/a.png', '/a.md']) {
       expect(resolveCourseLink('informatique/python/poo.md', href, ids)).toBeUndefined()
     }
+  })
+})
+
+describe('linkedCourseId', () => {
+  const ids = new Map([['maths/fil-1/integrales.md', 'maths/fil-1/integrales']])
+
+  it('gives the id of the course a relative link leads to, without its anchor', () => {
+    expect(linkedCourseId('maths/fil-1/derivees.md', 'integrales.md#aire', ids)).toBe(
+      'maths/fil-1/integrales',
+    )
+    expect(linkedCourseId('maths/fil-2/aire.md', '../fil-1/integrales.md', ids)).toBe(
+      'maths/fil-1/integrales',
+    )
+  })
+
+  it('gives nothing for an absolute link, an image or an unknown course', () => {
+    expect(linkedCourseId('maths/a.md', 'https://exemple.fr/x.md', ids)).toBeUndefined()
+    expect(linkedCourseId('maths/a.md', 'img/x.png', ids)).toBeUndefined()
+    expect(linkedCourseId('maths/a.md', 'inconnu.md', ids)).toBeUndefined()
   })
 })

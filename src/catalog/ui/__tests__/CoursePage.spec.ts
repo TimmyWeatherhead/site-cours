@@ -10,6 +10,9 @@ import {
 import { useProgressStorage } from '../../../app/progress/useReadingProgress.ts'
 import CoursePage from '../CoursePage.vue'
 import { contentRepositoryKey } from '../contentRepository.ts'
+import type { ReadingGuideDocument } from '../../../reading/application/readingGuide.ts'
+import { readingGuideSourceKey } from '../../../reading/ui/readingGuideSource.ts'
+import { READER_GRADE_STORAGE_KEY } from '../../../reading/ui/readerGrade.ts'
 
 const catalog: CatalogDocument = {
   schemaVersion: 1,
@@ -568,5 +571,88 @@ describe('CoursePage', () => {
       expect(page.text()).toContain('lu à 58 %')
       page.unmount()
     })
+  })
+})
+
+describe('CoursePage, reading levels (B + C)', () => {
+  const guide: ReadingGuideDocument = {
+    schemaVersion: 1,
+    grades: [
+      { id: '3eme', name: '3ème', rank: 0 },
+      { id: 'seconde', name: 'Seconde', rank: 1 },
+      { id: 'terminale', name: 'Terminale', rank: 2 },
+    ],
+    courses: {
+      'informatique/python/heritage': {
+        title: 'Héritage',
+        gradeRank: 1,
+        prerequisites: [],
+        minutes: 20,
+      },
+      'informatique/python/poo': {
+        title: 'Programmation objet',
+        gradeRank: 2,
+        prerequisites: ['informatique/python/heritage'],
+        minutes: 30,
+      },
+    },
+    glossary: [
+      {
+        id: 'classe',
+        term: 'Classe',
+        forms: ['classe'],
+        learnedAt: 'terminale',
+        definitions: [{ grade: '3eme', text: 'Un moule à objets.' }],
+      },
+    ],
+  }
+  const withGuide: ContentRepository = {
+    loadCatalog: () => Promise.resolve(catalog),
+    loadCourse: () =>
+      Promise.resolve({
+        ...document,
+        html:
+          document.html + '<h2 id="plus">Approfondissement : métaclasses</h2><p>Très avancé.</p>',
+      }),
+  }
+  function mountWithGuide() {
+    return mount(CoursePage, {
+      props: { id: 'informatique/python/poo' },
+      global: {
+        plugins: [testRouter()],
+        provide: {
+          [contentRepositoryKey as symbol]: withGuide,
+          [readingGuideSourceKey as symbol]: { loadReadingGuide: () => Promise.resolve(guide) },
+        },
+      },
+    })
+  }
+  afterEach(() => window.localStorage.removeItem(READER_GRADE_STORAGE_KEY))
+
+  it('reads the course at its own level until the visitor picks a year', async () => {
+    const page = mountWithGuide()
+    await flushPromises()
+    expect(page.find('.reading-level select').element).toHaveProperty('value', '')
+    expect(page.text()).toContain('classe du cours : Terminale')
+    expect(page.find('.glossary-term').exists()).toBe(false)
+    expect(page.find('.deep-toggle').exists()).toBe(false)
+    page.unmount()
+  })
+
+  it('for an earlier year: explains the new words, folds the deep sections, shows the path', async () => {
+    const page = mountWithGuide()
+    await flushPromises()
+    await page.find('.reading-level select').setValue('3eme')
+    await flushPromises()
+
+    expect(page.find('.glossary-term').text()).toContain('Un moule à objets.')
+    expect(page.find('.deep-toggle').exists()).toBe(true)
+    expect(page.find('.reading-path').text()).toContain('Depuis 3ème')
+    expect(page.findAll('.reading-path li').map((step) => step.text())).toEqual([
+      'Héritage',
+      'ce cours',
+    ])
+    expect(window.localStorage.getItem(READER_GRADE_STORAGE_KEY)).toBe('3eme')
+    page.unmount()
   })
 })
