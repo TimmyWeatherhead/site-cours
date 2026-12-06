@@ -38,7 +38,7 @@ describe('wide screens: column and margins', () => {
     const tag = rule(decor, '.author-tag')
     expect(tag).toMatch(/font-family:\s*'Rock Salt'/)
     expect(tag).toMatch(/var\(--color-accent\), var\(--color-violet\), var\(--color-pink\)/)
-    expect(tag).toMatch(/opacity:\s*0\.22/)
+    expect(tag).toMatch(/opacity:\s*0\.13/)
   })
 
   it('fades the gears as much as the name', () => {

@@ -150,7 +150,7 @@ onBeforeUnmount(() => {
   background: linear-gradient(90deg, var(--color-accent), var(--color-violet), var(--color-pink));
   background-clip: text;
   -webkit-background-clip: text;
-  opacity: 0.22;
+  opacity: 0.13;
   transform: rotate(-90deg) skewX(-8deg);
 }
 
