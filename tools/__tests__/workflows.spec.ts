@@ -28,6 +28,21 @@ describe('GitHub workflows (ANSSI recommendations)', () => {
 })
 
 describe('GitHub workflows (project rules)', () => {
+  it('lets only the admin change the reserved files in a pull request', () => {
+    const ci = workflows.find(({ name }) => name === 'ci.yml')?.text ?? ''
+    expect(ci).toMatch(/node tools\/check-owners\.ts "origin\/\$BASE" "\$AUTHOR"/)
+    expect(ci).toMatch(/AUTHOR: \$\{\{ github\.event\.pull_request\.user\.login \}\}/)
+  })
+
+  it('reads the course repository in config/site.json, never by hand', () => {
+    for (const { text } of workflows.filter((workflow) =>
+      workflow.text.includes('cours-content'),
+    )) {
+      expect(text).toMatch(/\.identity\.githubOwner \+ "\/" \+ \.identity\.coursesRepository/)
+      expect(text).not.toMatch(/repository: .*\/Cours\b/)
+    }
+  })
+
   it('checks the message of every commit of a pull request', () => {
     const ci = workflows.find(({ name }) => name === 'ci.yml')?.text ?? ''
     expect(ci).toMatch(/fetch-depth:\s*0/)

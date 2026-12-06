@@ -9,6 +9,27 @@
  * the publication then fails, and the published site stays as it was.
  */
 import type { ReadingSettings } from '../reading/domain/readingSpeed.ts'
+import { isObject, unknownKeys, type Fields } from './domain/settingsFields.ts'
+
+/** Who made the site and where its sources live, on GitHub. */
+export interface SiteIdentity {
+  /** Shown in « Réalisé par … », in the margin and on printed pages. */
+  readonly maker: string
+  /** The GitHub account that owns both repositories. */
+  readonly githubOwner: string
+  /** The repository of the courses, read at each publication. */
+  readonly coursesRepository: string
+  /** The repository of the code of the site. */
+  readonly siteRepository: string
+}
+
+/** « Nouveautés »: the installed application announces a new publication. */
+export interface UpdateSettings {
+  /** How often the open application asks whether a newer publication is online. */
+  readonly checkEveryMinutes: number
+  /** Lines shown in the sheet before « et N autres ». */
+  readonly maxLines: number
+}
 
 export interface SiteConfig {
   /** true: every address of the published site shows the maintenance page. */
@@ -17,6 +38,8 @@ export interface SiteConfig {
   readonly printing: boolean
   /** Paces of reading by school year and time to think (reading levels). */
   readonly reading: ReadingSettings
+  readonly identity: SiteIdentity
+  readonly updates: UpdateSettings
 }
 
 export const SITE_CONFIG_FILE = 'config/site.json'
@@ -24,20 +47,27 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   maintenance: false,
   printing: true,
   reading: { reflectionMargin: 0, defaultWordsPerMinute: 200, wordsPerMinute: {} },
+  identity: {
+    maker: 'Marklhor',
+    githubOwner: 'TimmyWeatherhead',
+    coursesRepository: 'Cours',
+    siteRepository: 'site-cours',
+  },
+  updates: { checkEveryMinutes: 30, maxLines: 8 },
 }
 
-/** Keys that hold notes for the reader of the file, not settings. */
-const COMMENT_KEY = '$comment'
 /** Above this share, the margin to think is surely a mistake (300 % of the reading time). */
 const MAX_REFLECTION_MARGIN = 3
+/** The names GitHub accepts for an account and for a repository. */
+const GITHUB_ACCOUNT = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/
+const GITHUB_REPOSITORY = /^[A-Za-z0-9._-]{1,100}$/
+const GITHUB = 'https://github.com'
 
 export interface SiteConfigReading {
   readonly config: SiteConfig
   /** Messages in French, empty when the file is valid. */
   readonly problems: readonly string[]
 }
-
-type Fields = Record<string, unknown>
 
 export function readSiteConfig(text: string): SiteConfigReading {
   let raw: unknown
@@ -46,16 +76,94 @@ export function readSiteConfig(text: string): SiteConfigReading {
   } catch (error) {
     return { config: DEFAULT_SITE_CONFIG, problems: [`fichier JSON illisible : ${String(error)}`] }
   }
+  return parseSiteConfig(raw)
+}
+
+/** Same as readSiteConfig, for a file already read (imported by the browser code). */
+export function parseSiteConfig(raw: unknown): SiteConfigReading {
   if (!isObject(raw)) {
     return { config: DEFAULT_SITE_CONFIG, problems: ['le fichier doit contenir un objet { … }'] }
   }
   const problems: string[] = []
-  unknownKeys(raw, ['maintenance', 'printing', 'reading'], '', problems)
+  unknownKeys(raw, ['maintenance', 'printing', 'reading', 'identity', 'updates'], '', problems)
   const maintenance = readSwitch(raw, 'maintenance', problems)
   const printing = readSwitch(raw, 'printing', problems)
   const reading = readReading(raw.reading, problems)
+  const identity = readIdentity(raw.identity, problems)
+  const updates = readUpdates(raw.updates, problems)
   if (problems.length > 0) return { config: DEFAULT_SITE_CONFIG, problems }
-  return { config: { maintenance, printing, reading }, problems }
+  return { config: { maintenance, printing, reading, identity, updates }, problems }
+}
+
+/** The links of the footer and the contact, all on GitHub. */
+export function siteLinks(identity: SiteIdentity) {
+  const courses = `${GITHUB}/${identity.githubOwner}/${identity.coursesRepository}`
+  return {
+    courses,
+    site: `${GITHUB}/${identity.githubOwner}/${identity.siteRepository}`,
+    contact: `${courses}/issues`,
+  } as const
+}
+
+function readIdentity(raw: unknown, problems: string[]): SiteIdentity {
+  const defaults = DEFAULT_SITE_CONFIG.identity
+  const fields = readGroup(raw, 'identity', Object.keys(defaults), problems)
+  if (!fields) return defaults
+  const text = (key: keyof SiteIdentity, valid: (value: string) => boolean, expected: string) => {
+    const value = fields[key] ?? defaults[key]
+    if (typeof value === 'string' && valid(value)) return value
+    problems.push(`« identity.${key} » doit être ${expected}, pas ${JSON.stringify(value)}`)
+    return defaults[key]
+  }
+  return {
+    maker: text('maker', (value) => value.trim() !== '', 'un nom non vide'),
+    githubOwner: text(
+      'githubOwner',
+      (value) => GITHUB_ACCOUNT.test(value),
+      'un compte GitHub (lettres, chiffres, tirets)',
+    ),
+    coursesRepository: text(
+      'coursesRepository',
+      (value) => GITHUB_REPOSITORY.test(value),
+      'un nom de dépôt GitHub',
+    ),
+    siteRepository: text(
+      'siteRepository',
+      (value) => GITHUB_REPOSITORY.test(value),
+      'un nom de dépôt GitHub',
+    ),
+  }
+}
+
+function readUpdates(raw: unknown, problems: string[]): UpdateSettings {
+  const defaults = DEFAULT_SITE_CONFIG.updates
+  const fields = readGroup(raw, 'updates', Object.keys(defaults), problems)
+  if (!fields) return defaults
+  const count = (key: keyof UpdateSettings) => {
+    const value = fields[key] ?? defaults[key]
+    if (typeof value === 'number' && Number.isInteger(value) && value >= 1) return value
+    problems.push(
+      `« updates.${key} » doit être un nombre entier à partir de 1, pas ${JSON.stringify(value)}`,
+    )
+    return defaults[key]
+  }
+  return { checkEveryMinutes: count('checkEveryMinutes'), maxLines: count('maxLines') }
+}
+
+/** A group of settings `{ … }`, undefined when missing or not an object. */
+function readGroup(
+  raw: unknown,
+  name: string,
+  known: readonly string[],
+  problems: string[],
+): Fields | undefined {
+  if (raw === undefined) return undefined
+  if (!isObject(raw)) {
+    problems.push(`« ${name} » doit être un objet { … }`)
+    return undefined
+  }
+  unknownKeys(raw, known, `${name}.`, problems)
+  return raw
 }
 
 /** A true/false setting, its default value when missing. */
@@ -109,19 +217,6 @@ function readReading(raw: unknown, problems: string[]): ReadingSettings {
     defaultWordsPerMinute: isPace(pace) ? pace : defaults.defaultWordsPerMinute,
     wordsPerMinute: byGrade,
   }
-}
-
-function unknownKeys(fields: Fields, known: readonly string[], prefix: string, problems: string[]) {
-  for (const key of Object.keys(fields)) {
-    if (key === COMMENT_KEY || known.includes(key)) continue
-    problems.push(
-      `réglage inconnu « ${prefix}${key} » (réglages connus : ${known.map((name) => prefix + name).join(', ')})`,
-    )
-  }
-}
-
-function isObject(value: unknown): value is Fields {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function isPace(value: unknown): value is number {

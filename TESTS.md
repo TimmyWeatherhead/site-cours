@@ -2,7 +2,7 @@
 
 Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, et ce qu'il simule (les « mocks »). Il se trouve dans `tests/README.md` du dépôt Cours et dans `TESTS.md` du dépôt site-cours. Il est écrit à la main en tête de section et généré pour les listes de tests ; on le régénère quand on ajoute des tests.
 
-**En tout : 1453 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
+**En tout : 1497 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
 
 | Dépôt | Suite | Tests | Lancer | En CI |
 |---|---|---|---|---|
@@ -19,9 +19,11 @@ Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, 
 | Cours | relevé des sources officielles `tools/check_sources.py` | tous les textes du registre | `python3 tools/check_sources.py .` | `check-sources.yml`, le lundi (ticket « Sources officielles à revérifier ») |
 | Cours | liens externes `tools/check_links.py` | tous les liens web | `python3 tools/check_links.py .` (`--repair` le lundi) | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket) |
 | Cours | vérification des cours `tools/check_format.py` | tous les cours et leurs dessins (règles dans `tools/format-rules.json`) | `python3 tools/check_format.py .` | `check-format.yml` |
-| site-cours | tests unitaires et de composants (Vitest) | 1038 dans 155 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
+| site-cours | tests unitaires et de composants (Vitest) | 1082 dans 161 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
 | site-cours | construction stricte du contenu | tous les cours | `node tools/build-content.ts ../Cours /tmp/out --strict --check-diagrams` | `deploy.yml` |
 | site-cours | affichage sur chaque écran `tools/check-screens.ts` | toutes les pages, aux 6 tailles de `tools/screens.json` (360 à 1920 px), au chargement, après rechargement et en changeant la taille de la fenêtre sans recharger : en-tête, menu et contenu bien placés, rien ne dépasse le bord de l'écran | `npm run screens -- http://localhost:4173/` (après `npm run build-only` et `npx vite preview`) | `ci.yml`, à chaque PR et push |
+| site-cours | réglages et secrets `tools/check-config.ts` | chaque fichier de `config/` validé, aucun jeton ni clé dans le dépôt | `npm run check:config` | `ci.yml` et le crochet de commit (dans `npm run check`) |
+| site-cours | fichiers réservés à l'admin `tools/check-owners.ts` | une PR qui touche `config/` ou `.github/` vient du propriétaire (CODEOWNERS lu sur la branche de base) | `node tools/check-owners.ts origin/main <compte>` | `ci.yml`, à chaque PR |
 | site-cours | types et style du code | tout le code, `src/` et `tools/` | `npm run check` (lint, format, types, tests) | `ci.yml`, et le crochet de commit |
 | site-cours | voix libres `tools/voices.ts` | licences relues, empreintes MD5, genre mesuré de chaque voix | `npm run voices -- check`, `fetch voix-local`, `pitch voix-local --survey` | `ci.yml` (job voices) à chaque PR ; `deploy.yml` (check + fetch) |
 | site-cours | messages des commits | chaque commit | crochet `commit-msg` et `node tools/check-commits.mjs origin/main` | `ci.yml`, à chaque PR |
@@ -2739,6 +2741,22 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
+### `src/decor/domain/__tests__/decorConfig.spec.ts` (5)
+
+**Vérifie** : Le fichier config/decor.json : nombres positifs, dents de la suite de Fibonacci, course dans les spirales, réglage inconnu signalé.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- reads the settings of the margin decoration
+- asks for a number of teeth taken from the Fibonacci sequence
+- refuses sizes that are not positive numbers
+- keeps the travel inside the spirals: 0 < start < end < 1
+- names an unknown or missing setting
+
+</details>
+
 ### `src/decor/domain/__tests__/fibonacciGears.spec.ts` (10)
 
 **Vérifie** : Les engrenages en spirale de Fibonacci : courbes primitives, entraxe, roulement sans glissement, dents.
@@ -2812,9 +2830,9 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 ## Réglages globaux du site
 
-### `src/config/__tests__/siteConfig.spec.ts` (8)
+### `src/config/__tests__/siteConfig.spec.ts` (12)
 
-**Vérifie** : Le fichier des réglages globaux config/site.json (maintenance, vitesses de lecture, marge de réflexion) : valeurs lues, erreurs signalées.
+**Vérifie** : Le fichier des réglages globaux config/site.json (maintenance, impression, vitesses de lecture, identité et dépôts GitHub, « Nouveautés ») : valeurs lues, erreurs signalées, liens construits.
 
 **Simule** : aucune : fonction pure, données écrites dans le test.
 
@@ -2828,6 +2846,98 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - reads the paces of reading by school year and the time to think
 - refuses a pace that is not a number of words, or a margin out of bounds
 - tells when the file is not JSON or not an object
+- reads who made the site and where its repositories are
+- refuses a name that GitHub would not accept, or an empty maker
+- reads the settings of « Nouveautés », whole numbers from 1
+- builds the links of the footer and the contact from the identity
+
+</details>
+
+### `src/config/application/__tests__/siteSettings.spec.ts` (2)
+
+**Vérifie** : Les réglages lus par le navigateur sont ceux de config/site.json, qui est valide.
+
+**Simule** : lit le vrai fichier config/site.json.
+
+<details><summary>Les tests</summary>
+
+- are the settings of config/site.json, which is valid
+- name Marklhor as the maker of the site, as asked by Timmy
+
+</details>
+
+### `src/config/application/__tests__/configFolder.spec.ts` (7)
+
+**Vérifie** : Le dossier config/ : chaque fichier a sa vérification, un fichier inconnu est refusé, un secret écrit dans un réglage est refusé.
+
+**Simule** : lit les vrais fichiers de config/ ; faux jetons construits dans le test.
+
+<details><summary>Les tests</summary>
+
+- accepts the settings of the repository
+- knows every file of the folder: none is left without a check
+- refuses a file of the folder that has no check
+- names the file of each problem
+- tells when a JSON file cannot be read
+- refuses a secret written in a settings file
+- cannot work without the rules of the secrets
+
+</details>
+
+### `src/config/domain/__tests__/secretScan.spec.ts` (11)
+
+**Vérifie** : Le contrôle des secrets : jetons connus refusés partout, réglages nommés comme un secret refusés dans config/, empreintes et révisions acceptées ; lecture des règles.
+
+**Simule** : aucune : faux jetons coupés en deux pour que le fichier de test n'en contienne pas.
+
+<details><summary>Les tests</summary>
+
+- finds a known token anywhere in a file, with its line
+- finds every kind of token of the rules
+- lets a workflow name a secret of GitHub, which holds no value
+- refuses, in a settings file, a key named like a secret that has a value
+- does not judge key names outside the settings folder
+- accepts an empty value: there is nothing secret in it
+- keeps hashes and commit numbers, which are not secrets
+- reads the rules of the file
+- refuses a rule whose pattern is not a valid regular expression
+- refuses a file without any pattern: the check would find nothing
+- names an unknown setting
+
+</details>
+
+### `src/config/domain/__tests__/codeOwners.spec.ts` (8)
+
+**Vérifie** : Les fichiers réservés à l'admin (CODEOWNERS) : propriétaires d'un fichier, refus d'une modification par un autre compte.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- reads each rule, without comments and blank lines
+- gives the owners of a file inside a reserved folder
+- gives no owner to a free file, nor to a folder of the same start
+- lets the last matching rule win, like GitHub
+- accepts a pull request of the owner that changes the settings
+- accepts anybody when no reserved file changes
+- names each reserved file changed by someone else
+- compares the accounts without case, like GitHub
+
+</details>
+
+### `tools/__tests__/check-config.spec.ts` (5)
+
+**Vérifie** : Les outils check-config.ts et check-owners.ts : réglages valides, secret trouvé dans un fichier suivi par Git, réglage invalide, modification réservée refusée, propriétaires lus sur la branche de base.
+
+**Simule** : un dépôt Git temporaire avec une copie de config/.
+
+<details><summary>Les tests</summary>
+
+- accepts valid settings and a repository without secret
+- refuses a token in any file of the repository, and says where
+- refuses an invalid setting
+- refuses a change of the settings by another account than the owner
+- reads the owners on the base branch, so that a pull request cannot change them
 
 </details>
 
@@ -3104,9 +3214,9 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `tools/__tests__/workflows.spec.ts` (8)
+### `tools/__tests__/workflows.spec.ts` (10)
 
-**Vérifie** : Les workflows GitHub : actions épinglées par commit, jeton jamais laissé dans les dossiers, messages des commits relus en CI, outils formatés.
+**Vérifie** : Les workflows GitHub : actions épinglées par commit, jeton jamais laissé dans les dossiers, messages des commits relus en CI, fichiers réservés à l'admin, dépôt des cours lu dans config/site.json, outils formatés.
 
 **Simule** : lit les vrais fichiers sources ou CSS.
 
@@ -3114,6 +3224,8 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 - pins every action to the exact commit of a release, named in a comment
 - keeps the GitHub token out of every checked-out folder
+- lets only the admin change the reserved files in a pull request
+- reads the course repository in config/site.json, never by hand
 - checks the message of every commit of a pull request
 - applies the site settings (maintenance) to the site it publishes
 - publishes only voices whose licences were read again, with their digests checked
