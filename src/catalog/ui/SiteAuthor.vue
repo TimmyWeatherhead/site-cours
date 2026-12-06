@@ -3,9 +3,11 @@
  * The author of the courses, as written in the root index.md, in the middle
  * of the header on wide screens: the first name light, the rest bold, in
  * spaced capitals with the aurora gradient of the course titles. Nothing is
- * shown when no author is given or the catalog cannot be loaded.
+ * shown when no author is given or the catalog cannot be loaded. The name
+ * leads to the home page and its tabs Cours, Parcours and Métiers.
  */
 import { computed, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import { browseCatalog } from '../application/browseCatalog.ts'
 import { useContentRepository } from './contentRepository.ts'
 
@@ -18,6 +20,8 @@ browseCatalog(useContentRepository()).then(
   () => {},
 )
 
+const HOME_LABEL = 'Accueil'
+
 const parts = computed(() => {
   const name = author.value?.trim() ?? ''
   const space = name.indexOf(' ')
@@ -29,10 +33,12 @@ const parts = computed(() => {
 
 <template>
   <p v-if="parts.last" class="site-author">
-    <template v-if="parts.first"
-      ><span class="first">{{ parts.first }}</span
-      >{{ ' ' }}</template
-    ><span class="last">{{ parts.last }}</span>
+    <RouterLink to="/" class="site-author-link" :aria-label="`${HOME_LABEL} : ${author?.trim()}`"
+      ><template v-if="parts.first"
+        ><span class="first">{{ parts.first }}</span
+        >{{ ' ' }}</template
+      ><span class="last">{{ parts.last }}</span></RouterLink
+    >
   </p>
 </template>
 
@@ -98,6 +104,18 @@ const parts = computed(() => {
   .last {
     font-weight: 600;
   }
+}
+
+/* The name stays painted by the gradient of the paragraph: the link adds no colour or line. */
+.site-author-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-author-link:focus-visible {
+  outline: 2px solid var(--color-violet);
+  outline-offset: 0.25rem;
+  border-radius: 0.2rem;
 }
 
 @media (forced-colors: active) {

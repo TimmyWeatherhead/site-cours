@@ -100,7 +100,9 @@ describe('CatalogSidebar', () => {
       'UML',
       'Analyse',
     ])
-    expect(nav.findAll('a').map((link) => [title(link), link.attributes('href')])).toEqual([
+    expect(
+      nav.findAll('.subjects a').map((link) => [title(link), link.attributes('href')]),
+    ).toEqual([
       ['Informatique', '/matiere/informatique'],
       ['Programmation objet', '/cours/informatique/python/poo'],
       ['Héritage', '/cours/informatique/python/heritage'],
@@ -108,6 +110,18 @@ describe('CatalogSidebar', () => {
       ['Mathématiques', '/matiere/maths'],
       ['Dérivées', '/cours/maths/analyse/derivees'],
     ])
+  })
+
+  it('leads first to the home page and its tabs, the current one marked', async () => {
+    const sidebar = await mountSidebar(() => Promise.resolve(catalog), '/parcours')
+    const links = sidebar.findAll('.home-links a')
+    expect(links.map((link) => [link.text(), link.attributes('href')])).toEqual([
+      ['~/Cours', '/'],
+      ['~/Parcours', '/parcours'],
+      ['~/Métiers', '/metiers'],
+    ])
+    expect(links[1]?.attributes('aria-current')).toBe('page')
+    expect(links[0]?.attributes('aria-current')).toBeUndefined()
   })
 
   it('leads from a subject to the list of its courses, marked while shown', async () => {
