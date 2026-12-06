@@ -5,6 +5,7 @@
  * every file: they live in the secrets of GitHub.
  */
 import { readDecorConfig } from '../../decor/domain/decorConfig.ts'
+import { readSpokenWords } from '../../speech/domain/spokenWords.ts'
 import { readVoiceCatalog } from '../../speech/domain/voice.ts'
 import {
   findSecrets,
@@ -33,6 +34,7 @@ export const CONFIG_FILES: Readonly<
   'site.json': { json: true, check: parseSiteConfig },
   'decor.json': { json: true, check: readDecorConfig },
   'voices.json': { json: true, check: readVoiceCatalog },
+  'reading-aloud.json': { json: true, check: readSpokenWords },
   'secret-patterns.json': { json: true, check: readSecretRules },
 }
 
