@@ -11,6 +11,7 @@
  * Every field is optional. Reading is tolerant: a wrong value or an unknown
  * field gives a warning and is ignored, the other fields are kept.
  */
+import { GRADES_FIELD } from '../../reading/domain/readingRules.ts'
 import { CREDIT_FIELDS } from './credits.ts'
 import type { FrontMatterValue } from './frontMatter.ts'
 import { optional } from './optional.ts'
@@ -33,7 +34,7 @@ const NAME = 'nom'
 const ORDER = 'ordre'
 const DESCRIPTION = 'description'
 /** Fields of the root index.md read by other parts of the catalog. */
-const ROOT_ONLY_FIELDS: readonly string[] = ['niveaux', ...CREDIT_FIELDS]
+const ROOT_ONLY_FIELDS: readonly string[] = ['niveaux', GRADES_FIELD, ...CREDIT_FIELDS]
 
 export function readFolderMetadata(
   fields: ReadonlyMap<string, FrontMatterValue>,

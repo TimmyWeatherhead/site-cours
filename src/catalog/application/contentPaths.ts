@@ -56,6 +56,18 @@ export function resolveCourseLink(
   return { href: `${COURSE_ROUTE}/${courseId}${anchor === undefined ? '' : `#${anchor}`}` }
 }
 
+/** Id of the published course that a relative link of a course leads to, if any. */
+export function linkedCourseId(
+  courseFile: string,
+  href: string,
+  courseIdByFile: ReadonlyMap<string, string>,
+): string | undefined {
+  if (NOT_RELATIVE.test(href)) return undefined
+  const [target = ''] = href.split('#', 1)
+  if (!MARKDOWN_FILE.test(target)) return undefined
+  return courseIdByFile.get(joinRelative(courseFile, decodePath(target)))
+}
+
 /** Resolves `relative` against the folder of `file`, both relative to the content root. */
 function joinRelative(file: string, relative: string): string {
   const parts = file.split('/').slice(0, -1)
