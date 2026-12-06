@@ -2,7 +2,7 @@
 
 Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, et ce qu'il simule (les « mocks »). Il se trouve dans `tests/README.md` du dépôt Cours et dans `TESTS.md` du dépôt site-cours. Il est écrit à la main en tête de section et généré pour les listes de tests ; on le régénère quand on ajoute des tests.
 
-**En tout : 1362 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
+**En tout : 1373 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
 
 | Dépôt | Suite | Tests | Lancer | En CI |
 |---|---|---|---|---|
@@ -19,9 +19,9 @@ Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, 
 | Cours | relevé des sources officielles `tools/check_sources.py` | tous les textes du registre | `python3 tools/check_sources.py .` | `check-sources.yml`, le lundi (ticket « Sources officielles à revérifier ») |
 | Cours | liens externes `tools/check_links.py` | tous les liens web | `python3 tools/check_links.py .` (`--repair` le lundi) | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket) |
 | Cours | vérification des cours `tools/check_format.py` | tous les cours et leurs dessins (règles dans `tools/format-rules.json`) | `python3 tools/check_format.py .` | `check-format.yml` |
-| site-cours | tests unitaires et de composants (Vitest) | 950 dans 143 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
+| site-cours | tests unitaires et de composants (Vitest) | 961 dans 144 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
 | site-cours | construction stricte du contenu | tous les cours | `node tools/build-content.ts ../Cours /tmp/out --strict --check-diagrams` | `deploy.yml` |
-| site-cours | page fixe sur smartphone `tools/check-mobile-width.ts` | toutes les pages, à 360 et 390 px de large : aucun élément ne dépasse le bord de l'écran | `npm run mobile-width -- http://localhost:4173/` (après `npm run build-only` et `npx vite preview`) | `ci.yml`, à chaque PR et push |
+| site-cours | affichage sur chaque écran `tools/check-screens.ts` | toutes les pages, aux 6 tailles de `tools/screens.json` (360 à 1920 px), au chargement, après rechargement et en changeant la taille de la fenêtre sans recharger : en-tête, menu et contenu bien placés, rien ne dépasse le bord de l'écran | `npm run screens -- http://localhost:4173/` (après `npm run build-only` et `npx vite preview`) | `ci.yml`, à chaque PR et push |
 | site-cours | types et style du code | tout le code, `src/` et `tools/` | `npm run check` (lint, format, types, tests) | `ci.yml`, et le crochet de commit |
 | site-cours | voix libres `tools/voices.ts` | licences relues, empreintes MD5, genre mesuré de chaque voix | `npm run voices -- check`, `fetch voix-local`, `pitch voix-local --survey` | `ci.yml` (job voices) à chaque PR ; `deploy.yml` (check + fetch) |
 | site-cours | messages des commits | chaque commit | crochet `commit-msg` et `node tools/check-commits.mjs origin/main` | `ci.yml`, à chaque PR |
@@ -981,9 +981,30 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
+### `src/app/layout/__tests__/screenLayout.spec.ts` (10)
+
+**Vérifie** : La place de l'en-tête, du menu des cours et du contenu sur l'écran, du smartphone au grand écran (utilisée par `npm run screens`).
+
+**Simule** : positions des éléments (getBoundingClientRect).
+
+<details><summary>Les tests</summary>
+
+- finds nothing wrong on a phone: header across, menu tucked away, content below
+- finds nothing wrong on a wide screen: menu beside the content
+- says when the header does not cross the whole screen
+- says when the header is not at the top of the screen
+- says when the content starts under the header, where it cannot be read
+- says when the content leaves the screen sideways
+- says when the drawer of a small screen shows before anyone opens it
+- says when the menu column of a wide screen covers the content
+- says when the menu column of a wide screen is missing
+- says when a part of the page is missing altogether
+
+</details>
+
 ### `src/app/layout/__tests__/sidewaysOverflow.spec.ts` (8)
 
-**Vérifie** : La recherche des éléments qui dépassent le bord de l'écran et font glisser la page sur le côté (utilisée aussi par `npm run mobile-width`).
+**Vérifie** : La recherche des éléments qui dépassent le bord de l'écran et font glisser la page sur le côté (utilisée aussi par `npm run screens`).
 
 **Simule** : positions des éléments (getBoundingClientRect).
 
@@ -1920,7 +1941,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/ui/__tests__/CoursePage.spec.ts` (43)
+### `src/catalog/ui/__tests__/CoursePage.spec.ts` (44)
 
 **Vérifie** : La page de cours : chargement, sommaire, temps de lecture, barre « $ réviser », erreurs.
 
@@ -1930,6 +1951,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 - says the course is loading, until it arrives
 - shows the place, the title, the summary, the table of contents and the course
+- follows the size of the course once it has arrived, to fit its formulas when the window narrows
 - shows the reading time and the date of the last change, when the build gave them
 - shows neither for a course built before them
 - table of contents on small screens › folds the table of contents under « Sommaire » when the screen is too small
