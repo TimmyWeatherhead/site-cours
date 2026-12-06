@@ -77,7 +77,7 @@ describe('tools/build-content.ts', () => {
     await rm(work, { recursive: true, force: true })
   })
 
-  it('runs with Node alone and writes the catalog, the courses and the images', async () => {
+  it('runs with Node alone and writes the catalog, the courses, the images and the publication', async () => {
     run()
 
     expect(await listOutput(output)).toEqual([
@@ -87,7 +87,15 @@ describe('tools/build-content.ts', () => {
       'media/informatique/python/classe.svg',
       'reading.json',
       'search-index.json',
+      'version.json',
     ])
+    // The publication names the commit of the site, for « Nouveautés ».
+    const version = JSON.parse(await readFile(join(output, 'version.json'), 'utf8')) as {
+      site: { commit: string }
+      courses: unknown[]
+    }
+    expect(version.site.commit).toMatch(/^[0-9a-f]{40}$/)
+    expect(version.courses).toHaveLength(2)
     const course = JSON.parse(
       await readFile(join(output, 'courses/informatique/python/poo.json'), 'utf8'),
     ) as { html: string }
