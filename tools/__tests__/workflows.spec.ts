@@ -34,6 +34,17 @@ describe('GitHub workflows (project rules)', () => {
     expect(ci).toMatch(/node tools\/check-commits\.mjs/)
   })
 
+  it('applies the site settings (maintenance) to the site it publishes', () => {
+    const deploy = workflows.find(({ name }) => name === 'deploy.yml')?.text ?? ''
+    const apply = deploy.indexOf('node tools/apply-site-config.ts dist')
+    expect(apply).toBeGreaterThan(deploy.indexOf('npm run share-image'))
+    expect(apply).toBeLessThan(deploy.indexOf('upload-pages-artifact'))
+  })
+
+  it('reserves the site settings to the admin', () => {
+    expect(readFileSync('.github/CODEOWNERS', 'utf8')).toMatch(/^\/config\/\s+@TimmyWeatherhead$/m)
+  })
+
   it('formats the tools as well as the application', () => {
     const scripts = JSON.parse(readFileSync('package.json', 'utf8')).scripts
     expect(scripts['check:format']).toContain('tools/')

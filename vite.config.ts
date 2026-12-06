@@ -12,7 +12,12 @@ export default defineConfig({
   build: {
     rollupOptions: {
       // The service worker (point 5) is built beside the page, at the root, under a fixed name.
-      input: { index: 'index.html', sw: 'src/app/offline/serviceWorker.ts' },
+      // The maintenance page is built too, used when config/site.json asks for it.
+      input: {
+        index: 'index.html',
+        maintenance: 'maintenance.html',
+        sw: 'src/app/offline/serviceWorker.ts',
+      },
       output: {
         entryFileNames: (chunk) => (chunk.name === 'sw' ? 'sw.js' : 'assets/[name]-[hash].js'),
       },

@@ -35,13 +35,25 @@ Deux acteurs seulement (cas d'utilisation validés le 1er décembre 2026).
 
 ## Niveaux de lecture
 
-| Français            | Anglais (code) | Définition                                                                               |
-| ------------------- | -------------- | ---------------------------------------------------------------------------------------- |
-| Classe              | Grade          | Année scolaire d'un cours ou du lecteur : 3ème, Seconde… BAC+3 (champ `classe`)          |
-| Échelle des classes | Grade scale    | Les classes dans l'ordre, lues dans le champ `classes` de l'index.md racine              |
-| Classe de lecture   | Reader grade   | La classe choisie par le visiteur pour lire un cours, gardée dans son navigateur         |
-| Glossaire           | Glossary       | Fichier `glossaire.md` : les mots expliqués, avec une définition par classe              |
-| Apprise en          | Learned at     | Classe où un mot est appris ; il est expliqué aux lecteurs des classes d'avant           |
-| Chemin de lecture   | Reading path   | Les cours « Vient de » à lire d'abord, de la classe du lecteur à celle du cours          |
-| Approfondissement   | Deep section   | Sous-partie « Approfondissement : … » repliée pour un lecteur d'une classe plus simple   |
-| Guide de lecture    | Reading guide  | Le fichier `reading.json` écrit à la publication : classes, prérequis, durées, glossaire |
+| Français            | Anglais (code)    | Définition                                                                               |
+| ------------------- | ----------------- | ---------------------------------------------------------------------------------------- |
+| Classe              | Grade             | Année scolaire d'un cours ou du lecteur : 3ème, Seconde… BAC+3 (champ `classe`)          |
+| Échelle des classes | Grade scale       | Les classes dans l'ordre, lues dans le champ `classes` de l'index.md racine              |
+| Classe de lecture   | Reader grade      | La classe choisie par le visiteur pour lire un cours, gardée dans son navigateur         |
+| Glossaire           | Glossary          | Fichier `glossaire.md` : les mots expliqués, avec une définition par classe              |
+| Apprise en          | Learned at        | Classe où un mot est appris ; il est expliqué aux lecteurs des classes d'avant           |
+| Chemin de lecture   | Reading path      | Les cours « Vient de » à lire d'abord, de la classe du lecteur à celle du cours          |
+| Approfondissement   | Deep section      | Sous-partie « Approfondissement : … » repliée pour un lecteur d'une classe plus simple   |
+| Guide de lecture    | Reading guide     | Le fichier `reading.json` écrit à la publication : classes, prérequis, durées, glossaire |
+| Vitesse de lecture  | Reading pace      | Mots lus par minute pour une classe (config/site.json)                                   |
+| Marge de réflexion  | Reflection margin | Part du temps de lecture ajoutée pour réfléchir (0,5 = moitié en plus)                   |
+
+## Réglages et maintenance
+
+| Français             | Anglais (code) | Définition                                                                          |
+| -------------------- | -------------- | ----------------------------------------------------------------------------------- |
+| Réglages du site     | Site config    | Fichier `config/site.json`, réservé à l'admin (CODEOWNERS), lu à chaque publication |
+| Mode maintenance     | Maintenance    | `"maintenance": true` : toutes les adresses montrent la page de maintenance         |
+| Spirale des hauteurs | Pitch spiral   | Une note = un point : angle = son nom, distance au centre doublée à chaque octave   |
+| Partition            | Score          | Notes d'une œuvre du domaine public, jouées par le navigateur (Web Audio)           |
+| Aperçu smartphone    | Device preview | `apercu-mobile.html` du serveur de développement : le site dans 3 écrans            |

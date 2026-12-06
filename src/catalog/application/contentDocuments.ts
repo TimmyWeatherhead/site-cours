@@ -142,13 +142,15 @@ export function toCourseDocument(
   course: CourseEntry,
   rendered: Pick<RenderedCourse, 'html' | 'toc' | 'sections'>,
   updatedAt: string | null = null,
+  /** Reading time at the pace of the course's year; 200 words a minute otherwise. */
+  minutes: number = readingMinutes(rendered.sections),
 ): CourseDocument {
   return {
     schemaVersion: CONTENT_SCHEMA_VERSION,
     id: course.id,
     toc: rendered.toc,
     html: rendered.html,
-    readingMinutes: readingMinutes(rendered.sections),
+    readingMinutes: minutes,
     updatedAt,
   }
 }
