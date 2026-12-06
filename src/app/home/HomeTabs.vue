@@ -30,7 +30,9 @@ defineProps<{ current: HomeTabId }>()
   gap: 0.25rem;
   margin: 0 0 1.5rem;
   border-bottom: 1px solid var(--color-border);
+  /* Sideways only: no small vertical scroll bar (▲/▼) beside the tabs. */
   overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .home-tab {
@@ -59,7 +61,7 @@ defineProps<{ current: HomeTabId }>()
 .home-tab.current::after {
   position: absolute;
   right: 0.5rem;
-  bottom: -1px;
+  bottom: 0;
   left: 0.5rem;
   height: 2px;
   background: linear-gradient(90deg, var(--color-accent), var(--color-violet));
