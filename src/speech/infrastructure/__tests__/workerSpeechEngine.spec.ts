@@ -32,7 +32,7 @@ function fakeWorker(answer: (request: SpeechRequest) => SpeechReply[]) {
 describe('createWorkerSpeechEngine', () => {
   it('asks for the model and its configuration at the pinned revision, and the engine, all served by the site', async () => {
     const { worker, requests } = fakeWorker(({ id }) => [{ id, type: 'loaded' }])
-    const engine = createWorkerSpeechEngine('/site-cours/', 'abc', () => worker)
+    const engine = createWorkerSpeechEngine('/site-cours/', 'abc', 50, () => worker)
     await engine.load(VOICE)
     expect(requests[0]).toEqual({
       id: 1,
@@ -40,6 +40,7 @@ describe('createWorkerSpeechEngine', () => {
       modelUrl: '/site-cours/voix/fr_FR-mls-medium.onnx?v=abc',
       configUrl: '/site-cours/voix/fr_FR-mls-medium.onnx.json?v=abc',
       engineUrl: '/site-cours/voix/moteur/',
+      phonemizerRunsPerLoad: 50,
     })
   })
 
@@ -49,7 +50,7 @@ describe('createWorkerSpeechEngine', () => {
       { id, type: 'loaded' },
     ])
     const shares: number[] = []
-    await createWorkerSpeechEngine('/', 'abc', () => worker).load(VOICE, (share) =>
+    await createWorkerSpeechEngine('/', 'abc', 50, () => worker).load(VOICE, (share) =>
       shares.push(share),
     )
     expect(shares).toEqual([0.25])
@@ -60,7 +61,7 @@ describe('createWorkerSpeechEngine', () => {
     const { worker, requests } = fakeWorker(({ id }) => [
       { id, type: 'spoken', samples, sampleRate: 22050 },
     ])
-    const speech = await createWorkerSpeechEngine('/', 'abc', () => worker).speak(
+    const speech = await createWorkerSpeechEngine('/', 'abc', 50, () => worker).speak(
       'Bonjour.',
       VOICE,
       1.5,
@@ -76,8 +77,8 @@ describe('createWorkerSpeechEngine', () => {
 
   it('rejects when the worker fails', async () => {
     const { worker } = fakeWorker(({ id }) => [{ id, type: 'failed', error: 'réseau' }])
-    await expect(createWorkerSpeechEngine('/', 'abc', () => worker).load(VOICE)).rejects.toThrow(
-      'réseau',
-    )
+    await expect(
+      createWorkerSpeechEngine('/', 'abc', 50, () => worker).load(VOICE),
+    ).rejects.toThrow('réseau')
   })
 })

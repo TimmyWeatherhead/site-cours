@@ -8,7 +8,6 @@
  * A wrong entry is reported, never guessed: the publication then fails.
  */
 import type { LicencePolicy } from './licence.ts'
-import type { MathWords } from './mathSpeech.ts'
 import type { PitchBands } from './pitch.ts'
 
 export const VOICE_GENDERS = ['femme', 'homme', 'autre'] as const
@@ -33,6 +32,11 @@ export interface Voice {
   readonly model: string
   /** Name of the reader in a model of several readers. */
   readonly speaker?: string
+  /**
+   * Below 1, a deeper voice: computed faster and played slower by this
+   * factor, it keeps its pace but its pitch and its resonances go down.
+   */
+  readonly timbre?: number
 }
 
 export interface ExcludedModel {
@@ -57,12 +61,12 @@ export interface VoiceCatalog {
   readonly speeds: readonly number[]
   /** Longest piece of text given to the voice at once, in characters. */
   readonly maxSentenceLength: number
+  /** eSpeak NG wears out (about a hundred texts): it is loaded again after this many. */
+  readonly phonemizerRunsPerLoad: number
   readonly models: readonly VoiceModel[]
   readonly voices: readonly Voice[]
   readonly excluded: readonly ExcludedModel[]
   readonly engine: readonly EnginePart[]
-  /** Words read for the formulas. */
-  readonly math: MathWords
   /** Address of a file of the voice repository, at the pinned revision. */
   fileUrl(path: string): string
 }
@@ -74,6 +78,9 @@ export interface VoiceCatalogReading {
 }
 
 const FULL_COMMIT = /^[0-9a-f]{40}$/
+/** Beyond these, a voice sounds like a cartoon (too high) or a slowed tape (too low). */
+const MIN_TIMBRE = 0.7
+const MAX_TIMBRE = 1.3
 type Fields = Record<string, unknown>
 
 const isFields = (value: unknown): value is Fields =>
@@ -127,6 +134,9 @@ export function readVoiceCatalog(json: unknown): VoiceCatalogReading {
   const maxSentenceLength = number(root.maxSentenceLength)
   if (!(maxSentenceLength > 0))
     problems.push('maxSentenceLength : un nombre de caractères positif.')
+  const phonemizerRunsPerLoad = number(root.phonemizerRunsPerLoad)
+  if (!(Number.isInteger(phonemizerRunsPerLoad) && phonemizerRunsPerLoad > 0))
+    problems.push('phonemizerRunsPerLoad : un nombre entier de textes, positif.')
 
   const excluded: ExcludedModel[] = list(root.excluded).map((entry) => ({
     model: text(entry.model),
@@ -156,6 +166,7 @@ export function readVoiceCatalog(json: unknown): VoiceCatalogReading {
     gender: text(entry.gender) as VoiceGender,
     model: text(entry.model),
     ...(typeof entry.speaker === 'string' ? { speaker: entry.speaker } : {}),
+    ...(entry.timbre === undefined ? {} : { timbre: number(entry.timbre) }),
   }))
   const seen = new Set<string>()
   for (const voice of voices) {
@@ -165,6 +176,10 @@ export function readVoiceCatalog(json: unknown): VoiceCatalogReading {
     if (!VOICE_GENDERS.includes(voice.gender))
       problems.push(
         `voices : « ${voice.id} » a le genre « ${voice.gender} », attendu ${VOICE_GENDERS.join(', ')}.`,
+      )
+    if (voice.timbre !== undefined && !(voice.timbre >= MIN_TIMBRE && voice.timbre <= MAX_TIMBRE))
+      problems.push(
+        `voices : « ${voice.id} » a le timbre ${voice.timbre}, attendu entre ${MIN_TIMBRE} et ${MAX_TIMBRE}.`,
       )
     if (!models.some((model) => model.id === voice.model))
       problems.push(
@@ -184,26 +199,6 @@ export function readVoiceCatalog(json: unknown): VoiceCatalogReading {
   )
     problems.push('engine : chaque partie du moteur a un nom, une licence et une adresse https.')
 
-  const rawMath = isFields(root.math) ? root.math : {}
-  const math: MathWords = {
-    operators: Object.fromEntries(
-      Object.entries(isFields(rawMath.operators) ? rawMath.operators : {}).map(([key, value]) => [
-        key,
-        text(value),
-      ]),
-    ),
-    squared: text(rawMath.squared),
-    cubed: text(rawMath.cubed),
-    power: text(rawMath.power),
-    subscript: text(rawMath.subscript),
-    fraction: text(rawMath.fraction),
-    squareRoot: text(rawMath.squareRoot),
-    root: text(rawMath.root),
-    formula: text(rawMath.formula),
-  }
-  for (const [key, value] of Object.entries(math))
-    if (key !== 'operators' && !value) problems.push(`math.${key} : mot manquant.`)
-
   return {
     catalog: {
       revision,
@@ -212,11 +207,11 @@ export function readVoiceCatalog(json: unknown): VoiceCatalogReading {
       sample,
       speeds,
       maxSentenceLength,
+      phonemizerRunsPerLoad,
       models,
       voices,
       excluded,
       engine,
-      math,
       fileUrl: (path) => filesTemplate.replace('{revision}', revision).replace('{path}', path),
     },
     problems: [...new Set(problems)],

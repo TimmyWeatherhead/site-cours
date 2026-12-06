@@ -19,10 +19,12 @@ export interface SpeechWorker {
 /**
  * @param revision pinned revision of the voices: part of the address of a
  * model, so the copy kept offline is replaced when the registry moves on.
+ * @param phonemizerRunsPerLoad eSpeak NG is loaded again after this many texts.
  */
 export function createWorkerSpeechEngine(
   siteBase: string,
   revision: string,
+  phonemizerRunsPerLoad: number,
   createWorker: () => SpeechWorker = () =>
     new Worker(new URL('./speechWorker.ts', import.meta.url), { type: 'module' }),
 ): SpeechEngine {
@@ -50,6 +52,7 @@ export function createWorkerSpeechEngine(
             modelUrl: `${siteBase}${VOICES_FOLDER}/${modelFile(voice.model)}?v=${revision}`,
             configUrl: `${siteBase}${VOICES_FOLDER}/${modelConfigFile(voice.model)}?v=${revision}`,
             engineUrl: `${siteBase}${ENGINE_FOLDER}/`,
+            phonemizerRunsPerLoad,
           },
           (reply) => {
             if (reply.type === 'progress') return progress?.(reply.share)

@@ -7,6 +7,8 @@ export type SpeechRequest =
       readonly modelUrl: string
       readonly configUrl: string
       readonly engineUrl: string
+      /** eSpeak NG is loaded again after this many texts (it wears out). */
+      readonly phonemizerRunsPerLoad: number
     }
   | {
       readonly id: number
