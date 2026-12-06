@@ -13,6 +13,8 @@ import { contentRepositoryKey } from '../contentRepository.ts'
 import type { ReadingGuideDocument } from '../../../reading/application/readingGuide.ts'
 import { readingGuideSourceKey } from '../../../reading/ui/readingGuideSource.ts'
 import { READER_GRADE_STORAGE_KEY } from '../../../reading/ui/readerGrade.ts'
+import { DETAIL_STORAGE_KEY, useDetailRank } from '../../../reading/ui/calculationDetail.ts'
+import { DEFAULT_DETAIL_RANK } from '../../../reading/domain/calculationDetail.ts'
 
 const catalog: CatalogDocument = {
   schemaVersion: 1,
@@ -714,5 +716,65 @@ describe('CoursePage, reading levels (B + C)', () => {
     expect(page.text()).toContain('≈ 30 min de lecture')
     expect(page.find('.reading-path').text()).toContain('(≈ 15 min)')
     page.unmount()
+  })
+})
+
+describe('CoursePage, detail of the calculations', () => {
+  const steps =
+    '<div class="calculation" role="group" aria-label="Calcul"><ul>' +
+    '<li data-detail="4">règle</li><li data-detail="3">u</li>' +
+    '<li data-detail="2">remplacer</li><li data-detail="1">résultat</li></ul></div>'
+  const withCalculations = (count: number) => ({
+    loadCourse: () => Promise.resolve({ ...document, html: document.html + steps.repeat(count) }),
+  })
+  const shown = (box: Element) =>
+    Array.from(box.querySelectorAll('li'))
+      .filter((step) => !step.hidden)
+      .map((step) => step.textContent)
+
+  afterEach(() => {
+    window.localStorage.removeItem(DETAIL_STORAGE_KEY)
+    useDetailRank().choose(DEFAULT_DETAIL_RANK)
+  })
+
+  it('offers no list for a course without calculation', async () => {
+    const page = mountPage('informatique/python/poo')
+    await flushPromises()
+    expect(page.find('.calculation-detail').exists()).toBe(false)
+  })
+
+  it('shows the detailed calculations until the visitor chooses', async () => {
+    const page = mountPage('informatique/python/poo', withCalculations(1))
+    await flushPromises()
+    expect(page.find('.calculation-detail select').element).toHaveProperty('value', '3')
+    expect(shown(page.find('article .calculation').element)).toEqual(['u', 'remplacer', 'résultat'])
+  })
+
+  it('sets every calculation from the list, and keeps the choice in the browser', async () => {
+    const page = mountPage('informatique/python/poo', withCalculations(2))
+    await flushPromises()
+    await page.find('.calculation-detail select').setValue('1')
+    await flushPromises()
+    for (const box of page.findAll('article .calculation')) {
+      expect(shown(box.element)).toEqual(['résultat'])
+    }
+    expect(window.localStorage.getItem(DETAIL_STORAGE_KEY)).toBe('1')
+  })
+
+  it('gives each calculation its « − détail » and « + détail » buttons', async () => {
+    const page = mountPage('informatique/python/poo', withCalculations(2))
+    await flushPromises()
+    const [first, second] = page.findAll('article .calculation')
+    await first!.find('button[aria-label="Plus de détail pour ce calcul"]').trigger('click')
+    expect(shown(first!.element)).toHaveLength(4)
+    expect(shown(second!.element)).toHaveLength(3)
+  })
+
+  it('names the list apart from the reading level', async () => {
+    const page = mountPage('informatique/python/poo', withCalculations(1))
+    await flushPromises()
+    expect(page.find('.calculation-detail').text()).toContain('Détail des calculs')
+    const options = page.findAll('.calculation-detail option').map((option) => option.text())
+    expect(options).toEqual(['Résultat seul', 'Étapes clés', 'Détaillé', 'Toutes les étapes'])
   })
 })
