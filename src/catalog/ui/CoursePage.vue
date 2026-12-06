@@ -43,6 +43,8 @@ import {
   useDetailRank,
 } from '../../reading/ui/calculationDetail.ts'
 import ListenBar from '../../speech/ui/ListenBar.vue'
+import { addEasyReadButtons } from '../../speech/ui/easyReadButtons.ts'
+import { useReadAloud } from '../../speech/ui/useReadAloud.ts'
 import ListenDock from '../../speech/ui/ListenDock.vue'
 import {
   atReaderPace,
@@ -174,6 +176,7 @@ function checkCodeBlocks() {
   fitWideFormulas(article.value)
   letKeyboardScrollCode(article.value)
   letKeyboardScrollTables(article.value)
+  addEasyReadButtons(article.value, (box) => useReadAloud().listenAside(box))
 }
 watch(html, checkCodeBlocks, { flush: 'post' })
 

@@ -53,10 +53,13 @@ async function loadVoice(request: Extract<SpeechRequest, { type: 'load' }>): Pro
   // by the runtime itself. Dev server: served from node_modules (speechEngineFiles.ts).
   if (import.meta.env.DEV)
     ort.env.wasm.wasmPaths = { wasm: `${request.engineUrl}${ENGINE_FILES.onnxWasm}` }
-  phonemizer ??= createPhonemizer(createPiperPhonemize as unknown as PhonemizerFactory, (file) =>
-    file.endsWith('.data')
-      ? `${request.engineUrl}${ENGINE_FILES.phonemizerData}`
-      : `${request.engineUrl}${ENGINE_FILES.phonemizerWasm}`,
+  phonemizer ??= createPhonemizer(
+    createPiperPhonemize as unknown as PhonemizerFactory,
+    (file) =>
+      file.endsWith('.data')
+        ? `${request.engineUrl}${ENGINE_FILES.phonemizerData}`
+        : `${request.engineUrl}${ENGINE_FILES.phonemizerWasm}`,
+    request.phonemizerRunsPerLoad,
   )
   const [config, model] = await Promise.all([
     fetch(request.configUrl).then((response) => response.json() as Promise<unknown>),

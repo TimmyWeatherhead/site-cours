@@ -22,6 +22,7 @@ const VALID = {
       credit: 'Multilingual LibriSpeech',
     },
   ],
+  phonemizerRunsPerLoad: 50,
   voices: [
     { id: 'lea', label: 'Léa', gender: 'femme', model: 'fr_FR-mls-medium', speaker: '1840' },
     { id: 'paul', label: 'Paul', gender: 'homme', model: 'fr_FR-mls-medium', speaker: '123' },
@@ -35,17 +36,6 @@ const VALID = {
       url: 'https://github.com/espeak-ng/espeak-ng',
     },
   ],
-  math: {
-    operators: { '+': 'plus' },
-    squared: 'au carré',
-    cubed: 'au cube',
-    power: 'puissance',
-    subscript: 'indice',
-    fraction: 'sur',
-    squareRoot: 'racine carrée de',
-    root: 'racine',
-    formula: 'formule',
-  },
 }
 
 describe('readVoiceCatalog', () => {
@@ -101,14 +91,25 @@ describe('readVoiceCatalog', () => {
     expect(problems.join()).toContain('maxSentenceLength')
   })
 
-  it('needs every word of the formulas and a credited engine', () => {
-    const { problems } = readVoiceCatalog({
-      ...VALID,
-      math: { ...VALID.math, fraction: '' },
-      engine: [],
-    })
-    expect(problems.join()).toContain('math.fraction')
+  it('needs a credited engine', () => {
+    const { problems } = readVoiceCatalog({ ...VALID, engine: [] })
     expect(problems.join()).toContain('engine')
+  })
+
+  it('reads the timbre of a deeper voice, within what still sounds natural', () => {
+    const deep = {
+      id: 'rock',
+      label: 'Grave',
+      gender: 'homme',
+      model: 'fr_FR-mls-medium',
+      speaker: '9',
+      timbre: 0.88,
+    }
+    const { catalog, problems } = readVoiceCatalog({ ...VALID, voices: [...VALID.voices, deep] })
+    expect(problems).toEqual([])
+    expect(catalog.voices[catalog.voices.length - 1]?.timbre).toBe(0.88)
+    const tape = readVoiceCatalog({ ...VALID, voices: [{ ...deep, timbre: 0.5 }] })
+    expect(tape.problems.join()).toContain('timbre')
   })
 
   it('refuses a model also listed as excluded', () => {
