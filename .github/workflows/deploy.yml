@@ -27,11 +27,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Read the course repository in the global settings
+        id: settings
+        run: echo "courses=$(jq -r '.identity.githubOwner + "/" + .identity.coursesRepository' config/site.json)" >> "$GITHUB_OUTPUT"
       - name: Fetch the courses
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          repository: ${{ github.repository_owner }}/Cours
+          repository: ${{ steps.settings.outputs.courses }}
           path: cours-content
           # The whole history: the date of a course is its last commit.
           fetch-depth: 0
