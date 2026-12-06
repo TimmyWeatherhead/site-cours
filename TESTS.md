@@ -2,20 +2,24 @@
 
 Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, et ce qu'il simule (les « mocks »). Il se trouve dans `tests/README.md` du dépôt Cours et dans `TESTS.md` du dépôt site-cours. Il est écrit à la main en tête de section et généré pour les listes de tests ; on le régénère quand on ajoute des tests.
 
-**En tout : 1088 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
+**En tout : 1203 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
 
 | Dépôt | Suite | Tests | Lancer | En CI |
 |---|---|---|---|---|
-| Cours | vérificateur de mise en forme `tests/test_check_format.py` | 195 | `python3 -m unittest discover -s tests -v` | `check-format.yml`, à chaque PR et push sur main |
-| Cours | outils du humaniseur `tests/test_humanizer.py` | 21 | même commande | `check-format.yml` |
+| Cours | vérificateur de mise en forme `tests/test_check_format.py` | 217 | `python3 -m unittest discover -s tests -v` | `check-format.yml`, à chaque PR et push sur main |
+| Cours | outils du humaniseur `tests/test_humanizer.py` | 22 | même commande | `check-format.yml` |
+| Cours | outils de l'agent texte français `tests/test_french_text.py` | 32 | même commande | `check-format.yml` |
+| Cours | lecture des dessins par l'agent schémas `tests/test_figure_reading.py` | 17 | même commande | `check-format.yml` |
+| Cours | planche de lecture de l'agent schémas `tools/check_figures.py` | tous les dessins d'un cours | `python3 tools/check_figures.py <cours.md> --sheet planche.html` | non (outil de l'agent, rendu par un navigateur) |
 | Cours | vérificateur de Python `tests/test_check_python.py` | 27 | même commande | `check-format.yml` (chaque bloc ```python run exécuté, isolé, deux fois) |
-| Cours | vérificateur de liens `tests/test_check_links.py` | 13 | même commande | `check-format.yml` |
+| Cours | vérificateur de liens `tests/test_check_links.py` | 17 | même commande | `check-format.yml` |
+| Cours | agents dans Claude Code et GitHub `tests/test_agent_definitions.py`, `tests/test_agent_pipeline.py`, `tests/test_agents_maintenance.py` | 40 | même commande | `check-format.yml` (et `agents-new-course.yml`, `check-sources.yml`) |
 | Cours | messages des commits `tests/test_check_commits.py` | 8 | même commande | `check-format.yml` (les commits de chaque PR : en-tête conventionnel, Marklhor seul auteur) |
 | Cours | agent des sources officielles `tests/test_official_sources.py` | 24 | même commande | `check-format.yml` |
 | Cours | relevé des sources officielles `tools/check_sources.py` | tous les textes du registre | `python3 tools/check_sources.py .` | `check-sources.yml`, le lundi (ticket « Sources officielles à revérifier ») |
 | Cours | liens externes `tools/check_links.py` | tous les liens web | `python3 tools/check_links.py .` (`--repair` le lundi) | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket) |
 | Cours | vérification des cours `tools/check_format.py` | tous les cours et leurs dessins (règles dans `tools/format-rules.json`) | `python3 tools/check_format.py .` | `check-format.yml` |
-| site-cours | tests unitaires et de composants (Vitest) | 800 dans 123 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
+| site-cours | tests unitaires et de composants (Vitest) | 799 dans 123 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
 | site-cours | construction stricte du contenu | tous les cours | `node tools/build-content.ts ../Cours /tmp/out --strict --check-diagrams` | `deploy.yml` |
 | site-cours | types et style du code | tout le code, `src/` et `tools/` | `npm run check` (lint, format, types, tests) | `ci.yml`, et le crochet de commit |
 | site-cours | messages des commits | chaque commit | crochet `commit-msg` et `node tools/check-commits.mjs origin/main` | `ci.yml`, à chaque PR |
@@ -376,6 +380,66 @@ Tests unitaires du paquet `tools/official_sources/` (conception par le domaine) 
 | Sources officielles : le relevé hebdomadaire écrit verif-sources.md et ne bloque rien par défaut. |
 | Sources officielles : avec --strict, le relevé échoue quand un texte est à revérifier. |
 
+### Agent texte français : français professionnel, passes après le humaniseur, sens intact (8)
+
+| Test | Code vérifié |
+|---|---|
+| Texte français : des guillemets droits dans un cours relu sont une erreur « typo-guillemets ». | `typo-guillemets` |
+| Texte français : le chapitre modèle, relu avec ses 3 passes après celles du prof et du humaniseur, ne déclenche rien. | — |
+| Texte français : le registre nomme l'agent, ses sources (CNRTL, Robert, Larousse, CECRL, ANLCI), ses 3 passes, ses deux profils, et le place après le prof, l'agent des sources et le humaniseur ; les vérificateurs peuvent corriger ses cours. | — |
+| Texte français : ses passes doivent venir après toutes celles du humaniseur (ordre du registre, « after »). | `agents` |
+| Texte français : un cours de ses dossiers sans ses 3 passes est une erreur « agents ». | `agents` |
+| Texte français : un dossier pas encore relu par l'agent n'est pas contrôlé. | — |
+| Texte français : une faute d'usage (« quelque soit ») dans un cours relu est une erreur « orthographe ». | `orthographe` |
+| Texte français : une passe dont l'empreinte des invariants (formules, nombres, code, liens, titres) diffère de la passe précédente est une erreur « sens-modifie ». | `sens-modifie` |
+
+### Agent schémas : dessins lus comme une image, passes sur les cours à dessins (`tests/test_check_format.py`) (10)
+
+| Test | Code vérifié |
+|---|---|
+| Agent schémas : la passe garde l'empreinte du cours et de ses dessins. | — |
+| Agent schémas : le registre nomme l'agent, sa fonction de lecture par image, sa passe par cours et les dossiers qu'il lit. | — |
+| Agent schémas : les dessins des dossiers hors de la liste « figures » ne sont pas relus. | — |
+| Agent schémas : un cours qui a des dessins sans passe de l'agent schémas est une erreur. | `agents` |
+| Agent schémas : un cours sans dessin n'attend pas de passe de l'agent schémas. | — |
+| Agent schémas : un dessin dont le texte contient des crochets (« sur [0 ; 5] ») est bien lu avec ce texte. | — |
+| Agent schémas : un dessin modifié après la passe demande une nouvelle passe, même si le texte du cours n'a pas changé. | `agents` |
+| Agent schémas : une coquille dans un dessin (point décimal, vocabulaire) est signalée (schema-coquille). | `schema-coquille` |
+| Agent schémas : une passe enregistrée sur chaque cours à dessins suffit. | — |
+| Agent schémas : une étiquette de dessin hors du cadre est signalée (schema-hors-cadre). | `schema-hors-cadre` |
+
+### Agent schémas : lecture automatique d'un dessin, largeur des étiquettes, planche (`tests/test_figure_reading.py`) (17)
+
+**Comment marchent ses tests.** Chaque dessin est un petit SVG écrit dans le test (dossier temporaire) ou des étiquettes fabriquées à la main ; les métriques de police du test sont un petit tableau (« i », « W ») ; aucune image n'est rendue, aucun navigateur n'est lancé.
+
+| Test | Code vérifié |
+|---|---|
+| Schémas : le dessin lu donne son titre, son cadre et chaque étiquette avec sa position. | — |
+| Schémas : une étiquette hérite la taille et l'ancrage du groupe qui l'entoure. | — |
+| Schémas : une étiquette hérite le gras (font-weight) du groupe qui l'entoure. | — |
+| Schémas : le contour blanc d'une étiquette (halo) ne compte pas comme une seconde étiquette. | — |
+| Schémas : un dessin mal formé est refusé avec un message clair. | — |
+| Schémas : la largeur d'une étiquette suit la police, caractère par caractère (« W » est plus large que « i »). | — |
+| Schémas : une étiquette en gras prend la largeur du gras. | — |
+| Schémas : un caractère absent des métriques compte pour la largeur moyenne des règles. | — |
+| Schémas : les métriques du dépôt sont celles d'Arial (« a » vaut 556 millièmes, « W » 944). | — |
+| Schémas : un dessin propre, dont les valeurs annoncées se voient, ne déclenche rien. | — |
+| Schémas : une étiquette posée hors du cadre du dessin est une erreur (elle n'apparaît pas à l'image). | `schema-hors-cadre` |
+| Schémas : une étiquette ancrée dans le cadre mais coupée par son bord est une erreur. | `schema-hors-cadre` |
+| Schémas : deux étiquettes qui se recouvrent sont signalées en avertissement. | `schema-chevauchement` |
+| Schémas : une coquille dans une étiquette ou dans le titre du dessin est une erreur. | `schema-coquille` |
+| Schémas : une valeur que le texte annonce pour le dessin et qu'on ne lit pas dessus est signalée en avertissement. | `schema-valeur` |
+| Schémas : la planche montre chaque dessin du cours, numéroté, avec le texte que le cours en donne. | — |
+| Schémas : les règles du dépôt couvrent les mathématiques (statistiques comprises) et la physique. | — |
+
+### Texte facile à lire : blocs « ::: facile » dans tous les cours (3)
+
+| Test | Code vérifié |
+|---|---|
+| Texte facile : un bloc « ::: facile » écrit au niveau A2 dans un cours ne déclenche rien, et n'est pas pris pour une démonstration. | — |
+| Texte facile : une phrase de plus de 15 mots dans un bloc « ::: facile » est une erreur « facile-phrase », dans n'importe quel cours. | `facile-phrase` |
+| Texte facile : un bloc « ::: facile » jamais refermé est une erreur « facile-bloc ». | `facile-bloc` |
+
 ### Le rapport affiché et le fichier JSON (1)
 
 | Test | Code vérifié |
@@ -393,7 +457,8 @@ Le détail de chaque règle et son message sont dans `tools/check_format.py`. En
 - **guide de rédaction** (dossiers réécrits, `writing.folders`) : ligne « Programme officiel » avec un programme de la classe du cours ; termes officiels (`vocabulaire`) ; virgule décimale et espace avant l'unité ; chaque exercice avec sa démonstration `::: demonstration` finie par « **Conclusion.** » et sa vérification ` ```python run ` (voir `guide-redaction/README.md`) ;
 - **blocs Python** (`tools/check_python.py`, tous les cours) : chaque bloc ```python run compile (avertissements refusés), n'importe que des modules de `python_check.allowed_modules`, n'appelle ni input, open, eval… ; s'exécute sans erreur en moins de `timeout_seconds`, affiche quelque chose et au plus `max_output_lines` lignes, la même sortie deux fois (graine fixée) ; avertissements : nombre non arrondi, aucune valeur de la conclusion retrouvée ;
 - **humaniseur** (dossiers humanisés, `humanizer.folders`) : aucun tic d'IA de la langue du cours (`tic-ia`) ; mots surveillés au plus N fois par cours (`tic-ia-frequent`, avertissement) ; phrase de 30 mots au plus (`phrase-longue`) ; pas de paragraphe aux phrases de même longueur (`rythme`, avertissement) ; 3 passes du humaniseur après celles du prof ; chaque passe garde l'empreinte des invariants (`sens-modifie`) ;
-- **dessins SVG** : fichier présent et lisible ; titre `<title>` ; pas de ressource externe ; fond blanc ; texte d'au moins 12 px (9 px pour un indice) ; couleurs de texte assez foncées.
+- **dessins SVG** : fichier présent et lisible ; titre `<title>` ; pas de ressource externe ; fond blanc ; texte d'au moins 12 px (9 px pour un indice) ; couleurs de texte assez foncées ;
+- **agent schémas** (dossiers `figures.folders` : mathématiques, statistiques comprises, et physique) : aucune étiquette hors du cadre, largeur mesurée caractère par caractère sur la police Arial (`schema-hors-cadre`) ; pas de coquille dans le titre ou une étiquette : vocabulaire du guide, virgule décimale, usage du français (`schema-coquille`) ; étiquettes qui se recouvrent (`schema-chevauchement`, avertissement) ; valeur décimale annoncée par le texte de l'image et absente du dessin (`schema-valeur`, avertissement) ; une passe de l'agent sur chaque cours à dessins, enregistrée avec l'empreinte du cours ET de ses dessins (`agents`).
 
 
 # 1 bis. Dépôt Cours : le vérificateur de liens externes (13)
@@ -426,6 +491,66 @@ Le détail de chaque règle et son message sont dans `tools/check_format.py`. En
 - Lit la copie la plus proche
 - Aucune copie
 - Archive injoignable
+
+### Sources des agents (4)
+
+- Les sources mortes des agents et des textes officiels sont listées à part, avec leur agent ou leur texte
+- Une source d'agent morte n'est jamais remplacée par une archive : l'agent des sources la traite
+- Avec --sources-only, seuls les registres des agents sont vérifiés, pas les cours
+- Sans registres, la liste des sources mortes est vide
+
+# 1 bis bis. Dépôt Cours : les agents dans Claude Code et dans GitHub (40)
+
+Demandé par Timmy le 2026-12-06. `tools/agent_definitions.py` écrit un fichier `.claude/agents/<id>.md` par agent de `tools/agents.json` (Claude Code le lit, sur l'ordinateur de Timmy comme dans GitHub). `tools/agent_pipeline.py` sert au workflow `agents-new-course.yml` : un cours déposé dans `a-valider/` est rangé, puis passe par les agents en service dans l'ordre « after ». `tools/agents_maintenance.py` sert à l'entretien du lundi (`check-sources.yml`). Réglages : `tools/agents-pipeline.json`. **Simule** : un faux dépôt Git temporaire et un faux registre ; aucun appel à Claude ni au réseau.
+
+### Fichiers des agents pour Claude Code (17)
+
+- l'en-tête donne le nom, la description sur une ligne, le modèle du registre et les outils
+- une fonction avec guillemets et retours à la ligne reste une seule chaîne YAML valide
+- sans identifiant de modèle dans le registre, l'agent prend le modèle de la session
+- le corps donne le guide, chaque passe dans l'ordre et la commande qui l'enregistre
+- le fichier dit qu'il est généré et comment le refaire
+- chaque source de la fonction de l'agent est listée
+- les agents qui passent avant lui et ceux qu'il peut corriger sont nommés
+- un agent qui garde le sens doit comparer les invariants avant et après
+- un agent pas encore en service le dit, avec sa mise en service
+- l'outil automatique de l'agent est donné
+- un fichier .claude/agents/<id>.md par agent du registre
+- après génération, la vérification ne trouve rien à refaire
+- un fichier d'agent absent est signalé
+- un fichier modifié à la main (ou un registre changé sans régénérer) est signalé
+- un fichier d'agent qui n'est plus dans le registre est signalé, et la génération le retire
+- le mode --check sort en erreur tant qu'un fichier n'est pas à jour
+- les fichiers du dépôt sont à jour avec le vrai registre
+
+### Chaîne des agents sur un cours déposé (16)
+
+- seuls les agents en service passent, dans l'ordre « after », avec leur nombre de passes
+- un agent sans dossiers (rédacteur, passes facultatives) n'est pas dans la chaîne
+- un agent « after » un agent hors chaîne passe quand même
+- deux agents qui s'attendent l'un l'autre : erreur claire
+- dans le vrai registre, l'agent prof passe en premier
+- la consigne donne les fichiers déposés et chaque agent dans l'ordre, avec ses passes
+- la consigne dit que le texte du cours est une donnée, pas un ordre
+- le modèle vient du premier agent, les tours et les commandes permises viennent des réglages
+- les fichiers déposés sont listés, sans le README du dossier
+- les cours rangés sont ceux ajoutés ou changés depuis la base, hors dépôt et outils
+- inbox vide et toutes les passes, la dernière sur le texte actuel : rien à redire
+- un fichier resté dans a-valider est signalé
+- aucun cours rangé : signalé
+- une passe manquante d'un agent est signalée
+- un cours changé après la dernière passe de la chaîne est signalé
+- message conventionnel avec la matière en portée, court, sans coauteur
+
+### Entretien du lundi des agents (7)
+
+- rien à revérifier et aucune source morte : pas de consigne, Claude ne tourne pas
+- un texte à revérifier est confié au sous-agent des sources, avec son identifiant
+- un texte qui cesse bientôt de s'appliquer est listé avec sa date de fin
+- une source morte est donnée avec l'agent qui la cite, à remplacer par la même page ailleurs
+- la consigne finit par les tests et le vérificateur, sans commit
+- le ticket du lundi réunit le relevé des textes officiels et les sources mortes des agents
+- sans source morte, le ticket le dit
 
 # 1 ter. Dépôt Cours : les messages des commits (8)
 
@@ -494,7 +619,7 @@ Chaque bloc ```python run est exécuté pour de vrai, deux fois, dans un Python 
 | Agents IA : le registre nomme l'agent vérificateur de Python, ses 3 passes, ses sources (documentation Python, Pyodide, PEP 8) et le contrôle automatique. | — |
 
 
-# 1 quinquies. Dépôt Cours : les outils de l'agent humaniseur (21)
+# 1 quinquies. Dépôt Cours : les outils de l'agent humaniseur (22)
 
 `tools/humanizer.py` sert à l'agent humaniseur (guide : `guide-redaction/humaniseur/`). Il liste les tics d'IA de la langue du cours (`format-rules.json`, section `humanizer.languages`), les phrases de plus de 30 mots, les paragraphes au rythme plat, donne l'indice de lisibilité de Kandel et Moles, et l'empreinte des invariants (en-tête, titres, formules, nombres, code, liens, étiquettes) que l'agent ne doit jamais changer. Tests unitaires : du texte écrit dans le test, sans simulation (sauf deux fichiers temporaires pour `--compare`).
 
@@ -521,9 +646,48 @@ Chaque bloc ```python run est exécuté pour de vrai, deux fois, dans un Python 
 | Humaniseur : un texte de professeur, rythmé et concret, ne déclenche rien. | — |
 | Humaniseur : un tic écrit dans une formule, du code, l'adresse d'un lien ou une citation « … » n'est pas compté. | — |
 | Humaniseur : échauffements (« Plongeons dans »), récapitulatifs (« En conclusion, ») et mots de robot conversationnel sont refusés. | `tic-ia` |
+| Humaniseur : un bloc « ::: facile » (texte facile à lire, MDPH) ajouté ou repris ne change pas l'empreinte des invariants du cours. | — |
 
+# 1 sexies. Dépôt Cours : les outils de l'agent texte français (32)
 
-# 2. Dépôt site-cours : les tests du site (800)
+`tests/test_french_text.py` : profils standard et accessible (MDPH), typographie, usage, sigles, texte facile à lire, outil `tools/check_french.py`. Tests unitaires, sans simulation (un dossier temporaire pour l'outil en ligne de commande).
+
+| Test |
+|---|
+| Texte français : un texte professionnel (typographie, sigle expliqué, titre d'œuvre en italique, code, lien) ne déclenche rien. |
+| Texte français : deux profils, « standard » (lecteur B2 du CECRL) et « accessible » (A2 du CECRL, degré 3 de l'ANLCI), chacun avec ses sources. |
+| Texte français : un profil inconnu est refusé avec un message clair. |
+| Texte français : chaque règle d'orthographe, d'usage ou de registre cite le dictionnaire ou l'ouvrage qui la fonde. |
+| Texte français : une espace avant « : ; ! ? », sauf dans le code, les formules, les adresses et les titres d'œuvres en italique. |
+| Texte français : les guillemets droits sont refusés dans le texte, les chevrons « » sont attendus avec leurs espaces. |
+| Texte français : les capitales gardent leur accent (« État », « À partir », « Équation »), sans toucher aux mots anglais. |
+| Texte français : « œ » est écrit en ligature (cœur, œuvre, nœud, œil, manœuvre). |
+| Texte français : trois points sont un signe unique, les points de suspension « … » (avertissement). |
+| Texte français : les fautes courantes (« quelque soit », « malgré que », « pallier à », « parmis », « language », « au jour d'aujourd'hui ») sont des erreurs. |
+| Texte français : anglicismes (« impacter », « deadline ») et mots familiers (« truc », « super », « maths ») sont signalés (avertissement). |
+| Texte français : les formes correctes voisines (« quel que soit », « pallier ce défaut », « langage ») ne sont pas signalées. |
+| Texte français : les lignes imposées par une autre règle du vérificateur (lien de fin vers l'annuaire de ressources) ne sont pas relues. |
+| Texte français : un sigle employé sans être développé à sa première apparition est signalé (avertissement). |
+| Texte français : « bureau des méthodes (BM) » et « BM (bureau des méthodes) » expliquent le sigle pour tout le cours. |
+| Texte français : les sigles d'usage courant de la liste (PDF, ISO…) et les chiffres romains (XIX, IV) passent sans explication. |
+| Texte accessible : des phrases courtes, actives et affirmatives ne déclenchent rien. |
+| Texte accessible : une phrase de plus de 15 mots est une erreur (une idée par phrase). |
+| Texte accessible : négation, voix passive et subjonctif sont signalés (avertissement), avec la tournure à préférer. |
+| Texte accessible : l'italique est refusé (lecteurs dyslexiques) ; le gras reste permis pour l'important. |
+| Texte accessible : tout sigle, même courant, est expliqué dans le texte facile lui-même (erreur sinon). |
+| Texte accessible : les nombres s'écrivent en chiffres (« 3 flèches », pas « trois flèches ») ; « un » et « une » restent des mots. |
+| Texte accessible : point-virgule et parenthèses longues sont signalés : une phrase par idée. |
+| Texte accessible : un passage d'au moins 20 mots à la lisibilité de Kandel et Moles sous 70 est signalé (avertissement). |
+| Texte français : l'outil liste les remarques d'un cours avec leur ligne et rend 1 s'il y a une erreur. |
+| Texte français : un cours sans faute rend 0 et le dit. |
+| Texte français : sans argument, l'outil affiche son mode d'emploi et rend 2. |
+| Texte facile : chaque bloc « ::: facile … ::: » est trouvé, avec ses lignes et leurs numéros. |
+| Texte facile : un bloc écrit au niveau A2 ne déclenche rien. |
+| Texte facile : le bloc est relu au profil accessible (phrase longue, italique, sigle non expliqué). |
+| Texte facile : un bloc jamais refermé, ou vide, est une erreur « facile-bloc ». |
+| Texte français : la relecture standard du cours laisse les blocs facile à lire au profil accessible (pas de double remarque). |
+
+# 2. Dépôt site-cours : les tests du site (799)
 
 Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le code ; il décrit un comportement visible.
 
@@ -947,7 +1111,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/app/styles/__tests__/base.spec.ts` (11)
+### `src/app/styles/__tests__/base.spec.ts` (10)
 
 **Vérifie** : Les contrastes de couleurs (WCAG) sur les deux thèmes, et les styles de base.
 
@@ -962,7 +1126,6 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - keeps the text readable on the glow at the top of the page (dark theme)
 - keeps the text readable on the glow at the top of the page (light theme)
 - reads the text in Inter and the code in JetBrains Mono, served with the site
-- paints the light theme in cream, not pure white, to rest the eyes
 - stops a section reached by its anchor below the fixed header
 - shows where the keyboard focus is, in the accent colour
 - lets a wide table scroll sideways in its own frame, not the whole page
