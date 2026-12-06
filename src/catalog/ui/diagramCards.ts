@@ -8,6 +8,10 @@
  */
 const ENLARGE = 'Agrandir'
 const CODE = 'Code'
+/** A touch that moves more than this (in CSS pixels) is a scroll, not a tap. */
+const TAP_MOVE_LIMIT = 10
+/** A touch held longer than this (in ms) is not a tap either. */
+const TAP_TIME_LIMIT = 600
 
 function button(className: string, icon: string, text: string, label: string): HTMLButtonElement {
   const element = document.createElement('button')
@@ -47,7 +51,9 @@ export function addDiagramCards(root: ParentNode): void {
       code.hidden = !code.hidden
       toggle.setAttribute('aria-expanded', String(!code.hidden))
     })
-    enlarge.addEventListener('click', () => showLarge(images, number))
+    const layer = figure.querySelector<SVGSVGElement>('svg.diagram-links')
+    if (layer) guardTaps(layer)
+    enlarge.addEventListener('click', () => showLarge(images, number, layer))
     tools.append(enlarge, toggle)
     figure.prepend(label, tools)
 
@@ -87,8 +93,51 @@ export function addImageEnlargers(root: ParentNode): void {
   }
 }
 
+/**
+ * The boxes of a diagram open their course on a click or a short tap only: a
+ * finger put on a box to scroll the page, or held on it, opens nothing
+ * (Timmy, 2026-12-06).
+ */
+export function guardTaps(layer: SVGSVGElement): void {
+  let start: { x: number; y: number; time: number; touch: boolean } | undefined
+  let moved = false
+  layer.addEventListener('pointerdown', (event) => {
+    start = {
+      x: event.clientX,
+      y: event.clientY,
+      time: event.timeStamp,
+      touch: event.pointerType === 'touch' || event.pointerType === 'pen',
+    }
+    moved = false
+  })
+  layer.addEventListener('pointermove', (event) => {
+    if (start === undefined) return
+    const distance = Math.hypot(event.clientX - start.x, event.clientY - start.y)
+    if (distance > TAP_MOVE_LIMIT) moved = true
+  })
+  layer.addEventListener('pointercancel', () => {
+    moved = true
+  })
+  layer.addEventListener(
+    'click',
+    (event) => {
+      const held = start !== undefined && event.timeStamp - start.time > TAP_TIME_LIMIT
+      if (start?.touch && (moved || held)) {
+        event.preventDefault()
+        event.stopPropagation()
+      }
+      start = undefined
+    },
+    true,
+  )
+}
+
 /** The diagram over the whole page, in a dialog closed by Échap, × or a touch beside it. */
-function showLarge(images: HTMLImageElement[], name: number | string): void {
+function showLarge(
+  images: HTMLImageElement[],
+  name: number | string,
+  layer: SVGSVGElement | null = null,
+): void {
   const dialog = document.createElement('dialog')
   dialog.className = 'diagram-dialog'
   dialog.setAttribute('aria-label', typeof name === 'number' ? `Schéma ${name}` : name)
@@ -100,10 +149,19 @@ function showLarge(images: HTMLImageElement[], name: number | string): void {
   close.addEventListener('click', () => dialog.close?.())
   const frame = document.createElement('div')
   frame.className = 'diagram-large'
+  // The boxes stay clickable at full size: the images and their layer, together.
+  const holder = layer ? document.createElement('div') : frame
+  if (layer) holder.className = 'diagram-canvas'
   for (const image of images) {
     const copy = image.cloneNode() as HTMLImageElement
     copy.loading = 'eager'
-    frame.append(copy)
+    holder.append(copy)
+  }
+  if (layer) {
+    const copy = layer.cloneNode(true) as SVGSVGElement
+    guardTaps(copy)
+    holder.append(copy)
+    frame.append(holder)
   }
   dialog.append(close, frame)
   dialog.addEventListener('click', (event) => {

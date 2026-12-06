@@ -12,7 +12,8 @@ import type {
 import { slugify } from '../../domain/slug.ts'
 import { demonstrationPlugin } from './markdownItDemonstration.ts'
 import { isMathFence, MATH_BLOCK, mathFence, mathPlugin, renderFormulas } from './markdownItMath.ts'
-import { isMermaidFence, mermaidFence } from './markdownItMermaid.ts'
+import type { DiagramLink } from './diagramLinkLayer.ts'
+import { isMermaidFence, mermaidFence, type DiagramEnvironment } from './markdownItMermaid.ts'
 
 /**
  * markdown-it implementation of the MarkdownRenderer port.
@@ -40,6 +41,7 @@ import { isMermaidFence, mermaidFence } from './markdownItMermaid.ts'
  */
 export function createMarkdownItRenderer(
   diagrams: Map<string, string> = new Map(),
+  diagramLinks: Map<string, readonly DiagramLink[]> = new Map(),
 ): MarkdownRenderer {
   const md = markdownIt({ html: false, linkify: true, typographer: false })
 
@@ -53,10 +55,13 @@ export function createMarkdownItRenderer(
   md.renderer.rules.table_close = () => '</table></div>\n'
   md.use(mathPlugin)
   md.use(demonstrationPlugin)
-  md.renderer.rules.fence = (tokens, index) => {
+  md.renderer.rules.fence = (tokens, index, _options, env) => {
     const token = tokens[index]
     if (token && isMathFence(token)) return mathFence(md, token)
-    if (token && isMermaidFence(token)) return mermaidFence(md, token, diagrams)
+    if (token && isMermaidFence(token)) {
+      // render() below always passes a DiagramEnvironment as the env.
+      return mermaidFence(md, token, diagrams, diagramLinks, env as DiagramEnvironment)
+    }
     return renderCodeBlock(md, token)
   }
 
@@ -66,12 +71,15 @@ export function createMarkdownItRenderer(
       const { toc, warnings } = numberHeadings(tokens, firstLine)
       const targets = rewriteTargets(tokens, firstLine, context)
       const mathWarnings = renderFormulas(md, tokens, firstLine)
+      const diagramWarnings: RenderWarning[] = []
+      const environment: DiagramEnvironment = { context, warnings: diagramWarnings, firstLine }
+      const html = md.renderer.render(tokens, md.options, environment)
       return {
-        html: md.renderer.render(tokens, md.options, {}),
+        html,
         toc,
         sections: sectionTexts(tokens),
         images: targets.images,
-        warnings: [...warnings, ...targets.warnings, ...mathWarnings].sort(
+        warnings: [...warnings, ...targets.warnings, ...mathWarnings, ...diagramWarnings].sort(
           (a, b) => a.line - b.line,
         ),
       }

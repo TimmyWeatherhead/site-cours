@@ -2,16 +2,20 @@
 
 Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, et ce qu'il simule (les « mocks »). Il se trouve dans `tests/README.md` du dépôt Cours et dans `TESTS.md` du dépôt site-cours. Il est écrit à la main en tête de section et généré pour les listes de tests ; on le régénère quand on ajoute des tests.
 
-**En tout : 916 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
+**En tout : 1087 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
 
 | Dépôt | Suite | Tests | Lancer | En CI |
 |---|---|---|---|---|
-| Cours | vérificateur de mise en forme `tests/test_check_format.py` | 108 | `python3 -m unittest discover -s tests -v` | `check-format.yml`, à chaque PR et push sur main |
+| Cours | vérificateur de mise en forme `tests/test_check_format.py` | 195 | `python3 -m unittest discover -s tests -v` | `check-format.yml`, à chaque PR et push sur main |
+| Cours | outils du humaniseur `tests/test_humanizer.py` | 21 | même commande | `check-format.yml` |
+| Cours | vérificateur de Python `tests/test_check_python.py` | 27 | même commande | `check-format.yml` (chaque bloc ```python run exécuté, isolé, deux fois) |
 | Cours | vérificateur de liens `tests/test_check_links.py` | 13 | même commande | `check-format.yml` |
 | Cours | messages des commits `tests/test_check_commits.py` | 8 | même commande | `check-format.yml` (les commits de chaque PR : en-tête conventionnel, Marklhor seul auteur) |
+| Cours | agent des sources officielles `tests/test_official_sources.py` | 24 | même commande | `check-format.yml` |
+| Cours | relevé des sources officielles `tools/check_sources.py` | tous les textes du registre | `python3 tools/check_sources.py .` | `check-sources.yml`, le lundi (ticket « Sources officielles à revérifier ») |
 | Cours | liens externes `tools/check_links.py` | tous les liens web | `python3 tools/check_links.py .` (`--repair` le lundi) | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket) |
 | Cours | vérification des cours `tools/check_format.py` | tous les cours et leurs dessins (règles dans `tools/format-rules.json`) | `python3 tools/check_format.py .` | `check-format.yml` |
-| site-cours | tests unitaires et de composants (Vitest) | 787 dans 120 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
+| site-cours | tests unitaires et de composants (Vitest) | 799 dans 123 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
 | site-cours | construction stricte du contenu | tous les cours | `node tools/build-content.ts ../Cours /tmp/out --strict --check-diagrams` | `deploy.yml` |
 | site-cours | types et style du code | tout le code, `src/` et `tools/` | `npm run check` (lint, format, types, tests) | `ci.yml`, et le crochet de commit |
 | site-cours | messages des commits | chaque commit | crochet `commit-msg` et `node tools/check-commits.mjs origin/main` | `ci.yml`, à chaque PR |
@@ -51,7 +55,7 @@ Puis le test **abîme un seul point** du modèle (enlève une section, met une f
 | Le chapitre modèle ne déclenche rien | — |
 | Code de sortie | — |
 
-### Règles communes à tous les cours (dont les liens entre cours) (13)
+### Règles communes à tous les cours (dont les liens entre cours) (16)
 
 | Test | Code vérifié |
 |---|---|
@@ -67,6 +71,9 @@ Puis le test **abîme un seul point** du modèle (enlève une section, met une f
 | Lien vers un cours introuvable | `lien-cours` |
 | Lien avec ancre vers un cours present | — |
 | Lien externe non verifie ici | — |
+| Case de schéma cliquable vers un cours introuvable | `mermaid-lien` |
+| Lien de schéma posé sur une case qui n'existe pas | `mermaid-lien` |
+| Case de schéma cliquable vers un cours present | — |
 | Un bloc de code n'est pas lu comme du texte | — |
 
 ### En-tête des cours de maths (8)
@@ -211,6 +218,164 @@ Puis le test **abîme un seul point** du modèle (enlève une section, met une f
 | Exercice de physique corrigé sans vérification en Python | `demonstration` |
 | Bloc « ::: demonstration » jamais refermé par « ::: » | `demonstration` |
 
+### Guide de rédaction : programme officiel, vocabulaire, nombres, démonstrations (16)
+
+| Test | Code vérifié |
+|---|---|
+| Guide de rédaction : le chapitre modèle réécrit (programme, démonstrations, Python) ne déclenche rien. | — |
+| Guide de rédaction : un dossier pas encore réécrit n'est pas soumis aux règles du guide. | — |
+| Guide de rédaction : ligne « Programme officiel » absente. | `programme` |
+| Guide de rédaction : programme cité qui n'est pas celui de la classe du cours. | `programme` |
+| Guide de rédaction : terme à éviter (« écart-type ») remplacé par le terme officiel. | `vocabulaire` |
+| Guide de rédaction : terme à éviter cité entre guillemets (piège) accepté. | — |
+| Guide de rédaction : notation P(A|B) acceptée au BUT, refusée au lycée (on écrit P_B(A)). | `vocabulaire` |
+| Guide de rédaction : nom d'unité avec une majuscule (« 12 Newtons ») ; le triangle de Pascal et les lois de Newton sont acceptés. | `vocabulaire` |
+| Guide de rédaction : nombre décimal écrit avec un point dans le texte. | `virgule-decimale` |
+| Guide de rédaction : nombre décimal écrit avec un point dans une formule d'un cours hors maths (on écrit 2{,}67). | `virgule-decimale` |
+| Guide de rédaction : un point dans l'adresse d'un lien n'est pas un nombre décimal. | — |
+| Guide de rédaction : unité collée au nombre (« 12kg » au lieu de « 12 kg »). | `unite-espace` |
+| Guide de rédaction : solution d'exercice sans « ::: demonstration ». | `demonstration` |
+| Guide de rédaction : solution d'exercice sans vérification « ```python run ». | `demonstration` |
+| Guide de rédaction : démonstration qui ne finit pas par « **Conclusion.** ». | `demonstration` |
+| Démonstration jamais refermée par « ::: » (règle commune à tous les cours). | `demonstration` |
+
+### Raisonnement nommé dans chaque démonstration (6)
+
+| Test | Code vérifié |
+|---|---|
+| Raisonnement : démonstrations qui nomment leur raisonnement (démonstration directe) : rien à signaler. | — |
+| Raisonnement : les cinq types de la page Acadomia sont acceptés (directe, contraposée, récurrence, absurde, disjonction de cas). | — |
+| Raisonnement : démonstration sans ligne « **Raisonnement.** ». | `raisonnement` |
+| Raisonnement : type de raisonnement absent de la page Acadomia (« par intuition »). | `raisonnement` |
+| Raisonnement : la règle ne vaut que pour les dossiers réécrits. | — |
+| Raisonnement : la règle ne vaut que pour les dossiers inscrits dans writing.reasoning_folders (fils déjà vérifiés ou réécrits avec elle). | — |
+
+### Agents IA : registre et passes de l'agent prof et de l'agent vérificateur (26)
+
+| Test | Code vérifié |
+|---|---|
+| Agents IA : le registre nomme l'agent prof, sa fonction, ses sources et ses 3 passes par cours. | — |
+| Agents IA : le registre donne pour l'agent prof sa distribution (modèle et éditeur), sa pile MCP complète, son origine et sa nationalité. | — |
+| Agents IA : un agent du registre sans distribution (modèle, éditeur) est refusé. | `agents` |
+| Agents IA : un agent du registre sans pile MCP est refusé. | `agents` |
+| Agents IA : un agent du registre sans nationalité ni origine est refusé. | `agents` |
+| Agents IA : un agent du registre sans sources pour sa fonction est refusé. | `agents` |
+| Agents IA : cours réécrit avec ses 3 passes de l'agent prof : rien à signaler. | — |
+| Agents IA : cours qui n'a eu que 2 passes de l'agent prof sur les 3 du réglage. | `agents` |
+| Agents IA : le nombre de passes vient du réglage global ; à 4, les cours à 3 passes sont signalés. | `agents` |
+| Agents IA : cours modifié après la dernière passe (empreinte différente) : il faut une nouvelle passe. | `agents` |
+| Agents IA : passes mal numérotées (1, 3, 3). | `agents` |
+| Agents IA : passe sans constats (ce que l'agent a relu et corrigé). | `agents` |
+| Agents IA : passe d'un agent absent du registre. | `agents` |
+| Agents IA : le journal parle d'un cours qui n'existe plus. | `agents` |
+| Agents IA : journal des agents illisible (JSON cassé). | `agents` |
+| Agents IA : un dossier pas encore réécrit ne demande aucune passe de l'agent prof. | — |
+| Agents IA : le registre nomme l'agent vérificateur (calcul littéral), ses 3 passes sur chaque calcul et les sources données par Timmy. | — |
+| Agents IA : l'agent rédacteur a aussi pour sources bibmath.net, demonstrations-mathematiques.com et la page Acadomia. | — |
+| Agents IA : cours qui n'a eu que 2 passes de l'agent vérificateur sur les 3 demandées. | `agents` |
+| Agents IA : agent pas encore en service (« active » à false, l'agent vérificateur jusqu'à la fin de la réécriture) : aucune passe demandée. | `agents` |
+| Agents IA : cours corrigé par l'agent vérificateur après les passes du prof, puis repassé par lui : rien à signaler. | — |
+| Agents IA : cours changé après le prof par un agent qui n'a pas le droit de corriger ses cours : le prof doit repasser. | `agents` |
+| Agents IA : une passe qui laisse le texte inchangé (l'agent des sources entre le prof et le humaniseur) ne demande pas au prof de repasser. | — |
+| Agents IA : cours changé par l'agent des sources, qui n'a pas le droit de corriger les cours du prof : le prof doit repasser. | `agents` |
+| Agents IA : cours modifié après la dernière passe du vérificateur : il faut une nouvelle passe. | `agents` |
+| Agents IA : l'outil agent_pass.py ajoute la passe suivante, avec l'agent, les constats et l'empreinte du cours. | — |
+
+### Agent humaniseur : tics d'IA, phrases longues, passes après le prof, sens intact (11)
+
+| Test | Code vérifié |
+|---|---|
+| Humaniseur : le chapitre modèle réécrit, humanisé avec ses 3 passes après celles du prof, ne déclenche rien. | — |
+| Humaniseur : il corrige le texte après les passes du prof sans que le prof doive repasser ; les vérificateurs corrigent après lui sans qu'il repasse. | — |
+| Humaniseur : ses passes doivent venir après toutes celles de l'agent prof (ordre du registre, « after »). | `agents` |
+| Humaniseur : une passe dont l'empreinte des invariants (formules, nombres, code, liens, titres) diffère de la passe précédente est une erreur « sens-modifie ». | `sens-modifie` |
+| Humaniseur : une passe sans empreinte des invariants, ou sans passe précédente qui en ait une, est une erreur « sens-modifie ». | `sens-modifie` |
+| Humaniseur : une phrase de plus de 30 mots dans un cours humanisé est une erreur « phrase-longue ». | `phrase-longue` |
+| Humaniseur : un cours de ses dossiers sans ses 3 passes est une erreur « agents ». | `agents` |
+| Humaniseur : agent_pass.py enregistre l'empreinte des invariants à chaque passe et la retrouve, pour une passe ancienne, dans la version du cours enregistrée par git. | — |
+| Humaniseur : le registre nomme l'agent, sa fonction, ses sources (believemy, justdone…), ses 3 passes, sa langue, et le place après les agents prof et sources ; les vérificateurs peuvent corriger ses cours. | — |
+| Humaniseur : une formule creuse d'IA dans un cours humanisé est une erreur « tic-ia ». | `tic-ia` |
+| Humaniseur : un dossier pas encore humanisé n'est pas contrôlé sur les tics. | — |
+
+### Explications de résultat : formelles et aérées (12)
+
+| Test | Code vérifié |
+|---|---|
+| Explications : le modèle aux explications en listes étiquetées ne déclenche rien. | — |
+| Explications : un dossier non inscrit garde ses paragraphes « Ce que cela représente. ». | — |
+| Explications : du texte sur la ligne du marqueur (paragraphe en bloc). | `explication` |
+| Explications : marqueur écrit autrement (« **Sur le graphe** (dessin 3). »). | `explication` |
+| Explications : puce sans étiquette en gras finie par un point. | `explication` |
+| Explications : « Ce que cela représente » sans puce « Interprétation ». | `explication` |
+| Explications : « Résultat » avant « Méthode ». | `explication` |
+| Explications : lecture du graphe dont la dernière puce n'est pas « Interprétation ». | `explication` |
+| Explications : puce de plus de mots que la limite de format-rules.json. | `explication` |
+| Explications : paragraphe de prose plus long que la limite de format-rules.json. | `paragraphe-long` |
+| Explications : une formule $…$ compte pour un seul mot. | — |
+| Explications : un titre « # … » ferme la liste ; les puces de « Ce qu'il faut retenir » ne sont pas lues comme étiquettes. | — |
+
+### Calcul littéral : avec les symboles, pas en phrases (4)
+
+| Test | Code vérifié |
+|---|---|
+| Calcul littéral : un « Résultat » écrit en mots (« l'aire vaut environ 2,67 »). | `calcul-litteral` |
+| Calcul littéral : une « Méthode » racontée sans formule. | `calcul-litteral` |
+| Calcul littéral : un symbole seul ($Q_1$ est la 3e valeur) n'est pas un calcul. | `calcul-litteral` |
+| Calcul littéral : une formule centrée $$…$$ placée sous la puce compte. | — |
+
+### Étapes justifiées : une transformation par ligne, annoncée par une phrase (4)
+
+| Test | Code vérifié |
+|---|---|
+| Étapes justifiées : deux formules séparées par une phrase qui dit ce que l'on fait ne déclenchent rien. | — |
+| Étapes justifiées : une flèche « ⟹ » entre deux relations saute les étapes du calcul. | `etape-justifiee` |
+| Étapes justifiées : deux formules empilées sans phrase entre elles. | `etape-justifiee` |
+| Étapes justifiées : hors démonstration (formules du cours), deux formules peuvent se suivre. | — |
+
+### Sources officielles : programme cité, liens, registre à jour (6)
+
+La date du jour est figée sur la dernière vérification du registre (`mock.patch` de `today`), pour que les tests ne changent pas avec le calendrier.
+
+| Test | Code vérifié |
+|---|---|
+| Sources officielles : un cours qui cite un programme remplacé (PPN du DUT 2010) est refusé. | `source-officielle` |
+| Sources officielles : un programme absent du registre des sources officielles est refusé. | `source-officielle` |
+| Sources officielles : un lien vers un texte officiel qui pointe vers une copie (site non officiel) est refusé. | `source-lien` |
+| Sources officielles : un registre qui n'a pas été revérifié depuis plus de 31 jours bloque le contrôle. | `source-registre` |
+| Sources officielles : chaque programme accepté par classe est dans le registre et s'applique à la date de vérification. | — |
+| Sources officielles : le registre des agents nomme l'agent des sources officielles, ses sources (France, UE, ONU) et sa passe par cours. | — |
+
+### Agent des sources officielles : domaine, contrôle d'un cours, relevé hebdomadaire (`tests/test_official_sources.py`) (24)
+
+Tests unitaires du paquet `tools/official_sources/` (conception par le domaine) : registres fabriqués dans le test, date du jour donnée au test ; le relevé écrit dans un dossier temporaire.
+
+| Test |
+|---|
+| Sources officielles : une adresse du domaine d'une autorité, ou d'un de ses sous-domaines, est officielle. |
+| Sources officielles : un domaine qui imite un domaine officiel (education.gouv.fr.exemple.com) est refusé. |
+| Sources officielles : un texte s'applique entre sa date de début et sa date de fin, incluses. |
+| Sources officielles : un texte vérifié il y a plus de « max_age_days » jours est à revérifier. |
+| Sources officielles : un registre cohérent n'a aucun problème. |
+| Sources officielles : un texte dont l'adresse n'est pas sur un domaine de son autorité est refusé. |
+| Sources officielles : un texte d'une autorité absente du registre est refusé. |
+| Sources officielles : un texte « remplacé » nomme un texte du registre qui le remplace, et sa date de fin. |
+| Sources officielles : un texte « en vigueur » ne nomme pas de remplaçant ; un état inconnu est refusé. |
+| Sources officielles : un texte vérifié il y a trop longtemps rend le registre « à revérifier ». |
+| Sources officielles : deux textes ne peuvent pas avoir la même citation. |
+| Sources officielles : un cours qui cite un programme du registre, applicable aujourd'hui, passe. |
+| Sources officielles : un programme absent du registre des sources officielles est refusé. |
+| Sources officielles : un programme remplacé est refusé, et le message nomme le texte qui le remplace. |
+| Sources officielles : un programme publié mais pas encore applicable est refusé jusqu'à sa date. |
+| Sources officielles : un lien vers un texte officiel (BO, arrêté…) doit pointer vers un domaine officiel. |
+| Sources officielles : les autres liens (vidéos, sites de cours) ne sont pas contrôlés. |
+| Sources officielles : le relevé annonce les textes à revérifier bientôt et ceux qui cessent de s'appliquer dans l'année. |
+| Sources officielles : sans texte à revérifier ni fin proche, le relevé le dit en une ligne. |
+| Sources officielles : le registre couvre l'État français, l'Union européenne (euro) et l'ONU. |
+| Sources officielles : le vrai registre respecte ses invariants à la date de sa dernière vérification. |
+| Sources officielles : le programme de spécialité de terminale de 2019 s'applique jusqu'au 31 août 2027, puis celui de 2026. |
+| Sources officielles : le relevé hebdomadaire écrit verif-sources.md et ne bloque rien par défaut. |
+| Sources officielles : avec --strict, le relevé échoue quand un texte est à revérifier. |
+
 ### Le rapport affiché et le fichier JSON (1)
 
 | Test | Code vérifié |
@@ -221,10 +386,13 @@ Puis le test **abîme un seul point** du modèle (enlève une section, met une f
 
 Le détail de chaque règle et son message sont dans `tools/check_format.py`. En résumé :
 
-- **tous les cours** : en-tête complet (titre, niveau, tags, ordre, resume) ; pas de niveau dans le titre ; pas de titre répété ; pas de saut de niveau de titre ; `%` échappé dans KaTeX ; blocs `$$` fermés ; texte alternatif sur chaque image ; chaque lien vers un autre cours mène à un fichier qui existe (`lien-cours`) ;
+- **tous les cours** : en-tête complet (titre, niveau, tags, ordre, resume) ; pas de niveau dans le titre ; pas de titre répété ; pas de saut de niveau de titre ; `%` échappé dans KaTeX ; blocs `$$` fermés ; texte alternatif sur chaque image ; chaque lien vers un autre cours mène à un fichier qui existe (`lien-cours`), y compris depuis une case cliquable d'un schéma Mermaid (`mermaid-lien`) ;
 - **cours de maths** : classe en première étiquette et niveau cohérent avec elle ; fiche (F111…) en étiquette ; pas de KaTeX dans le titre et le résumé ; « Point de départ du fil » ; les 9 sections dans l'ordre ; « Ce que la notion représente » détaillé ; « À retenir » en citation ; dans « Les formules », chaque formule expliquée par « **Ce que cela représente.** » avec un dessin ; tableau des symboles (avertissement) ; schéma Mermaid du fil rouge ; exemple travaillé ; pièges ; trois exercices numérotés, le dernier « exercice pivot » avec un dessin de la pièce avant la solution, chaque correction finie par un graphe exact et « **Sur le graphe.** » ; « Ce qu'il faut retenir » une formule en gras par ligne ; antisèche ; ressources et vidéo ; calculs à fraction sur leur propre ligne ; espaces autour de `=` ; virgule décimale `{,}` ;
 - **Mermaid** : de haut en bas (TB/TD) ; pas de KaTeX dans un schéma ; lignes courtes (avertissement) ;
 - **niveaux de lecture** : `classe` d'un cours prise dans la liste `classes` de `index.md` ; pour les maths, classe cohérente avec la classe en étiquette (`but-gmp` → BAC+1 à BAC+3) ; glossaire `glossaire.md` : chaque mot a « apprise en », au moins une définition, des classes connues, aucune forme en double, des lignes « clé : valeur » ; sous-partie « ## Approfondissement : <titre> » ;
+- **guide de rédaction** (dossiers réécrits, `writing.folders`) : ligne « Programme officiel » avec un programme de la classe du cours ; termes officiels (`vocabulaire`) ; virgule décimale et espace avant l'unité ; chaque exercice avec sa démonstration `::: demonstration` finie par « **Conclusion.** » et sa vérification ` ```python run ` (voir `guide-redaction/README.md`) ;
+- **blocs Python** (`tools/check_python.py`, tous les cours) : chaque bloc ```python run compile (avertissements refusés), n'importe que des modules de `python_check.allowed_modules`, n'appelle ni input, open, eval… ; s'exécute sans erreur en moins de `timeout_seconds`, affiche quelque chose et au plus `max_output_lines` lignes, la même sortie deux fois (graine fixée) ; avertissements : nombre non arrondi, aucune valeur de la conclusion retrouvée ;
+- **humaniseur** (dossiers humanisés, `humanizer.folders`) : aucun tic d'IA de la langue du cours (`tic-ia`) ; mots surveillés au plus N fois par cours (`tic-ia-frequent`, avertissement) ; phrase de 30 mots au plus (`phrase-longue`) ; pas de paragraphe aux phrases de même longueur (`rythme`, avertissement) ; 3 passes du humaniseur après celles du prof ; chaque passe garde l'empreinte des invariants (`sens-modifie`) ;
 - **dessins SVG** : fichier présent et lisible ; titre `<title>` ; pas de ressource externe ; fond blanc ; texte d'au moins 12 px (9 px pour un indice) ; couleurs de texte assez foncées.
 
 
@@ -272,7 +440,90 @@ Le détail de chaque règle et son message sont dans `tools/check_format.py`. En
 - Un seul commit avec un coauteur fait échouer
 - Les commits déjà dans la base ne sont pas relus
 
-# 2. Dépôt site-cours : les tests du site (787)
+# 1 quater. Dépôt Cours : le vérificateur de Python (27)
+
+`tools/check_python.py`, appelé par `check_format.py` sur chaque cours, est l'outil de l'agent vérificateur de Python (`verificateur-python`).
+
+Chaque bloc ```python run est exécuté pour de vrai, deux fois, dans un Python isolé (`python -I`, avertissements traités comme des erreurs, dossier vide, durée et mémoire limitées). Mock : aucun, sauf la durée maximale ramenée à 1 s pour la boucle sans fin (`mock.patch.dict`).
+
+### Un bloc seul (17)
+
+| Test | Code vérifié |
+|---|---|
+| Python : bloc correct (bibliothèque standard, sortie arrondie, déterministe) : rien à signaler. | — |
+| Python : erreur de syntaxe (parenthèse non fermée). | `python-syntaxe` |
+| Python : chaîne non brute avec « \\s » (séquence d'échappement invalide, qui casse le LaTeX) refusée. | `python-syntaxe` |
+| Python : module hors de la liste permise (numpy n'est pas chargé dans le navigateur). | `python-module` |
+| Python : appel interdit dans le navigateur (input, open, eval, exec…). | `python-interdit` |
+| Python : bloc qui lève une exception à l'exécution (division par zéro). | `python-execution` |
+| Python : bloc qui déclenche un avertissement de Python (fonction dépréciée), traité comme une erreur. | `python-execution` |
+| Python : boucle sans fin, arrêtée par la durée maximale. | `python-duree` |
+| Python : bloc qui n'affiche rien (pas de print). | `python-sortie` |
+| Python : sortie trop longue pour être lue sous le cours. | `python-sortie` |
+| Python : hasard sans graine (random.seed) : le résultat change d'une visite à l'autre. | `python-hasard` |
+| Python : hasard avec graine fixée : accepté. | — |
+| Python : hasard tiré d'un générateur à graine fixe (random.Random(1)) : accepté. | — |
+| Python : générateur random.Random() créé sans graine : refusé. | `python-hasard` |
+| Python : sortie qui change d'une exécution à l'autre (ordre d'un ensemble de chaînes). | `python-hasard` |
+| Python : nombre affiché avec trop de décimales (2842.6395939086296) : avertissement. | `python-arrondi` |
+| Python : le problème est signalé à la ligne du bloc où il se produit. | — |
+
+### Valeurs de la conclusion retrouvées (4)
+
+| Test | Code vérifié |
+|---|---|
+| Python : une valeur de la conclusion (0,966) est retrouvée dans la sortie (0.9659…, arrondie comme le texte). | — |
+| Python : une valeur en pourcentage (99,73 %) est retrouvée dans une sortie en fraction (0.9973). | — |
+| Python : aucune valeur de la conclusion n'est retrouvée dans la sortie : avertissement. | — |
+| Python : conclusion sans valeur numérique : rien à comparer. | — |
+
+### Les blocs des cours (5)
+
+| Test | Code vérifié |
+|---|---|
+| Python : cours dont le bloc ```python run est correct : rien à signaler. | — |
+| Python : cours dont le bloc ```python run plante : erreur à la ligne du bloc. | `python-execution` |
+| Python : bloc ```python run indenté dans une liste numérotée : exécuté sans l'indentation. | — |
+| Python : un bloc ```python sans « run » est un exemple, il n'est pas exécuté. | — |
+| Python : bloc qui ne retrouve aucune valeur de la conclusion de la démonstration au-dessus : avertissement. | `python-concordance` |
+
+### Agent au registre (1)
+
+| Test | Code vérifié |
+|---|---|
+| Agents IA : le registre nomme l'agent vérificateur de Python, ses 3 passes, ses sources (documentation Python, Pyodide, PEP 8) et le contrôle automatique. | — |
+
+
+# 1 quinquies. Dépôt Cours : les outils de l'agent humaniseur (21)
+
+`tools/humanizer.py` sert à l'agent humaniseur (guide : `guide-redaction/humaniseur/`). Il liste les tics d'IA de la langue du cours (`format-rules.json`, section `humanizer.languages`), les phrases de plus de 30 mots, les paragraphes au rythme plat, donne l'indice de lisibilité de Kandel et Moles, et l'empreinte des invariants (en-tête, titres, formules, nombres, code, liens, étiquettes) que l'agent ne doit jamais changer. Tests unitaires : du texte écrit dans le test, sans simulation (sauf deux fichiers temporaires pour `--compare`).
+
+| Test | Code vérifié |
+|---|---|
+| Humaniseur : changer une formule, un nombre, du code, l'adresse d'un lien, un titre ou l'en-tête change l'empreinte. | — |
+| Humaniseur : `humanizer.py --compare avant.md après.md` liste les invariants changés et sort en erreur. | — |
+| Humaniseur : les étiquettes de structure (« **Données.** », « **Conclusion.** ») sont des invariants, l'emphase ordinaire non. | — |
+| Humaniseur : reformuler la prose garde la même empreinte des invariants. | — |
+| Humaniseur : la formule 207 − 1,015 × mots par phrase − 73,6 × syllabes par mot ; un texte court et simple est plus lisible qu'un texte long et savant. | — |
+| Humaniseur : syllabes écrites comptées par groupes de voyelles, e muet final retiré. | — |
+| Humaniseur : les lignes de repère du chapitre (« > **Fil rouge** · … », « > **Programme officiel** · … ») ne sont pas mesurées comme des phrases. | — |
+| Humaniseur : une formule compte pour un seul mot dans la longueur d'une phrase. | — |
+| Humaniseur : titres, tableaux et formules centrées $$…$$ ne sont pas mesurés comme des phrases. | — |
+| Humaniseur : une phrase de plus de 30 mots (impossible à lire d'un souffle) est refusée. | `phrase-longue` |
+| Humaniseur : un paragraphe dont toutes les phrases ont la même longueur donne un avertissement « rythme ». | `rythme` |
+| Humaniseur : un cours dans une langue sans guide (anglais pour l'instant) est signalé, rien d'autre n'est inventé. | `langue` |
+| Humaniseur : chaque tic a une famille et un conseil de réécriture. | — |
+| Humaniseur : le français a ses règles (tics, connecteurs surveillés, phrase de 30 mots au plus) et son guide ; la structure accueille d'autres langues. | — |
+| Humaniseur : l'antithèse dramatique « ce n'est pas X : c'est Y » est refusée, pas la négation simple (« ce n'est pas l'hypoténuse »). | `tic-ia` |
+| Humaniseur : les formules creuses (« il est important de noter que », « force est de constater », « joue un rôle clé ») sont refusées. | `tic-ia` |
+| Humaniseur : un connecteur de remplissage (« en effet », « par ailleurs ») au-delà de son nombre permis par cours donne un avertissement. | `tic-ia-frequent` |
+| Humaniseur : « de plus en plus », « en somme de deux termes » ne sont pas des connecteurs creux. | — |
+| Humaniseur : un texte de professeur, rythmé et concret, ne déclenche rien. | — |
+| Humaniseur : un tic écrit dans une formule, du code, l'adresse d'un lien ou une citation « … » n'est pas compté. | — |
+| Humaniseur : échauffements (« Plongeons dans »), récapitulatifs (« En conclusion, ») et mots de robot conversationnel sont refusés. | `tic-ia` |
+
+
+# 2. Dépôt site-cours : les tests du site (799)
 
 Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le code ; il décrit un comportement visible.
 
@@ -1289,7 +1540,35 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/infrastructure/build/__tests__/markdownItMermaid.spec.ts` (4)
+### `src/catalog/infrastructure/build/__tests__/diagramLinkFiles.spec.ts` (1)
+
+**Vérifie** : Les liens des cases de schéma écrits dans les pages publiées, à la place de leur marque.
+
+**Simule** : dossier temporaire sur le disque.
+
+<details><summary>Les tests</summary>
+
+- fills the pages that hold a mark, in every folder, and leaves the others untouched
+
+</details>
+
+### `src/catalog/infrastructure/build/__tests__/diagramLinkLayer.spec.ts` (5)
+
+**Vérifie** : Les cases cliquables d'un schéma Mermaid : lignes `click`, calque de liens posé sur l'image.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- reads the « click » lines of a diagram: which box leads where
+- draws the diagram without its « click » lines
+- lays one link over each box, in the units of the drawing, named after the box
+- skips a link whose box is not in the drawing, and escapes the texts
+- puts each layer in place of its mark in a written page, and drops the marks left over
+
+</details>
+
+### `src/catalog/infrastructure/build/__tests__/markdownItMermaid.spec.ts` (5)
 
 **Vérifie** : Les schémas Mermaid dessinés à la publication, une image par thème.
 
@@ -1298,6 +1577,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 <details><summary>Les tests</summary>
 
 - turns a ```mermaid block into a figure with one image per theme and its source
+- makes the boxes of a diagram clickable: links resolved like the text, a mark where they go
 - keeps the same files for the same diagram
 - reads out the title and the description written in the diagram, else « Schéma »
 - draws in the colours of each theme, with labels an image can show
@@ -1621,6 +1901,22 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - shows the diagram large in a dialog, gone once closed
 - shows the source when the image is missing
 - adds « Agrandir » to the drawings of a course, not to diagrams or links
+
+</details>
+
+### `src/catalog/ui/__tests__/diagramTaps.spec.ts` (5)
+
+**Vérifie** : Sur écran tactile, une case de schéma ouvre son cours sur un appui court, pas quand le doigt fait défiler la page.
+
+**Simule** : événements de pointeur créés dans jsdom.
+
+<details><summary>Les tests</summary>
+
+- opens the course on a short tap
+- opens nothing when the finger was put on a box to scroll the page
+- opens nothing when the finger stays long on a box
+- opens nothing when the browser takes the touch over for a scroll
+- leaves the mouse alone: a click opens the course
 
 </details>
 

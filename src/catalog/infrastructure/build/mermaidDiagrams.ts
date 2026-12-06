@@ -14,6 +14,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
 import { chromium } from 'playwright-core'
+import { linkLayerSvg, type DiagramLayout, type DiagramLink } from './diagramLinkLayer.ts'
 import { DIAGRAM_THEMES, diagramFile, type DiagramTheme } from './markdownItMermaid.ts'
 
 /** The colours of base.css, for each theme. */
@@ -96,6 +97,8 @@ export interface DiagramProblem {
 export async function drawDiagrams(
   diagrams: ReadonlyMap<string, string>,
   outputRoot: string,
+  links: ReadonlyMap<string, readonly DiagramLink[]> = new Map(),
+  linkLayers: Map<string, string> = new Map(),
 ): Promise<DiagramProblem[] | 'unavailable'> {
   if (diagrams.size === 0) return []
   const mermaidScript = createRequire(import.meta.url).resolve('mermaid/dist/mermaid.min.js')
@@ -113,10 +116,16 @@ export async function drawDiagrams(
     await page.addScriptTag({ path: mermaidScript })
     for (const theme of DIAGRAM_THEMES) {
       const drawn = await page.evaluate(
-        async ([config, entries]) => {
+        async ([config, entries, linkedIds]) => {
           const mermaid = (window as unknown as { mermaid: MermaidApi }).mermaid
           mermaid.initialize(config)
-          const results: { id: string; svg?: string; offCentre?: number; error?: string }[] = []
+          const results: {
+            id: string
+            svg?: string
+            offCentre?: number
+            layout?: DrawnLayout
+            error?: string
+          }[] = []
           for (const [id, source] of entries) {
             try {
               const { svg } = await mermaid.render(`d${id}`, source)
@@ -133,8 +142,9 @@ export async function drawDiagrams(
               document.body.append(holder)
               centreLabels(element)
               const offCentre = centreLabels(element)
+              const layout = linkedIds.includes(id) ? nodeBoxes(element, `d${id}`) : undefined
               holder.remove()
-              results.push({ id, svg: element.outerHTML, offCentre })
+              results.push({ id, svg: element.outerHTML, offCentre, layout })
             } catch (error) {
               results.push({ id, error: error instanceof Error ? error.message : String(error) })
             }
@@ -179,12 +189,52 @@ export async function drawDiagrams(
             return moved
           }
 
+          /**
+           * The box of each node, keyed by the name the source gives it, in
+           * the units of the drawing counted from its top left corner.
+           */
+          function nodeBoxes(svgElement: SVGSVGElement, renderId: string): DrawnLayout {
+            const view = svgElement.viewBox.baseVal
+            const frame = svgElement.getBoundingClientRect()
+            const scale = view.width / frame.width
+            const prefix = `${renderId}-flowchart-`
+            const boxes: DrawnLayout['boxes'] = {}
+            for (const node of svgElement.querySelectorAll<SVGGElement>('g.node')) {
+              if (!node.id.startsWith(prefix)) continue
+              const name = node.id.slice(prefix.length).replace(/-\d+$/, '')
+              const box = node.getBoundingClientRect()
+              boxes[name] = {
+                x: (box.left - frame.left) * scale,
+                y: (box.top - frame.top) * scale,
+                width: box.width * scale,
+                height: box.height * scale,
+                label:
+                  [...node.querySelectorAll('tspan.row, tspan.text-outer-tspan')]
+                    .map((row) => row.textContent?.trim() ?? '')
+                    .filter((text, index, all) => text !== '' && all.indexOf(text) === index)
+                    .join(' ') ||
+                  (node.textContent ?? '').trim() ||
+                  name,
+              }
+            }
+            return { width: view.width, height: view.height, boxes }
+          }
+
+          interface DrawnLayout {
+            width: number
+            height: number
+            boxes: Record<
+              string,
+              { x: number; y: number; width: number; height: number; label: string }
+            >
+          }
+
           interface MermaidApi {
             initialize(config: unknown): void
             render(id: string, source: string): Promise<{ svg: string }>
           }
         },
-        [mermaidConfig(theme), [...diagrams]] as const,
+        [mermaidConfig(theme), [...diagrams], [...links.keys()]] as const,
       )
       for (const result of drawn) {
         if (result.svg === undefined) {
@@ -199,6 +249,10 @@ export async function drawDiagrams(
             kind: 'off-centre',
             message: `${result.offCentre} texte(s) décentré(s) dans leur forme (thème ${theme})`,
           })
+        }
+        const boxes = links.get(result.id)
+        if (result.layout !== undefined && boxes !== undefined && !linkLayers.has(result.id)) {
+          linkLayers.set(result.id, linkLayerSvg(result.layout as DiagramLayout, boxes))
         }
         const target = resolve(outputRoot, diagramFile(result.id, theme))
         await mkdir(dirname(target), { recursive: true })
