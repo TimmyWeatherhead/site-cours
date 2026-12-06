@@ -4,7 +4,8 @@
  *   node tools/apply-site-config.ts [built site directory] [--config=<file>]
  *
  * Runs last in deploy.yml, on the finished site (default directory `dist`).
- * With "maintenance": true, every page becomes the maintenance page. An
+ * With "maintenance": true, every page becomes the maintenance page; with
+ * "printing": false, every page is marked so that it cannot be printed. An
  * invalid file stops the publication (exit code 1): the site online stays
  * as it was, and the message says what to fix.
  */
@@ -15,8 +16,10 @@ import {
   MAINTENANCE_PAGE,
   pagesToReplace,
 } from '../src/maintenance/application/maintenancePages.ts'
+import { withPrintingOff } from '../src/app/printing/printingLock.ts'
 
 const CONFIG_OPTION = '--config='
+const HTML_EXTENSION = '.html'
 
 const options = process.argv.slice(2)
 const configOption = options.find((option) => option.startsWith(CONFIG_OPTION))
@@ -29,15 +32,27 @@ if (problems.length > 0) {
   process.exit(1)
 }
 
+const entries = await readdir(siteRoot, { recursive: true, withFileTypes: true })
+const files = entries
+  .filter((entry) => entry.isFile())
+  .map((entry) => relative(siteRoot, join(entry.parentPath, entry.name)).split(sep).join('/'))
+
 if (!config.maintenance) {
   console.log('Réglages du site : site publié normalement.')
 } else {
-  const entries = await readdir(siteRoot, { recursive: true, withFileTypes: true })
-  const files = entries
-    .filter((entry) => entry.isFile())
-    .map((entry) => relative(siteRoot, join(entry.parentPath, entry.name)).split(sep).join('/'))
   const page = await readFile(join(siteRoot, MAINTENANCE_PAGE), 'utf8')
   const pages = pagesToReplace(files)
   await Promise.all(pages.map((file) => writeFile(join(siteRoot, file), page)))
   console.log(`Réglages du site : maintenance, ${pages.length} pages remplacées.`)
+}
+
+if (!config.printing) {
+  const pages = files.filter((file) => file.endsWith(HTML_EXTENSION))
+  await Promise.all(
+    pages.map(async (file) => {
+      const path = join(siteRoot, file)
+      await writeFile(path, withPrintingOff(await readFile(path, 'utf8')))
+    }),
+  )
+  console.log(`Réglages du site : impression désactivée sur ${pages.length} pages.`)
 }

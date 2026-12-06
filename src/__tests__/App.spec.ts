@@ -64,8 +64,8 @@ describe('App', () => {
     expect(home.find('.words-long').text()).toBe('Tous les cours')
     // On smartphones, « ~/Cours » keeps the header on one line beside the search and « Réviser ».
     expect(home.find('.words-short').text()).toBe('Cours')
-    expect(readFileSync('src/App.vue', 'utf8')).toMatch(
-      /@media \(max-width: 39\.99rem\)\s*\{\s*\.words-long\s*\{\s*display:\s*none;?\s*\}\s*\.words-short\s*\{\s*display:\s*inline;?\s*\}/,
+    expect(readFileSync('src/app/header/HeaderTabName.vue', 'utf8')).toMatch(
+      /\.words-long\s*\{\s*display:\s*none;?\s*\}\s*\.words-short\s*\{\s*display:\s*inline;?\s*\}/,
     )
     // The animated cube of the tab icon opens the catalog menu; it no longer leads home.
     expect(app.find('header .site-logo svg').attributes('aria-hidden')).toBe('true')
