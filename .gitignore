@@ -41,3 +41,6 @@ __screenshots__/
 # Content built from the course directory (npm run content)
 public/content/
 build-report.json
+
+# Voice models downloaded for local development (npm run voices -- fetch voix-local)
+voix-local/

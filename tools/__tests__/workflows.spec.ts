@@ -41,6 +41,21 @@ describe('GitHub workflows (project rules)', () => {
     expect(apply).toBeLessThan(deploy.indexOf('upload-pages-artifact'))
   })
 
+  it('publishes only voices whose licences were read again, with their digests checked', () => {
+    const deploy = workflows.find(({ name }) => name === 'deploy.yml')?.text ?? ''
+    const check = deploy.indexOf('npm run voices -- check')
+    const fetch = deploy.indexOf('npm run voices -- fetch dist/voix')
+    expect(check).toBeGreaterThan(deploy.indexOf('npm run build-only'))
+    expect(fetch).toBeGreaterThan(check)
+    expect(fetch).toBeLessThan(deploy.indexOf('upload-pages-artifact'))
+  })
+
+  it('checks the voices on each pull request, genders measured', () => {
+    const ci = workflows.find(({ name }) => name === 'ci.yml')?.text ?? ''
+    expect(ci).toContain('npm run voices -- check')
+    expect(ci).toContain('npm run voices -- pitch voix-local --survey')
+  })
+
   it('reserves the site settings to the admin', () => {
     expect(readFileSync('.github/CODEOWNERS', 'utf8')).toMatch(/^\/config\/\s+@TimmyWeatherhead$/m)
   })
