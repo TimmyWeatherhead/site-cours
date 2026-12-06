@@ -16,6 +16,10 @@ import ResumeCard from '../progress/ResumeCard.vue'
 import { courseState } from '../progress/readingProgress.ts'
 import { useReadingProgress } from '../progress/useReadingProgress.ts'
 import { keepAllCourses, offlineReady, useInstall } from '../offline/offline.ts'
+import { printingAllowed } from '../printing/printingLock.ts'
+
+/** No word about printing when the site is published with printing off. */
+const canPrint = printingAllowed()
 
 setPageTitle('Réviser')
 onBeforeUnmount(() => setPageTitle())
@@ -187,7 +191,7 @@ function forget() {
           </p>
         </section>
 
-        <section class="review-card" aria-labelledby="review-print">
+        <section v-if="canPrint" class="review-card" aria-labelledby="review-print">
           <h2 id="review-print" class="section-mark">Imprimer</h2>
           <p class="note">
             Chaque cours a son bouton « Imprimer / PDF » sous le titre : une version propre, sans

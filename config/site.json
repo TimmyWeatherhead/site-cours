@@ -1,6 +1,7 @@
 {
-  "$comment": "Réglages globaux du site, lus à chaque publication (deploy.yml). Réservé à l'admin Marklhor (voir .github/CODEOWNERS). maintenance : true publie la page de maintenance à toutes les adresses, false publie le site. reading : vitesse de lecture en mots par minute pour chaque classe (defaultWordsPerMinute pour un cours ou un lecteur sans classe) et marge de réflexion ajoutée au temps de lecture (0.5 = moitié du temps de lecture en plus).",
+  "$comment": "Réglages globaux du site, lus à chaque publication (deploy.yml). Réservé à l'admin Marklhor (voir .github/CODEOWNERS). maintenance : true publie la page de maintenance à toutes les adresses, false publie le site. printing : false interdit l'impression (plus de bouton « Imprimer / PDF », raccourci Ctrl+P sans effet, et une page imprimée ou enregistrée en PDF ne montre qu'un avis), true la permet. reading : vitesse de lecture en mots par minute pour chaque classe (defaultWordsPerMinute pour un cours ou un lecteur sans classe) et marge de réflexion ajoutée au temps de lecture (0.5 = moitié du temps de lecture en plus).",
   "maintenance": false,
+  "printing": false,
   "reading": {
     "reflectionMargin": 0.5,
     "defaultWordsPerMinute": 180,
