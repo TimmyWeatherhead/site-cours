@@ -20,6 +20,7 @@ const words: DescribedTerm[] = [
     definition: "L'aire sous la courbe.",
     year: 'Seconde',
     source: 'ISO 80000-2:2019, article 2-11.17',
+    link: 'https://www.iso.org/fr/standard/64973.html',
     fresh: true,
   },
   {
@@ -51,6 +52,13 @@ describe('WordCloud', () => {
     expect(panel.text()).toContain('Source : ISO 80000-2:2019, article 2-11.17')
     expect(panel.text()).toContain('23 fois dans ce cours')
     expect(panel.text()).toContain('nouveau pour ta classe')
+    expect(panel.text()).toContain('niveau Seconde')
+    const link = panel.find('.cloud-source a')
+    expect(link.attributes('href')).toBe('https://www.iso.org/fr/standard/64973.html')
+    expect(link.attributes('target')).toBe('_blank')
+    expect(link.attributes('aria-label')).toBe(
+      'Ouvrir la norme ISO 80000-2:2019, article 2-11.17 (nouvel onglet)',
+    )
     await cloud.findAll('.cloud-word')[2]!.trigger('keydown', { key: 'Enter' })
     expect(cloud.find('.cloud-definition').text()).toContain("Le résultat d'une addition.")
   })
