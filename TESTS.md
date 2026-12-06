@@ -2,7 +2,7 @@
 
 Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, et ce qu'il simule (les « mocks »). Il se trouve dans `tests/README.md` du dépôt Cours et dans `TESTS.md` du dépôt site-cours. Il est écrit à la main en tête de section et généré pour les listes de tests ; on le régénère quand on ajoute des tests.
 
-**En tout : 1410 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
+**En tout : 1435 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
 
 | Dépôt | Suite | Tests | Lancer | En CI |
 |---|---|---|---|---|
@@ -19,7 +19,7 @@ Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, 
 | Cours | relevé des sources officielles `tools/check_sources.py` | tous les textes du registre | `python3 tools/check_sources.py .` | `check-sources.yml`, le lundi (ticket « Sources officielles à revérifier ») |
 | Cours | liens externes `tools/check_links.py` | tous les liens web | `python3 tools/check_links.py .` (`--repair` le lundi) | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket) |
 | Cours | vérification des cours `tools/check_format.py` | tous les cours et leurs dessins (règles dans `tools/format-rules.json`) | `python3 tools/check_format.py .` | `check-format.yml` |
-| site-cours | tests unitaires et de composants (Vitest) | 995 dans 150 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
+| site-cours | tests unitaires et de composants (Vitest) | 1020 dans 155 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
 | site-cours | construction stricte du contenu | tous les cours | `node tools/build-content.ts ../Cours /tmp/out --strict --check-diagrams` | `deploy.yml` |
 | site-cours | affichage sur chaque écran `tools/check-screens.ts` | toutes les pages, aux 6 tailles de `tools/screens.json` (360 à 1920 px), au chargement, après rechargement et en changeant la taille de la fenêtre sans recharger : en-tête, menu et contenu bien placés, rien ne dépasse le bord de l'écran | `npm run screens -- http://localhost:4173/` (après `npm run build-only` et `npx vite preview`) | `ci.yml`, à chaque PR et push |
 | site-cours | types et style du code | tout le code, `src/` et `tools/` | `npm run check` (lint, format, types, tests) | `ci.yml`, et le crochet de commit |
@@ -2623,6 +2623,85 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - announces a newer publication found by the regular check, once
 - checks again when the visitor comes back to the application
 - announces nothing offline, and stops checking once stopped
+
+</details>
+
+## Favoris (cours mis en favori)
+
+### `src/favorites/domain/__tests__/favoriteCourses.spec.ts` (12)
+
+**Vérifie** : Les favoris du visiteur : ajouter, retirer, ordre (dernier ajouté en premier), cours retirés du site, lecture d'une sauvegarde abîmée.
+
+**Simule** : aucune : fonctions pures, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- starts with no favorite
+- adds a course, then takes it back on the second toggle
+- lists the last course added first
+- leaves out a favorite course that is no longer published, without forgetting it
+- never changes the favorites it was given
+- reads back what it wrote
+- writes the version of its format
+- reads nothing saved, damaged text, another version or no list as no favorite (4 cas)
+- drops damaged entries and repeated courses, keeps the others
+
+</details>
+
+### `src/favorites/infrastructure/__tests__/browserFavoriteStore.spec.ts` (2)
+
+**Vérifie** : Les favoris gardés dans le navigateur, sous leur propre clé, et un navigateur qui refuse le stockage.
+
+**Simule** : `localStorage` remplacé par un objet en mémoire, ou par un stockage qui refuse tout.
+
+<details><summary>Les tests</summary>
+
+- keeps them under their own key, apart from the reading progress
+- gives no favorite and keeps working when the browser refuses its storage
+
+</details>
+
+### `src/favorites/application/__tests__/favoriteCourseList.spec.ts` (2)
+
+**Vérifie** : La liste des favoris affichée : titre et matière de chaque cours, parmi les cours publiés.
+
+**Simule** : aucune : catalogue écrit dans le test.
+
+<details><summary>Les tests</summary>
+
+- gives the title and subject of each favorite, in the order of the favorites
+- asks for the favorites among the published courses only
+
+</details>
+
+### `src/favorites/ui/__tests__/FavoriteButton.spec.ts` (4)
+
+**Vérifie** : Le bouton étoile d'un cours : « ☆ Favori » / « ★ En favori » dans la barre `$ réviser`, étoile seule et nommée sur une carte, même état partout.
+
+**Simule** : composant monté dans jsdom (@vue/test-utils) ; stockage des favoris en mémoire.
+
+<details><summary>Les tests</summary>
+
+- stars the course in the bar of the course, and says so
+- on a card, shows only the star and names the course for screen readers
+- takes the star back on a second click
+- every button of the same course shows the same state
+
+</details>
+
+### `src/favorites/ui/__tests__/FavoriteList.spec.ts` (5)
+
+**Vérifie** : La carte « Favoris » de la page « Réviser » et la liste des favoris en tête du menu.
+
+**Simule** : composant monté dans jsdom (@vue/test-utils) ; RouterLink simulé ; stockage des favoris en mémoire.
+
+<details><summary>Les tests</summary>
+
+- tells how to star a course while there is none
+- lists the favorites, last starred first, with a link and their subject
+- takes a course out of the favorites from its star
+- shows nothing while there is no favorite
+- lists the favorites above the subjects
 
 </details>
 
