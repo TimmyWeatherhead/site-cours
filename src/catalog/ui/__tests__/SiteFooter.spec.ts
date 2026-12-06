@@ -92,13 +92,18 @@ describe('SiteFooter', () => {
     const { author: _author, licence: _licence, ...older } = catalog
     const footer = await mountFooter(Promise.resolve(older as CatalogDocument))
     expect(footer.find('.credits').exists()).toBe(false)
-    expect(footer.find('.footer-credits').text()).toBe('Mentions légales')
+    expect(footer.find('.licence').text()).toBe('Mentions légales')
     expect(footer.find('.footer-map').exists()).toBe(true)
   })
 
   it('still offers the pages and the sources when the catalog cannot be loaded', async () => {
     const footer = await mountFooter(Promise.reject(new Error('offline')))
     expect(footer.findAll('h2').map((title) => title.text())).toEqual(['Parcourir', 'Sources'])
-    expect(footer.find('.footer-credits').text()).toBe('Mentions légales')
+    expect(footer.find('.licence').text()).toBe('Mentions légales')
+  })
+
+  it('says who made the site, even without the catalog', async () => {
+    const footer = await mountFooter(Promise.reject(new Error('offline')))
+    expect(footer.find('.maker-credit').text()).toBe('Réalisé par Marklhor')
   })
 })

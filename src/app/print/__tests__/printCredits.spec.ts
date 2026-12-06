@@ -24,6 +24,13 @@ describe('pageMarginRules', () => {
     expect(rules).toContain('@top-right { content: "timmyweatherhead.github.io/site-cours";')
   })
 
+  it('says who made the site in the middle, in the pixel font', () => {
+    const rules = pageMarginRules(credits)
+    expect(rules).toContain(
+      '@bottom-center { content: "Réalisé par Marklhor"; font-family: Silkscreen',
+    )
+  })
+
   it('leaves out what is unknown', () => {
     const rules = pageMarginRules({ ...credits, author: null, licence: null })
     expect(rules).toContain('content: "page " counter(page)')

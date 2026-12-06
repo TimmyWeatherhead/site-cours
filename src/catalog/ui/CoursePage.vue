@@ -27,6 +27,7 @@ import { pythonNotLoadedYet, sharedPythonRunner } from '../../app/python/runPyth
 import { letKeyboardScrollCode, letKeyboardScrollTables } from './scrollableCode.ts'
 import { useReadingProgress } from '../../app/progress/useReadingProgress.ts'
 import PrintCredits from './PrintCredits.vue'
+import MakerCredit from '../../app/maker/MakerCredit.vue'
 
 const props = defineProps<{
   /** Course id from the URL, e.g. `informatique/python/poo`. */
@@ -288,6 +289,7 @@ function followCourseLink(event: MouseEvent) {
         <h1 class="aurora-title">{{ state.summary.title }}</h1>
         <p v-if="state.summary.summary" class="summary">{{ state.summary.summary }}</p>
         <p v-if="state.level" class="course-level">Niveau : {{ levelText(state.level) }}</p>
+        <MakerCredit class="course-maker" />
         <ul v-if="facts.length > 0" class="course-facts">
           <li v-for="fact in facts" :key="fact.icon">
             <span class="fact-icon" aria-hidden="true">{{ fact.icon }}</span>
@@ -594,6 +596,10 @@ function followCourseLink(event: MouseEvent) {
 
 .course-level {
   margin: 0.25rem 0;
+}
+
+.course-maker {
+  margin: 0 0 0.5rem;
 }
 
 .review-bar {

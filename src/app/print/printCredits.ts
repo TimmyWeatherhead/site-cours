@@ -1,9 +1,12 @@
 /**
  * What a printed course or its PDF says about itself (asked by Timmy on
  * 2026-12-04, choice « A + B »): a footer on every page (title on the left,
- * author, licence and page number on the right, the site address at the
+ * « Réalisé par … » in the middle (2026-12-05), author, licence and page
+ * number on the right, the site address at the
  * top), and a box of credits at the end of the course.
  */
+
+import { MAKER_CREDIT, MAKER_FONT } from '../maker/siteMaker.ts'
 
 export interface PrintCredits {
   readonly title: string
@@ -27,6 +30,7 @@ function creditsLine({ author, licence }: PrintCredits): string {
 }
 
 const BOX = 'font-family: Inter, system-ui, sans-serif; font-size: 8pt; color: #555;'
+const MAKER_BOX = `font-family: ${MAKER_FONT}; font-size: 6pt; color: #999; letter-spacing: 0.05em;`
 
 /**
  * The margin boxes of the printed page. Chrome and Edge draw them; Firefox
@@ -35,8 +39,9 @@ const BOX = 'font-family: Inter, system-ui, sans-serif; font-size: 8pt; color: #
 export function pageMarginRules(credits: PrintCredits): string {
   return `@page {
   margin-bottom: 2.2cm;
-  @bottom-left { content: ${cssString(credits.title)}; ${BOX} width: 55%; vertical-align: top; }
-  @bottom-right { content: ${cssString(`${creditsLine(credits)} `)} counter(page) " / " counter(pages); ${BOX} width: 45%; text-align: right; vertical-align: top; }
+  @bottom-left { content: ${cssString(credits.title)}; ${BOX} width: 40%; vertical-align: top; }
+  @bottom-center { content: ${cssString(MAKER_CREDIT)}; ${MAKER_BOX} width: 24%; text-align: center; vertical-align: top; }
+  @bottom-right { content: ${cssString(`${creditsLine(credits)} `)} counter(page) " / " counter(pages); ${BOX} width: 36%; text-align: right; vertical-align: top; }
   @top-right { content: ${cssString(credits.site)}; ${BOX} font-size: 7.5pt; color: #888; }
 }`
 }
