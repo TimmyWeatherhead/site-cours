@@ -2,7 +2,7 @@
 
 Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, et ce qu'il simule (les « mocks »). Il se trouve dans `tests/README.md` du dépôt Cours et dans `TESTS.md` du dépôt site-cours. Il est écrit à la main en tête de section et généré pour les listes de tests ; on le régénère quand on ajoute des tests.
 
-**En tout : 1454 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
+**En tout : 1497 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
 
 | Dépôt | Suite | Tests | Lancer | En CI |
 |---|---|---|---|---|
@@ -19,7 +19,7 @@ Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, 
 | Cours | relevé des sources officielles `tools/check_sources.py` | tous les textes du registre | `python3 tools/check_sources.py .` | `check-sources.yml`, le lundi (ticket « Sources officielles à revérifier ») |
 | Cours | liens externes `tools/check_links.py` | tous les liens web | `python3 tools/check_links.py .` (`--repair` le lundi) | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket) |
 | Cours | vérification des cours `tools/check_format.py` | tous les cours et leurs dessins (règles dans `tools/format-rules.json`) | `python3 tools/check_format.py .` | `check-format.yml` |
-| site-cours | tests unitaires et de composants (Vitest) | 1039 dans 156 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
+| site-cours | tests unitaires et de composants (Vitest) | 1082 dans 161 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
 | site-cours | construction stricte du contenu | tous les cours | `node tools/build-content.ts ../Cours /tmp/out --strict --check-diagrams` | `deploy.yml` |
 | site-cours | affichage sur chaque écran `tools/check-screens.ts` | toutes les pages, aux 6 tailles de `tools/screens.json` (360 à 1920 px), au chargement, après rechargement et en changeant la taille de la fenêtre sans recharger : en-tête, menu et contenu bien placés, rien ne dépasse le bord de l'écran | `npm run screens -- http://localhost:4173/` (après `npm run build-only` et `npx vite preview`) | `ci.yml`, à chaque PR et push |
 | site-cours | réglages et secrets `tools/check-config.ts` | chaque fichier de `config/` validé, aucun jeton ni clé dans le dépôt | `npm run check:config` | `ci.yml` et le crochet de commit (dans `npm run check`) |
@@ -707,7 +707,7 @@ Chaque bloc ```python run est exécuté pour de vrai, deux fois, dans un Python 
 | Texte facile : un bloc jamais refermé, ou vide, est une erreur « facile-bloc ». |
 | Texte français : la relecture standard du cours laisse les blocs facile à lire au profil accessible (pas de double remarque). |
 
-# 2. Dépôt site-cours : les tests du site (937)
+# 2. Dépôt site-cours : les tests du site (1038)
 
 Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le code ; il décrit un comportement visible.
 
@@ -3263,7 +3263,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/speech/domain/__tests__/voice.spec.ts` (11)
+### `src/speech/domain/__tests__/voice.spec.ts` (12)
 
 **Vérifie** : Le registre des voix `config/voices.json` : révision figée, licences acceptées, genres, vitesses, mots des formules, modèles exclus ; le vrai registre est valide.
 
@@ -3279,13 +3279,14 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - refuses a model whose declared licence is not allowed
 - refuses an unknown gender and two voices with the same id
 - needs the natural pace among the speeds, and a positive length of sentence
-- needs every word of the formulas and a credited engine
+- needs a credited engine
+- reads the timbre of a deeper voice, within what still sounds natural
 - refuses a model also listed as excluded
 - groups the voices for the menu: women, men, then the others
 
 </details>
 
-### `src/speech/domain/__tests__/pitch.spec.ts` (4)
+### `src/speech/domain/__tests__/pitch.spec.ts` (6)
 
 **Vérifie** : La hauteur d'une voix (autocorrélation) et le genre qu'on en déduit (homme, femme, autre).
 
@@ -3297,6 +3298,8 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - finds the pitch of a high voice
 - finds nothing in silence
 - calls a low voice a man, a high voice a woman, and anything between another voice
+- finds a pure tone clearer than the same tone with breath in it
+- finds nothing in silence
 
 </details>
 
@@ -3315,7 +3318,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/speech/domain/__tests__/speechText.spec.ts` (4)
+### `src/speech/domain/__tests__/speechText.spec.ts` (6)
 
 **Vérifie** : Le découpage du texte en phrases lues une à une (nombres décimaux, abréviations, phrases trop longues).
 
@@ -3327,21 +3330,28 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - keeps decimal numbers and abbreviations of one letter whole
 - cuts a sentence that is too long between words
 - gathers the spaces and drops what is empty
+- says where each piece sits in the flattened text
+- keeps the places of the parts of a sentence cut between words
 
 </details>
 
-### `src/speech/domain/__tests__/mathSpeech.spec.ts` (5)
+### `src/speech/domain/__tests__/mathSpeech.spec.ts` (10)
 
-**Vérifie** : Les formules lues en mots : carré, cube, puissance, fraction, racine, indice ; source TeX ignorée.
+**Vérifie** : Les formules lues comme par un professeur, écrites avec KaTeX comme dans les cours : puissances, « le tout », fonctions, fractions, racines, sommes, intégrales, limites, vecteurs, matrices.
 
-**Simule** : arbres MathML écrits dans le test.
+**Simule** : aucune (vrai KaTeX).
 
 <details><summary>Les tests</summary>
 
-- reads a square, a sum and an equality
-- reads a cube and any other power
-- reads a fraction, a root and an index
-- leaves out the TeX source and the brackets
+- reads powers, sums and equalities
+- reads a group in brackets raised to a power with « le tout »
+- reads a function applied to a value: f(x), f′(x), cos(2x), ln x
+- reads a short fraction « a sur b », a long one with its pauses
+- reads roots
+- reads sums, integrals and limits as a teacher says them
+- reads vectors, bars, hats, Greek letters and indices
+- reads an absolute value and a matrix
+- reads a decimal number as it is written, and leaves out the TeX source
 - reads an unknown symbol as it is
 
 </details>
@@ -3365,9 +3375,9 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/speech/application/__tests__/readAloud.spec.ts` (9)
+### `src/speech/application/__tests__/readAloud.spec.ts` (15)
 
-**Vérifie** : La lecture d'un cours phrase par phrase : ordre, téléchargement de la voix, pause, saut, barre déplacée pendant une pause, autre voix ou vitesse, arrêt, erreur.
+**Vérifie** : La lecture d'un cours phrase par phrase : ordre, téléchargement de la voix, pause, saut, barre déplacée pendant une pause, autre voix ou vitesse, arrêt, erreur, phrase entendue, aparté « Facile à lire » puis reprise, timbre d'une voix.
 
 **Simule** : faux moteur de voix et fausse sortie audio (`vi.fn`).
 
@@ -3382,6 +3392,12 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - reads the current block again with another voice or speed
 - stops the sound and forgets the course
 - stops and reports an error when the voice cannot be loaded
+- says which sentence of which block is heard, by its place in the text
+- reads an aside (an easy-to-read box), then takes the course back at the sentence it left
+- leaves a paused course paused after an aside, ready to go on from the same sentence
+- reads an aside alone when no course is being read, then stops
+- gives a voice its timbre: computed faster, played lower, so it lasts as long
+- stops everything, the course left for an aside included
 
 </details>
 
@@ -3400,7 +3416,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/speech/infrastructure/__tests__/piperSynthesizer.spec.ts` (8)
+### `src/speech/infrastructure/__tests__/piperSynthesizer.spec.ts` (9)
 
 **Vérifie** : Une voix Piper : configuration, phonèmes d'eSpeak NG, entrées du modèle (vitesse, lecteur), silence.
 
@@ -3412,6 +3428,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - refuses a configuration without phoneme table
 - returns the phonemes printed by eSpeak NG for one text
 - loads eSpeak NG again when a run breaks it (it wears out after about a hundred texts)
+- loads eSpeak NG again after the number of texts asked, before it wears out
 - gives up when a freshly loaded eSpeak NG breaks too
 - feeds the phoneme ids, the speed and the reader to the model
 - refuses a reader the model does not have
@@ -3447,7 +3464,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/speech/infrastructure/build/__tests__/voiceTasks.spec.ts` (9)
+### `src/speech/infrastructure/build/__tests__/voiceTasks.spec.ts` (10)
 
 **Vérifie** : Les contrôles de `tools/voices.ts` : fiches à la révision figée, index des voix, téléchargement avec empreinte MD5, genre mesuré.
 
@@ -3463,15 +3480,16 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - keeps a file already there with the right digest
 - refuses a file whose digest is not the one of the index
 - reports a voice declared as a man that sounds like a woman
-- measures every reader of a model for a survey
+- measures a voice with its timbre, as the visitor hears it
+- measures every reader of a model for a survey, after the voices of the site
 
 </details>
 
-### `src/speech/ui/__tests__/speakableBlocks.spec.ts` (7)
+### `src/speech/ui/__tests__/speakableBlocks.spec.ts` (13)
 
-**Vérifie** : Les passages lus d'un cours : titres, paragraphes, listes ; ni code, ni boutons, ni parties fermées ; formules en mots.
+**Vérifie** : Les morceaux d'un cours lus à voix haute : ordre, formules en mots, dessins, schémas et tableaux décrits, mots du glossaire, blocs « Facile à lire » à part, place de la phrase lue dans la page.
 
-**Simule** : pages écrites dans le test, dans jsdom.
+**Simule** : page en jsdom.
 
 <details><summary>Les tests</summary>
 
@@ -3480,7 +3498,13 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - reads an item made of paragraphs paragraph by paragraph
 - does not read code, buttons, nor a closed part
 - reads a formula in words, not its TeX source nor its drawing
-- reads the caption of a diagram, not the diagram
+- describes a diagram by its boxes and arrows, from its source
+- describes a drawing by its text
+- explains a table line by line, with the words of its columns
+- reads a formula on its own line
+- leaves out the parts asked, such as the boxes « Facile à lire »
+- reads a word of the glossary, not its definition
+- finds in the page the sentence heard, formulas included
 - keeps the element of each piece, to show which one is heard
 
 </details>
@@ -3495,6 +3519,80 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 - writes a licence as people write it
 - writes a speed the French way
+
+</details>
+
+### `src/speech/domain/__tests__/diagramSpeech.spec.ts` (6)
+
+**Vérifie** : Un schéma Mermaid décrit à partir de sa source : cases, sens, flèches et leurs étiquettes, classes, messages.
+
+**Simule** : aucune.
+
+<details><summary>Les tests</summary>
+
+- describes a flowchart: its boxes, its direction and where each arrow goes
+- says the label of an arrow, the dotted links, and joins boxes written with &
+- starts with the title written for the diagram
+- says who inherits from whom in a class diagram
+- says who sends what to whom in a sequence diagram
+- describes any other diagram by the text of its image
+
+</details>
+
+### `src/speech/domain/__tests__/spokenWords.spec.ts` (3)
+
+**Vérifie** : Les mots dits à la place de ce qui se voit (config/reading-aloud.json) : formules, tableaux, dessins, hauteur de la phrase lue.
+
+**Simule** : aucune.
+
+<details><summary>Les tests</summary>
+
+- accepts the words of the site
+- reports each missing word, and a height outside the screen
+- puts the values in the template
+
+</details>
+
+### `src/speech/domain/__tests__/tableSpeech.spec.ts` (3)
+
+**Vérifie** : Un tableau expliqué, pas lu case par case : taille, légende, colonnes, puis chaque ligne en phrase.
+
+**Simule** : aucune.
+
+<details><summary>Les tests</summary>
+
+- says the size, the caption and the columns before the lines
+- says an empty cell, and a table of one line
+- lists the values of a table without heading line
+
+</details>
+
+### `src/speech/ui/__tests__/easyReadButtons.spec.ts` (2)
+
+**Vérifie** : Le petit bouton de lecture de chaque bloc « Facile à lire ».
+
+**Simule** : page en jsdom.
+
+<details><summary>Les tests</summary>
+
+- puts a play button in the title of each box « Facile à lire », and only there
+- opens the box and reads it, without the press closing it again
+
+</details>
+
+### `src/speech/ui/__tests__/followReading.spec.ts` (5)
+
+**Vérifie** : La phrase lue gardée aux trois quarts de la hauteur de l'écran, et la pause quand on fait défiler la page à la main.
+
+**Simule** : événements de la souris, du doigt et du clavier (jsdom).
+
+<details><summary>Les tests</summary>
+
+- brings the sentence heard to three quarters of the screen, counted from the bottom
+- leaves the page still while the sentence is close to its place
+- knows the keys that scroll the page
+- leaves out typing in a field, and space on a button
+- pauses on the wheel, a finger or a scrolling key, and stops listening when asked
 
 </details>
 

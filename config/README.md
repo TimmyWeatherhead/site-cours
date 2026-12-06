@@ -13,6 +13,7 @@ Ce dossier regroupe tous les réglages que l'admin, **Marklhor** (compte GitHub 
 | `site.json` | maintenance, impression, vitesses de lecture par classe, identité (nom « Réalisé par », compte et dépôts GitHub, contact), « Nouveautés » de l'appli installée |
 | `decor.json` | décor des marges sur grand écran (engrenages de Fibonacci, course, largeur minimale) |
 | `voices.json` | voix de la lecture à voix haute (licences vérifiées, révision figée) |
+| `reading-aloud.json` | mots dits à la place des formules, tableaux et dessins, et suivi de la lecture par la page |
 | `secret-patterns.json` | règles du contrôle des secrets |
 
 Chaque fichier a sa vérification (`src/config/application/configFolder.ts`) : un réglage inconnu, d'un mauvais type ou hors bornes bloque la publication, et le site en ligne reste tel quel. Un nouveau fichier sans vérification est refusé.
