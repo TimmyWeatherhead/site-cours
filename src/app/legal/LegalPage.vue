@@ -12,14 +12,21 @@ import { licenceUrl } from '../../catalog/domain/licenceUrl.ts'
 import { useContentRepository } from '../../catalog/ui/contentRepository.ts'
 import { setPageTitle } from '../../catalog/ui/pageTitle.ts'
 import { CONTACT_LINK } from '../footer/sourceLinks.ts'
+import voicesJson from '../../../config/voices.json'
+import { readVoiceCatalog } from '../../speech/domain/voice.ts'
+import { licenceText } from '../../speech/ui/voiceLabels.ts'
 
 /** Date of the last change of this text, to update with it. */
-const UPDATED = { datetime: '2026-12-04', text: '4 décembre 2026' }
+const UPDATED = { datetime: '2026-12-06', text: '6 décembre 2026' }
 const HOST_LINK = 'https://pages.github.com/'
 const HOST_PRIVACY_LINK =
   'https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement'
 
 setPageTitle('Mentions légales')
+
+/** The voices of the reading aloud and the engine that computes them (config/voices.json). */
+const { catalog: voices } = readVoiceCatalog(voicesJson)
+const VOICE_SOURCE = voicesJson.source.repository
 
 const author = ref<string | null>(null)
 const licence = ref<string | null>(null)
@@ -71,13 +78,33 @@ const licenceLink = computed(() => (licence.value ? licenceUrl(licence.value) : 
       Le code du site est sous licence MIT.
     </p>
 
+    <h2 class="section-mark">Voix de la lecture à voix haute</h2>
+    <div class="voice-credits">
+      <p>
+        Les voix sont calculées dans ton navigateur, à partir de modèles
+        <a :href="VOICE_SOURCE" class="external">Piper</a> entraînés sur des enregistrements libres.
+        Seules des voix dont la licence libre est vérifiée à chaque publication sont proposées.
+      </p>
+      <ul>
+        <li v-for="model in voices.models" :key="model.id">
+          {{ model.credit }} : licence {{ licenceText(model.licence) }}
+        </li>
+      </ul>
+      <p>Logiciels qui calculent la voix :</p>
+      <ul>
+        <li v-for="part in voices.engine" :key="part.name">
+          <a :href="part.url" class="external">{{ part.name }}</a> : licence {{ part.licence }}
+        </li>
+      </ul>
+    </div>
+
     <h2 class="section-mark">Données personnelles et cookies</h2>
     <ul>
       <li>Aucun cookie, aucune mesure d'audience, aucun compte.</li>
       <li>
-        Tes réglages (thème, taille du texte, sommaire ouvert), ta progression de lecture et les
-        cours gardés hors ligne restent dans ton navigateur et ne sont jamais envoyés. La page «
-        Réviser » permet d'effacer ta progression.
+        Tes réglages (thème, taille du texte, sommaire ouvert, voix et vitesse de lecture), ta
+        progression de lecture et les cours gardés hors ligne restent dans ton navigateur et ne sont
+        jamais envoyés. La page « Réviser » permet d'effacer ta progression.
       </li>
       <li>
         Comme tout hébergeur, GitHub enregistre l'adresse IP des visiteurs pour la sécurité du
