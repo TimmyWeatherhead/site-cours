@@ -60,13 +60,17 @@ const catalog: CatalogDocument = {
   ],
 }
 
-function mountPage(loadCatalog: ContentRepository['loadCatalog'], subject?: string) {
+function mountPage(
+  loadCatalog: ContentRepository['loadCatalog'],
+  subject?: string,
+  tab?: 'courses' | 'paths',
+) {
   const repository: ContentRepository = {
     loadCatalog,
     loadCourse: () => Promise.reject(new Error('not used')),
   }
   return mount(HomePage, {
-    props: subject === undefined ? {} : { subject },
+    props: { ...(subject === undefined ? {} : { subject }), ...(tab === undefined ? {} : { tab }) },
     global: {
       stubs: { RouterLink: RouterLinkStub },
       provide: { [contentRepositoryKey as symbol]: repository },
@@ -75,6 +79,37 @@ function mountPage(loadCatalog: ContentRepository['loadCatalog'], subject?: stri
 }
 
 describe('HomePage', () => {
+  it('shows the tabs Cours, Parcours and Métiers, the current one marked', async () => {
+    const page = mountPage(() => Promise.resolve(catalog))
+    await flushPromises()
+    const tabs = page.findAll('.home-tab')
+    expect(tabs.map((tab) => tab.text())).toEqual(['~/Cours', '~/Parcours', '~/Métiers'])
+    expect(page.find('[aria-current="page"]').text()).toBe('~/Cours')
+  })
+
+  it('lists only the path chapter of each subject in the Parcours tab', async () => {
+    const pathChapter = {
+      id: 'parcours',
+      name: 'Parcours',
+      description: null,
+      courses: [course('mathematiques/parcours/fils-rouges', 'Les fils rouges')],
+    }
+    const withPath: CatalogDocument = {
+      ...catalog,
+      subjects: catalog.subjects.map((subject) =>
+        subject.id === 'mathematiques'
+          ? { ...subject, chapters: [pathChapter, ...subject.chapters] }
+          : subject,
+      ),
+    }
+    const page = mountPage(() => Promise.resolve(withPath), undefined, 'paths')
+    await flushPromises()
+    expect(page.find('h1').text()).toBe('Parcours')
+    expect(page.findAll('h2').map((title) => title.text())).toEqual(['Mathématiques'])
+    expect(page.findAll('h3').map((title) => title.text())).toEqual(['Parcours'])
+    expect(page.find('[aria-current="page"]').text()).toBe('~/Parcours')
+  })
+
   it('lists subjects, chapters and courses in the order of the catalog', async () => {
     const page = mountPage(() => Promise.resolve(catalog))
     expect(page.text()).toContain('Chargement des cours…')
@@ -86,7 +121,7 @@ describe('HomePage', () => {
     ])
     expect(page.text()).toContain('Programmation et modélisation')
     expect(page.findAll('h3').map((title) => title.text())).toEqual(['Python', 'UML', 'Algèbre'])
-    const links = page.findAllComponents(RouterLinkStub)
+    const links = page.findAllComponents(RouterLinkStub).filter((link) => !link.classes('home-tab'))
     expect(links.map((link) => [link.text(), link.props('to')])).toEqual([
       ['Programmation objet', '/cours/informatique/python/poo'],
       ['UML 2 par la pratique', '/cours/informatique/uml/uml2'],

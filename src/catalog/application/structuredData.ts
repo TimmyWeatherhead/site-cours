@@ -89,6 +89,8 @@ export function structuredData(
           ...author,
         },
       ]
+    case 'paths':
+    case 'careers':
     case 'search':
     case 'review':
     case 'legal':

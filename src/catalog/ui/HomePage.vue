@@ -4,6 +4,10 @@
  * its order; or, given a subject (`/matiere/informatique`), only its courses,
  * under its name. A click anywhere on a course card opens the course. The
  * full list starts with the course to take up again, if any (3).
+ *
+ * The home page has tabs (~/Cours, ~/Parcours, ~/Métiers): this page shows the
+ * « Cours » tab, and the « Parcours » tab, where only the path chapter of each
+ * subject is listed.
  */
 import { computed, onBeforeUnmount, ref, watchEffect } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -11,10 +15,15 @@ import { browseCatalog, type BrowseCatalogResult } from '../application/browseCa
 import { COURSE_ROUTE, SUBJECT_ROUTE } from '../application/contentPaths.ts'
 import ErrorNotice from '../../app/errors/ErrorNotice.vue'
 import ResumeCard from '../../app/progress/ResumeCard.vue'
+import HomeTabs from '../../app/home/HomeTabs.vue'
+import { pathChapters } from '../../app/home/homeTabs.ts'
 import { useContentRepository } from './contentRepository.ts'
 import { setPageTitle } from './pageTitle.ts'
 
-const props = defineProps<{ subject?: string }>()
+const props = withDefaults(defineProps<{ subject?: string; tab?: 'courses' | 'paths' }>(), {
+  subject: undefined,
+  tab: 'courses',
+})
 
 type PageState = BrowseCatalogResult | { status: 'loading' } | { status: 'error' }
 const state = ref<PageState>({ status: 'loading' })
@@ -33,6 +42,7 @@ load()
 const subjects = computed(() => {
   if (state.value.status !== 'found') return []
   const all = state.value.catalog.subjects
+  if (props.tab === 'paths') return pathChapters(all)
   if (props.subject === undefined) return all
   const found = all.find((subject) => subject.id === props.subject)
   return found ? [found] : undefined
@@ -46,6 +56,7 @@ const subjectMissing = computed(
 )
 
 watchEffect(() => {
+  if (props.tab === 'paths') setPageTitle('Parcours')
   if (props.subject === undefined) return
   setPageTitle(subjectMissing.value ? 'Matière introuvable' : subjectName.value)
 })
@@ -54,12 +65,16 @@ onBeforeUnmount(() => setPageTitle())
 
 <template>
   <main class="home-page">
+    <HomeTabs v-if="subject === undefined" :current="tab" />
     <h1
       v-if="state.status === 'loading' || (state.status === 'found' && !subjectMissing)"
       class="aurora-title"
     >
-      {{ subjectName ?? 'Cours' }}
+      {{ subjectName ?? (tab === 'paths' ? 'Parcours' : 'Cours') }}
     </h1>
+    <p v-if="tab === 'paths'" class="tab-intro">
+      Par où commencer, dans quel ordre lire : le parcours de chaque matière.
+    </p>
     <p v-if="state.status === 'loading'" aria-live="polite">Chargement des cours…</p>
 
     <ErrorNotice
@@ -71,7 +86,7 @@ onBeforeUnmount(() => setPageTitle())
     />
 
     <template v-else-if="state.status === 'found'">
-      <ResumeCard v-if="subject === undefined" :catalog="state.catalog" />
+      <ResumeCard v-if="subject === undefined && tab === 'courses'" :catalog="state.catalog" />
       <p v-if="subjects?.length === 0">Aucun cours n'est publié pour l'instant.</p>
       <section v-for="subject in subjects" :key="subject.id">
         <h2 v-if="!subjectName" class="section-mark">{{ subject.name }}</h2>
@@ -113,6 +128,10 @@ onBeforeUnmount(() => setPageTitle())
   max-width: 48rem;
   margin: 0 auto;
   padding: 1rem;
+}
+
+.tab-intro {
+  color: var(--color-muted);
 }
 
 h2 {
