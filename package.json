@@ -22,9 +22,9 @@
     "lint": "run-s \"lint:*\"",
     "lint:oxlint": "oxlint . --fix",
     "lint:eslint": "eslint . --fix --cache",
-    "format": "prettier --write --experimental-cli src/",
+    "format": "prettier --write --experimental-cli src/ tools/",
     "check:lint": "oxlint . && eslint .",
-    "check:format": "prettier --check --experimental-cli src/",
+    "check:format": "prettier --check --experimental-cli src/ tools/",
     "check": "run-s check:lint check:format type-check test",
     "prepare": "node tools/setup-hooks.mjs"
   },
