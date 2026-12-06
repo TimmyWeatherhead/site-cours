@@ -29,6 +29,13 @@ import { useReadingProgress } from '../../app/progress/useReadingProgress.ts'
 import PrintCredits from './PrintCredits.vue'
 import MakerCredit from '../../app/maker/MakerCredit.vue'
 import ReadingLevel from '../../reading/ui/ReadingLevel.vue'
+import CalculationDetail from '../../reading/ui/CalculationDetail.vue'
+import {
+  addDetailButtons,
+  hasCalculations,
+  showDetail,
+  useDetailRank,
+} from '../../reading/ui/calculationDetail.ts'
 import {
   atReaderPace,
   hasReadingLevels,
@@ -203,6 +210,16 @@ function adaptToReader() {
   )
 }
 watch([html, guide, readerRank], adaptToReader, { flush: 'post' })
+
+/** Detail of the calculations (choice B): the list sets them all, each one its own buttons. */
+const { rank: detailRank } = useDetailRank()
+const offersCalculationDetail = computed(() => hasCalculations(html.value))
+function showCalculations() {
+  if (!article.value) return
+  addDetailButtons(article.value)
+  showDetail(article.value, detailRank.value)
+}
+watch([html, detailRank], showCalculations, { flush: 'post' })
 // The article changes size with the window and with the text size.
 let articleObserver: ResizeObserver | undefined
 
@@ -364,6 +381,7 @@ function followCourseLink(event: MouseEvent) {
           :guide="guide"
           :course-id="state.summary.id"
         />
+        <CalculationDetail v-if="offersCalculationDetail" />
         <MakerCredit class="course-maker" />
         <ul v-if="facts.length > 0" class="course-facts">
           <li v-for="fact in facts" :key="fact.icon">
@@ -641,6 +659,83 @@ function followCourseLink(event: MouseEvent) {
 
 .course-content :deep(li > p) {
   margin-block: 0.45em;
+}
+
+/* Detail of the calculations (`:::: calcul`): one step per line, the level of
+   this calculation and its « − détail » / « + détail » buttons above them. */
+.course-content :deep(.calculation) {
+  margin-block: 1em;
+  padding: 0.6rem 1rem 0.4rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--color-surface) 72%, transparent);
+}
+
+.course-content :deep(.calculation-tools) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.course-content :deep(.calculation-level) {
+  margin-inline-end: auto;
+  color: var(--color-green);
+  font: 500 0.8rem var(--font-code);
+}
+
+.course-content :deep(.calculation-tools button) {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.6rem;
+  background: var(--color-background);
+  color: var(--color-text);
+  font: 500 0.8rem var(--font-code);
+  cursor: pointer;
+}
+
+.course-content :deep(.calculation-tools button:last-child) {
+  border-color: var(--color-accent);
+}
+
+.course-content :deep(.calculation-tools button:disabled) {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.course-content :deep(.calculation > ul) {
+  margin: 0.25rem 0 0;
+  padding-inline-start: 0.25rem;
+  list-style: none;
+}
+
+/* Inside a calculation, a formula is a line of the calculation, not a card:
+   no frame, its « Copier LaTeX » button at the right of the line. */
+.course-content :deep(.calculation .math-block) {
+  margin: 0.25rem 0;
+  padding: 0.25rem 7.5rem 0.25rem 0;
+  border: 0;
+  background: transparent;
+}
+
+.course-content :deep(.calculation .math-block .copy-code) {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* On a phone, the level of the calculation on its own line, the two buttons side by side. */
+@media (max-width: 40rem) {
+  .course-content :deep(.calculation-level) {
+    flex-basis: 100%;
+  }
+}
+
+@media print {
+  .course-content :deep(.calculation-tools button) {
+    display: none;
+  }
 }
 
 /* Step-by-step demonstration (`::: demonstration`): the calculation written
