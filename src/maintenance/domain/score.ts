@@ -1,6 +1,7 @@
 /**
- * A score of the maintenance page: bars of notes (MIDI numbers) played as
- * arpeggios, one note per step, in the order of the pattern (scores.json).
+ * A score of the maintenance page: the beginning of a public domain work,
+ * read from the LilyPond source of the Mutopia Project (scores.json). Each
+ * note is [step, MIDI number, length in steps]; a step lasts `stepSeconds`.
  */
 export interface Tuning {
   readonly referenceMidi: number
@@ -13,9 +14,21 @@ export interface Score {
   readonly title: string
   readonly composer: string
   readonly stepSeconds: number
-  readonly pattern: readonly number[]
-  readonly repeats: number
-  readonly bars: readonly (readonly number[])[]
+  readonly stepsPerBar: number
+  /** Length of the excerpt, in steps (rests at the end included). */
+  readonly steps: number
+  readonly notes: readonly (readonly [number, number, number])[]
+}
+
+/** Where a score was read: its Mutopia page, its typesetter and the licence of the engraving. */
+export interface ScoreSource {
+  readonly url: string
+  readonly typesetter: string
+  readonly license: string
+}
+
+export interface SourcedScore extends Score {
+  readonly source: ScoreSource
 }
 
 export interface Note {
@@ -24,20 +37,22 @@ export interface Note {
   readonly bar: number
   /** Seconds from the start of the score. */
   readonly start: number
+  /** Seconds the note is held. */
+  readonly length: number
 }
 
 export function noteSequence(score: Score): Note[] {
-  const notes: Note[] = []
-  score.bars.forEach((bar, index) => {
-    for (let round = 0; round < score.repeats; round++) {
-      for (const step of score.pattern) {
-        const midi = bar[step]
-        if (midi === undefined) continue
-        notes.push({ midi, bar: index, start: notes.length * score.stepSeconds })
-      }
-    }
-  })
-  return notes
+  return score.notes.map(([step, midi, length]) => ({
+    midi,
+    bar: Math.floor(step / score.stepsPerBar),
+    start: step * score.stepSeconds,
+    length: length * score.stepSeconds,
+  }))
+}
+
+/** Length of the excerpt, in seconds. */
+export function scoreLength(score: Score): number {
+  return score.steps * score.stepSeconds
 }
 
 /** Frequency of a note in equal temperament. */
