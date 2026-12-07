@@ -406,4 +406,40 @@ describe('buildContent', () => {
     })
     expect(warnings.some((warning) => warning.code === 'not-a-course')).toBe(false)
   })
+  it('writes the prompt library from prompts.md, links a prompt to its course, refuses a secret', async () => {
+    const { json, warnings } = await build(
+      {
+        'index.md': '---\nnom: Cours\n---\n',
+        'prompts.md':
+          '# Prompts\n\n## Écrire un cours\n- description : Rédaction.\n- prompt : [Prompt](maths/parcours/prompt.md)\n\n## Agents IA\n- description : Agents.\n- en-tête : garder\n- prompt : [Agent prof](.claude/agents/prof.md)\n- prompt : [Agent fuité](.claude/agents/fuite.md)\n',
+        'maths/index.md': '---\nnom: Mathématiques\n---\n',
+        'maths/parcours/index.md': '---\nnom: Parcours\n---\n',
+        'maths/parcours/prompt.md': course('Prompt', 'resume: Écrire un cours.\n'),
+        '.claude/agents/prof.md': '---\nname: prof\ndescription: Réécrit.\n---\n# Agent prof\n',
+        '.claude/agents/fuite.md': '# Fuite\nSECRET-1\n',
+      },
+      { findSecrets: (text) => (text.includes('SECRET-') ? ['jeton de test'] : []) },
+    )
+
+    expect(json.get('prompts.json')).toMatchObject({
+      groups: [
+        {
+          id: 'ecrire-un-cours',
+          prompts: [
+            { title: 'Prompt', courseId: 'maths/parcours/prompt', summary: 'Écrire un cours.' },
+          ],
+        },
+        { id: 'agents-ia', prompts: [{ id: 'agent-prof', courseId: null }] },
+      ],
+    })
+    expect(warnings).toContainEqual({
+      file: 'prompts.md',
+      code: 'secret-in-prompt',
+      line: 11,
+      detail: '.claude/agents/fuite.md : jeton de test',
+    })
+    expect(
+      warnings.some((warning) => warning.file === 'prompts.md' && warning.code === 'not-a-course'),
+    ).toBe(false)
+  })
 })

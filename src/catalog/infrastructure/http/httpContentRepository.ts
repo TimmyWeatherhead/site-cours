@@ -3,7 +3,8 @@
  * folder next to the site (`<base URL>content/catalog.json`).
  *
  * Also reads the search index (search-index.json) for the search page, and
- * the reading guide (reading.json) for the reading levels of the course page.
+ * the reading guide (reading.json) for the reading levels of the course page,
+ * the career guide (careers.json) and the prompt library (prompts.json).
  * The catalog and the search index are loaded once and kept; after a failure the next call tries
  * again. A missing file or an HTTP error is thrown with its URL and status.
  *
@@ -33,6 +34,11 @@ import {
   type CareerGuideDocument,
 } from '../../../careers/application/careerGuide.ts'
 import type { CareerGuideSource } from '../../../careers/application/ports/careerGuideSource.ts'
+import {
+  PROMPTS_DOCUMENT_FILE,
+  type PromptsDocument,
+} from '../../../prompts/application/promptsDocument.ts'
+import type { PromptsSource } from '../../../prompts/application/ports/promptsSource.ts'
 
 export type FetchJson = (url: string) => Promise<Response>
 
@@ -43,12 +49,13 @@ export type FetchJson = (url: string) => Promise<Response>
 export function createHttpContentRepository(
   baseUrl: string,
   fetchJson: FetchJson = (url) => fetch(url, { cache: 'no-cache' }),
-): ContentRepository & SearchIndexSource & ReadingGuideSource & CareerGuideSource {
+): ContentRepository & SearchIndexSource & ReadingGuideSource & CareerGuideSource & PromptsSource {
   const contentUrl = `${baseUrl}${CONTENT_FOLDER}/`
   let catalog: Promise<CatalogDocument> | undefined
   let searchIndex: Promise<SearchIndexDocument> | undefined
   let readingGuide: Promise<ReadingGuideDocument> | undefined
   let careerGuide: Promise<CareerGuideDocument> | undefined
+  let prompts: Promise<PromptsDocument> | undefined
 
   const load = async <T>(path: string): Promise<T> => {
     const url = contentUrl + path
@@ -86,6 +93,13 @@ export function createHttpContentRepository(
         throw error
       })
       return careerGuide
+    },
+    loadPrompts() {
+      prompts ??= load<PromptsDocument>(PROMPTS_DOCUMENT_FILE).catch((error: unknown) => {
+        prompts = undefined
+        throw error
+      })
+      return prompts
     },
   }
 }

@@ -18,6 +18,7 @@ import { createHttpContentRepository } from './catalog/infrastructure/http/httpC
 import { listenForInstall, startOffline } from './app/offline/offline.ts'
 import { readingGuideSourceKey } from './reading/ui/readingGuideSource.ts'
 import { careerGuideSourceKey } from './careers/ui/careerGuideSource.ts'
+import { promptsSourceKey } from './prompts/ui/promptsSource.ts'
 import router from './router/index.ts'
 import { lockPrinting } from './app/printing/printingLock.ts'
 
@@ -48,6 +49,7 @@ app.provide(contentRepositoryKey, content)
 app.provide(courseSearchKey, courseSearch)
 app.provide(readingGuideSourceKey, content)
 app.provide(careerGuideSourceKey, content)
+app.provide(promptsSourceKey, content)
 
 app.mount('#app')
 lockPrinting(window)

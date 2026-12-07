@@ -22,6 +22,8 @@ import { readFile, rm, writeFile } from 'node:fs/promises'
 import { isAbsolute, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { readSiteConfig, SITE_CONFIG_FILE } from '../src/config/siteConfig.ts'
+import { SECRET_RULES_FILE, secretRulesOf } from '../src/config/application/configFolder.ts'
+import { findSecrets } from '../src/config/domain/secretScan.ts'
 import { buildContent } from '../src/catalog/application/buildContent.ts'
 import {
   BUILD_REPORT_FILE,
@@ -67,6 +69,17 @@ if (settings.problems.length > 0) {
   process.exit(2)
 }
 
+// A prompt of prompts.md that holds a secret is never published (config/secret-patterns.json).
+const secretRulesPath = fileURLToPath(new URL(`../${SECRET_RULES_FILE}`, import.meta.url))
+const secretRules = secretRulesOf({
+  path: SECRET_RULES_FILE,
+  text: await readFile(secretRulesPath, 'utf8'),
+})
+if (secretRules === undefined) {
+  console.error(`${SECRET_RULES_FILE} : règles des secrets illisibles (npm run check:config).`)
+  process.exit(2)
+}
+
 /**
  * The code of the site being built, for version.json (« Nouveautés »): its last
  * commit and date. Outside a Git clone, a fixed name, so nothing is announced.
@@ -96,6 +109,10 @@ const { catalog, warnings } = await buildContent({
   generatedAt: new Date().toISOString(),
   reading: settings.config.reading,
   site: siteCommit(),
+  findSecrets: (text) =>
+    findSecrets(secretRules, 'prompts.md', text).map(
+      ({ line, reason }) => `ligne ${line}, ${reason}`,
+    ),
 })
 
 const report = createBuildReport(catalog, warnings)

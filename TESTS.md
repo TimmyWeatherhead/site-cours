@@ -2,7 +2,7 @@
 
 Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, et ce qu'il simule (les « mocks »). Il se trouve dans `tests/README.md` du dépôt Cours et dans `TESTS.md` du dépôt site-cours. Il est écrit à la main en tête de section et généré pour les listes de tests ; on le régénère quand on ajoute des tests.
 
-**En tout : 1662 tests**, tous verts le 2026-12-07. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
+**En tout : 1704 tests**, tous verts le 2026-12-07. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
 
 | Dépôt | Suite | Tests | Lancer | En CI |
 |---|---|---|---|---|
@@ -18,10 +18,11 @@ Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, 
 | Cours | agent des sources officielles `tests/test_official_sources.py` | 24 | même commande | `check-format.yml` |
 | Cours | filières des cours `tests/test_tracks.py` | 16 | même commande | `check-format.yml` |
 | Cours | texte adapté au niveau de lecture `tests/test_level_text.py` | 7 | même commande | `check-format.yml` |
+| Cours | bibliothèque des prompts `tests/test_prompt_library.py` | 17 | même commande | `check-format.yml` (chaque prompt du dépôt listé dans `prompts.md`) |
 | Cours | relevé des sources officielles `tools/check_sources.py` | tous les textes du registre | `python3 tools/check_sources.py .` | `check-sources.yml`, le lundi (ticket « Sources officielles à revérifier ») |
 | Cours | liens externes `tools/check_links.py` | tous les liens web | `python3 tools/check_links.py .` (`--repair` le lundi) | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket) |
 | Cours | vérification des cours `tools/check_format.py` | tous les cours et leurs dessins (règles dans `tools/format-rules.json`) | `python3 tools/check_format.py .` | `check-format.yml` |
-| site-cours | tests unitaires et de composants (Vitest) | 1184 dans 176 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
+| site-cours | tests unitaires et de composants (Vitest) | 1209 dans 180 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
 | site-cours | construction stricte du contenu | tous les cours | `node tools/build-content.ts ../Cours /tmp/out --strict --check-diagrams` | `deploy.yml` |
 | site-cours | affichage sur chaque écran `tools/check-screens.ts` | toutes les pages, aux 6 tailles de `tools/screens.json` (360 à 1920 px), au chargement, après rechargement et en changeant la taille de la fenêtre sans recharger : en-tête, menu et contenu bien placés, rien ne dépasse le bord de l'écran | `npm run screens -- http://localhost:4173/` (après `npm run build-only` et `npx vite preview`) | `ci.yml`, à chaque PR et push |
 | site-cours | réglages et secrets `tools/check-config.ts` | chaque fichier de `config/` validé, aucun jeton ni clé dans le dépôt | `npm run check:config` | `ci.yml` et le crochet de commit (dans `npm run check`) |
@@ -812,7 +813,31 @@ Chaque bloc ```python run est exécuté pour de vrai, deux fois, dans un Python 
 | Texte facile : un bloc jamais refermé, ou vide, est une erreur « facile-bloc ». |
 | Texte français : la relecture standard du cours laisse les blocs facile à lire au profil accessible (pas de double remarque). |
 
-# 2. Dépôt site-cours : les tests du site (1136)
+# 1 septies. Dépôt Cours : la bibliothèque des prompts (17)
+
+`tests/test_prompt_library.py` : paquet `tools/prompt_library/` (conception par le domaine) et fichier `prompts.md`, lu par la page « Prompts » du site. Tests unitaires sur des textes écrits dans le test, puis le vérificateur sur un dossier temporaire et sur le vrai dépôt.
+
+| Test |
+|---|
+| Prompts : Les groupes sont lus dans l'ordre du fichier, avec leur description et leurs prompts. |
+| Prompts : « en-tête : garder » garde l'en-tête du fichier (agents de Claude Code) ; sinon il est retiré. |
+| Prompts : Ligne de liste sans « clé : valeur » : signalée. |
+| Prompts : Clé inconnue : signalée, avec les clés possibles. |
+| Prompts : « en-tête » ne vaut que « garder » ou « retirer ». |
+| Prompts : Ligne « prompt » sans lien Markdown : signalée. |
+| Prompts : Groupe sans description : signalé. |
+| Prompts : Groupe sans aucun prompt : signalé. |
+| Prompts : Deux groupes du même nom : signalé. |
+| Prompts : Bibliothèque complète : aucune remarque. |
+| Prompts : Prompt listé dont le fichier n'existe pas : signalé. |
+| Prompts : Prompt du dépôt absent de prompts.md (nouvel agent par exemple) : signalé. |
+| Prompts : Le même fichier listé deux fois : signalé. |
+| Prompts : Agents, prompts et gabarits des parcours, dossier prompt et guides : attendus ; index.md et cours : non. |
+| Prompts : Les mots du fichier et les motifs viennent de format-rules.json, section « prompts ». |
+| Prompts : check_format signale un agent de .claude/agents absent de prompts.md. |
+| Prompts : Le vrai prompts.md du dépôt liste tous les prompts, et seulement des fichiers qui existent. |
+
+# 2. Dépôt site-cours : les tests du site (1161)
 
 Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le code ; il décrit un comportement visible.
 
@@ -2980,6 +3005,74 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - puts each school year on its own row, the easiest at the bottom, the job on top
 - wraps a crowded year on several rows and puts the courses without year on top
 - keeps room on the left for the names of the years
+
+</details>
+
+## Bibliothèque des prompts (page Prompts)
+
+### `src/prompts/domain/__tests__/promptLibrary.spec.ts` (5)
+
+**Vérifie** : Lecture de prompts.md : groupes « ## Nom », description, en-tête gardé ou retiré, liens des prompts ; lignes fautives signalées.
+
+**Simule** : aucune : fonction pure, textes écrits dans le test.
+
+<details><summary>Les tests</summary>
+
+- reads the groups in the order of the file, with their prompts as written
+- keeps the front matter only when the group says « garder »
+- reads the keys without accents or case
+- skips an unknown key, a line without key and a prompt without link, with a warning on its line
+- skips a group without prompt, with a warning
+
+</details>
+
+### `src/prompts/domain/__tests__/promptText.spec.ts` (7)
+
+**Vérifie** : Texte copié d'un prompt (en-tête retiré pour un cours, gardé pour un agent) et son résumé (resume, description ou premier paragraphe).
+
+**Simule** : aucune : fonction pure.
+
+<details><summary>Les tests</summary>
+
+- drops the front matter of a course page: the visitor copies only the prompt
+- keeps the whole file of an agent of Claude Code, front matter included
+- writes the lines with « \\n » only
+- takes the summary of a course (« resume »)
+- takes the description of an agent, without its quotes
+- takes otherwise the first paragraph after the title, as plain text on one line
+- gives null for a file without any paragraph
+
+</details>
+
+### `src/prompts/application/__tests__/promptsDocument.spec.ts` (3)
+
+**Vérifie** : Le fichier prompts.json : prompts par groupe, page de cours liée, identifiants uniques ; un prompt avec un secret ou un fichier absent n'est pas publié.
+
+**Simule** : la lecture des fichiers et la recherche de secrets, écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- gives each group its prompts: title, summary, text to copy, file and course page
+- never publishes a prompt that holds a secret, nor a missing file, and says why
+- gives two prompts with the same title two ids
+
+</details>
+
+### `src/prompts/ui/__tests__/PromptsPage.spec.ts` (7)
+
+**Vérifie** : La page « Prompts » : rubriques et pastilles, cartes (résumé, fichier sur GitHub, lignes), Lire/Masquer, Copier, Voir le cours, erreur de chargement.
+
+**Simule** : la source de prompts.json, le presse-papiers et le routeur (mémoire).
+
+<details><summary>Les tests</summary>
+
+- shows each group with its description and the count of its prompts, and a link to each group
+- shows each prompt with its summary, its file in the course repository and its size
+- links a prompt that is also a course to its course page, and only then
+- shows the whole text on demand, and hides it again
+- copies the whole text of the prompt, then says « Copié » for a moment
+- says when the copy fails
+- offers to try again when the library cannot be loaded
 
 </details>
 
