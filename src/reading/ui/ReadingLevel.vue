@@ -4,7 +4,9 @@
  * visitor picks a school year, 3ème to BAC+3; the course is then explained
  * for that year (words explained, deep sections folded, see the course page)
  * and, when the course belongs to a later year, the path of courses to read
- * before it is shown with their reading time.
+ * before it is shown with their reading time. The passages written for
+ * several years change at once (src/reading/ui/levelText.ts); a printed page
+ * or PDF names the level it was read at in its head.
  */
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -59,6 +61,9 @@ function onChange(event: Event) {
     <span v-if="courseGrade" class="reading-level-course"
       >classe du cours : {{ courseGrade.name }}</span
     >
+    <p class="reading-level-printed">
+      Lu au niveau : {{ reader?.name ?? courseGrade?.name ?? 'du cours' }}
+    </p>
     <div v-if="path.steps.length > 0" class="reading-path">
       <p>
         Depuis <b>{{ reader?.name }}</b>, lis d'abord ces cours (≈ {{ duration(path.minutes) }}) :
@@ -145,5 +150,21 @@ select {
 
 .reading-path-here {
   font-weight: 700;
+}
+.reading-level-printed {
+  display: none;
+}
+
+@media print {
+  .reading-level-choice,
+  .reading-path {
+    display: none;
+  }
+
+  .reading-level-printed {
+    display: block;
+    margin: 0;
+    font-weight: 600;
+  }
 }
 </style>
