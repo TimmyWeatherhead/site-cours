@@ -101,7 +101,9 @@ describe('CatalogSidebar', () => {
       'Analyse',
     ])
     expect(
-      nav.findAll('.subjects a').map((link) => [title(link), link.attributes('href')]),
+      nav
+        .findAll('.subject-name, .courses a')
+        .map((link) => [title(link), link.attributes('href')]),
     ).toEqual([
       ['Informatique', '/matiere/informatique'],
       ['Programmation objet', '/cours/informatique/python/poo'],
@@ -112,13 +114,15 @@ describe('CatalogSidebar', () => {
     ])
   })
 
-  it('leads first to the home page and its tabs, the current one marked', async () => {
+  it('leads first to the pages of the site, the current one marked', async () => {
     const sidebar = await mountSidebar(() => Promise.resolve(catalog), '/parcours')
-    const links = sidebar.findAll('.home-links a')
+    const links = sidebar.findAll('ul[aria-label="Pages du site"] a')
     expect(links.map((link) => [link.text(), link.attributes('href')])).toEqual([
       ['~/Cours', '/'],
       ['~/Parcours', '/parcours'],
       ['~/Métiers', '/metiers'],
+      ['$ Recherche', '/recherche'],
+      ['$ Réviser', '/reviser'],
     ])
     expect(links[1]?.attributes('aria-current')).toBe('page')
     expect(links[0]?.attributes('aria-current')).toBeUndefined()
@@ -137,7 +141,7 @@ describe('CatalogSidebar', () => {
       '/cours/informatique/python/heritage',
     )
 
-    const current = sidebar.findAll('a[aria-current="page"]')
+    const current = sidebar.findAll('.courses a[aria-current="page"]')
     expect(current.map(title)).toEqual(['Héritage'])
   })
 
@@ -231,9 +235,108 @@ describe('CatalogSidebar', () => {
     )
   })
 
+  it('ends with what is about the site', async () => {
+    const sidebar = await mountSidebar(() => Promise.resolve(catalog))
+    const links = sidebar.findAll('ul[aria-label="À propos"] a')
+    expect(links.map((link) => [link.text(), link.attributes('href')])).toEqual([
+      ['~/Mentions légales', '/mentions-legales'],
+    ])
+    const headings = sidebar.findAll('.section-heading').map((heading) => heading.text())
+    expect(headings).toEqual(['# site', '# matières', '# à propos'])
+  })
+
+  it('opens each subject on « Tous les cours », folded, that lists its courses', async () => {
+    const sidebar = await mountSidebar(
+      () => Promise.resolve(catalog),
+      '/cours/informatique/python/heritage',
+    )
+    const all = sidebar.find('.all-courses')
+    const toggle = all.find('button.all-courses-toggle')
+    expect(toggle.text()).toContain('Tous les cours')
+    expect(toggle.find('.count').text()).toBe('3 cours')
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    expect(all.find('.all-courses-list').attributes('hidden')).toBeDefined()
+
+    await toggle.trigger('click')
+    expect(toggle.attributes('aria-expanded')).toBe('true')
+    expect(all.find('.all-courses-list').attributes('hidden')).toBeUndefined()
+    expect(
+      all.findAll('.all-courses-list a').map((link) => [link.text(), link.attributes('href')]),
+    ).toEqual([
+      ['Programmation objet, Python', '/cours/informatique/python/poo'],
+      ['Héritage, Python', '/cours/informatique/python/heritage'],
+      ['UML 2 par la pratique, UML', '/cours/informatique/uml/uml2'],
+    ])
+  })
+
+  it('shows the tip sheets of every subject together, folded until opened', async () => {
+    const withTips: CatalogDocument = {
+      ...catalog,
+      subjects: catalog.subjects.map((subject) =>
+        subject.id !== 'maths'
+          ? subject
+          : {
+              ...subject,
+              chapters: [
+                ...subject.chapters,
+                {
+                  id: 'tips',
+                  name: 'Tips',
+                  description: null,
+                  courses: [course('maths/tips/3eme', 'Tips 3ème')],
+                },
+              ],
+            },
+      ),
+    }
+    const sidebar = await mountSidebar(() => Promise.resolve(withTips))
+    const tips = sidebar.find('section[aria-label="Tips"]')
+    const toggle = tips.find('button')
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    expect(toggle.find('.count').text()).toBe('1 fiche')
+    await toggle.trigger('click')
+    expect(tips.find('.tips-subject').text()).toBe('Mathématiques')
+    expect(tips.find('a').attributes('href')).toBe('/cours/maths/tips/3eme')
+    // Tip sheets are not courses: « Tous les cours » leaves them out.
+    const mathsAll = sidebar.findAll('.all-courses')[1]
+    expect(mathsAll?.findAll('a').map((link) => link.attributes('href'))).toEqual([
+      '/cours/maths/analyse/derivees',
+    ])
+  })
+
+  it('unfolds the tip sheets when one is being read', async () => {
+    const withTips: CatalogDocument = {
+      ...catalog,
+      subjects: [
+        {
+          id: 'maths',
+          name: 'Mathématiques',
+          description: null,
+          chapters: [
+            {
+              id: 'tips',
+              name: 'Tips',
+              description: null,
+              courses: [course('maths/tips/3eme', 'Tips 3ème')],
+            },
+          ],
+        },
+      ],
+    }
+    const sidebar = await mountSidebar(() => Promise.resolve(withTips), '/cours/maths/tips/3eme')
+    expect(sidebar.find('section[aria-label="Tips"] button').attributes('aria-expanded')).toBe(
+      'true',
+    )
+  })
+
+  it('leaves out the tip sheets when there are none', async () => {
+    const sidebar = await mountSidebar(() => Promise.resolve(catalog))
+    expect(sidebar.find('section[aria-label="Tips"]').exists()).toBe(false)
+  })
+
   it('writes the chapters in the code font and shows the open course as a pill', () => {
     const style = readFileSync('src/catalog/ui/CatalogSidebar.vue', 'utf8')
-    expect(style).toMatch(/\.chapter-name\s*\{[^}]*font-family:\s*var\(--font-code\)/)
+    expect(style).toMatch(/\.chapter-name[^{]*\{[^}]*font-family:\s*var\(--font-code\)/)
     expect(style).toMatch(
       /a\[aria-current='page'\]\s*\{[^}]*background:\s*color-mix\([^)]*var\(--color-accent\)/,
     )

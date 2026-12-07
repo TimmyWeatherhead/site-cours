@@ -95,3 +95,30 @@ describe('base style', () => {
     expect(frame).toMatch(/max-width:\s*100%/)
   })
 })
+
+/** Scroll bars in the colours of the site (Timmy, 2026-12-07). */
+describe('scroll bars', () => {
+  /** WCAG 1.4.11: a part of the page one must see to use it stands out at 3:1. */
+  const NON_TEXT_CONTRAST = 3
+  const THUMB_COLOURS = ['--color-accent', '--color-violet', '--color-cyan'] as const
+
+  it.each(THEMES)('draw a thumb that stands out from the page (%s theme)', (theme) => {
+    const variables = themeVariables(baseCss, theme)
+    for (const colour of THUMB_COLOURS) {
+      const ratio = contrast(variables.get(colour) ?? '', variables.get('--color-background') ?? '')
+      expect(ratio, `${colour}`).toBeGreaterThanOrEqual(NON_TEXT_CONTRAST)
+    }
+  })
+
+  it('paint the thumb in the gradient of the name, from the theme colours', () => {
+    expect(baseCss).toMatch(
+      /::-webkit-scrollbar-thumb\s*\{[^}]*linear-gradient\([^)]*var\(--color-accent\)[^)]*var\(--color-violet\)/,
+    )
+  })
+
+  it('give Firefox the accent, without hiding the gradient from Chromium', () => {
+    expect(baseCss).toMatch(
+      /@supports not selector\(::-webkit-scrollbar\)\s*\{\s*:root\s*\{\s*scrollbar-color: var\(--color-accent\)/,
+    )
+  })
+})
