@@ -2,7 +2,7 @@
 
 Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, et ce qu'il simule (les « mocks »). Il se trouve dans `tests/README.md` du dépôt Cours et dans `TESTS.md` du dépôt site-cours. Il est écrit à la main en tête de section et généré pour les listes de tests ; on le régénère quand on ajoute des tests.
 
-**En tout : 1522 tests**, tous verts le 2026-12-06. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
+**En tout : 1544 tests**, tous verts le 2026-12-07. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
 
 | Dépôt | Suite | Tests | Lancer | En CI |
 |---|---|---|---|---|
@@ -19,7 +19,7 @@ Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, 
 | Cours | relevé des sources officielles `tools/check_sources.py` | tous les textes du registre | `python3 tools/check_sources.py .` | `check-sources.yml`, le lundi (ticket « Sources officielles à revérifier ») |
 | Cours | liens externes `tools/check_links.py` | tous les liens web | `python3 tools/check_links.py .` (`--repair` le lundi) | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket) |
 | Cours | vérification des cours `tools/check_format.py` | tous les cours et leurs dessins (règles dans `tools/format-rules.json`) | `python3 tools/check_format.py .` | `check-format.yml` |
-| site-cours | tests unitaires et de composants (Vitest) | 1107 dans 166 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
+| site-cours | tests unitaires et de composants (Vitest) | 1129 dans 168 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
 | site-cours | construction stricte du contenu | tous les cours | `node tools/build-content.ts ../Cours /tmp/out --strict --check-diagrams` | `deploy.yml` |
 | site-cours | affichage sur chaque écran `tools/check-screens.ts` | toutes les pages, aux 6 tailles de `tools/screens.json` (360 à 1920 px), au chargement, après rechargement et en changeant la taille de la fenêtre sans recharger : en-tête, menu et contenu bien placés, rien ne dépasse le bord de l'écran | `npm run screens -- http://localhost:4173/` (après `npm run build-only` et `npx vite preview`) | `ci.yml`, à chaque PR et push |
 | site-cours | réglages et secrets `tools/check-config.ts` | chaque fichier de `config/` validé, aucun jeton ni clé dans le dépôt | `npm run check:config` | `ci.yml` et le crochet de commit (dans `npm run check`) |
@@ -707,7 +707,7 @@ Chaque bloc ```python run est exécuté pour de vrai, deux fois, dans un Python 
 | Texte facile : un bloc jamais refermé, ou vide, est une erreur « facile-bloc ». |
 | Texte français : la relecture standard du cours laisse les blocs facile à lire au profil accessible (pas de double remarque). |
 
-# 2. Dépôt site-cours : les tests du site (1038)
+# 2. Dépôt site-cours : les tests du site (1129)
 
 Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le code ; il décrit un comportement visible.
 
@@ -3414,7 +3414,42 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/speech/domain/__tests__/mathSpeech.spec.ts` (10)
+### `src/speech/domain/__tests__/codeSpeech.spec.ts` (3)
+
+**Vérifie** : Le code écrit dans le texte dit comme par un professeur : « chat point se déplacer », méthodes spéciales sans leurs underscores, nom privé avec « underscore » ou « double underscore ».
+
+**Simule** : aucune (vrais mots de config/reading-aloud.json).
+
+<details><summary>Les tests</summary>
+
+- says a call on an object as a teacher says it
+- says a special method without its underscores, a private name with its underscore
+- says an assignment, a call with its arguments and starred parameters
+
+</details>
+
+### `src/speech/domain/__tests__/plainSpeech.spec.ts` (10)
+
+**Vérifie** : Le texte courant dit comme par une personne : unités en mots (au singulier sous 2), grands nombres d'un seul tenant, indices et exposants écrits (M_t, 10⁸, R₁), lettres grecques et signes collés nommés, étoiles et icônes tues.
+
+**Simule** : aucune (vrais mots de config/reading-aloud.json).
+
+<details><summary>Les tests</summary>
+
+- says a unit after a number in full words, singular below 2
+- says a unit standing alone after « en » or in brackets
+- says a unit standing alone after « de », « à » or « par »
+- says an index written with an underscore as people say it (M_t is « M t »)
+- says a Greek letter or an integral sign stuck to other signs by its name
+- says the small raised and lowered figures written in a drawing (10⁸, e⁴, R₁)
+- leaves out the stars written before a word (*args, **kwargs)
+- keeps a big number whole, and a decimal one as it is
+- says the symbols standing alone and leaves out the icons
+- leaves a letter that is not a unit alone
+
+</details>
+
+### `src/speech/domain/__tests__/mathSpeech.spec.ts` (14)
 
 **Vérifie** : Les formules lues comme par un professeur, écrites avec KaTeX comme dans les cours : puissances, « le tout », fonctions, fractions, racines, sommes, intégrales, limites, vecteurs, matrices.
 
@@ -3428,9 +3463,13 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - reads a short fraction « a sur b », a long one with its pauses
 - reads roots
 - reads sums, integrals and limits as a teacher says them
-- reads vectors, bars, hats, Greek letters and indices
+- reads vectors, bars, hats, Greek letters, and indices as people say them (« M t », « tau max »)
 - reads an absolute value and a matrix
 - reads a decimal number as it is written, and leaves out the TeX source
+- reads degrees after a number, singular below 2 as French wants
+- pauses between two formulas written side by side
+- reads a bracket taken between two bounds, and the functions u, v of a course
+- reads the coordinates of a point with a pause, not « point-virgule »
 - reads an unknown symbol as it is
 
 </details>
@@ -3454,7 +3493,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/speech/application/__tests__/readAloud.spec.ts` (15)
+### `src/speech/application/__tests__/readAloud.spec.ts` (16)
 
 **Vérifie** : La lecture d'un cours phrase par phrase : ordre, téléchargement de la voix, pause, saut, barre déplacée pendant une pause, autre voix ou vitesse, arrêt, erreur, phrase entendue, aparté « Facile à lire » puis reprise, timbre d'une voix.
 
@@ -3477,6 +3516,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - reads an aside alone when no course is being read, then stops
 - gives a voice its timbre: computed faster, played lower, so it lasts as long
 - stops everything, the course left for an aside included
+- leaves a silence between two sentences and a longer one after a block
 
 </details>
 
@@ -3564,7 +3604,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/speech/ui/__tests__/speakableBlocks.spec.ts` (13)
+### `src/speech/ui/__tests__/speakableBlocks.spec.ts` (16)
 
 **Vérifie** : Les morceaux d'un cours lus à voix haute : ordre, formules en mots, dessins, schémas et tableaux décrits, mots du glossaire, blocs « Facile à lire » à part, place de la phrase lue dans la page.
 
@@ -3572,7 +3612,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 <details><summary>Les tests</summary>
 
-- reads headings, paragraphs and items in the order of the page
+- reads headings, paragraphs and items in the order of the page, each ending with a stop
 - reads an item once, without the list nested in it
 - reads an item made of paragraphs paragraph by paragraph
 - does not read code, buttons, nor a closed part
@@ -3583,6 +3623,9 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - reads a formula on its own line
 - leaves out the parts asked, such as the boxes « Facile à lire »
 - reads a word of the glossary, not its definition
+- leaves out the headers of a course and the numbers of the sections
+- says units, code and symbols of the running text as a person does
+- waits longer after a heading than after a paragraph or an item
 - finds in the page the sentence heard, formulas included
 - keeps the element of each piece, to show which one is heard
 
@@ -3601,7 +3644,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/speech/domain/__tests__/diagramSpeech.spec.ts` (6)
+### `src/speech/domain/__tests__/diagramSpeech.spec.ts` (7)
 
 **Vérifie** : Un schéma Mermaid décrit à partir de sa source : cases, sens, flèches et leurs étiquettes, classes, messages.
 
@@ -3611,6 +3654,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 - describes a flowchart: its boxes, its direction and where each arrow goes
 - says the label of an arrow, the dotted links, and joins boxes written with &
+- does not say the title a diagram gets when its author wrote none
 - starts with the title written for the diagram
 - says who inherits from whom in a class diagram
 - says who sends what to whom in a sequence diagram

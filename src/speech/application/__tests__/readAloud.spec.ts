@@ -36,6 +36,9 @@ function fakeOutput() {
   return { output, finishCurrent }
 }
 
+/** Blocks with no silence after them. */
+const blocks = (...texts: string[]) => texts.map((text) => ({ text, pause: 0 }))
+
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 describe('createReadAloud', () => {
@@ -45,7 +48,7 @@ describe('createReadAloud', () => {
     const reader = createReadAloud({ engine, output, maxSentenceLength: 400 })
     const seen: number[] = []
     reader.onBlock((index) => seen.push(index))
-    reader.start(['Un. Deux.', 'Trois.'], VOICE, 1)
+    reader.start(blocks('Un. Deux.', 'Trois.'), VOICE, 1)
     await flush()
     expect(reader.state.value).toEqual({ status: 'playing', index: 0, total: 2 })
     await finishCurrent()
@@ -64,7 +67,7 @@ describe('createReadAloud', () => {
     const reader = createReadAloud({ engine, output, maxSentenceLength: 400 })
     const progress: number[] = []
     reader.onDownload((share) => progress.push(share))
-    reader.start(['Un.'], VOICE, 1)
+    reader.start(blocks('Un.'), VOICE, 1)
     await flush()
     expect(engine.load).toHaveBeenCalledWith(VOICE, expect.any(Function))
     expect(progress).toContain(0.5)
@@ -74,7 +77,7 @@ describe('createReadAloud', () => {
     const { engine } = fakeEngine()
     const { output } = fakeOutput()
     const reader = createReadAloud({ engine, output, maxSentenceLength: 400 })
-    reader.start(['Un.'], VOICE, 1)
+    reader.start(blocks('Un.'), VOICE, 1)
     await flush()
     reader.pause()
     expect(output.pause).toHaveBeenCalled()
@@ -88,7 +91,7 @@ describe('createReadAloud', () => {
     const { engine, spoken } = fakeEngine()
     const { output, finishCurrent } = fakeOutput()
     const reader = createReadAloud({ engine, output, maxSentenceLength: 400 })
-    reader.start(['Un. Deux.', 'Trois.'], VOICE, 1)
+    reader.start(blocks('Un. Deux.', 'Trois.'), VOICE, 1)
     await flush()
     reader.next()
     await flush()
@@ -103,7 +106,7 @@ describe('createReadAloud', () => {
     const { engine, spoken } = fakeEngine()
     const { output } = fakeOutput()
     const reader = createReadAloud({ engine, output, maxSentenceLength: 400 })
-    reader.start(['Un.', 'Deux.', 'Trois.'], VOICE, 1)
+    reader.start(blocks('Un.', 'Deux.', 'Trois.'), VOICE, 1)
     await flush()
     reader.seek(2)
     await flush()
@@ -115,7 +118,7 @@ describe('createReadAloud', () => {
     const { engine, spoken } = fakeEngine()
     const { output } = fakeOutput()
     const reader = createReadAloud({ engine, output, maxSentenceLength: 400 })
-    reader.start(['Un.', 'Deux.', 'Trois.'], VOICE, 1)
+    reader.start(blocks('Un.', 'Deux.', 'Trois.'), VOICE, 1)
     await flush()
     reader.pause()
     reader.seek(1)
@@ -131,7 +134,7 @@ describe('createReadAloud', () => {
     const { engine } = fakeEngine()
     const { output } = fakeOutput()
     const reader = createReadAloud({ engine, output, maxSentenceLength: 400 })
-    reader.start(['Un.', 'Deux.'], VOICE, 1)
+    reader.start(blocks('Un.', 'Deux.'), VOICE, 1)
     await flush()
     reader.change(OTHER, 1.25)
     await flush()
@@ -142,7 +145,7 @@ describe('createReadAloud', () => {
     const { engine } = fakeEngine()
     const { output } = fakeOutput()
     const reader = createReadAloud({ engine, output, maxSentenceLength: 400 })
-    reader.start(['Un.'], VOICE, 1)
+    reader.start(blocks('Un.'), VOICE, 1)
     await flush()
     reader.stop()
     expect(output.stop).toHaveBeenCalled()
@@ -156,7 +159,7 @@ describe('createReadAloud', () => {
     })
     const { output } = fakeOutput()
     const reader = createReadAloud({ engine, output, maxSentenceLength: 400 })
-    reader.start(['Un.'], VOICE, 1)
+    reader.start(blocks('Un.'), VOICE, 1)
     await flush()
     expect(reader.state.value).toEqual({ status: 'idle' })
     expect(reader.failed.value).toBe(true)
@@ -168,7 +171,7 @@ describe('createReadAloud', () => {
     const reader = createReadAloud({ engine, output, maxSentenceLength: 400 })
     const heard: unknown[] = []
     reader.onSentence((sentence) => heard.push(sentence))
-    reader.start(['Un. Deux.'], VOICE, 1)
+    reader.start(blocks('Un. Deux.'), VOICE, 1)
     await flush()
     await finishCurrent()
     expect(heard).toEqual([
@@ -181,10 +184,10 @@ describe('createReadAloud', () => {
     const { engine, spoken } = fakeEngine()
     const { output, finishCurrent } = fakeOutput()
     const reader = createReadAloud({ engine, output, maxSentenceLength: 400 })
-    reader.start(['Un. Deux.', 'Trois.'], VOICE, 1)
+    reader.start(blocks('Un. Deux.', 'Trois.'), VOICE, 1)
     await flush()
     await finishCurrent()
-    reader.aside(['Facile.'], VOICE, 1)
+    reader.aside(blocks('Facile.'), VOICE, 1)
     await flush()
     expect(reader.inAside.value).toBe(true)
     expect(reader.state.value).toEqual({ status: 'playing', index: 0, total: 1 })
@@ -200,11 +203,11 @@ describe('createReadAloud', () => {
     const { engine, spoken } = fakeEngine()
     const { output, finishCurrent } = fakeOutput()
     const reader = createReadAloud({ engine, output, maxSentenceLength: 400 })
-    reader.start(['Un. Deux.'], VOICE, 1)
+    reader.start(blocks('Un. Deux.'), VOICE, 1)
     await flush()
     await finishCurrent()
     reader.pause()
-    reader.aside(['Facile.'], VOICE, 1)
+    reader.aside(blocks('Facile.'), VOICE, 1)
     await flush()
     await finishCurrent()
     expect(reader.state.value).toEqual({ status: 'paused', index: 0, total: 1 })
@@ -217,7 +220,7 @@ describe('createReadAloud', () => {
     const { engine } = fakeEngine()
     const { output, finishCurrent } = fakeOutput()
     const reader = createReadAloud({ engine, output, maxSentenceLength: 400 })
-    reader.aside(['Facile.'], VOICE, 1)
+    reader.aside(blocks('Facile.'), VOICE, 1)
     await flush()
     await finishCurrent()
     expect(reader.state.value).toEqual({ status: 'idle' })
@@ -228,7 +231,7 @@ describe('createReadAloud', () => {
     const { engine } = fakeEngine()
     const { output } = fakeOutput()
     const reader = createReadAloud({ engine, output, maxSentenceLength: 400 })
-    reader.start(['Un.'], { ...OTHER, timbre: 0.8 }, 1)
+    reader.start(blocks('Un.'), { ...OTHER, timbre: 0.8 }, 1)
     await flush()
     expect(engine.speak).toHaveBeenCalledWith('Un.', expect.objectContaining({ id: 'paul' }), 1.25)
     expect(output.play).toHaveBeenCalledWith(expect.objectContaining({ sampleRate: 12_800 }))
@@ -238,12 +241,31 @@ describe('createReadAloud', () => {
     const { engine } = fakeEngine()
     const { output } = fakeOutput()
     const reader = createReadAloud({ engine, output, maxSentenceLength: 400 })
-    reader.start(['Un.'], VOICE, 1)
+    reader.start(blocks('Un.'), VOICE, 1)
     await flush()
-    reader.aside(['Facile.'], VOICE, 1)
+    reader.aside(blocks('Facile.'), VOICE, 1)
     await flush()
     reader.stop()
     expect(reader.state.value).toEqual({ status: 'idle' })
     expect(reader.inAside.value).toBe(false)
+  })
+
+  it('leaves a silence between two sentences and a longer one after a block', async () => {
+    const { engine } = fakeEngine()
+    const { output, finishCurrent } = fakeOutput()
+    const reader = createReadAloud({ engine, output, maxSentenceLength: 400, sentencePause: 0.25 })
+    reader.start(
+      [
+        { text: 'Un. Deux.', pause: 0.5 },
+        { text: 'Trois.', pause: 0 },
+      ],
+      VOICE,
+      1,
+    )
+    await flush()
+    for (let step = 0; step < 5; step++) await finishCurrent()
+    const played = vi.mocked(output.play).mock.calls.map(([speech]) => speech.samples.length)
+    // « Un. » (3 samples), 0,25 s, « Deux. », 0,5 s, « Trois. »: the voice speaks at 16 000 samples a second.
+    expect(played).toEqual([3, 4000, 5, 8000, 6])
   })
 })

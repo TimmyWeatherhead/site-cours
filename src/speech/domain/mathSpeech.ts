@@ -7,12 +7,15 @@
  * are the pauses of the voice. A node is anything with a tag name, children
  * and text: a DOM element in the site, a plain object in tests.
  */
+import { unitAfter } from './plainSpeech.ts'
 import { fill, type MathWords } from './spokenWords.ts'
 
 export interface MathNode {
   readonly localName: string
   readonly children: ArrayLike<MathNode>
   readonly textContent: string | null
+  /** The attributes of the element (the width of a space); absent in some tests. */
+  getAttribute?(name: string): string | null
 }
 
 const SQUARE = '2'
@@ -35,6 +38,10 @@ const SUM = '∑'
 const INTEGRALS = new Set(['∫', '∬', '∭', '∮'])
 /** The invisible « function application » KaTeX writes after cos, ln, lim. */
 const APPLY = '\u2061'
+/** The degree sign, written ° or ^\\circ. */
+const DEGREES = new Set(['°', '∘'])
+/** A space of \\quad (1em) or more sets two formulas side by side. */
+const GAP_FROM_EM = 1
 /** Nodes that only wrap others. */
 const WRAPPERS = new Set(['math', 'semantics', 'mrow', 'mstyle', 'mpadded', 'menclose', 'mtd'])
 
@@ -88,13 +95,20 @@ class Reader {
         return ''
       case 'mi':
       case 'mn':
-        return this.symbol(textOf(node))
+        // \boldsymbol{…} puts whole formulas inside one mi.
+        return kids(node).length > 0 ? this.row(kids(node)) : this.symbol(textOf(node))
       case 'mtext':
         return textOf(node)
       case 'mo':
         return this.operator(textOf(node))
       case 'msup':
+        if (first?.localName === 'mn' && DEGREES.has(textOf(second)))
+          return `${this.node(first)} ${this.unit('°', first)}`
         return this.power(this.node(first), second)
+      case 'mspace':
+        return Number.parseFloat(node.getAttribute?.('width') ?? '') >= GAP_FROM_EM
+          ? this.words.gap
+          : ''
       case 'msub':
       case 'munder':
         return this.below(first, second)
@@ -131,8 +145,20 @@ class Reader {
     }
   }
 
+  /** A letter or a number; cos, max… are said in full only where they apply to something. */
   private symbol(symbol: string): string {
-    return this.words.letters[symbol] ?? this.words.functions[symbol] ?? symbol
+    return this.words.letters[symbol] ?? this.words.operators[symbol] ?? symbol
+  }
+
+  /** A unit after a number, singular below 2: « 0,24 degré ». */
+  private unit(symbol: string, number: MathNode): string {
+    const forms = this.words.units[symbol]
+    return forms ? unitAfter(textOf(number), forms) : this.symbol(symbol)
+  }
+
+  private functionName(node: MathNode): string {
+    const name = textOf(node)
+    return this.words.functions[name] ?? this.node(node)
   }
 
   private operator(symbol: string): string {
@@ -162,11 +188,28 @@ class Reader {
     over: MathNode | undefined,
   ) {
     const operator = textOf(base)
+    const inside = this.bracketed(base)
+    if (inside)
+      return fill(this.words.between, {
+        x: this.row(inside),
+        from: this.node(under),
+        to: this.node(over),
+      })
     if (operator === SUM)
       return fill(this.words.sum, { from: this.node(under), to: this.node(over) })
     if (INTEGRALS.has(operator))
       return fill(this.words.integral, { from: this.node(under), to: this.node(over) })
     return this.power(this.below(base, under), over)
+  }
+
+  /** What a \\left[ … \\right] holds, if the node is one. */
+  private bracketed(node: MathNode | undefined): MathNode[] | undefined {
+    const inner = node ? kids(unwrap(node)) : []
+    const first = inner[0]
+    const last = inner[inner.length - 1]
+    return inner.length > 2 && first && last && textOf(first) === '[' && textOf(last) === ']'
+      ? inner.slice(1, -1)
+      : undefined
   }
 
   private above(base: MathNode | undefined, mark: MathNode | undefined): string {
@@ -219,13 +262,21 @@ class Reader {
         let said: string
         if (ABSOLUTE.has(open)) said = fill(this.words.absolute, { x: group })
         else if (matrix) said = fill(this.words.matrix, { rows: this.rows(inside[0] ?? child) })
-        else if (previous && this.isFunction(previous))
+        else if (previous && this.isFunction(previous)) {
+          spoken.pop()
           said = fill(long ? this.words.longApply : this.words.apply, {
-            f: spoken.pop() ?? '',
+            f: previous.localName === 'mi' ? this.functionName(previous) : this.node(previous),
             x: group,
           })
-        else said = long ? `, ${group},` : group
-        if (closer && closer.localName === 'msup')
+        } else said = long ? `, ${group},` : group
+        if (closer && closer.localName === 'msubsup') {
+          const [, from, to] = kids(closer)
+          said = fill(this.words.between, {
+            x: group,
+            from: this.node(from),
+            to: this.node(to),
+          })
+        } else if (closer && closer.localName === 'msup')
           said = this.power(long ? fill(this.words.grouped, { x: group }) : said, kids(closer)[1])
         spoken.push(said)
         index = close
@@ -235,10 +286,17 @@ class Reader {
       if (this.isNamedFunction(child) && textOf(children[index + 1]) === APPLY) {
         const argument = children[index + 2]
         if (argument && this.opening(argument) === undefined && argument.localName !== 'msup') {
-          spoken.push(fill(this.words.apply, { f: this.node(child), x: this.node(argument) }))
+          spoken.push(
+            fill(this.words.apply, { f: this.functionName(child), x: this.node(argument) }),
+          )
           index += 2
           continue
         }
+      }
+      const before = children[index - 1]
+      if (before?.localName === 'mn' && textOf(child) in this.words.units) {
+        spoken.push(this.unit(textOf(child), before))
+        continue
       }
       if (this.isLimit(child) && child.localName === 'mrow') {
         spoken.push(this.words.functions.lim ?? '')
@@ -262,7 +320,7 @@ class Reader {
       const node = children[index]
       if (!node) continue
       const symbol = textOf(node.localName === 'mo' ? node : kids(node)[0])
-      const isBracket = node.localName === 'mo' || node.localName === 'msup'
+      const isBracket = ['mo', 'msup', 'msubsup'].includes(node.localName)
       if (!isBracket) continue
       if (symbol === close && depth === 0) return index
       if (symbol === open && open !== close) depth++
