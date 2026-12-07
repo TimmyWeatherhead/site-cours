@@ -40,6 +40,8 @@ export interface Course {
   readonly chapter?: string
   /** School year of the course as written (`classe`), checked against the scale by the build. */
   readonly grade?: string
+  /** Tracks of studies the course belongs to (`filiere`: lycée, BUT, prépa…), several for a shared course. */
+  readonly tracks?: readonly string[]
   /** A draft is read and checked but not published. */
   readonly draft: boolean
   /** Markdown text after the front matter. */
@@ -69,6 +71,7 @@ const FIELDS = {
   chapter: 'chapitre',
   draft: 'brouillon',
   grade: GRADE_FIELD,
+  tracks: 'filiere',
 } as const
 const KNOWN_FIELDS: readonly string[] = Object.values(FIELDS)
 const DRAFT_VALUES: Readonly<Record<string, boolean>> = { oui: true, non: false }
@@ -123,6 +126,10 @@ export function readCourse(
     ...optional('subject', textField(FIELDS.subject)),
     ...optional('chapter', textField(FIELDS.chapter)),
     ...optional('grade', textField(FIELDS.grade)),
+    ...optional(
+      'tracks',
+      fields.has(FIELDS.tracks) ? readTags(fields.get(FIELDS.tracks)) : undefined,
+    ),
     draft: draft ?? false,
     body,
     bodyFirstLine: normalized.split('\n').length - body.split('\n').length + 1,
