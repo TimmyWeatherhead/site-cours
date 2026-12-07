@@ -46,7 +46,7 @@ export function diagramTitle(source: string): string {
 export function diagramSpeech(source: string, alt: string, words: DrawingWords): string {
   const lines = source.split('\n').map((line) => line.trim())
   const kind = lines.find((line) => line && !line.startsWith('%%'))?.split(/\s+/) ?? []
-  const title = diagramTitle(source) || alt
+  const title = diagramTitle(source) || (alt === words.defaultTitle ? '' : alt)
   const said = title ? [fill(words.diagram, { title })] : []
   const body = lines.slice(lines.findIndex((line) => line && !line.startsWith('%%')) + 1)
   switch (kind[0]) {

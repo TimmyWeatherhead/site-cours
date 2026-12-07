@@ -88,6 +88,7 @@ function sharedReader(): ReadAloud {
     ),
     output: createWebAudioOutput(),
     maxSentenceLength: catalog.maxSentenceLength,
+    sentencePause: words.pauses.sentence,
   })
   reader.onBlock(mark)
   reader.onSentence(follow)
@@ -132,7 +133,7 @@ export function useReadAloud() {
       downloadShare.value = undefined
       blocks.value = speakableBlocks(article, words, { leaveOut: EASY_READ })
       current.start(
-        blocks.value.map((block) => block.text),
+        blocks.value.map(({ text, pause }) => ({ text, pause })),
         choice.value.voice,
         choice.value.speed,
         from,
@@ -144,7 +145,7 @@ export function useReadAloud() {
       downloadShare.value = undefined
       asideBlocks = speakableBlocks(box, words)
       current.aside(
-        asideBlocks.map((block) => block.text),
+        asideBlocks.map(({ text, pause }) => ({ text, pause })),
         choice.value.voice,
         choice.value.speed,
       )
