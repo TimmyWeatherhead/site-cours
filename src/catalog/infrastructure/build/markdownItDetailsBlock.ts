@@ -1,6 +1,6 @@
 /**
  * A `::: <keyword>` block of a course that becomes a closed `<details>`
- * element, so raw HTML can stay forbidden in the courses. The inside is
+ * element (or a `<div>`), so raw HTML can stay forbidden in the courses. The inside is
  * ordinary Markdown: its formulas are rendered and its words are searched
  * like the rest of the section. Used by the step-by-step demonstrations
  * (markdownItDemonstration.ts) and the easy-to-read text
@@ -17,6 +17,8 @@ export interface DetailsBlock {
   readonly open: (title: string, escape: (text: string) => string) => string
   /** Each line of the block stays a line (a soft line break becomes a <br>). */
   readonly keepLines?: boolean
+  /** The element written, `details` unless said (a `div` is always open). */
+  readonly tag?: 'details' | 'div'
 }
 
 function lineText(state: StateBlock, line: number): string {
@@ -27,6 +29,7 @@ function lineText(state: StateBlock, line: number): string {
 export function detailsBlockPlugin(md: MarkdownIt, block: DetailsBlock): void {
   const openToken = `${block.keyword}_open`
   const closeToken = `${block.keyword}_close`
+  const tag = block.tag ?? 'details'
 
   function rule(state: StateBlock, startLine: number, endLine: number, silent: boolean): boolean {
     const [marker, keyword, ...title] = lineText(state, startLine).split(/\s+/)
@@ -36,7 +39,7 @@ export function detailsBlockPlugin(md: MarkdownIt, block: DetailsBlock): void {
     if (closing >= endLine) return false
     if (silent) return true
 
-    const open = state.push(openToken, 'details', 1)
+    const open = state.push(openToken, tag, 1)
     open.block = true
     open.info = title.join(' ')
     open.map = [startLine, closing + 1]
@@ -47,7 +50,7 @@ export function detailsBlockPlugin(md: MarkdownIt, block: DetailsBlock): void {
     state.md.block.tokenize(state, startLine + 1, closing)
     state.parentType = oldParent
     state.lineMax = oldLineMax
-    const close = state.push(closeToken, 'details', -1)
+    const close = state.push(closeToken, tag, -1)
     close.block = true
     state.line = closing + 1
     return true
@@ -72,5 +75,5 @@ export function detailsBlockPlugin(md: MarkdownIt, block: DetailsBlock): void {
   }
   md.renderer.rules[openToken] = (tokens, index) =>
     block.open(tokens[index]?.info ?? '', (text) => md.utils.escapeHtml(text))
-  md.renderer.rules[closeToken] = () => '</details>\n'
+  md.renderer.rules[closeToken] = () => `</${tag}>\n`
 }

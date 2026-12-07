@@ -35,6 +35,8 @@ import { useReadingProgress } from '../../app/progress/useReadingProgress.ts'
 import PrintCredits from './PrintCredits.vue'
 import MakerCredit from '../../app/maker/MakerCredit.vue'
 import ReadingLevel from '../../reading/ui/ReadingLevel.vue'
+import { showLevelText } from '../../reading/ui/levelText.ts'
+import { findGrade } from '../../reading/domain/grades.ts'
 import CalculationDetail from '../../reading/ui/CalculationDetail.vue'
 import {
   addDetailButtons,
@@ -222,6 +224,13 @@ function adaptToReader() {
   foldDeepSections(
     article.value,
     rank !== undefined && courseRank !== undefined && rank < courseRank,
+  )
+  // Text adapted to the level: the passage written for the reader's year,
+  // else for the course's own year.
+  showLevelText(
+    article.value,
+    (name) => findGrade(options.scale, name)?.rank,
+    readerRank.value ?? courseRank,
   )
 }
 watch([html, guide, readerRank], adaptToReader, { flush: 'post' })
@@ -803,6 +812,20 @@ function followCourseLink(event: MouseEvent) {
 
 .course-content :deep(details.demonstration > summary)::before {
   content: '✎ ' / '';
+}
+
+/* Text adapted to the level (`::: niveau <year>`): a passage written for
+   several years shows the one of the reader, with the year it is written for. */
+.course-content :deep(.level-text-adapted) {
+  padding-left: 0.8rem;
+  border-left: 2px dotted var(--color-cyan);
+}
+
+.course-content :deep(.level-text-adapted)::before {
+  content: 'Texte pour ' attr(data-grade);
+  display: block;
+  color: var(--color-cyan);
+  font: 500 0.75rem var(--font-code);
 }
 
 /* Easy-to-read text (`::: facile`) for readers recognised by the MDPH:
