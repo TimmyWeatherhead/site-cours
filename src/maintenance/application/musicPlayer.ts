@@ -1,10 +1,19 @@
 /**
- * Plays a score of the maintenance page in the browser (Web Audio): every
+ * Plays the scores of the maintenance page in the browser (Web Audio): every
  * note is synthesised from the score, so no recording, no rights and no file
- * to download. The drawing asks which notes were heard, at each frame.
+ * to download. The notes are scheduled a little ahead of the sound card's
+ * clock, at each frame; when a piece ends, `next` gives the following one.
+ * The drawing asks which notes were heard, at each frame.
  */
 import { SOUND, TRAIL_SECONDS } from '../domain/maintenanceRules.ts'
-import { frequency, noteSequence, type Score, type Tuning } from '../domain/score.ts'
+import {
+  frequency,
+  noteSequence,
+  scoreLength,
+  type Note,
+  type Score,
+  type Tuning,
+} from '../domain/score.ts'
 
 interface AudioParamLike {
   value: number
@@ -39,9 +48,11 @@ export interface HeardNote {
 
 export interface MusicPlayer {
   readonly playing: boolean
+  /** The piece heard now, undefined when the music is off. */
+  readonly current: Score | undefined
   /** Starts the music; call it from a click (browsers block sound otherwise). */
   start(): void
-  /** Schedules the next round of the score in time; call it at each frame. */
+  /** Schedules the next notes in time; call it at each frame. */
   keepPlaying(): void
   stop(): void
   heardNotes(): HeardNote[]
@@ -49,26 +60,34 @@ export interface MusicPlayer {
 
 export interface MusicPlayerOptions {
   readonly createContext: () => AudioContextLike
-  readonly score: Score
   readonly tuning: Tuning
+  /** The piece to play after `previousId`, or the first one. */
+  readonly next: (previousId?: string) => Score
+}
+
+interface Piece {
+  readonly score: Score
+  readonly notes: readonly Note[]
+  /** Clock time of its first step. */
+  readonly from: number
 }
 
 export function createMusicPlayer({
   createContext,
-  score,
   tuning,
+  next,
 }: MusicPlayerOptions): MusicPlayer {
-  const notes = noteSequence(score)
-  const length = notes.length * score.stepSeconds
   let context: AudioContextLike | undefined
-  let roundEnd = 0
+  let pieces: Piece[] = []
+  let cursor = 0
   let struck: { midi: number; bar: number; time: number }[] = []
 
-  const strike = (audio: AudioContextLike, midi: number, time: number) => {
+  const strike = (audio: AudioContextLike, midi: number, time: number, length: number) => {
+    const end = time + length + SOUND.release
     const envelope = audio.createGain()
     envelope.gain.setValueAtTime(SOUND.silence, time)
     envelope.gain.linearRampToValueAtTime(SOUND.peak, time + SOUND.attack)
-    envelope.gain.exponentialRampToValueAtTime(SOUND.silence, time + SOUND.release)
+    envelope.gain.exponentialRampToValueAtTime(SOUND.silence, end)
     envelope.connect(audio.destination)
     for (const [multiple, share] of [
       [1, 1],
@@ -82,37 +101,63 @@ export function createMusicPlayer({
       oscillator.connect(level)
       level.connect(envelope)
       oscillator.start(time)
-      oscillator.stop(time + SOUND.release)
+      oscillator.stop(end)
     }
   }
 
-  const scheduleRound = (audio: AudioContextLike, from: number) => {
-    for (const note of notes) {
-      strike(audio, note.midi, from + note.start)
-      struck.push({ midi: note.midi, bar: note.bar, time: from + note.start })
+  const begin = (score: Score, from: number) => {
+    pieces = [...pieces.slice(-1), { score, notes: noteSequence(score), from }]
+    cursor = 0
+  }
+
+  const schedule = (audio: AudioContextLike) => {
+    const horizon = audio.currentTime + SOUND.lookAhead
+    for (;;) {
+      const piece = pieces[pieces.length - 1]
+      if (piece === undefined) return
+      const note = piece.notes[cursor]
+      if (note !== undefined) {
+        const time = piece.from + note.start
+        if (time >= horizon) return
+        strike(audio, note.midi, time, note.length)
+        struck.push({ midi: note.midi, bar: note.bar, time })
+        cursor++
+        continue
+      }
+      const following = piece.from + scoreLength(piece.score) + SOUND.pieceGap
+      if (following >= horizon) return
+      begin(next(piece.score.id), following)
     }
-    roundEnd = from + length
   }
 
   return {
     get playing() {
       return context !== undefined
     },
+    get current() {
+      if (context === undefined) return undefined
+      const now = context.currentTime
+      const started = pieces.filter((piece) => piece.from <= now)
+      return (started[started.length - 1] ?? pieces[0])?.score
+    },
     start() {
       if (context !== undefined) return
       context = createContext()
+      pieces = []
       struck = []
-      scheduleRound(context, context.currentTime + SOUND.lead)
+      begin(next(), context.currentTime + SOUND.lead)
+      schedule(context)
     },
     keepPlaying() {
       if (context === undefined) return
-      if (context.currentTime >= roundEnd - SOUND.lookAhead) scheduleRound(context, roundEnd)
+      schedule(context)
       const now = context.currentTime
       struck = struck.filter((note) => now - note.time < TRAIL_SECONDS)
     },
     stop() {
       void context?.close()
       context = undefined
+      pieces = []
       struck = []
     },
     heardNotes() {

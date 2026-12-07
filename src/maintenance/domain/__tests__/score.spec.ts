@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { frequency, noteSequence, type Score, type Tuning } from '../score.ts'
+import { frequency, noteSequence, scoreLength, type Score, type Tuning } from '../score.ts'
 
 const tuning: Tuning = { referenceMidi: 69, referenceHz: 440, notesPerOctave: 12 }
 const score: Score = {
@@ -7,30 +7,30 @@ const score: Score = {
   title: 'Essai',
   composer: 'Personne',
   stepSeconds: 0.25,
-  pattern: [0, 1, 2, 1],
-  repeats: 2,
-  bars: [
-    [60, 64, 67],
-    [62, 65, 69],
+  stepsPerBar: 4,
+  steps: 8,
+  notes: [
+    [0, 48, 4],
+    [0, 60, 1],
+    [1, 64, 1],
+    [4, 67, 2],
   ],
 }
 
 describe('noteSequence', () => {
-  it('plays each bar in the order of the pattern, as many times as asked', () => {
-    expect(noteSequence(score).map((note) => note.midi)).toEqual([
-      60, 64, 67, 64, 60, 64, 67, 64, 62, 65, 69, 65, 62, 65, 69, 65,
+  it('dates each note in seconds from its step, with its length', () => {
+    expect(noteSequence(score)).toEqual([
+      { midi: 48, bar: 0, start: 0, length: 1 },
+      { midi: 60, bar: 0, start: 0, length: 0.25 },
+      { midi: 64, bar: 0, start: 0.25, length: 0.25 },
+      { midi: 67, bar: 1, start: 1, length: 0.5 },
     ])
   })
+})
 
-  it('dates each note by its step and tells its bar', () => {
-    const notes = noteSequence(score)
-    expect(notes[0]).toEqual({ midi: 60, bar: 0, start: 0 })
-    expect(notes[9]).toEqual({ midi: 65, bar: 1, start: 2.25 })
-  })
-
-  it('skips a step of the pattern that the bar does not have', () => {
-    const short: Score = { ...score, bars: [[60, 64]], repeats: 1 }
-    expect(noteSequence(short).map((note) => note.midi)).toEqual([60, 64, 64])
+describe('scoreLength', () => {
+  it('gives the length of the excerpt in seconds, rests at the end included', () => {
+    expect(scoreLength(score)).toBe(2)
   })
 })
 
