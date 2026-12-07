@@ -119,7 +119,16 @@ describe('CoursePage', () => {
     const page = mountPage('informatique/python/poo')
     await flushPromises()
 
-    expect(page.find('nav[aria-label="Fil d\'Ariane"]').text()).toBe('Informatique › Python')
+    const breadcrumb = page.find('nav[aria-label="Fil d\'Ariane"]')
+    expect(breadcrumb.text()).toBe('Informatique › Python › Programmation objet')
+    const here = breadcrumb.find('[aria-current="page"]')
+    expect(here.text(), 'the last step is the page itself, not a link').toBe('Programmation objet')
+    expect(here.element.tagName).not.toBe('A')
+    const steps = page.findAll('nav[aria-label="Fil d\'Ariane"] a')
+    expect(steps.map((step) => [step.text(), step.attributes('href')])).toEqual([
+      ['Informatique', '/matiere/informatique'],
+      ['Python', '/matiere/informatique#chapitre-python'],
+    ])
     expect(page.find('h1').text()).toBe('Programmation objet')
     expect(page.text()).toContain('Classes et objets en Python')
     const entries = page.findAll('nav[aria-label="Sommaire"] a')

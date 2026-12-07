@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { linkedCourseId, resolveCourseLink, resolveImage } from '../contentPaths.ts'
+import {
+  linkedCourseId,
+  resolveCourseLink,
+  resolveImage,
+  chapterAddress,
+  chapterAnchor,
+  subjectAddress,
+} from '../contentPaths.ts'
 
 const location = { subject: 'informatique', chapter: 'python' }
 
@@ -82,5 +89,23 @@ describe('linkedCourseId', () => {
     expect(linkedCourseId('maths/a.md', 'https://exemple.fr/x.md', ids)).toBeUndefined()
     expect(linkedCourseId('maths/a.md', 'img/x.png', ids)).toBeUndefined()
     expect(linkedCourseId('maths/a.md', 'inconnu.md', ids)).toBeUndefined()
+  })
+})
+
+describe('subjectAddress', () => {
+  it('leads to the list of the courses of a subject', () => {
+    expect(subjectAddress('informatique')).toBe('/matiere/informatique')
+  })
+})
+
+describe('chapterAddress', () => {
+  it('leads to the chapter, on the page of its subject', () => {
+    expect(chapterAddress('informatique', 'python')).toBe('/matiere/informatique#chapitre-python')
+  })
+
+  it('uses the same anchor as the title of the chapter on that page', () => {
+    expect(chapterAddress('mathematiques', 'algebre')).toBe(
+      `/matiere/mathematiques#${chapterAnchor('algebre')}`,
+    )
   })
 })
