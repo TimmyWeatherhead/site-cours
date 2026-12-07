@@ -2,7 +2,9 @@
 /**
  * List of the courses: every subject, chapter and course of the catalog, in
  * its order; or, given a subject (`/matiere/informatique`), only its courses,
- * under its name. A click anywhere on a course card opens the course, except
+ * under its name. The breadcrumb of a course leads to its chapter here
+ * (`/matiere/informatique#chapitre-python`): the page goes to that chapter's
+ * title once the list has loaded. A click anywhere on a course card opens the course, except
  * on its star, which adds it to the favorites. The
  * full list starts with the course to take up again, if any (3).
  *
@@ -10,10 +12,10 @@
  * « Cours » tab, and the « Parcours » tab, where only the path chapter of each
  * subject is listed.
  */
-import { computed, onBeforeUnmount, ref, watchEffect } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch, watchEffect } from 'vue'
 import { RouterLink } from 'vue-router'
 import { browseCatalog, type BrowseCatalogResult } from '../application/browseCatalog.ts'
-import { COURSE_ROUTE, SUBJECT_ROUTE } from '../application/contentPaths.ts'
+import { chapterAnchor, COURSE_ROUTE, SUBJECT_ROUTE } from '../application/contentPaths.ts'
 import ErrorNotice from '../../app/errors/ErrorNotice.vue'
 import ResumeCard from '../../app/progress/ResumeCard.vue'
 import HomeTabs from '../../app/home/HomeTabs.vue'
@@ -63,6 +65,17 @@ watchEffect(() => {
   setPageTitle(subjectMissing.value ? 'Matière introuvable' : subjectName.value)
 })
 onBeforeUnmount(() => setPageTitle())
+
+/** The list arrives after the address: an anchor (`#chapitre-python`) is reached once it is shown. */
+watch(
+  () => state.value.status,
+  async (status) => {
+    if (status !== 'found' || window.location.hash === '') return
+    await nextTick()
+    const anchor = decodeURIComponent(window.location.hash.slice(1))
+    window.document.getElementById(anchor)?.scrollIntoView()
+  },
+)
 </script>
 
 <template>
@@ -94,7 +107,7 @@ onBeforeUnmount(() => setPageTitle())
         <h2 v-if="!subjectName" class="section-mark">{{ subject.name }}</h2>
         <p v-if="subject.description">{{ subject.description }}</p>
         <section v-for="chapter in subject.chapters" :key="chapter.id" class="chapter">
-          <h3>{{ chapter.name }}</h3>
+          <h3 :id="subjectName ? chapterAnchor(chapter.id) : undefined">{{ chapter.name }}</h3>
           <p v-if="chapter.description">{{ chapter.description }}</p>
           <ul class="course-cards">
             <li v-for="course in chapter.courses" :key="course.id" class="card">

@@ -88,7 +88,13 @@ describe('structuredData', () => {
             name: 'Informatique',
             item: 'https://ada.github.io/site-cours/matiere/informatique',
           },
-          { '@type': 'ListItem', position: 3, name: 'UML 2 par la pratique' },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: 'UML',
+            item: 'https://ada.github.io/site-cours/matiere/informatique#chapitre-uml',
+          },
+          { '@type': 'ListItem', position: 4, name: 'UML 2 par la pratique' },
         ],
       },
     ])

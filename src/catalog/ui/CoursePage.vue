@@ -6,7 +6,7 @@
 import FavoriteButton from '../../favorites/ui/FavoriteButton.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { COURSE_ROUTE } from '../application/contentPaths.ts'
+import { chapterAddress, COURSE_ROUTE, subjectAddress } from '../application/contentPaths.ts'
 import {
   openCourse,
   type CourseVersion,
@@ -395,7 +395,13 @@ function followCourseLink(event: MouseEvent) {
     <div v-else-if="state.status === 'found'" class="course-layout">
       <header class="course-head">
         <nav aria-label="Fil d'Ariane" class="breadcrumb">
-          {{ state.subject.name }} › {{ state.chapter.name }}
+          <RouterLink :to="subjectAddress(state.subject.id)">{{ state.subject.name }}</RouterLink>
+          ›
+          <RouterLink :to="chapterAddress(state.subject.id, state.chapter.id)">{{
+            state.chapter.name
+          }}</RouterLink>
+          ›
+          <span aria-current="page">{{ state.summary.title }}</span>
         </nav>
         <h1 class="aurora-title">{{ state.summary.title }}</h1>
         <p v-if="state.summary.summary" class="summary">{{ state.summary.summary }}</p>
@@ -855,6 +861,18 @@ function followCourseLink(event: MouseEvent) {
 .breadcrumb::before {
   content: '$ cd ' / '';
   color: var(--color-green);
+}
+
+/* Each step leads to its place, written like the rest of the command line. */
+.breadcrumb a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .course-content :deep(h2) {
