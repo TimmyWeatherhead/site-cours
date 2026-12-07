@@ -21,6 +21,7 @@ import {
   REVIEW_ROUTE,
   SEARCH_ROUTE,
   SUBJECT_ROUTE,
+  subjectAddress,
 } from './contentPaths.ts'
 import type { CatalogDocument } from './contentDocuments.ts'
 
@@ -73,7 +74,7 @@ export function staticPages(catalog: CatalogDocument): StaticPage[] {
 
 /** Address of a subject's page, relative to the site: `matiere/informatique`. */
 export function subjectPath(subjectId: string): string {
-  return `${SUBJECT_ROUTE}/${subjectId}`.replace(/^\//, '')
+  return subjectAddress(subjectId).replace(/^\//, '')
 }
 
 /** `/cours/a/b` → `cours/a/b.html`. */

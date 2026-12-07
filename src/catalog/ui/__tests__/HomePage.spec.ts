@@ -177,6 +177,21 @@ describe('HomePage', () => {
     expect(page.text()).not.toContain('Matrices')
   })
 
+  it('gives each chapter title the anchor the breadcrumb of a course leads to', async () => {
+    const page = mountPage(() => Promise.resolve(catalog), 'informatique')
+    await flushPromises()
+    expect(page.findAll('h3').map((title) => title.attributes('id'))).toEqual([
+      'chapitre-python',
+      'chapitre-uml',
+    ])
+  })
+
+  it('gives no anchor to chapters listed for several subjects, where names repeat', async () => {
+    const page = mountPage(() => Promise.resolve(catalog))
+    await flushPromises()
+    expect(page.findAll('h3[id]')).toHaveLength(0)
+  })
+
   it('shows the golden rosette when the subject does not exist', async () => {
     const page = mountPage(() => Promise.resolve(catalog), 'chimie')
     await flushPromises()

@@ -4,8 +4,9 @@
  *
  * - a course is a `LearningResource`: title, `resume`, level, tags,
  *   language, author (`Person`) and licence, part of the `WebSite`;
- * - a course and a subject get a `BreadcrumbList`: site > subject > course
- *   (a chapter has no page of its own, so it is not a step);
+ * - a course and a subject get a `BreadcrumbList`: site > subject > chapter >
+ *   course, the same steps and addresses as the breadcrumb shown on the page
+ *   (a chapter has no page of its own: its step is its title on the subject's page);
  * - the home page describes the `WebSite`.
  *
  * `Course` is not used: search engines expect of it an offer and sessions,
@@ -15,6 +16,7 @@
  */
 import type { CatalogDocument } from './contentDocuments.ts'
 import { levelNames } from './openCourse.ts'
+import { chapterAnchor } from './contentPaths.ts'
 import { subjectPath, type StaticPage } from './staticPages.ts'
 
 export interface StructuredSite {
@@ -41,10 +43,11 @@ export function structuredData(
   switch (page.kind) {
     case 'course': {
       const subject = catalog.subjects.find((candidate) => candidate.id === page.subjectId)
-      const course = subject?.chapters
-        .flatMap((chapter) => chapter.courses)
-        .find((candidate) => candidate.id === page.courseId)
-      if (subject === undefined || course === undefined) return []
+      const chapter = subject?.chapters.find((candidate) =>
+        candidate.courses.some((course) => course.id === page.courseId),
+      )
+      const course = chapter?.courses.find((candidate) => candidate.id === page.courseId)
+      if (subject === undefined || chapter === undefined || course === undefined) return []
       const level = levelNames(catalog, course)
       return [
         {
@@ -69,6 +72,10 @@ export function structuredData(
         },
         breadcrumb(site, [
           { name: subject.name, item: `${site.url}${subjectPath(subject.id)}` },
+          {
+            name: chapter.name,
+            item: `${site.url}${subjectPath(subject.id)}#${chapterAnchor(chapter.id)}`,
+          },
           { name: course.title },
         ]),
       ]
