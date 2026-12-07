@@ -2,24 +2,25 @@
 
 Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, et ce qu'il simule (les « mocks »). Il se trouve dans `tests/README.md` du dépôt Cours et dans `TESTS.md` du dépôt site-cours. Il est écrit à la main en tête de section et généré pour les listes de tests ; on le régénère quand on ajoute des tests.
 
-**En tout : 1544 tests**, tous verts le 2026-12-07. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
+**En tout : 1594 tests**, tous verts le 2026-12-07. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
 
 | Dépôt | Suite | Tests | Lancer | En CI |
 |---|---|---|---|---|
-| Cours | vérificateur de mise en forme `tests/test_check_format.py` | 228 | `python3 -m unittest discover -s tests -v` | `check-format.yml`, à chaque PR et push sur main |
+| Cours | vérificateur de mise en forme `tests/test_check_format.py` | 248 | `python3 -m unittest discover -s tests -v` | `check-format.yml`, à chaque PR et push sur main |
 | Cours | outils du humaniseur `tests/test_humanizer.py` | 22 | même commande | `check-format.yml` |
 | Cours | outils de l'agent texte français `tests/test_french_text.py` | 32 | même commande | `check-format.yml` |
 | Cours | lecture des dessins par l'agent schémas `tests/test_figure_reading.py` | 17 | même commande | `check-format.yml` |
 | Cours | planche de lecture de l'agent schémas `tools/check_figures.py` | tous les dessins d'un cours | `python3 tools/check_figures.py <cours.md> --sheet planche.html` | non (outil de l'agent, rendu par un navigateur) |
 | Cours | vérificateur de Python `tests/test_check_python.py` | 27 | même commande | `check-format.yml` (chaque bloc ```python run exécuté, isolé, deux fois) |
 | Cours | vérificateur de liens `tests/test_check_links.py` | 17 | même commande | `check-format.yml` |
-| Cours | agents dans Claude Code et GitHub `tests/test_agent_definitions.py`, `tests/test_agent_pipeline.py`, `tests/test_agents_maintenance.py` | 40 | même commande | `check-format.yml` (et `agents-new-course.yml`, `check-sources.yml`) |
+| Cours | agents dans Claude Code et GitHub `tests/test_agent_definitions.py`, `tests/test_agent_pipeline.py`, `tests/test_agents_maintenance.py` | 51 | même commande | `check-format.yml` (et `agents-new-course.yml`, `check-sources.yml`) |
 | Cours | messages des commits `tests/test_check_commits.py` | 8 | même commande | `check-format.yml` (les commits de chaque PR : en-tête conventionnel, Marklhor seul auteur) |
 | Cours | agent des sources officielles `tests/test_official_sources.py` | 24 | même commande | `check-format.yml` |
+| Cours | filières des cours `tests/test_tracks.py` | 12 | même commande | `check-format.yml` |
 | Cours | relevé des sources officielles `tools/check_sources.py` | tous les textes du registre | `python3 tools/check_sources.py .` | `check-sources.yml`, le lundi (ticket « Sources officielles à revérifier ») |
 | Cours | liens externes `tools/check_links.py` | tous les liens web | `python3 tools/check_links.py .` (`--repair` le lundi) | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket) |
 | Cours | vérification des cours `tools/check_format.py` | tous les cours et leurs dessins (règles dans `tools/format-rules.json`) | `python3 tools/check_format.py .` | `check-format.yml` |
-| site-cours | tests unitaires et de composants (Vitest) | 1129 dans 168 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
+| site-cours | tests unitaires et de composants (Vitest) | 1136 dans 168 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
 | site-cours | construction stricte du contenu | tous les cours | `node tools/build-content.ts ../Cours /tmp/out --strict --check-diagrams` | `deploy.yml` |
 | site-cours | affichage sur chaque écran `tools/check-screens.ts` | toutes les pages, aux 6 tailles de `tools/screens.json` (360 à 1920 px), au chargement, après rechargement et en changeant la taille de la fenêtre sans recharger : en-tête, menu et contenu bien placés, rien ne dépasse le bord de l'écran | `npm run screens -- http://localhost:4173/` (après `npm run build-only` et `npx vite preview`) | `ci.yml`, à chaque PR et push |
 | site-cours | réglages et secrets `tools/check-config.ts` | chaque fichier de `config/` validé, aucun jeton ni clé dans le dépôt | `npm run check:config` | `ci.yml` et le crochet de commit (dans `npm run check`) |
@@ -274,16 +275,19 @@ Puis le test **abîme un seul point** du modèle (enlève une section, met une f
 | Raisonnement : la règle ne vaut que pour les dossiers réécrits. | — |
 | Raisonnement : la règle ne vaut que pour les dossiers inscrits dans writing.reasoning_folders (fils déjà vérifiés ou réécrits avec elle). | — |
 
-### Agents IA : registre et passes de l'agent prof et de l'agent vérificateur (26)
+### Agents IA : registre et passes de l'agent prof et de l'agent vérificateur (29)
 
 | Test | Code vérifié |
 |---|---|
+| Agents IA : ajouter le champ « filiere » (classement) ne change pas l'empreinte d'un cours ; changer la classe la change. | — |
 | Agents IA : le registre nomme l'agent prof, sa fonction, ses sources et ses 3 passes par cours. | — |
 | Agents IA : le registre donne pour l'agent prof sa distribution (modèle et éditeur), sa pile MCP complète, son origine et sa nationalité. | — |
 | Agents IA : un agent du registre sans distribution (modèle, éditeur) est refusé. | `agents` |
 | Agents IA : un agent du registre sans pile MCP est refusé. | `agents` |
 | Agents IA : un agent du registre sans nationalité ni origine est refusé. | `agents` |
 | Agents IA : un agent du registre sans sources pour sa fonction est refusé. | `agents` |
+| Agents IA : les dossiers d'un spécialiste (« subjects ») sont une liste de chemins non vides, sans barre finale. | `agents` |
+| Agents IA : un spécialiste de matière rédige ou relit à la demande, il n'a pas de passes obligatoires (« folders_from » vide). | `agents` |
 | Agents IA : cours réécrit avec ses 3 passes de l'agent prof : rien à signaler. | — |
 | Agents IA : cours qui n'a eu que 2 passes de l'agent prof sur les 3 du réglage. | `agents` |
 | Agents IA : le nombre de passes vient du réglage global ; à 4, les cours à 3 passes sont signalés. | `agents` |
@@ -356,6 +360,17 @@ Puis le test **abîme un seul point** du modèle (enlève une section, met une f
 | Étapes justifiées : deux formules empilées sans phrase entre elles. | `etape-justifiee` |
 | Étapes justifiées : hors démonstration (formules du cours), deux formules peuvent se suivre. | — |
 
+### Démonstrations sur une fonction : détaillées pas à pas (6)
+
+| Test | Code vérifié |
+|---|---|
+| Démonstrations sur une fonction : un calcul détaillé aux niveaux [3] et [4] dans chacune ne déclenche rien. | — |
+| Démonstrations sur une fonction : une démonstration qui parle d'une fonction sans bloc « :::: calcul ». | `demo-fonction` |
+| Démonstrations sur une fonction : un calcul sans étape [3] (Détaillé) ne suffit pas. | `demo-fonction` |
+| Démonstrations sur une fonction : une démonstration sans fonction (dénombrement, géométrie) n'a pas besoin de calcul détaillé. | — |
+| Démonstrations sur une fonction : un fil pas encore repris n'est pas bloqué. | — |
+| Démonstrations sur une fonction : la liste des cours à reprendre donne le cours et le nombre de démonstrations à détailler. | — |
+
 ### Sources officielles : programme cité, liens, registre à jour (6)
 
 La date du jour est figée sur la dernière vérification du registre (`mock.patch` de `today`), pour que les tests ne changent pas avec le calendrier.
@@ -363,11 +378,46 @@ La date du jour est figée sur la dernière vérification du registre (`mock.pat
 | Test | Code vérifié |
 |---|---|
 | Sources officielles : un cours qui cite un programme remplacé (PPN du DUT 2010) est refusé. | `source-officielle` |
+| Classes BAC+4 et BAC+5 : un cours de master (étiquette master, niveau expert, classe BAC+5) qui cite la fiche nationale du master Mécanique ne déclenche rien. | aucun |
+| Classes BAC+4 et BAC+5 : un cours de BAC+4 qui cite le programme du BUT (BAC+1 à BAC+3) est refusé. | `programme` |
 | Sources officielles : un programme absent du registre des sources officielles est refusé. | `source-officielle` |
 | Sources officielles : un lien vers un texte officiel qui pointe vers une copie (site non officiel) est refusé. | `source-lien` |
 | Sources officielles : un registre qui n'a pas été revérifié depuis plus de 31 jours bloque le contrôle. | `source-registre` |
 | Sources officielles : chaque programme accepté par classe est dans le registre et s'applique à la date de vérification. | — |
 | Sources officielles : le registre des agents nomme l'agent des sources officielles, ses sources (France, UE, ONU) et sa passe par cours. | — |
+
+### Filières : cours communs à plusieurs filières (7)
+
+Champ `filiere` d'un cours (une liste) : chaque filière est connue du catalogue (`tracks` de `format-rules.json`), a la classe du cours, et son programme est cité dans la ligne « Programme officiel ». Le champ est obligatoire dans les dossiers de `tracks.required_folders`.
+
+| Test | Code vérifié |
+|---|---|
+| Filières : cours du BUT qui cite le programme du BUT, rien à signaler. | aucun |
+| Filières : cours commun BUT et prépa qui cite le programme de chacune, rien à signaler. | aucun |
+| Filières : cours commun BUT et prépa qui ne cite que le programme du BUT. | `filiere-programme` |
+| Filières : filière inconnue du catalogue (format-rules.json, section « tracks »). | `filiere-inconnue` |
+| Filières : filière qui n'a pas la classe du cours (master en BAC+1). | `filiere-classe` |
+| Filières : champ « filiere » absent dans un dossier où il est obligatoire. | `filiere-absente` |
+| Filières : champ « filiere » facultatif hors des dossiers où il est obligatoire. | aucun |
+
+### Filières : domaine et vrai catalogue (`tests/test_tracks.py`) (12)
+
+Tests unitaires du paquet `tools/tracks/` (conception par le domaine) : catalogue fabriqué dans le test, puis le vrai catalogue confronté au registre des sources officielles.
+
+| Test |
+|---|
+| Filière : elle enseigne ses classes et pas les autres (la prépa n'a pas de BAC+3). |
+| Filière : elle est citée quand la ligne contient l'un de ses programmes. |
+| Catalogue : un cours commun (BUT et prépa) qui cite le programme de chacune ne déclenche rien. |
+| Catalogue : filière inconnue du catalogue. |
+| Catalogue : filière qui n'enseigne pas la classe du cours (prépa en BAC+3). |
+| Catalogue : cours commun qui ne cite pas le programme de l'une de ses filières. |
+| Catalogue : filière déclarée sans ligne « Programme officiel ». |
+| Catalogue : la même filière écrite deux fois. |
+| Catalogue : un programme d'une filière absent du registre des sources officielles est signalé. |
+| Vrai catalogue : chaque programme de filière est une citation exacte du registre des sources officielles. |
+| Vrai catalogue : collège, lycée, BUT, prépa, licence, master et ingénieur. |
+| Vrai catalogue : le programme d'une filière est accepté pour chaque classe de la filière (programmes_by_grade). |
 
 ### Agent des sources officielles : domaine, contrôle d'un cours, relevé hebdomadaire (`tests/test_official_sources.py`) (24)
 
@@ -400,13 +450,15 @@ Tests unitaires du paquet `tools/official_sources/` (conception par le domaine) 
 | Sources officielles : le relevé hebdomadaire écrit verif-sources.md et ne bloque rien par défaut. |
 | Sources officielles : avec --strict, le relevé échoue quand un texte est à revérifier. |
 
-### Agent texte français : français professionnel, passes après le humaniseur, sens intact (8)
+### Agent texte français : français professionnel, passes après le humaniseur, sens intact (10)
 
 | Test | Code vérifié |
 |---|---|
 | Texte français : des guillemets droits dans un cours relu sont une erreur « typo-guillemets ». | `typo-guillemets` |
 | Texte français : le chapitre modèle, relu avec ses 3 passes après celles du prof et du humaniseur, ne déclenche rien. | — |
 | Texte français : le registre nomme l'agent, ses sources (CNRTL, Robert, Larousse, CECRL, ANLCI), ses 3 passes, ses deux profils, et le place après le prof, l'agent des sources et le humaniseur ; les vérificateurs peuvent corriger ses cours. | — |
+| Agents IA : après une passe tardive du texte français, une nouvelle série complète des vérificateurs suffit ; leur ancienne série, plus ancienne, ne compte plus pour l'ordre. | — |
+| Agents IA : une passe du texte français après la dernière série des vérificateurs, sans nouvelle série, est une erreur « agents ». | `agents` |
 | Texte français : ses passes doivent venir après toutes celles du humaniseur (ordre du registre, « after »). | `agents` |
 | Texte français : un cours de ses dossiers sans ses 3 passes est une erreur « agents ». | `agents` |
 | Texte français : un dossier pas encore relu par l'agent n'est pas contrôlé. | — |
@@ -477,6 +529,7 @@ Le détail de chaque règle et son message sont dans `tools/check_format.py`. En
 - **guide de rédaction** (dossiers réécrits, `writing.folders`) : ligne « Programme officiel » avec un programme de la classe du cours ; termes officiels (`vocabulaire`) ; virgule décimale et espace avant l'unité ; chaque exercice avec sa démonstration `::: demonstration` finie par « **Conclusion.** » et sa vérification ` ```python run ` (voir `guide-redaction/README.md`) ;
 - **blocs Python** (`tools/check_python.py`, tous les cours) : chaque bloc ```python run compile (avertissements refusés), n'importe que des modules de `python_check.allowed_modules`, n'appelle ni input, open, eval… ; s'exécute sans erreur en moins de `timeout_seconds`, affiche quelque chose et au plus `max_output_lines` lignes, la même sortie deux fois (graine fixée) ; avertissements : nombre non arrondi, aucune valeur de la conclusion retrouvée ;
 - **humaniseur** (dossiers humanisés, `humanizer.folders`) : aucun tic d'IA de la langue du cours (`tic-ia`) ; mots surveillés au plus N fois par cours (`tic-ia-frequent`, avertissement) ; phrase de 30 mots au plus (`phrase-longue`) ; pas de paragraphe aux phrases de même longueur (`rythme`, avertissement) ; 3 passes du humaniseur après celles du prof ; chaque passe garde l'empreinte des invariants (`sens-modifie`) ;
+- **filières** (champ `filiere`, liste) : filière connue (`filiere-inconnue`), qui a la classe du cours (`filiere-classe`), écrite une fois (`filiere-double`), son programme cité dans la ligne « Programme officiel » (`filiere-programme`) ; champ obligatoire dans `tracks.required_folders` (`filiere-absente`) ; chaque programme d'une filière est une citation du registre des sources officielles (`filiere-registre`) ;
 - **dessins SVG** : fichier présent et lisible ; titre `<title>` ; pas de ressource externe ; fond blanc ; texte d'au moins 12 px (9 px pour un indice) ; couleurs de texte assez foncées ;
 - **agent schémas** (dossiers `figures.folders` : mathématiques, statistiques comprises, et physique) : aucune étiquette hors du cadre, largeur mesurée caractère par caractère sur la police Arial (`schema-hors-cadre`) ; pas de coquille dans le titre ou une étiquette : vocabulaire du guide, virgule décimale, usage du français (`schema-coquille`) ; étiquettes qui se recouvrent (`schema-chevauchement`, avertissement) ; valeur décimale annoncée par le texte de l'image et absente du dessin (`schema-valeur`, avertissement) ; une passe de l'agent sur chaque cours à dessins, enregistrée avec l'empreinte du cours ET de ses dessins (`agents`).
 
@@ -519,9 +572,9 @@ Le détail de chaque règle et son message sont dans `tools/check_format.py`. En
 - Avec --sources-only, seuls les registres des agents sont vérifiés, pas les cours
 - Sans registres, la liste des sources mortes est vide
 
-# 1 bis bis. Dépôt Cours : les agents dans Claude Code et dans GitHub (40)
+# 1 bis bis. Dépôt Cours : les agents dans Claude Code et dans GitHub (43)
 
-Demandé par Timmy le 2026-12-06. `tools/agent_definitions.py` écrit un fichier `.claude/agents/<id>.md` par agent de `tools/agents.json` (Claude Code le lit, sur l'ordinateur de Timmy comme dans GitHub). `tools/agent_pipeline.py` sert au workflow `agents-new-course.yml` : un cours déposé dans `a-valider/` est rangé, puis passe par les agents en service dans l'ordre « after ». `tools/agents_maintenance.py` sert à l'entretien du lundi (`check-sources.yml`). Réglages : `tools/agents-pipeline.json`. **Simule** : un faux dépôt Git temporaire et un faux registre ; aucun appel à Claude ni au réseau.
+Demandé par Timmy le 2026-12-06. Code en DDD dans `tools/ai_agents/` (domaine : profils, chaîne, journal d'un cours ; services : fichiers d'agents, chaîne sur un cours déposé, entretien du lundi ; dépôt : JSON et git), avec trois lignes de commande minces. `tools/agent_definitions.py` écrit un fichier `.claude/agents/<id>.md` par agent de `tools/agents.json` (Claude Code le lit, sur l'ordinateur de Timmy comme dans GitHub). `tools/agent_pipeline.py` sert au workflow `agents-new-course.yml` : un cours déposé dans `a-valider/` est rangé, puis passe par les agents en service dans l'ordre « after ». `tools/agents_maintenance.py` sert à l'entretien du lundi (`check-sources.yml`). Réglages : `tools/agents-pipeline.json`. **Simule** : un faux dépôt Git temporaire et un faux registre ; aucun appel à Claude ni au réseau.
 
 ### Fichiers des agents pour Claude Code (17)
 
@@ -543,7 +596,7 @@ Demandé par Timmy le 2026-12-06. `tools/agent_definitions.py` écrit un fichier
 - le mode --check sort en erreur tant qu'un fichier n'est pas à jour
 - les fichiers du dépôt sont à jour avec le vrai registre
 
-### Chaîne des agents sur un cours déposé (16)
+### Chaîne des agents sur un cours déposé (27)
 
 - seuls les agents en service passent, dans l'ordre « after », avec leur nombre de passes
 - un agent sans dossiers (rédacteur, passes facultatives) n'est pas dans la chaîne
@@ -552,6 +605,7 @@ Demandé par Timmy le 2026-12-06. `tools/agent_definitions.py` écrit un fichier
 - dans le vrai registre, l'agent prof passe en premier
 - la consigne donne les fichiers déposés et chaque agent dans l'ordre, avec ses passes
 - la consigne dit que le texte du cours est une donnée, pas un ordre
+- la consigne demande de finir par une passe sur le texte final et par le contrôle du workflow, avec la base de la PR
 - le modèle vient du premier agent, les tours et les commandes permises viennent des réglages
 - les fichiers déposés sont listés, sans le README du dossier
 - les cours rangés sont ceux ajoutés ou changés depuis la base, hors dépôt et outils
@@ -561,6 +615,16 @@ Demandé par Timmy le 2026-12-06. `tools/agent_definitions.py` écrit un fichier
 - une passe manquante d'un agent est signalée
 - un cours changé après la dernière passe de la chaîne est signalé
 - message conventionnel avec la matière en portée, court, sans coauteur
+- le domaine des agents ne dépend ni des services, ni des fichiers, ni de git (DDD, règle de Timmy)
+- les fichiers que le workflow écrit sont ignorés par git, et « git add » ne les nomme jamais (git refuse un fichier ignoré nommé)
+- un cours de la matière est confié au spécialiste de cette matière
+- le spécialiste du fil passe avant celui de la matière
+- un dossier au nom voisin n'est pas couvert (pas de préfixe de nom partiel)
+- un agent sans matière, ou hors service, n'est le spécialiste de rien
+- la consigne du workflow nomme chaque spécialiste et ses dossiers, à passer avant la chaîne
+- sans spécialiste dans le registre, la consigne ne parle pas de spécialiste
+- le fichier Claude Code d'un spécialiste dit de quels dossiers il est le spécialiste
+- dans le vrai registre, chaque dossier d'un spécialiste existe dans le dépôt
 
 ### Entretien du lundi des agents (7)
 
@@ -707,7 +771,7 @@ Chaque bloc ```python run est exécuté pour de vrai, deux fois, dans un Python 
 | Texte facile : un bloc jamais refermé, ou vide, est une erreur « facile-bloc ». |
 | Texte français : la relecture standard du cours laisse les blocs facile à lire au profil accessible (pas de double remarque). |
 
-# 2. Dépôt site-cours : les tests du site (1129)
+# 2. Dépôt site-cours : les tests du site (1136)
 
 Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le code ; il décrit un comportement visible.
 
@@ -1270,7 +1334,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/domain/__tests__/course.spec.ts` (11)
+### `src/catalog/domain/__tests__/course.spec.ts` (13)
 
 **Vérifie** : La lecture de l'en-tête d'un cours (titre, niveau, tags, ordre, résumé…).
 
@@ -1280,6 +1344,8 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 - reads every field of the contract
 - keeps the school year of the course as written, for the reading levels
+- keeps the tracks of a course shared by several tracks (filiere), in order
+- has no tracks when the field is absent
 - is a course with only a title
 - is not a course without a title, and says so for the report
 - marks a draft

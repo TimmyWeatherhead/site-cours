@@ -49,6 +49,28 @@ describe('readCourse', () => {
     expect(course?.grade).toBe('BAC+1')
   })
 
+  it('keeps the tracks of a course shared by several tracks (filiere), in order', () => {
+    const { course, warnings } = readCourse(
+      'algebre.md',
+      doc(
+        '---',
+        'titre: Algèbre linéaire',
+        'classe: BAC+1',
+        'filiere: [BUT, prépa, BUT]',
+        '---',
+        'Texte',
+      ),
+      scale,
+    )
+    expect(warnings).toEqual([])
+    expect(course?.tracks).toEqual(['BUT', 'prépa'])
+  })
+
+  it('has no tracks when the field is absent', () => {
+    const { course } = readCourse('poo.md', doc('---', 'titre: POO', '---', 'x'), scale)
+    expect(course?.tracks).toBeUndefined()
+  })
+
   it('is a course with only a title', () => {
     const { course, warnings } = readCourse(
       'Design-Patterns.md',
