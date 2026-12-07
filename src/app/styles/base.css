@@ -586,3 +586,43 @@ td {
   max-width: none;
   height: auto;
 }
+
+/*
+ * Scroll bars in the colours of the site (Timmy, 2026-12-07): a rounded
+ * thumb in the gradient of the author's name (accent → violet), brighter
+ * under the pointer, on the page background. Chromium and Safari draw it
+ * with ::-webkit-scrollbar; Firefox, which knows only scrollbar-color, gets
+ * the accent. scrollbar-color is kept off where ::-webkit-scrollbar works,
+ * since Chromium would then ignore the gradient.
+ */
+:root {
+  --scrollbar-size: 12px;
+  --scrollbar-gap: 3px;
+  --scrollbar-track: var(--color-background);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  :root {
+    scrollbar-color: var(--color-accent) var(--scrollbar-track);
+  }
+}
+
+::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+  border: var(--scrollbar-gap) solid var(--scrollbar-track);
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--color-accent), var(--color-violet));
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, var(--color-cyan), var(--color-accent), var(--color-violet));
+}

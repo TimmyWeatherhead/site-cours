@@ -16,8 +16,10 @@ import { COURSE_ROUTE, SUBJECT_ROUTE } from '../application/contentPaths.ts'
 import { countCourses, filterSubjects } from '../application/filterCatalog.ts'
 import { useContentRepository } from './contentRepository.ts'
 import LoadError from './LoadError.vue'
-import { HOME_TABS } from '../../app/home/homeTabs.ts'
+import { ABOUT_LINKS, SITE_LINKS, sectionLabel } from '../../navigation/domain/menuSections.ts'
 import FavoriteList from '../../favorites/ui/FavoriteList.vue'
+import { subjectLessons } from '../application/sidebarSections.ts'
+import SidebarTips from './SidebarTips.vue'
 
 type SidebarState = BrowseCatalogResult | { status: 'loading' } | { status: 'error' }
 const state = ref<SidebarState>({ status: 'loading' })
@@ -49,6 +51,8 @@ const currentSubject = computed(() => {
 
 const openSubjects = reactive(new Set<string>())
 const closedChapters = reactive(new Set<string>())
+/** « Tous les cours » of each subject: folded at first. */
+const allCoursesOpen = reactive(new Set<string>())
 /** The subject being read unfolds; with a single subject, it is always unfolded at first. */
 watch(
   [currentSubject, () => state.value.status],
@@ -84,14 +88,18 @@ const READING_NAMES: Record<CourseState, string> = {
 
 <template>
   <nav aria-label="Catalogue" class="catalog-sidebar">
-    <!-- The home page and its tabs, reachable from the menu as from the name in the header. -->
-    <ul class="home-links" aria-label="Accueil">
-      <li v-for="tab in HOME_TABS" :key="tab.id">
+    <!-- Every page of the site, top to bottom: site, favorites, tips, subjects, about. -->
+    <p class="section-heading" aria-hidden="true">
+      <span class="hash">#</span> {{ sectionLabel('site') }}
+    </p>
+    <ul class="home-links" aria-label="Pages du site">
+      <li v-for="link in SITE_LINKS" :key="link.route">
         <RouterLink
-          :to="tab.route"
-          :aria-current="route.path === tab.route ? 'page' : undefined"
+          :to="link.route"
+          :aria-current="route.path === link.route ? 'page' : undefined"
           class="home-link"
-          ><span class="home-link-prompt" aria-hidden="true">~/</span>{{ tab.label }}</RouterLink
+          ><span class="home-link-prompt" aria-hidden="true">{{ link.prompt }}</span
+          >{{ link.label }}</RouterLink
         >
       </li>
     </ul>
@@ -109,8 +117,12 @@ const READING_NAMES: Record<CourseState, string> = {
       />
 
       <FavoriteList v-if="!filtering" :catalog="state.catalog" variant="sidebar" />
+      <SidebarTips v-if="!filtering" :subjects="state.catalog.subjects" />
 
-      <ul class="subjects">
+      <p v-if="!filtering" class="section-heading" aria-hidden="true">
+        <span class="hash">#</span> {{ sectionLabel('subjects') }}
+      </p>
+      <ul class="subjects" aria-label="Matières">
         <li v-for="subject in subjects" :key="subject.id" class="subject">
           <div class="row">
             <button
@@ -129,6 +141,30 @@ const READING_NAMES: Record<CourseState, string> = {
             <span class="count">{{ countCourses(subject) }}<span class="unit"> cours</span></span>
           </div>
           <ul class="chapters" :hidden="!subjectOpen(subject.id)">
+            <li v-if="!filtering" class="all-courses">
+              <button
+                type="button"
+                class="all-courses-toggle"
+                :aria-expanded="allCoursesOpen.has(subject.id)"
+                @click="toggle(allCoursesOpen, subject.id)"
+              >
+                <span class="chevron" aria-hidden="true"></span>
+                <span class="all-courses-name">Tous les cours</span>
+                <span class="count"
+                  >{{ subjectLessons(subject).length }}<span class="unit"> cours</span></span
+                >
+              </button>
+              <ul class="all-courses-list" :hidden="!allCoursesOpen.has(subject.id)">
+                <li v-for="lesson in subjectLessons(subject)" :key="lesson.id">
+                  <RouterLink :to="`${COURSE_ROUTE}/${lesson.id}`"
+                    >{{ lesson.title
+                    }}<span class="lesson-chapter"
+                      ><span class="visually-hidden">, </span>{{ lesson.chapter }}</span
+                    ></RouterLink
+                  >
+                </li>
+              </ul>
+            </li>
             <li v-for="chapter in subject.chapters" :key="chapter.id" class="chapter">
               <button
                 type="button"
@@ -175,6 +211,21 @@ const READING_NAMES: Record<CourseState, string> = {
     />
 
     <LoadError v-else kind="network" message="Le catalogue n'a pas pu être chargé." @retry="load" />
+
+    <p class="section-heading about-heading" aria-hidden="true">
+      <span class="hash">#</span> {{ sectionLabel('about') }}
+    </p>
+    <ul class="home-links about-links" aria-label="À propos">
+      <li v-for="link in ABOUT_LINKS" :key="link.route">
+        <RouterLink
+          :to="link.route"
+          :aria-current="route.path === link.route ? 'page' : undefined"
+          class="home-link"
+          ><span class="home-link-prompt" aria-hidden="true">{{ link.prompt }}</span
+          >{{ link.label }}</RouterLink
+        >
+      </li>
+    </ul>
   </nav>
 </template>
 
@@ -208,7 +259,35 @@ const READING_NAMES: Record<CourseState, string> = {
   padding: 0;
 }
 
-/* The home page and its tabs, on one line above the filter. */
+/* Short heading of each part of the menu, in the code font. */
+.section-heading {
+  margin: 1.25rem 0 0.4rem;
+  color: var(--color-muted);
+  font-family: var(--font-code);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.section-heading:first-child {
+  margin-top: 0;
+}
+
+.hash {
+  color: var(--color-violet);
+}
+
+.about-heading {
+  margin-top: 1.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.catalog-sidebar .home-links.about-links {
+  border-bottom: none;
+}
+
+/* The pages of the site, on a line or two above the filter. */
 .catalog-sidebar .home-links {
   display: flex;
   flex-wrap: wrap;
@@ -264,7 +343,8 @@ const READING_NAMES: Record<CourseState, string> = {
 }
 
 .subject-toggle,
-.chapter-toggle {
+.chapter-toggle,
+.all-courses-toggle {
   display: inline-flex;
   align-items: center;
   border: none;
@@ -287,12 +367,14 @@ const READING_NAMES: Record<CourseState, string> = {
 }
 
 .subject-toggle:hover:not(:disabled),
-.chapter-toggle:hover:not(:disabled) {
+.chapter-toggle:hover:not(:disabled),
+.all-courses-toggle:hover {
   color: var(--color-accent);
 }
 
 .subject-toggle:focus-visible,
-.chapter-toggle:focus-visible {
+.chapter-toggle:focus-visible,
+.all-courses-toggle:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
 }
@@ -363,7 +445,8 @@ const READING_NAMES: Record<CourseState, string> = {
   border-inline-start: 1px solid var(--color-border);
 }
 
-.chapter-toggle {
+.chapter-toggle,
+.all-courses-toggle {
   gap: 0.5rem;
   width: 100%;
   margin-top: 0.75rem;
@@ -372,12 +455,14 @@ const READING_NAMES: Record<CourseState, string> = {
   text-align: start;
 }
 
-.chapter-toggle .chevron {
+.chapter-toggle .chevron,
+.all-courses-toggle .chevron {
   width: 0.35rem;
   height: 0.35rem;
 }
 
-.chapter-name {
+.chapter-name,
+.all-courses-name {
   flex: 1;
   color: var(--color-muted);
   font-family: var(--font-code);
@@ -407,6 +492,31 @@ const READING_NAMES: Record<CourseState, string> = {
 
 .muted {
   color: var(--color-muted);
+}
+
+.all-courses-name {
+  color: var(--color-accent);
+}
+
+.all-courses-list a {
+  display: block;
+  margin-top: 0.125rem;
+  padding: 0.3rem 0.6rem 0.3rem 1.4rem;
+  border-radius: 0.5rem;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.all-courses-list a:hover,
+.all-courses-list a[aria-current='page'] {
+  color: var(--color-accent);
+}
+
+.lesson-chapter {
+  display: block;
+  color: var(--color-muted);
+  font-family: var(--font-code);
+  font-size: 0.72rem;
 }
 
 .no-match {
