@@ -2,7 +2,7 @@
 
 Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, et ce qu'il simule (les « mocks »). Il se trouve dans `tests/README.md` du dépôt Cours et dans `TESTS.md` du dépôt site-cours. Il est écrit à la main en tête de section et généré pour les listes de tests ; on le régénère quand on ajoute des tests.
 
-**En tout : 1687 tests**, tous verts le 2026-12-07. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
+**En tout : 1704 tests**, tous verts le 2026-12-07. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
 
 | Dépôt | Suite | Tests | Lancer | En CI |
 |---|---|---|---|---|
@@ -22,7 +22,7 @@ Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, 
 | Cours | relevé des sources officielles `tools/check_sources.py` | tous les textes du registre | `python3 tools/check_sources.py .` | `check-sources.yml`, le lundi (ticket « Sources officielles à revérifier ») |
 | Cours | liens externes `tools/check_links.py` | tous les liens web | `python3 tools/check_links.py .` (`--repair` le lundi) | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket) |
 | Cours | vérification des cours `tools/check_format.py` | tous les cours et leurs dessins (règles dans `tools/format-rules.json`) | `python3 tools/check_format.py .` | `check-format.yml` |
-| site-cours | tests unitaires et de composants (Vitest) | 1192 dans 177 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
+| site-cours | tests unitaires et de composants (Vitest) | 1209 dans 180 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
 | site-cours | construction stricte du contenu | tous les cours | `node tools/build-content.ts ../Cours /tmp/out --strict --check-diagrams` | `deploy.yml` |
 | site-cours | affichage sur chaque écran `tools/check-screens.ts` | toutes les pages, aux 6 tailles de `tools/screens.json` (360 à 1920 px), au chargement, après rechargement et en changeant la taille de la fenêtre sans recharger : en-tête, menu et contenu bien placés, rien ne dépasse le bord de l'écran | `npm run screens -- http://localhost:4173/` (après `npm run build-only` et `npx vite preview`) | `ci.yml`, à chaque PR et push |
 | site-cours | réglages et secrets `tools/check-config.ts` | chaque fichier de `config/` validé, aucun jeton ni clé dans le dépôt | `npm run check:config` | `ci.yml` et le crochet de commit (dans `npm run check`) |
@@ -3306,17 +3306,19 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/maintenance/application/__tests__/musicPlayer.spec.ts` (3)
+### `src/maintenance/application/__tests__/musicPlayer.spec.ts` (5)
 
-**Vérifie** : La musique jouée par le navigateur (Web Audio) : notes à leur heure, reprise en boucle, arrêt.
+**Vérifie** : La musique jouée par le navigateur (Web Audio) : notes à leur heure et à leur durée, programmées un peu en avance, morceau suivant après un silence, arrêt.
 
-**Simule** : aucune : fonction pure, données écrites dans le test.
+**Simule** : une fausse carte son (AudioContext) dont l'horloge est réglée par le test.
 
 <details><summary>Les tests</summary>
 
 - plays each note of the score at its time, with its octave above
 - tells which notes were heard, and how long ago
-- starts the score again when it ends, and goes silent when stopped
+- starts the next score when one ends, after a short silence, and goes silent when stopped
+- schedules the notes a little ahead only, not the whole score at once
+- holds a long note longer than a short one
 
 </details>
 
@@ -3334,9 +3336,9 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/maintenance/domain/__tests__/pitchSpiral.spec.ts` (4)
+### `src/maintenance/domain/__tests__/pitchSpiral.spec.ts` (6)
 
-**Vérifie** : La spirale des hauteurs : do en haut, 30° par demi-ton, distance au centre doublée à chaque octave.
+**Vérifie** : La spirale des hauteurs : do en haut, 30° par demi-ton, distance au centre doublée à chaque octave, notes hors des octaves dessinées ramenées par octaves.
 
 **Simule** : aucune : fonction pure, données écrites dans le test.
 
@@ -3346,35 +3348,83 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - turns a twelfth of a circle, 30°, at each semitone, clockwise
 - doubles the distance to the centre at each octave, like the frequency
 - reaches the given radius with the highest note
+- folds a note below the spiral up by octaves, onto the same name
+- folds a note above the spiral down by octaves
 
 </details>
 
-### `src/maintenance/domain/__tests__/score.spec.ts` (5)
+### `src/maintenance/domain/__tests__/playlist.spec.ts` (5)
 
-**Vérifie** : La partition de la page de maintenance jouée en arpèges, et la fréquence de chaque note.
+**Vérifie** : Le choix de la musique : rotation Bach, Satie, Debussy, morceau choisi rejoué, menu groupé par compositeur.
 
 **Simule** : aucune : fonction pure, données écrites dans le test.
 
 <details><summary>Les tests</summary>
 
-- plays each bar in the order of the pattern, as many times as asked
-- dates each note by its step and tells its bar
-- skips a step of the pattern that the bar does not have
+- starts the rotation with its first piece
+- goes round the rotation, piece after piece, and starts again
+- goes back to the rotation start after a piece chosen out of it
+- plays a chosen piece again and again
+- groups the pieces by composer, without the date, in the order of the scores
+
+</details>
+
+### `src/maintenance/domain/__tests__/score.spec.ts` (4)
+
+**Vérifie** : Les notes d'une partition datées en secondes avec leur durée, la longueur de l'extrait et la fréquence de chaque note.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- dates each note in seconds from its step, with its length
+- gives the length of the excerpt in seconds, rests at the end included
 - gives the reference note its frequency and doubles it at each octave
 - places middle C at about 261.6 Hz in equal temperament
 
 </details>
 
-### `src/maintenance/ui/__tests__/MaintenancePage.spec.ts` (2)
+### `src/maintenance/domain/__tests__/scores.spec.ts` (4)
 
-**Vérifie** : La page de maintenance : texte, musique seulement à la demande.
+**Vérifie** : Les 15 partitions de scores.json : identifiants uniques, source Mutopia avec graveur et licence, rotation dans l'ordre, notes dans l'étendue du piano.
 
-**Simule** : composant monté dans jsdom (@vue/test-utils).
+**Simule** : aucune : lit scores.json.
+
+<details><summary>Les tests</summary>
+
+- offers the 15 pieces of the public domain, each once
+- names the source of each score: its Mutopia page, its typesetter and its licence
+- plays by default a piece of Bach, then of Satie, then of Debussy
+- keeps every note on a piano keyboard, in time order, inside its excerpt
+
+</details>
+
+### `src/maintenance/ui/__tests__/MaintenancePage.spec.ts` (4)
+
+**Vérifie** : La page de maintenance : texte, menu des musiques (rotation puis 15 œuvres par compositeur), musique seulement à la demande, morceau choisi joué tout de suite, lien vers la partition.
+
+**Simule** : composant monté dans jsdom (@vue/test-utils), fausse carte son.
 
 <details><summary>Les tests</summary>
 
 - says the site comes back soon and names the music it can play
 - plays the music only when asked, and stops it on a second press
+- offers the rotation first, then the 15 pieces grouped by composer
+- plays the chosen piece, at once when the music is on
+
+</details>
+
+### `src/maintenance/ui/__tests__/aurora.spec.ts` (3)
+
+**Vérifie** : L'aurore du fond : bandes dans la page, mouvement lent, bandes l'une sous l'autre.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- keeps every band of the aurora inside the page, whatever the time
+- moves slowly: the crest shifts by less than 2 % of the height in a second
+- draws the bands one under the other
 
 </details>
 

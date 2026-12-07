@@ -3,9 +3,9 @@ import type { Note } from '../../domain/score.ts'
 import { silentNotes } from '../silentNotes.ts'
 
 const notes: Note[] = [
-  { midi: 60, bar: 0, start: 0 },
-  { midi: 64, bar: 0, start: 1 },
-  { midi: 67, bar: 1, start: 2 },
+  { midi: 60, bar: 0, start: 0, length: 1 },
+  { midi: 64, bar: 0, start: 1, length: 1 },
+  { midi: 67, bar: 1, start: 2, length: 1 },
 ]
 
 describe('silentNotes', () => {
