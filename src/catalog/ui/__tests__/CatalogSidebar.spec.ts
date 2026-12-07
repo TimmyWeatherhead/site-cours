@@ -123,6 +123,7 @@ describe('CatalogSidebar', () => {
       ['~/Métiers', '/metiers'],
       ['$ Recherche', '/recherche'],
       ['$ Réviser', '/reviser'],
+      ['$ Prompts', '/prompts'],
     ])
     expect(links[1]?.attributes('aria-current')).toBe('page')
     expect(links[0]?.attributes('aria-current')).toBeUndefined()

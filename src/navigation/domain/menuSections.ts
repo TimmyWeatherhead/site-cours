@@ -1,7 +1,7 @@
 /**
  * The side menu, read from top to bottom as one continuous list of every
  * page of the site (asked by Timmy on 2026-12-07): the pages of the site
- * (home tabs, search, revision), the favorite courses, the tip sheets of
+ * (home tabs, search, revision, prompts), the favorite courses, the tip sheets of
  * every subject, the subjects with their courses, and what is about the
  * site. Each section has a short heading in the code font (« # site »).
  */
@@ -9,6 +9,7 @@ import {
   CAREERS_ROUTE,
   LEGAL_ROUTE,
   PATHS_ROUTE,
+  PROMPTS_ROUTE,
   REVIEW_ROUTE,
   SEARCH_ROUTE,
 } from '../../catalog/application/contentPaths.ts'
@@ -43,6 +44,7 @@ export const SITE_LINKS: readonly MenuLink[] = [
   { route: CAREERS_ROUTE, prompt: '~/', label: 'Métiers' },
   { route: SEARCH_ROUTE, prompt: '$ ', label: 'Recherche' },
   { route: REVIEW_ROUTE, prompt: '$ ', label: 'Réviser' },
+  { route: PROMPTS_ROUTE, prompt: '$ ', label: 'Prompts' },
 ]
 
 /** What is about the site, at the bottom of the menu. */
