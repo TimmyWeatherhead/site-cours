@@ -44,6 +44,9 @@ const PATHS_TITLE = 'Parcours'
 const CAREERS_TITLE = 'Métiers'
 const PATHS_DESCRIPTION =
   'Les parcours de chaque matière : par où commencer et dans quel ordre lire.'
+const PROMPTS_TITLE = 'Prompts'
+const PROMPTS_DESCRIPTION =
+  'Tous les prompts qui ont créé ce site et ses cours, à copier pour les donner à une IA.'
 const CAREERS_DESCRIPTION =
   'Les cours utiles à un métier, selon le secteur, la fonction et le poste choisis.'
 
@@ -102,6 +105,14 @@ export function pageMetadata(
       return {
         ...titled(CAREERS_TITLE),
         description: CAREERS_DESCRIPTION,
+        path,
+        type: 'website',
+        indexed: true,
+      }
+    case 'prompts':
+      return {
+        ...titled(PROMPTS_TITLE),
+        description: PROMPTS_DESCRIPTION,
         path,
         type: 'website',
         indexed: true,

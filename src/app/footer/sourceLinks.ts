@@ -15,3 +15,8 @@ export const SOURCE_LINKS = [
 
 /** Where to write to the author (9): the issues of the course repository. */
 export const CONTACT_LINK = LINKS.contact
+
+/** A file of the course repository on GitHub, on its default branch (HEAD). */
+export function courseFileLink(path: string): string {
+  return `${LINKS.courses}/blob/HEAD/${path.split('/').map(encodeURIComponent).join('/')}`
+}
