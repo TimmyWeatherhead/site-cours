@@ -11,15 +11,19 @@
  * Each piece keeps its element, and where each letter of its text comes from
  * in the page: the sentence heard can then be lit up (sentenceRange).
  */
+import { codeSpeech } from '../domain/codeSpeech.ts'
 import { diagramSpeech } from '../domain/diagramSpeech.ts'
 import { mathSpeech, type MathNode } from '../domain/mathSpeech.ts'
-import { fill, type SpokenWords } from '../domain/spokenWords.ts'
+import { plainReplacements, type Replacement } from '../domain/plainSpeech.ts'
+import { fill, type Pauses, type SpokenWords } from '../domain/spokenWords.ts'
 import { tableSpeech } from '../domain/tableSpeech.ts'
 
 export interface SpeakableBlock {
   readonly element: HTMLElement
   /** One space between words, as the voice reads it. */
   readonly text: string
+  /** Silence after the block, in seconds (longer after a heading). */
+  readonly pause: number
   /** The part of the page saying text[start, end), to light it up. */
   rangeOf(start: number, end: number): Range | undefined
 }
@@ -48,10 +52,9 @@ export function speakableBlocks(
   { leaveOut }: Options = {},
 ): SpeakableBlock[] {
   const blocks: SpeakableBlock[] = []
+  const never = [leaveOut, ...words.skip].filter(Boolean).join(', ')
   const outside = (element: Element) =>
-    !(leaveOut && element.closest(leaveOut)) &&
-    !element.closest(SKIPPED) &&
-    !closedPart(element, root)
+    !(never && element.closest(never)) && !element.closest(SKIPPED) && !closedPart(element, root)
   for (const element of root.querySelectorAll<HTMLElement>(`${READ}, ${TABLE}, ${DIAGRAM}`)) {
     if (!outside(element)) continue
     if (element.parentElement?.closest(`${TABLE}, ${DIAGRAM}`)) continue
@@ -68,10 +71,20 @@ export function speakableBlocks(
     if (element.localName === 'blockquote' && element.querySelector(READ)) continue
     const spoken = new SpokenText()
     spoken.collect(element, element, words)
-    const block = spoken.block(element)
+    const block = spoken.block(element, words, {
+      pause: pauseAfter(element, words.pauses),
+      finalStop: true,
+    })
     if (block) blocks.push(block)
   }
   return blocks
+}
+
+/** A heading is followed by a longer silence, an item of a list by a shorter one. */
+function pauseAfter(element: Element, pauses: Pauses): number {
+  if (/^h[1-6]$/.test(element.localName)) return pauses.heading
+  if (/^(li|dt|dd|tr)$/.test(element.localName)) return pauses.item
+  return pauses.block
 }
 
 /** Inside a closed <details> (a hidden demonstration), the root excepted. */
@@ -125,33 +138,87 @@ class SpokenText {
       } else if (child.localName === 'img') {
         const alt = child.getAttribute('alt')?.trim()
         if (alt) this.atom(fill(words.drawing.image, { alt: alt.replace(/[.\s]+$/, '') }), child)
-      } else if (child.localName === 'br') this.push(' ', child, 0)
-      else if (!child.matches(SKIPPED) && !(child !== root && child.matches(NESTED)))
+      } else if (child.localName === 'code' && !child.closest('pre'))
+        this.atom(codeSpeech(child.textContent ?? '', words.code), child)
+      else if (child.localName === 'br') this.push(' ', child, 0)
+      else if (
+        !child.matches(SKIPPED) &&
+        !(words.skip.length > 0 && child.matches(words.skip.join(', '))) &&
+        !(child !== root && child.matches(NESTED))
+      )
         this.collect(child, root, words)
     }
   }
 
-  /** The text, without the space before a punctuation mark the formulas leave. */
-  block(element: HTMLElement): SpeakableBlock | undefined {
-    while (this.text.endsWith(' ')) {
-      this.text = this.text.slice(0, -1)
-      this.owners.pop()
-      this.offsets.pop()
+  /**
+   * Replaces parts of the text (plainSpeech.ts); the words put in come from
+   * the place of what they replace, so the sentence can still be lit up.
+   */
+  private rewrite(replacements: readonly Replacement[]) {
+    let text = ''
+    const owners: Array<Text | Element> = []
+    const offsets: number[] = []
+    const keep = (index: number) => {
+      const owner = this.owners[index]
+      if (!owner) return
+      text += this.text[index]
+      owners.push(owner)
+      offsets.push(this.offsets[index] ?? 0)
     }
+    let at = 0
+    for (const { start, end, said } of replacements) {
+      while (at < start) keep(at++)
+      const owner = this.owners[start]
+      if (owner)
+        for (const char of said) {
+          text += char
+          owners.push(owner)
+          offsets.push(this.offsets[start] ?? 0)
+        }
+      at = end
+    }
+    while (at < this.text.length) keep(at++)
+    this.text = text
+    this.owners.splice(0, this.owners.length, ...owners)
+    this.offsets.splice(0, this.offsets.length, ...offsets)
+  }
+
+  /**
+   * The text as the voice says it: running text in words (units, symbols,
+   * numbers), one space between words, none before a punctuation mark, and
+   * a full stop at the end of a heading or an item, so the voice ends it
+   * with a falling tone.
+   */
+  block(
+    element: HTMLElement,
+    words: SpokenWords,
+    { pause = 0, finalStop = false }: { pause?: number; finalStop?: boolean } = {},
+  ): SpeakableBlock | undefined {
+    this.rewrite(plainReplacements(this.text, words.plain))
     const kept: number[] = []
     for (let index = 0; index < this.text.length; index++) {
+      const char = this.text[index]
       const next = this.text[index + 1]
-      if (this.text[index] === ' ' && next !== undefined && /[.,;:!?)]/.test(next) && next !== ':')
-        continue
+      const space = char !== undefined && /\s/.test(char)
+      if (space && (kept.length === 0 || next === undefined || /\s/.test(next))) continue
+      if (space && /[.,;!?)]/.test(next ?? '')) continue
       kept.push(index)
     }
-    const text = kept.map((index) => this.text[index]).join('')
-    if (!text) return undefined
+    let text = kept
+      .map((index) => (/\s/.test(this.text[index] ?? '') ? ' ' : this.text[index]))
+      .join('')
+    if (!text.replace(/[\s.,;:]/g, '')) return undefined
     const owners = kept.map((index) => this.owners[index])
     const offsets = kept.map((index) => this.offsets[index] ?? 0)
+    if (finalStop && !/[.!?…:;]$/.test(text)) {
+      text += '.'
+      owners.push(owners[owners.length - 1])
+      offsets.push(offsets[offsets.length - 1] ?? 0)
+    }
     return {
       element,
       text,
+      pause,
       rangeOf(start, end) {
         const first = owners[start]
         const last = owners[end - 1]
@@ -159,7 +226,8 @@ class SpokenText {
         const range = document.createRange()
         if (first instanceof Text) range.setStart(first, offsets[start] ?? 0)
         else range.setStartBefore(first)
-        if (last instanceof Text) range.setEnd(last, (offsets[end - 1] ?? 0) + 1)
+        if (last instanceof Text)
+          range.setEnd(last, Math.min((offsets[end - 1] ?? 0) + 1, last.length))
         else range.setEndAfter(last)
         return range
       },
@@ -172,14 +240,19 @@ function cellText(element: Element | null | undefined, words: SpokenWords): stri
   if (!element) return ''
   const spoken = new SpokenText()
   spoken.collect(element, element, words)
-  return spoken.block(element as HTMLElement)?.text ?? ''
+  return spoken.block(element as HTMLElement, words)?.text ?? ''
 }
 
 /** A whole element said in words: one block lighting it up whole. */
-function wholeBlock(element: HTMLElement, said: string): SpeakableBlock | undefined {
+function wholeBlock(
+  element: HTMLElement,
+  said: string,
+  words: SpokenWords,
+  pause: number,
+): SpeakableBlock | undefined {
   const spoken = new SpokenText()
   spoken.atom(said, element)
-  return spoken.block(element)
+  return spoken.block(element, words, { pause, finalStop: true })
 }
 
 function tableBlocks(table: HTMLTableElement, words: SpokenWords): SpeakableBlock[] {
@@ -200,9 +273,9 @@ function tableBlocks(table: HTMLTableElement, words: SpokenWords): SpeakableBloc
     },
     words.table,
   )
-  const intro = wholeBlock(headLine ?? table, spoken.intro)
+  const intro = wholeBlock(headLine ?? table, spoken.intro, words, words.pauses.item)
   const rows = bodyLines.flatMap((line, index) => {
-    const block = wholeBlock(line, spoken.rows[index] ?? '')
+    const block = wholeBlock(line, spoken.rows[index] ?? '', words, words.pauses.item)
     return block ? [block] : []
   })
   return intro ? [intro, ...rows] : rows
@@ -211,5 +284,5 @@ function tableBlocks(table: HTMLTableElement, words: SpokenWords): SpeakableBloc
 function diagramBlock(figure: HTMLElement, words: SpokenWords): SpeakableBlock | undefined {
   const source = figure.querySelector('.diagram-code code')?.textContent ?? ''
   const alt = figure.querySelector('img')?.getAttribute('alt') ?? ''
-  return wholeBlock(figure, diagramSpeech(source, alt, words.drawing))
+  return wholeBlock(figure, diagramSpeech(source, alt, words.drawing), words, words.pauses.block)
 }

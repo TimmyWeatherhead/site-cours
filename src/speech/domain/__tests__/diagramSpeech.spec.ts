@@ -39,6 +39,12 @@ describe('diagramSpeech', () => {
     )
   })
 
+  it('does not say the title a diagram gets when its author wrote none', () => {
+    expect(describeDiagram('flowchart TB\n  A[Un] --> B[Deux]', 'Schéma')).toBe(
+      'Schéma de 2 cases, de haut en bas. « Un » mène à « Deux ».',
+    )
+  })
+
   it('starts with the title written for the diagram', () => {
     const source = 'flowchart TB\n  accTitle: Les étapes\n  A[Un] --> B[Deux]'
     expect(describeDiagram(source)).toBe(

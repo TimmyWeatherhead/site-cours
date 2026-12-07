@@ -5,6 +5,9 @@
  * voice. The sentences are templates: « {x} au carré » gets its {x} when it
  * is read. A missing word is reported, never guessed.
  */
+import type { CodeWords } from './codeSpeech.ts'
+import type { PlainWords } from './plainSpeech.ts'
+
 export type Template = string
 
 export interface MathWords {
@@ -17,6 +20,12 @@ export interface MathWords {
   readonly functionLetters: readonly string[]
   /** Mark above a letter (vector, bar, hat), by its symbol. */
   readonly accents: Readonly<Record<string, Template>>
+  /** A unit written after a number in a formula (0,24°): [singular, plural]. */
+  readonly units: Readonly<Record<string, readonly [string, string]>>
+  /** Said between two formulas set side by side with a wide space (\\quad). */
+  readonly gap: Template
+  /** [u v] from a to b: what is in the brackets, taken between the two bounds. */
+  readonly between: Template
   readonly squared: Template
   readonly cubed: Template
   readonly power: Template
@@ -61,6 +70,8 @@ export interface TableWords {
 export interface DrawingWords {
   readonly image: Template
   readonly diagram: Template
+  /** The text a diagram has when its author wrote none: not said. */
+  readonly defaultTitle: string
   readonly flowchartIntro: Template
   readonly directions: Readonly<Record<string, string>>
   readonly leadsTo: Template
@@ -85,10 +96,23 @@ export interface FollowSettings {
   readonly scrollKeys: readonly string[]
 }
 
+/** Silences, in seconds, that give the rhythm of a human reading. */
+export interface Pauses {
+  readonly sentence: number
+  readonly block: number
+  readonly heading: number
+  readonly item: number
+}
+
 export interface SpokenWords {
   readonly math: MathWords
   readonly table: TableWords
   readonly drawing: DrawingWords
+  readonly plain: PlainWords
+  readonly code: CodeWords
+  /** Parts of a page never read (headers of a course, numbers of sections). */
+  readonly skip: readonly string[]
+  readonly pauses: Pauses
   readonly follow: FollowSettings
 }
 
@@ -131,6 +155,7 @@ const TABLE_KEYS = [
 ] as const
 const DRAWING_KEYS = [
   'image',
+  'defaultTitle',
   'diagram',
   'flowchartIntro',
   'leadsTo',
@@ -144,6 +169,14 @@ const DRAWING_KEYS = [
   'aggregates',
   'uses',
   'message',
+] as const
+const CODE_KEYS = [
+  'dot',
+  'assign',
+  'equals',
+  'leadingUnderscore',
+  'doubleUnderscore',
+  'argumentsOpen',
 ] as const
 const MATH_KEYS = [
   'squared',
@@ -171,6 +204,8 @@ const MATH_KEYS = [
   'tableRowJoin',
   'matrix',
   'formula',
+  'gap',
+  'between',
 ] as const
 
 function words<K extends string>(
@@ -185,6 +220,18 @@ function words<K extends string>(
     if (!found[key]) problems.push(`${section}.${key} : mot manquant.`)
   }
   return found
+}
+
+/** Unit symbol → [singular, plural]; an entry without both forms is left out. */
+function unitForms(value: unknown): Record<string, readonly [string, string]> {
+  return Object.fromEntries(
+    Object.entries(fieldsOf(value))
+      .filter(([, forms]) => Array.isArray(forms) && forms.length === 2)
+      .map(([unit, forms]) => [
+        unit,
+        [text((forms as unknown[])[0]), text((forms as unknown[])[1])] as const,
+      ]),
+  )
 }
 
 export function readSpokenWords(json: unknown): SpokenWordsReading {
@@ -202,12 +249,52 @@ export function readSpokenWords(json: unknown): SpokenWordsReading {
   const math: MathWords = {
     ...maps,
     functionLetters,
+    units: unitForms(rawMath.units),
     ...words('math', rawMath, MATH_KEYS, problems),
   }
   const rawDrawing = fieldsOf(root.drawing)
   const drawing: DrawingWords = {
     ...words('drawing', rawDrawing, DRAWING_KEYS, problems),
     directions: dictionary(rawDrawing.directions),
+  }
+  const rawPlain = fieldsOf(root.plain)
+  const units = unitForms(rawPlain.units)
+  const strings = (value: unknown) => (Array.isArray(value) ? value.map(text).filter(Boolean) : [])
+  const plain: PlainWords = {
+    units,
+    unitsAlone: strings(rawPlain.unitsAlone),
+    unitsAloneAfter: Array.isArray(rawPlain.unitsAloneAfter)
+      ? rawPlain.unitsAloneAfter.map(text)
+      : [],
+    words: dictionary(rawPlain.words),
+    letters: maps.letters,
+    anywhere: dictionary(rawPlain.anywhere),
+    power: text(rawPlain.power),
+    superscripts: dictionary(rawPlain.superscripts),
+    icons: text(rawPlain.icons),
+  }
+  if (Object.keys(units).length === 0) problems.push('plain.units : liste vide.')
+  if (!plain.power) problems.push('plain.power : mot manquant.')
+  for (const unit of plain.unitsAlone)
+    if (!units[unit]) problems.push(`plain.unitsAlone : « ${unit} » n'est pas dans plain.units.`)
+  const rawCode = fieldsOf(root.code)
+  const code: CodeWords = {
+    ...words('code', rawCode, CODE_KEYS, problems),
+    symbols: dictionary(rawCode.symbols),
+  }
+  const skip = strings(fieldsOf(root.skip).selectors)
+  const rawPauses = fieldsOf(root.pauses)
+  const pause = (key: keyof Pauses) => {
+    const value = rawPauses[key]
+    if (typeof value === 'number' && value >= 0) return value
+    problems.push(`pauses.${key} : une durée en secondes, positive.`)
+    return 0
+  }
+  const pauses: Pauses = {
+    sentence: pause('sentence'),
+    block: pause('block'),
+    heading: pause('heading'),
+    item: pause('item'),
   }
   const rawFollow = fieldsOf(root.follow)
   const follow: FollowSettings = {
@@ -224,6 +311,10 @@ export function readSpokenWords(json: unknown): SpokenWordsReading {
       math,
       table: words('table', fieldsOf(root.table), TABLE_KEYS, problems),
       drawing,
+      plain,
+      code,
+      skip,
+      pauses,
       follow,
     },
     problems,
