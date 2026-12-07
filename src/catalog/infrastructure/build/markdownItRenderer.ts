@@ -12,6 +12,7 @@ import type {
 import { slugify } from '../../domain/slug.ts'
 import { demonstrationPlugin } from './markdownItDemonstration.ts'
 import { easyReadPlugin } from './markdownItEasyRead.ts'
+import { levelTextPlugin } from './markdownItLevelText.ts'
 import { calculationPlugin } from './markdownItCalculation.ts'
 import { isMathFence, MATH_BLOCK, mathFence, mathPlugin, renderFormulas } from './markdownItMath.ts'
 import type { DiagramLink } from './diagramLinkLayer.ts'
@@ -62,6 +63,7 @@ export function createMarkdownItRenderer(
   md.use(mathPlugin)
   md.use(demonstrationPlugin)
   md.use(easyReadPlugin)
+  md.use(levelTextPlugin)
   md.use(calculationPlugin)
   md.renderer.rules.fence = (tokens, index, _options, env) => {
     const token = tokens[index]
