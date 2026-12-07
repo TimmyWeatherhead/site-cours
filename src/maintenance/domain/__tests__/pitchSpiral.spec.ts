@@ -27,3 +27,15 @@ describe('spiralPoint', () => {
     expect(spiralPoint(84, shape, 300).radius).toBeCloseTo(300, 9)
   })
 })
+
+describe('spiralPoint, notes out of the drawn octaves', () => {
+  it('folds a note below the spiral up by octaves, onto the same name', () => {
+    expect(spiralPoint(36, shape, 1)).toEqual(spiralPoint(48, shape, 1))
+    expect(spiralPoint(31, shape, 1)).toEqual(spiralPoint(55, shape, 1))
+  })
+
+  it('folds a note above the spiral down by octaves', () => {
+    expect(spiralPoint(86, shape, 1)).toEqual(spiralPoint(74, shape, 1))
+    expect(spiralPoint(96, shape, 1)).toEqual(spiralPoint(84, shape, 1))
+  })
+})

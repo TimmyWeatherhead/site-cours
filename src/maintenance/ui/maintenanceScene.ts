@@ -1,7 +1,8 @@
 /**
  * The animated background of the maintenance page, drawn on a canvas: the
  * themes of the courses (curves, vectors, a normal law, a Taylor series,
- * code, symbols) float around a golden rosette, and the music is drawn on
+ * code, symbols) float over an aurora that fills the screen (aurora.ts),
+ * around a golden rosette, and the music is drawn on
  * the pitch spiral (domain/pitchSpiral.ts). Colours come from the site's
  * theme (CSS variables), so the scene follows the dark and the light theme.
  */
@@ -14,6 +15,7 @@ import {
   TRAIL_SECONDS,
 } from '../domain/maintenanceRules.ts'
 import { spiralPoint, type SpiralShape } from '../domain/pitchSpiral.ts'
+import { drawAurora } from './aurora.ts'
 
 export interface ScenePalette {
   readonly text: string
@@ -140,6 +142,7 @@ const SHAPE: SpiralShape = {
 export function drawScene(context: CanvasRenderingContext2D, frame: SceneFrame): void {
   const { width, height } = frame
   context.clearRect(0, 0, width, height)
+  drawAurora(context, width, height, frame.still ? 0 : frame.time, frame.palette)
   const place = spiralPlace(width, height)
   const radius = place.radius
   for (const motif of frame.motifs) drawMotif(context, motif, frame, place)
