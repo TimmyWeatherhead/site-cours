@@ -2,7 +2,7 @@
 
 Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, et ce qu'il simule (les « mocks »). Il se trouve dans `tests/README.md` du dépôt Cours et dans `TESTS.md` du dépôt site-cours. Il est écrit à la main en tête de section et généré pour les listes de tests ; on le régénère quand on ajoute des tests.
 
-**En tout : 1627 tests**, tous verts le 2026-12-07. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
+**En tout : 1645 tests**, tous verts le 2026-12-07. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
 
 | Dépôt | Suite | Tests | Lancer | En CI |
 |---|---|---|---|---|
@@ -21,7 +21,7 @@ Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, 
 | Cours | relevé des sources officielles `tools/check_sources.py` | tous les textes du registre | `python3 tools/check_sources.py .` | `check-sources.yml`, le lundi (ticket « Sources officielles à revérifier ») |
 | Cours | liens externes `tools/check_links.py` | tous les liens web | `python3 tools/check_links.py .` (`--repair` le lundi) | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket) |
 | Cours | vérification des cours `tools/check_format.py` | tous les cours et leurs dessins (règles dans `tools/format-rules.json`) | `python3 tools/check_format.py .` | `check-format.yml` |
-| site-cours | tests unitaires et de composants (Vitest) | 1149 dans 171 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
+| site-cours | tests unitaires et de composants (Vitest) | 1167 dans 173 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
 | site-cours | construction stricte du contenu | tous les cours | `node tools/build-content.ts ../Cours /tmp/out --strict --check-diagrams` | `deploy.yml` |
 | site-cours | affichage sur chaque écran `tools/check-screens.ts` | toutes les pages, aux 6 tailles de `tools/screens.json` (360 à 1920 px), au chargement, après rechargement et en changeant la taille de la fenêtre sans recharger : en-tête, menu et contenu bien placés, rien ne dépasse le bord de l'écran | `npm run screens -- http://localhost:4173/` (après `npm run build-only` et `npx vite preview`) | `ci.yml`, à chaque PR et push |
 | site-cours | réglages et secrets `tools/check-config.ts` | chaque fichier de `config/` validé, aucun jeton ni clé dans le dépôt | `npm run check:config` | `ci.yml` et le crochet de commit (dans `npm run check`) |
@@ -1277,7 +1277,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/app/styles/__tests__/base.spec.ts` (11)
+### `src/app/styles/__tests__/base.spec.ts` (14)
 
 **Vérifie** : Les contrastes de couleurs (WCAG) sur les deux thèmes, et les styles de base.
 
@@ -1296,6 +1296,10 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - stops a section reached by its anchor below the fixed header
 - shows where the keyboard focus is, in the accent colour
 - lets a wide table scroll sideways in its own frame, not the whole page
+- draw a thumb that stands out from the page (dark theme)
+- draw a thumb that stands out from the page (light theme)
+- paint the thumb in the gradient of the name, from the theme colours
+- give Firefox the accent, without hiding the gradient from Chromium
 
 </details>
 
@@ -1681,6 +1685,23 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
+### `src/catalog/application/__tests__/sidebarSections.spec.ts` (6)
+
+**Vérifie** : « Tous les cours » d'une matière (sans parcours ni tips) et les fiches Tips de toutes les matières, pour le menu.
+
+**Simule** : catalogue de cours fabriqué pour le test.
+
+<details><summary>Les tests</summary>
+
+- lists every course of the subject, chapter after chapter, in their order
+- leaves out the path pages and the tip sheets, which are not courses
+- names the chapter of each course
+- gathers the tip sheets of every subject that has some, in subject order
+- is empty when no subject has tip sheets
+- counts every sheet
+
+</details>
+
 ### `src/catalog/application/__tests__/filterCatalog.spec.ts` (6)
 
 **Vérifie** : Le filtre du menu : titre, étiquettes, chapitre, matière, sans accents.
@@ -2043,16 +2064,16 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 ## Pages et composants affichés
 
-### `src/catalog/ui/__tests__/CatalogSidebar.spec.ts` (13)
+### `src/catalog/ui/__tests__/CatalogSidebar.spec.ts` (18)
 
-**Vérifie** : Le menu de gauche : matières repliables, pastilles, cours en cours de lecture.
+**Vérifie** : Le menu de gauche, lu d'un seul tenant : pages du site, Tips, matières repliables avec « Tous les cours », pastilles, cours en cours de lecture, « À propos ».
 
 **Simule** : routeur en mémoire ; composant monté dans jsdom (@vue/test-utils) ; lit les vrais fichiers sources ou CSS ; catalogue de cours fabriqué pour le test.
 
 <details><summary>Les tests</summary>
 
 - lists the subjects, their chapters and their courses, in the catalog order
-- leads first to the home page and its tabs, the current one marked
+- leads first to the pages of the site, the current one marked
 - leads from a subject to the list of its courses, marked while shown
 - marks the course being read
 - shows how many courses each subject and chapter holds
@@ -2062,6 +2083,11 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - filters the courses as the visitor types, unfolding what matches
 - says when the catalog cannot be loaded, and tries again on demand
 - asks to reload when the site was updated
+- ends with what is about the site
+- opens each subject on « Tous les cours », folded, that lists its courses
+- shows the tip sheets of every subject together, folded until opened
+- unfolds the tip sheets when one is being read
+- leaves out the tip sheets when there are none
 - writes the chapters in the code font and shows the open course as a pill
 - marks each course read, started or not opened yet, in words for screen readers
 
@@ -3320,6 +3346,20 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - resolves at once when the page already reaches the saved position
 - waits for the text to load, then resolves
 - gives up after a short wait when the page stays short
+
+</details>
+
+### `src/navigation/domain/__tests__/menuSections.spec.ts` (3)
+
+**Vérifie** : Le menu mène à chaque page du site, dans un ordre continu : site, favoris, tips, matières, à propos.
+
+**Simule** : lit les routes du vrai routeur.
+
+<details><summary>Les tests</summary>
+
+- reach every page of the site that needs no value
+- come in one continuous order: site, favorites, tips, subjects, about
+- give each section and each link a French name
 
 </details>
 
