@@ -43,6 +43,14 @@ export interface ReadAloudOptions {
   readonly output: AudioOutput
   /** Longest piece of text given to the voice at once, in characters. */
   readonly maxSentenceLength: number
+  /** Silence between two sentences of a block, in seconds. */
+  readonly sentencePause?: number
+}
+
+/** A block of text to read, and the silence after it (longer after a heading), in seconds. */
+export interface ReadBlock {
+  readonly text: string
+  readonly pause: number
 }
 
 /** The sentence heard: its block, and where it sits in the (flattened) text of the block. */
@@ -62,9 +70,9 @@ export interface ReadAloud {
   readonly loading: Readonly<Ref<boolean>>
   /** true when the last reading stopped on an error (no network for the voice, say). */
   readonly failed: Readonly<Ref<boolean>>
-  start(blocks: readonly string[], voice: Voice, speed: number, from?: number): void
+  start(blocks: readonly ReadBlock[], voice: Voice, speed: number, from?: number): void
   /** Reads other blocks in place of the course, which then goes on where it was. */
-  aside(blocks: readonly string[], voice: Voice, speed: number): void
+  aside(blocks: readonly ReadBlock[], voice: Voice, speed: number): void
   pause(): void
   resume(): void
   next(): void
@@ -81,7 +89,7 @@ export interface ReadAloud {
 }
 
 interface SavedCourse {
-  readonly blocks: readonly string[]
+  readonly blocks: readonly ReadBlock[]
   readonly state: PlaybackState
   readonly piece: number
 }
@@ -90,6 +98,7 @@ export function createReadAloud({
   engine,
   output,
   maxSentenceLength,
+  sentencePause = 0,
 }: ReadAloudOptions): ReadAloud {
   const state = ref<PlaybackState>(INITIAL_PLAYBACK)
   const loading = ref(false)
@@ -98,7 +107,7 @@ export function createReadAloud({
   const blockListeners: Array<(index: number) => void> = []
   const sentenceListeners: Array<(sentence: HeardSentence) => void> = []
   const downloadListeners: Array<(share: number) => void> = []
-  let blocks: readonly string[] = []
+  let blocks: readonly ReadBlock[] = []
   let voice: Voice | undefined
   let speed = 1
   /** Each new reading gets a new number: an older loop sees it and gives up. */
@@ -121,6 +130,14 @@ export function createReadAloud({
     state.value = playbackStep(state.value, event)
     const current = state.value
     announce(current.status === 'idle' ? -1 : current.index)
+  }
+
+  /** Silence of `seconds`, at the rate of the voice heard. */
+  function silence(seconds: number, heard: Speech): Speech {
+    return {
+      samples: new Float32Array(Math.round(seconds * heard.sampleRate)),
+      sampleRate: heard.sampleRate,
+    }
   }
 
   /** Synthesis then playback with the timbre of the voice. */
@@ -150,7 +167,7 @@ export function createReadAloud({
     }
     for (let block = index; mine === generation && block < blocks.length; block++) {
       if (block !== index) step({ type: 'ended' })
-      const pieces = sentencePieces(blocks[block] ?? '', maxSentenceLength)
+      const pieces = sentencePieces(blocks[block]?.text ?? '', maxSentenceLength)
       const first = block === index ? Math.min(fromPiece, Math.max(pieces.length - 1, 0)) : 0
       const say = (at: number) => {
         const next = pieces[at]
@@ -177,6 +194,13 @@ export function createReadAloud({
           for (const listener of sentenceListeners)
             listener({ block, start: heard.start, end: heard.end, aside: inAside.value })
         if ((await output.play(speech)) === 'stopped') return
+        const rest = at + 1 < pieces.length ? sentencePause : (blocks[block]?.pause ?? 0)
+        if (
+          rest > 0 &&
+          mine === generation &&
+          (await output.play(silence(rest, speech))) === 'stopped'
+        )
+          return
       }
     }
     if (mine === generation) end()

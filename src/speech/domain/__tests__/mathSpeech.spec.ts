@@ -52,13 +52,15 @@ describe('mathSpeech', () => {
     )
   })
 
-  it('reads vectors, bars, hats, Greek letters and indices', () => {
+  it('reads vectors, bars, hats, Greek letters, and indices as people say them (« M t », « tau max »)', () => {
     expect(say('\\vec{AB}')).toBe('vecteur A B')
     expect(say('\\overrightarrow{AB}')).toBe('vecteur A B')
     expect(say('\\overline{x}')).toBe('x barre')
     expect(say('\\hat{y}')).toBe('y chapeau')
     expect(say('\\alpha \\in \\mathbb{R}')).toBe('alpha appartient à R')
-    expect(say('u_n')).toBe('u indice n')
+    expect(say('u_n')).toBe('u n')
+    expect(say('\\tau_{\\max}')).toBe('tau max')
+    expect(say('R_{pg}')).toBe('R p g')
   })
 
   it('reads an absolute value and a matrix', () => {
@@ -71,6 +73,29 @@ describe('mathSpeech', () => {
   it('reads a decimal number as it is written, and leaves out the TeX source', () => {
     expect(say('3{,}5')).toBe('3,5')
     expect(say('a \\cdot b')).toBe('a fois b')
+  })
+
+  it('reads degrees after a number, singular below 2 as French wants', () => {
+    expect(say('\\varphi = 0{,}24°')).toBe('phi égale 0,24 degré')
+    expect(say('30^\\circ')).toBe('30 degrés')
+    expect(say('1{,}5^{\\circ}')).toBe('1,5 degré')
+  })
+
+  it('pauses between two formulas written side by side', () => {
+    expect(say('\\gamma = \\rho\\,\\theta \\qquad \\tau = G\\,\\rho\\,\\theta')).toBe(
+      'gamma égale rhô thêta; tau égale G rhô thêta',
+    )
+    expect(say('a\\,b')).toBe('a b')
+  })
+
+  it('reads a bracket taken between two bounds, and the functions u, v of a course', () => {
+    expect(say('\\left[uv\\right]_a^b')).toBe('u v, pris entre a et b')
+    expect(say('\\Big[u(t)v(t)\\Big]_a^b - 1')).toBe('u de t v de t, pris entre a et b, moins 1')
+  })
+
+  it('reads the coordinates of a point with a pause, not « point-virgule »', () => {
+    expect(say('(v\\,;\\,u)')).toBe('v, u')
+    expect(say('f(x, y)')).toBe('f de, x, y')
   })
 
   it('reads an unknown symbol as it is', () => {
