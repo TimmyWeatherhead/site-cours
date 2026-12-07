@@ -29,6 +29,27 @@ export const CAREERS_ROUTE = '/metiers'
 /** Address of the « Réviser » page: progress kept in the browser (3). */
 export const REVIEW_ROUTE = '/reviser'
 
+/** Start of the anchor of a chapter title on the page of its subject: `#chapitre-python`. */
+export const CHAPTER_ANCHOR_PREFIX = 'chapitre-'
+
+/** Address of the list of one subject's courses: `/matiere/informatique`. */
+export function subjectAddress(subjectId: string): string {
+  return `${SUBJECT_ROUTE}/${subjectId}`
+}
+
+/** Anchor of a chapter title on the page of its subject. */
+export function chapterAnchor(chapterId: string): string {
+  return `${CHAPTER_ANCHOR_PREFIX}${chapterId}`
+}
+
+/**
+ * Address of a chapter: it has no page of its own, so it is its title on the
+ * page of its subject (`/matiere/informatique#chapitre-python`).
+ */
+export function chapterAddress(subjectId: string, chapterId: string): string {
+  return `${subjectAddress(subjectId)}#${chapterAnchor(chapterId)}`
+}
+
 const NOT_RELATIVE = /^(?:[a-z][a-z0-9+.-]*:|\/|#)/i
 const MARKDOWN_FILE = /\.md$/i
 
