@@ -28,7 +28,7 @@ export interface BuildReport {
   readonly problems: readonly BuildProblem[]
 }
 
-const ERRORS: readonly BuildWarningCode[] = ['course-at-root']
+const ERRORS: readonly BuildWarningCode[] = ['course-at-root', 'secret-in-prompt']
 
 const MESSAGES: Readonly<Record<BuildWarningCode, string>> = {
   'unclosed-front-matter': 'En-tête non fermé : il manque la ligne --- de fin',
@@ -70,6 +70,12 @@ const MESSAGES: Readonly<Record<BuildWarningCode, string>> = {
   'missing-family': 'Fonction sans famille : elle est ignorée',
   'duplicate-career': 'Profil métier déjà écrit',
   'unknown-career-course': 'Profil métier : lien vers un cours introuvable',
+  'unknown-prompt-key': 'Prompts : clé inconnue (description, en-tête ou prompt)',
+  'invalid-prompt-line': 'Prompts : ligne de liste sans « clé : valeur »',
+  'invalid-prompt-link': 'Prompts : la ligne « prompt » attend un lien [titre](chemin)',
+  'empty-prompt-group': 'Prompts : groupe sans prompt, il n’est pas publié',
+  'missing-prompt-file': 'Prompts : fichier introuvable, le prompt n’est pas publié',
+  'secret-in-prompt': 'Prompts : secret trouvé, le prompt n’est pas publié',
 }
 
 const SEVERITY_LABELS: Readonly<Record<Severity, string>> = {

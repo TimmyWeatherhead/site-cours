@@ -4,6 +4,7 @@ import {
   COURSE_ROUTE,
   PATHS_ROUTE,
   LEGAL_ROUTE,
+  PROMPTS_ROUTE,
   REVIEW_ROUTE,
   SEARCH_ROUTE,
   SUBJECT_ROUTE,
@@ -51,6 +52,11 @@ const router = createRouter({
       path: REVIEW_ROUTE,
       name: 'review',
       component: () => import('../app/review/ReviewPage.vue'),
+    },
+    {
+      path: PROMPTS_ROUTE,
+      name: 'prompts',
+      component: () => import('../prompts/ui/PromptsPage.vue'),
     },
     {
       path: LEGAL_ROUTE,

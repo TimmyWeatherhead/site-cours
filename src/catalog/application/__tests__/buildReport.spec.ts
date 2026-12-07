@@ -110,4 +110,11 @@ describe('formatBuildReport', () => {
       '  ligne 1, avertissement : En-tête non fermé : il manque la ligne --- de fin\n',
     )
   })
+  it('counts a secret found in a prompt as an error, so that the strict build stops', () => {
+    const report = createBuildReport(catalog(1), [
+      { file: 'prompts.md', code: 'secret-in-prompt', line: 3, detail: 'a.md : jeton' },
+    ])
+    expect(report.errorCount).toBe(1)
+    expect(report.problems[0]).toMatchObject({ severity: 'error', code: 'secret-in-prompt' })
+  })
 })

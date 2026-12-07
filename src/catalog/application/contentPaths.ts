@@ -28,6 +28,8 @@ export const PATHS_ROUTE = '/parcours'
 export const CAREERS_ROUTE = '/metiers'
 /** Address of the « Réviser » page: progress kept in the browser (3). */
 export const REVIEW_ROUTE = '/reviser'
+/** The prompt library: every prompt that built the site and its courses. */
+export const PROMPTS_ROUTE = '/prompts'
 
 /** Start of the anchor of a chapter title on the page of its subject: `#chapitre-python`. */
 export const CHAPTER_ANCHOR_PREFIX = 'chapitre-'
