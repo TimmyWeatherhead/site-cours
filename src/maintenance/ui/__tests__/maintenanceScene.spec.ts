@@ -1,22 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { createMotifs, readPalette, spiralPlace } from '../maintenanceScene.ts'
-
-describe('createMotifs', () => {
-  it('places the same motifs at each visit, every kind of course theme once at least', () => {
-    const motifs = createMotifs(16)
-    expect(createMotifs(16)).toEqual(motifs)
-    expect(new Set(motifs.map((motif) => motif.kind)).size).toBe(8)
-  })
-
-  it('keeps every motif inside the page', () => {
-    for (const motif of createMotifs(40)) {
-      expect(motif.x).toBeGreaterThan(0)
-      expect(motif.x).toBeLessThan(1)
-      expect(motif.y).toBeGreaterThan(0)
-      expect(motif.y).toBeLessThan(1)
-    }
-  })
-})
+import { SPIRAL } from '../../domain/maintenanceRules.ts'
+import { readPalette, spiralPlace, spiralTurn } from '../maintenanceScene.ts'
 
 describe('readPalette', () => {
   it('takes the colours of the current theme from the CSS variables', () => {
@@ -43,5 +27,16 @@ describe('spiralPlace', () => {
     const place = spiralPlace(390, 844)
     expect(place.x).toBe(195)
     expect(place.y + place.radius * 1.15).toBeLessThan(844 / 2)
+  })
+})
+
+describe('spiralTurn', () => {
+  it('turns the spiral once in the set time, slowly', () => {
+    expect(spiralTurn(SPIRAL.turnSeconds, false)).toBeCloseTo(2 * Math.PI, 9)
+    expect(spiralTurn(1, false)).toBeLessThan(0.05)
+  })
+
+  it('keeps it still when the visitor asks for reduced motion', () => {
+    expect(spiralTurn(42, true)).toBe(0)
   })
 })
