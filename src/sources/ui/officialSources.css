@@ -1,0 +1,27 @@
+/*
+ * The link icon after each official text of the « Programme officiel » line
+ * (written at build time, markdownItOfficialSources.ts), drawn like the link
+ * to the standard of a glossary word.
+ */
+.official-source-link {
+  display: inline-flex;
+  margin-inline-start: 0.3em;
+  vertical-align: -0.15em;
+  color: var(--color-violet);
+  text-decoration: none;
+}
+
+.official-source-link svg {
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.official-source-link:hover,
+.official-source-link:focus-visible {
+  color: var(--color-accent);
+}

@@ -15,6 +15,7 @@ import { easyReadPlugin } from './markdownItEasyRead.ts'
 import { levelTextPlugin } from './markdownItLevelText.ts'
 import { calculationPlugin } from './markdownItCalculation.ts'
 import { isMathFence, MATH_BLOCK, mathFence, mathPlugin, renderFormulas } from './markdownItMath.ts'
+import { linkOfficialSources } from './markdownItOfficialSources.ts'
 import type { DiagramLink } from './diagramLinkLayer.ts'
 import { isMermaidFence, mermaidFence, type DiagramEnvironment } from './markdownItMermaid.ts'
 
@@ -43,6 +44,8 @@ import { isMermaidFence, mermaidFence, type DiagramEnvironment } from './markdow
  *   too (markdownItEasyRead.ts).
  * - A `:::: calcul` block becomes a group of steps, each marked with its
  *   detail level (markdownItCalculation.ts).
+ * - In the « Programme officiel » line, each official text of the registry
+ *   gets a link icon (markdownItOfficialSources.ts).
  * - The plain text of each section (code included) is given for the search
  *   index, the text before the first heading being a section without anchor.
  */
@@ -81,6 +84,10 @@ export function createMarkdownItRenderer(
       const { toc, warnings } = numberHeadings(tokens, firstLine)
       const targets = rewriteTargets(tokens, firstLine, context)
       const mathWarnings = renderFormulas(md, tokens, firstLine)
+      const sourceWarnings =
+        context.officialSources === undefined
+          ? []
+          : linkOfficialSources(md, tokens, context.officialSources, firstLine)
       const diagramWarnings: RenderWarning[] = []
       const environment: DiagramEnvironment = { context, warnings: diagramWarnings, firstLine }
       const html = md.renderer.render(tokens, md.options, environment)
@@ -89,9 +96,13 @@ export function createMarkdownItRenderer(
         toc,
         sections: sectionTexts(tokens),
         images: targets.images,
-        warnings: [...warnings, ...targets.warnings, ...mathWarnings, ...diagramWarnings].sort(
-          (a, b) => a.line - b.line,
-        ),
+        warnings: [
+          ...warnings,
+          ...targets.warnings,
+          ...mathWarnings,
+          ...sourceWarnings,
+          ...diagramWarnings,
+        ].sort((a, b) => a.line - b.line),
       }
     },
   }

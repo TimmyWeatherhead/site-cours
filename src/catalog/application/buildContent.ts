@@ -66,6 +66,12 @@ import {
 } from '../../prompts/application/promptsDocument.ts'
 import { SITE_VERSION_FILE, toSiteVersion } from '../../updates/application/siteVersion.ts'
 import type { PublishedCourse, SiteVersion } from '../../updates/domain/releaseNotes.ts'
+import {
+  readOfficialSources,
+  type OfficialSource,
+  type OfficialSourceWarningCode,
+} from '../../sources/domain/officialSources.ts'
+import { OFFICIAL_SOURCES_FILE } from '../../sources/domain/officialSourceRules.ts'
 import { PATH_CHAPTER_ID } from '../domain/pageKind.ts'
 import type { ContentWriter } from './ports/contentWriter.ts'
 import type { CourseSource } from './ports/courseSource.ts'
@@ -83,6 +89,7 @@ export type BuildWarningCode =
   | 'unknown-career-course'
   | PromptLibraryWarningCode
   | PromptBuildWarningCode
+  | OfficialSourceWarningCode
 
 export interface BuildWarning {
   /** File or folder concerned, relative to the content directory. */
@@ -133,6 +140,7 @@ export async function buildContent(
     warnings,
   )
   const glossary = await readGlossaryFile(source, markdownFiles, grades, warnings)
+  const officialSources = await readOfficialSourcesFile(source, warnings)
   const read = await readCourses(source, markdownFiles, scale, warnings)
   const courses = read.courses
 
@@ -164,6 +172,7 @@ export async function buildContent(
         const link = resolveCourseLink(path, href, courseIdByFile)
         return typeof link === 'object' ? link.href : link
       },
+      ...(officialSources === undefined ? {} : { officialSources }),
     })
     warnings.push(...rendered.warnings.map((warning) => ({ file: path, ...warning })))
 
@@ -311,6 +320,22 @@ async function readGlossaryFile(
   const read = readGlossary(await source.readText(path), grades)
   warnings.push(...read.warnings.map((warning) => ({ file: path, ...warning })))
   return read.entries
+}
+
+/**
+ * Reads the registry of the official texts, when the content directory has
+ * one: the « Programme officiel » line of each course links to its texts.
+ */
+async function readOfficialSourcesFile(
+  source: CourseSource,
+  warnings: BuildWarning[],
+): Promise<readonly OfficialSource[] | undefined> {
+  if (!(await source.exists(OFFICIAL_SOURCES_FILE))) return undefined
+  const read = readOfficialSources(await source.readText(OFFICIAL_SOURCES_FILE))
+  warnings.push(
+    ...read.warnings.map((warning) => ({ file: OFFICIAL_SOURCES_FILE, line: 1, ...warning })),
+  )
+  return read.sources
 }
 
 function isGlossary(path: string): boolean {

@@ -442,4 +442,69 @@ describe('buildContent', () => {
       warnings.some((warning) => warning.file === 'prompts.md' && warning.code === 'not-a-course'),
     ).toBe(false)
   })
+
+  it('gives the renderer the official texts of the registry, to link them', async () => {
+    const contexts: RenderContext[] = []
+    const renderer: MarkdownRenderer = {
+      render: (body, firstLine, context = {}) => {
+        contexts.push(context)
+        return fakeRenderer.render(body, firstLine, context)
+      },
+    }
+    const { warnings } = await build(
+      {
+        'tools/official-sources.json': JSON.stringify({
+          authorities: [{ id: 'france', domains: ['education.gouv.fr'] }],
+          texts: [
+            {
+              id: 'cycle4-2026',
+              authority: 'france',
+              citation: 'Programme du cycle 4',
+              url: 'https://www.education.gouv.fr/bo/2026/Hebdo10/MENE2602912A',
+              status: 'en vigueur',
+            },
+            { id: 'ailleurs', authority: 'france', citation: 'Autre', url: 'https://example.com' },
+          ],
+        }),
+        'maths/index.md': '---\nnom: Mathématiques\n---\n',
+        'maths/fil/index.md': '---\nnom: Fil\n---\n',
+        'maths/fil/cours.md': course('Cours'),
+      },
+      { renderer },
+    )
+
+    expect(contexts[0]?.officialSources).toEqual([
+      {
+        id: 'cycle4-2026',
+        citation: 'Programme du cycle 4',
+        url: 'https://www.education.gouv.fr/bo/2026/Hebdo10/MENE2602912A',
+        status: 'en vigueur',
+      },
+    ])
+    expect(warnings).toContainEqual({
+      file: 'tools/official-sources.json',
+      code: 'unofficial-source-site',
+      line: 1,
+      detail: 'ailleurs',
+    })
+  })
+
+  it('links no official text when the content directory has no registry', async () => {
+    const contexts: RenderContext[] = []
+    const renderer: MarkdownRenderer = {
+      render: (body, firstLine, context = {}) => {
+        contexts.push(context)
+        return fakeRenderer.render(body, firstLine, context)
+      },
+    }
+    await build(
+      {
+        'maths/index.md': '---\nnom: Mathématiques\n---\n',
+        'maths/fil/index.md': '---\nnom: Fil\n---\n',
+        'maths/fil/cours.md': course('Cours'),
+      },
+      { renderer },
+    )
+    expect(contexts[0]?.officialSources).toBeUndefined()
+  })
 })
