@@ -18,7 +18,6 @@ import {
   COURSE_ROUTE,
   PATHS_ROUTE,
   LEGAL_ROUTE,
-  PROMPTS_ROUTE,
   REVIEW_ROUTE,
   SEARCH_ROUTE,
   SUBJECT_ROUTE,
@@ -40,8 +39,7 @@ export type StaticPage =
     }
   | { readonly kind: 'subject'; readonly file: string; readonly subjectId: string }
   | {
-      readonly kind:
-        'home' | 'paths' | 'careers' | 'prompts' | 'search' | 'review' | 'legal' | 'not-found'
+      readonly kind: 'home' | 'paths' | 'careers' | 'search' | 'review' | 'legal' | 'not-found'
       readonly file: string
     }
 
@@ -67,7 +65,6 @@ export function staticPages(catalog: CatalogDocument): StaticPage[] {
     ...subjects,
     { kind: 'paths', file: pageFile(PATHS_ROUTE) },
     { kind: 'careers', file: pageFile(CAREERS_ROUTE) },
-    { kind: 'prompts', file: pageFile(PROMPTS_ROUTE) },
     { kind: 'search', file: pageFile(SEARCH_ROUTE) },
     { kind: 'review', file: pageFile(REVIEW_ROUTE) },
     { kind: 'legal', file: pageFile(LEGAL_ROUTE) },
