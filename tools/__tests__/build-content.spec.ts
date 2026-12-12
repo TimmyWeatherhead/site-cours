@@ -59,7 +59,9 @@ describe('createFsCourseSource', () => {
   })
 })
 
-describe('tools/build-content.ts', () => {
+// Each test starts Node on the real script: slower than the default 5 s on a
+// busy laptop, where the whole suite runs in parallel.
+describe('tools/build-content.ts', { timeout: 30_000 }, () => {
   let work: string
   let output: string
   const run = (...options: string[]) =>
