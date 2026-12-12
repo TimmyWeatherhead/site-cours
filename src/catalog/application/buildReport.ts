@@ -76,6 +76,12 @@ const MESSAGES: Readonly<Record<BuildWarningCode, string>> = {
   'empty-prompt-group': 'Prompts : groupe sans prompt, il n’est pas publié',
   'missing-prompt-file': 'Prompts : fichier introuvable, le prompt n’est pas publié',
   'secret-in-prompt': 'Prompts : secret trouvé, le prompt n’est pas publié',
+  'unlinked-official-source':
+    'Ligne « Programme officiel » sans texte du registre des sources : aucun lien',
+  'invalid-official-sources': 'Registre des sources officielles illisible',
+  'invalid-official-source': 'Texte officiel sans identifiant ni citation : il est ignoré',
+  'invalid-official-source-url': "Texte officiel dont l'adresse n'est pas https : il est ignoré",
+  'unofficial-source-site': "Texte officiel hors des sites de son autorité : il n'est pas lié",
 }
 
 const SEVERITY_LABELS: Readonly<Record<Severity, string>> = {

@@ -3,6 +3,7 @@
  * The application layer only knows this interface; the markdown-it
  * implementation lives in the infrastructure layer.
  */
+import type { OfficialSource } from '../../../sources/domain/officialSources.ts'
 
 /** One heading of the course, for the table of contents. */
 export interface TocEntry {
@@ -17,7 +18,11 @@ export interface TocEntry {
 }
 
 export type RenderWarningCode =
-  'heading-level-skip' | 'empty-alt-text' | 'unresolved-link' | 'invalid-math'
+  | 'heading-level-skip'
+  | 'empty-alt-text'
+  | 'unresolved-link'
+  | 'invalid-math'
+  | 'unlinked-official-source'
 
 export interface RenderWarning {
   readonly code: RenderWarningCode
@@ -64,6 +69,11 @@ export interface RenderContext {
    * as written, with a warning), or undefined to leave it as it is.
    */
   readonly resolveLink?: (href: string) => string | 'unresolved' | undefined
+  /**
+   * Official texts of the registry: each one cited in the « Programme
+   * officiel » line gets a link icon. Without it, nothing is linked.
+   */
+  readonly officialSources?: readonly OfficialSource[]
 }
 
 export interface MarkdownRenderer {
