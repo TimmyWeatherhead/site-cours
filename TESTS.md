@@ -2,7 +2,7 @@
 
 Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, et ce qu'il simule (les « mocks »). Il se trouve dans `tests/README.md` du dépôt Cours et dans `TESTS.md` du dépôt site-cours. Il est écrit à la main en tête de section et généré pour les listes de tests ; on le régénère quand on ajoute des tests.
 
-**En tout : 1704 tests**, tous verts le 2026-12-07. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
+**En tout : 1705 tests**, tous verts le 2026-12-07. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
 
 | Dépôt | Suite | Tests | Lancer | En CI |
 |---|---|---|---|---|
@@ -22,7 +22,7 @@ Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, 
 | Cours | relevé des sources officielles `tools/check_sources.py` | tous les textes du registre | `python3 tools/check_sources.py .` | `check-sources.yml`, le lundi (ticket « Sources officielles à revérifier ») |
 | Cours | liens externes `tools/check_links.py` | tous les liens web | `python3 tools/check_links.py .` (`--repair` le lundi) | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket) |
 | Cours | vérification des cours `tools/check_format.py` | tous les cours et leurs dessins (règles dans `tools/format-rules.json`) | `python3 tools/check_format.py .` | `check-format.yml` |
-| site-cours | tests unitaires et de composants (Vitest) | 1209 dans 180 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
+| site-cours | tests unitaires et de composants (Vitest) | 1210 dans 180 fichiers | `npm test` | `ci.yml`, à chaque PR et push |
 | site-cours | construction stricte du contenu | tous les cours | `node tools/build-content.ts ../Cours /tmp/out --strict --check-diagrams` | `deploy.yml` |
 | site-cours | affichage sur chaque écran `tools/check-screens.ts` | toutes les pages, aux 6 tailles de `tools/screens.json` (360 à 1920 px), au chargement, après rechargement et en changeant la taille de la fenêtre sans recharger : en-tête, menu et contenu bien placés, rien ne dépasse le bord de l'écran | `npm run screens -- http://localhost:4173/` (après `npm run build-only` et `npx vite preview`) | `ci.yml`, à chaque PR et push |
 | site-cours | réglages et secrets `tools/check-config.ts` | chaque fichier de `config/` validé, aucun jeton ni clé dans le dépôt | `npm run check:config` | `ci.yml` et le crochet de commit (dans `npm run check`) |
@@ -3336,19 +3336,20 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/maintenance/domain/__tests__/pitchSpiral.spec.ts` (6)
+### `src/maintenance/domain/__tests__/pitchSpiral.spec.ts` (7)
 
-**Vérifie** : La spirale des hauteurs : do en haut, 30° par demi-ton, distance au centre doublée à chaque octave, notes hors des octaves dessinées ramenées par octaves.
+**Vérifie** : La spirale d'or de la musique : note plus aiguë plus loin du centre, distance multipliée par φ à chaque quart de tour, rotation de toute la spirale, notes hors des octaves dessinées ramenées par octaves.
 
 **Simule** : aucune : fonction pure, données écrites dans le test.
 
 <details><summary>Les tests</summary>
 
-- puts every C at the top, whatever its octave
-- turns a twelfth of a circle, 30°, at each semitone, clockwise
-- doubles the distance to the centre at each octave, like the frequency
-- reaches the given radius with the highest note
-- folds a note below the spiral up by octaves, onto the same name
+- puts the highest note at the given radius, at the top
+- moves a higher note further from the centre
+- multiplies the distance to the centre by φ at each quarter turn, like the Fibonacci snail
+- turns clockwise on screen as the note goes up
+- turns the whole spiral by the given angle
+- folds a note below the spiral up by octaves
 - folds a note above the spiral down by octaves
 
 </details>
@@ -3430,17 +3431,17 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 ### `src/maintenance/ui/__tests__/maintenanceScene.spec.ts` (5)
 
-**Vérifie** : La scène animée : motifs des cours, couleurs du thème, place de la spirale sur ordinateur et smartphone.
+**Vérifie** : La scène animée : couleurs du thème, place de la spirale sur ordinateur et smartphone, rotation lente de la spirale (immobile si moins d'animations).
 
 **Simule** : aucune : fonction pure, données écrites dans le test.
 
 <details><summary>Les tests</summary>
 
-- places the same motifs at each visit, every kind of course theme once at least
-- keeps every motif inside the page
 - takes the colours of the current theme from the CSS variables
 - draws the spiral beside the text on a wide screen, inside the page
 - draws it above the text on a smartphone
+- turns the spiral once in the set time, slowly
+- keeps it still when the visitor asks for reduced motion
 
 </details>
 

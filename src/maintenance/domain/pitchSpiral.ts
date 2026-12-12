@@ -1,14 +1,20 @@
 /**
- * The pitch spiral (proposal 1 of the maintenance page): each note is a point
- * of a logarithmic spiral. Its angle is its name (C at the top, 30° per
- * semitone, clockwise on screen; the lowest note is a C) and its distance to the centre doubles at
- * each octave, as its frequency does: r = r₀ · 2^(n/12). A note out of the
- * drawn octaves is moved by whole octaves into them: it keeps its name.
+ * The music spiral of the maintenance page: a golden spiral, the snail of
+ * Fibonacci, whose distance to the centre is multiplied by φ at each quarter
+ * turn. Each note is a point of it: the higher the note, the further along
+ * the spiral, from the lowest note near the centre to the highest one at
+ * `outerRadius`. A note out of the drawn octaves is moved by whole octaves
+ * into them. Angles are in screen axes (y downwards): the spiral turns
+ * clockwise as the notes go up, and the whole of it can be turned.
  */
+export const GOLDEN_RATIO = (1 + Math.sqrt(5)) / 2
+const NOTES_PER_OCTAVE = 12
+
 export interface SpiralShape {
   readonly lowestMidi: number
   readonly highestMidi: number
-  readonly notesPerOctave: number
+  /** Quarter turns from the lowest note to the highest one. */
+  readonly quarterTurns: number
 }
 
 export interface SpiralPoint {
@@ -19,19 +25,39 @@ export interface SpiralPoint {
   readonly radius: number
 }
 
-/** @param outerRadius distance to the centre of the highest note. */
-export function spiralPoint(midi: number, shape: SpiralShape, outerRadius: number): SpiralPoint {
-  const { lowestMidi, highestMidi, notesPerOctave } = shape
-  const folded = foldIntoRange(midi, shape)
-  const step = (((folded - lowestMidi) % notesPerOctave) + notesPerOctave) % notesPerOctave
-  const angle = (step / notesPerOctave) * 2 * Math.PI - Math.PI / 2
-  const radius = outerRadius * 2 ** ((folded - highestMidi) / notesPerOctave)
+/**
+ * @param midi a note, or any height between two notes (to draw the spiral itself).
+ * @param turn angle by which the whole spiral is turned, in radians.
+ */
+export function spiralPoint(
+  midi: number,
+  shape: SpiralShape,
+  outerRadius: number,
+  turn = 0,
+): SpiralPoint {
+  const { lowestMidi, highestMidi, quarterTurns } = shape
+  const share = (foldIntoRange(midi, shape) - lowestMidi) / (highestMidi - lowestMidi)
+  return spiralAt(share * quarterTurns, shape, outerRadius, turn)
+}
+
+/**
+ * The point of the spiral after `quarters` quarter turns from the lowest
+ * note; negative values draw the snail inside it, towards the centre.
+ */
+export function spiralAt(
+  quarters: number,
+  { quarterTurns }: SpiralShape,
+  outerRadius: number,
+  turn = 0,
+): SpiralPoint {
+  const angle = quarters * (Math.PI / 2) - Math.PI / 2 + turn
+  const radius = outerRadius * GOLDEN_RATIO ** (quarters - quarterTurns)
   return { x: radius * Math.cos(angle), y: radius * Math.sin(angle), angle, radius }
 }
 
-function foldIntoRange(midi: number, { lowestMidi, highestMidi, notesPerOctave }: SpiralShape) {
+function foldIntoRange(midi: number, { lowestMidi, highestMidi }: SpiralShape): number {
   let folded = midi
-  while (folded < lowestMidi) folded += notesPerOctave
-  while (folded > highestMidi) folded -= notesPerOctave
+  while (folded < lowestMidi) folded += NOTES_PER_OCTAVE
+  while (folded > highestMidi) folded -= NOTES_PER_OCTAVE
   return folded
 }

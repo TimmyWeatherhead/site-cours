@@ -2,12 +2,25 @@
  * The rules of the maintenance page, in one place. The page is turned on by
  * the field `maintenance` of config/site.json (see src/config/siteConfig.ts).
  *
- * - The pitch spiral: the notes drawn go from `LOWEST_MIDI` to `HIGHEST_MIDI`
- *   (from C3 to C6, three octaves); a lower or higher note of a score is
- *   moved by octaves into them (domain/pitchSpiral.ts).
+ * - The music spiral: a golden spiral (domain/pitchSpiral.ts) that carries
+ *   the notes from `SPIRAL.lowestMidi` (do 1) to `SPIRAL.highestMidi` (do 6);
+ *   a lower or higher note of a score is moved by octaves into them.
  */
-export const LOWEST_MIDI = 48
-export const HIGHEST_MIDI = 84
+export const SPIRAL = {
+  lowestMidi: 36,
+  highestMidi: 96,
+  /** Quarter turns from the lowest note to the highest: a turn and a half. */
+  quarterTurns: 6,
+  /** Quarter turns of the snail drawn inside the lowest note, towards the centre. */
+  innerQuarters: 6,
+  /** Seconds for the spiral to turn once, slowly; it stays still for reduced motion. */
+  turnSeconds: 150,
+} as const
+
+/** MIDI number of each do labelled along the spiral (60 = do 3); do 1, too near the centre, is not. */
+export const OCTAVE_LABELS: readonly { readonly midi: number; readonly name: string }[] = [
+  48, 60, 72, 84, 96,
+].map((midi) => ({ midi, name: `do ${midi / 12 - 2}` }))
 
 /** Number of pieces offered in the menu (scores.json). */
 export const MUSIC_COUNT = 15
@@ -37,25 +50,6 @@ export const SOUND = {
 
 /** Seconds during which a played note stays drawn on the spiral. */
 export const TRAIL_SECONDS = 8
-
-/** Names of the notes around the spiral, from C, in French. */
-export const PITCH_NAMES: readonly string[] = [
-  'do',
-  'do♯',
-  'ré',
-  'mi♭',
-  'mi',
-  'fa',
-  'fa♯',
-  'sol',
-  'la♭',
-  'la',
-  'si♭',
-  'si',
-]
-
-/** Number of course motifs (curves, vectors, code…) floating behind the page. */
-export const MOTIF_COUNT = 14
 
 /**
  * The aurora behind the whole page: soft bands of light that undulate

@@ -1,41 +1,51 @@
 import { describe, expect, it } from 'vitest'
-import { spiralPoint, type SpiralShape } from '../pitchSpiral.ts'
+import { GOLDEN_RATIO, spiralPoint, type SpiralShape } from '../pitchSpiral.ts'
 
-const shape: SpiralShape = { lowestMidi: 48, highestMidi: 84, notesPerOctave: 12 }
+const shape: SpiralShape = { lowestMidi: 36, highestMidi: 96, quarterTurns: 6 }
+const quarter = (shape.highestMidi - shape.lowestMidi) / shape.quarterTurns
 
-describe('spiralPoint', () => {
-  it('puts every C at the top, whatever its octave', () => {
-    for (const midi of [48, 60, 72, 84]) {
-      const point = spiralPoint(midi, shape, 1)
-      expect(point.x).toBeCloseTo(0, 9)
-      expect(point.y).toBeLessThan(0)
-    }
+describe('spiralPoint, on the golden spiral', () => {
+  it('puts the highest note at the given radius, at the top', () => {
+    const point = spiralPoint(96, shape, 300)
+    expect(point.radius).toBeCloseTo(300, 9)
   })
 
-  it('turns a twelfth of a circle, 30°, at each semitone, clockwise', () => {
-    const c = spiralPoint(60, shape, 1)
-    const g = spiralPoint(67, shape, 1)
-    expect(c.angle).toBeCloseTo(-Math.PI / 2, 9)
-    expect(g.angle - c.angle).toBeCloseTo((7 * Math.PI) / 6, 9)
+  it('moves a higher note further from the centre', () => {
+    for (let midi = 36; midi < 96; midi++)
+      expect(spiralPoint(midi + 1, shape, 1).radius).toBeGreaterThan(
+        spiralPoint(midi, shape, 1).radius,
+      )
   })
 
-  it('doubles the distance to the centre at each octave, like the frequency', () => {
-    expect(spiralPoint(72, shape, 1).radius / spiralPoint(60, shape, 1).radius).toBeCloseTo(2, 9)
+  it('multiplies the distance to the centre by φ at each quarter turn, like the Fibonacci snail', () => {
+    const a = spiralPoint(60, shape, 1)
+    const b = spiralPoint(60 + quarter, shape, 1)
+    expect(b.radius / a.radius).toBeCloseTo(GOLDEN_RATIO, 9)
+    expect(b.angle - a.angle).toBeCloseTo(Math.PI / 2, 9)
   })
 
-  it('reaches the given radius with the highest note', () => {
-    expect(spiralPoint(84, shape, 300).radius).toBeCloseTo(300, 9)
+  it('turns clockwise on screen as the note goes up', () => {
+    const a = spiralPoint(60, shape, 1)
+    const b = spiralPoint(61, shape, 1)
+    expect(b.angle).toBeGreaterThan(a.angle)
+    expect(a.x).toBeCloseTo(a.radius * Math.cos(a.angle), 9)
+    expect(a.y).toBeCloseTo(a.radius * Math.sin(a.angle), 9)
+  })
+
+  it('turns the whole spiral by the given angle', () => {
+    const still = spiralPoint(70, shape, 1)
+    const turned = spiralPoint(70, shape, 1, 0.5)
+    expect(turned.angle - still.angle).toBeCloseTo(0.5, 9)
+    expect(turned.radius).toBeCloseTo(still.radius, 9)
   })
 })
 
 describe('spiralPoint, notes out of the drawn octaves', () => {
-  it('folds a note below the spiral up by octaves, onto the same name', () => {
-    expect(spiralPoint(36, shape, 1)).toEqual(spiralPoint(48, shape, 1))
-    expect(spiralPoint(31, shape, 1)).toEqual(spiralPoint(55, shape, 1))
+  it('folds a note below the spiral up by octaves', () => {
+    expect(spiralPoint(31, shape, 1)).toEqual(spiralPoint(43, shape, 1))
   })
 
   it('folds a note above the spiral down by octaves', () => {
-    expect(spiralPoint(86, shape, 1)).toEqual(spiralPoint(74, shape, 1))
-    expect(spiralPoint(96, shape, 1)).toEqual(spiralPoint(84, shape, 1))
+    expect(spiralPoint(100, shape, 1)).toEqual(spiralPoint(88, shape, 1))
   })
 })

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
- * The maintenance page (config/site.json, "maintenance": true): an animated
- * scene of the course themes over an aurora, and public domain music played
- * by the browser from the score and drawn on the pitch spiral. A menu offers
+ * The maintenance page (config/site.json, "maintenance": true): an aurora,
+ * and public domain music played by the browser from the score and drawn on
+ * a golden spiral that turns slowly. A menu offers
  * Bach, Satie and Debussy in turn (the default), or one of the 15 pieces.
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -12,7 +12,7 @@ import { ROTATION_COMPOSERS, TRAIL_SECONDS } from '../domain/maintenanceRules.ts
 import { ROTATION_CHOICE, musicMenu, nextScoreId } from '../domain/playlist.ts'
 import { noteSequence, scoreLength, type SourcedScore, type Tuning } from '../domain/score.ts'
 import scores from '../domain/scores.json'
-import { createMotifs, drawScene, readPalette } from './maintenanceScene.ts'
+import { drawScene, readPalette } from './maintenanceScene.ts'
 
 const props = defineProps<{
   /** Creates the sound card; replaced in tests. */
@@ -42,7 +42,6 @@ const silent = computed(() => {
   return { notes, length: scoreLength(current.value) }
 })
 const canvas = ref<HTMLCanvasElement>()
-const motifs = createMotifs()
 let frame = 0
 let opened = 0
 
@@ -92,7 +91,6 @@ function draw(now: number): void {
       : silentNotes(silent.value.notes, silent.value.length, time, TRAIL_SECONDS),
     playing: player.playing,
     palette: readPalette(document.documentElement),
-    motifs,
     still,
   })
 }
@@ -139,8 +137,8 @@ onBeforeUnmount(() => {
         (gravure {{ current.source.typesetter }}, {{ current.source.license }}).
       </p>
       <p class="maintenance-legend">
-        Chaque note est un point de la spirale : l'angle donne son nom (do en haut), la distance au
-        centre double à chaque octave, comme sa fréquence.
+        Chaque note apparaît sur la spirale d'or, l'escargot de Fibonacci : plus elle est aiguë,
+        plus elle s'éloigne du centre, et chaque quart de tour multiplie la distance par φ ≈ 1,618.
       </p>
     </section>
   </main>
