@@ -1,0 +1,23 @@
+{
+  "$comment": "Garde du Python des cours exécuté dans le navigateur du visiteur (src/app/python/pythonWorker.ts). blockedModules : modules qu'un bloc ```python run ne peut pas importer, parce qu'ils ouvrent le navigateur (js, pyodide), installent des paquets (micropip) ou permettent de contourner la garde (sys, importlib, builtins…). Le worker n'atteint de toute façon que le site lui-même (src/app/python/domain/networkGuard.ts). La liste des modules permis dans les cours est dans le dépôt Cours (tools/format-rules.json, python_check.allowed_modules).",
+  "blockedModules": [
+    "js",
+    "pyodide",
+    "pyodide_js",
+    "_pyodide",
+    "micropip",
+    "sys",
+    "os",
+    "importlib",
+    "builtins",
+    "ctypes",
+    "subprocess",
+    "socket",
+    "urllib",
+    "http",
+    "inspect",
+    "gc",
+    "code",
+    "codeop"
+  ]
+}

@@ -26,10 +26,15 @@ describe('content security policy (ANSSI recommendations)', () => {
   })
 
   it('runs no script but the site’s own files, and allows no plugin or foreign base', () => {
-    expect(policy.get('script-src')).toEqual(["'self'"])
+    // WebAssembly (Pyodide) may be compiled; JavaScript eval stays refused.
+    expect(policy.get('script-src')).toEqual(["'self'", "'wasm-unsafe-eval'"])
     expect(policy.get('object-src')).toEqual(["'none'"])
     expect(policy.get('base-uri')).toEqual(["'self'"])
     expect(policy.get('form-action')).toEqual(["'self'"])
+  })
+
+  it('starts workers from the site or from a blob made by the page, which keeps this policy', () => {
+    expect(policy.get('worker-src')).toEqual(["'self'", 'blob:'])
   })
 
   it('tells no other site which page of the course was being read', () => {

@@ -4,6 +4,7 @@
  * refused, so that no setting escapes the checks. Secrets are refused in
  * every file: they live in the secrets of GitHub.
  */
+import { readPythonSandbox } from '../../app/python/domain/pythonSandbox.ts'
 import { readDecorConfig } from '../../decor/domain/decorConfig.ts'
 import { readSpokenWords } from '../../speech/domain/spokenWords.ts'
 import { readVoiceCatalog } from '../../speech/domain/voice.ts'
@@ -35,6 +36,7 @@ export const CONFIG_FILES: Readonly<
   'decor.json': { json: true, check: readDecorConfig },
   'voices.json': { json: true, check: readVoiceCatalog },
   'reading-aloud.json': { json: true, check: readSpokenWords },
+  'python-sandbox.json': { json: true, check: readPythonSandbox },
   'secret-patterns.json': { json: true, check: readSecretRules },
 }
 

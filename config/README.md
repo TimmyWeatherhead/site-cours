@@ -14,6 +14,7 @@ Ce dossier regroupe tous les réglages que l'admin, **Marklhor** (compte GitHub 
 | `decor.json` | décor des marges sur grand écran (engrenages de Fibonacci, course, largeur minimale) |
 | `voices.json` | voix de la lecture à voix haute (licences vérifiées, révision figée) |
 | `reading-aloud.json` | mots dits à la place des formules, tableaux, dessins, unités, symboles et code ; parties jamais lues ; pauses de la voix ; suivi de la lecture par la page |
+| `python-sandbox.json` | modules interdits au Python des cours dans le navigateur (js, pyodide, micropip, sys…) |
 | `secret-patterns.json` | règles du contrôle des secrets |
 
 Chaque fichier a sa vérification (`src/config/application/configFolder.ts`) : un réglage inconnu, d'un mauvais type ou hors bornes bloque la publication, et le site en ligne reste tel quel. Un nouveau fichier sans vérification est refusé.

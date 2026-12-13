@@ -3,6 +3,7 @@
  * program still running after RUN_LIMIT_MS (an endless loop, say) is
  * stopped by ending the worker; the next run starts a new one.
  */
+import { startPythonWorker } from './infrastructure/pythonWorkerStart.ts'
 import type { PythonRequest, PythonResult } from './pythonProtocol.ts'
 
 export const RUN_LIMIT_MS = 10_000
@@ -24,8 +25,7 @@ export interface PythonWorker {
 
 export function createPythonRunner(
   siteBase: string,
-  createWorker: () => PythonWorker = () =>
-    new Worker(new URL('./pythonWorker.ts', import.meta.url), { type: 'module' }),
+  createWorker: () => PythonWorker = startPythonWorker,
   limitMs: number = RUN_LIMIT_MS,
 ) {
   let worker: PythonWorker | undefined
