@@ -59,3 +59,33 @@ export function findGrade(scale: GradeScale, name: string): Grade | undefined {
   const id = slugify(name)
   return scale.grades.find((grade) => grade.id === id)
 }
+
+/** Ranks between which a course can be read, easiest first. */
+export interface ReadableRange {
+  readonly lowest: number
+  readonly highest: number
+}
+
+/**
+ * The years at which a course of rank `courseRank` can be read: its own year
+ * and the `lowestOffset` years before it (its passages adapted to the level
+ * are written for these years only, never for a later one).
+ */
+export function readableGrades(
+  scale: GradeScale,
+  courseRank: number,
+  lowestOffset: number,
+): readonly Grade[] {
+  if (courseRank < 0 || courseRank >= scale.grades.length) return []
+  return scale.grades.slice(Math.max(0, courseRank - lowestOffset), courseRank + 1)
+}
+
+/**
+ * The year a reader reads at: the year chosen when the course offers it, the
+ * easiest year offered for an easier reader, the year of the course for a
+ * later reader or for a reader who chose no year.
+ */
+export function readerRankWithin(range: ReadableRange, readerRank: number | undefined): number {
+  if (readerRank === undefined) return range.highest
+  return Math.min(range.highest, Math.max(range.lowest, readerRank))
+}

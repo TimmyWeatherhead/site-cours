@@ -36,3 +36,11 @@ export const PREREQUISITES_LABEL = 'Vient de'
 
 /** A section whose title starts with this word is folded below the year of the course. */
 export const DEEP_SECTION_PREFIX = 'Approfondissement'
+
+/**
+ * A course can be read at its own year and at this many years before it, as
+ * its passages adapted to the level (`::: niveau`) are written from two years
+ * below the course up to the course (Cours: tools/format-rules.json,
+ * level_text.lowest_offset).
+ */
+export const LOWEST_READING_OFFSET = 2

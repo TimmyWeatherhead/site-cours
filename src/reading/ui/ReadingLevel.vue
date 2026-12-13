@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
  * « Lire au niveau » (reading levels B + C) in the head of a course: the
- * visitor picks a school year, 3ème to BAC+3; the course is then explained
+ * visitor picks a school year among those the course is written for (its own
+ * year and the two before it); the course is then explained
  * for that year (words explained, deep sections folded, see the course page)
  * and, when the course belongs to a later year, the path of courses to read
  * before it is shown with their reading time. The passages written for
@@ -11,7 +12,11 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { COURSE_ROUTE } from '../../catalog/application/contentPaths.ts'
-import { atReaderPace, type ReadingGuideDocument } from '../application/readingGuide.ts'
+import {
+  atReaderPace,
+  readingChoices,
+  type ReadingGuideDocument,
+} from '../application/readingGuide.ts'
 import { readingPath } from '../domain/readingPath.ts'
 import { useReaderGrade } from './readerGrade.ts'
 
@@ -23,11 +28,12 @@ const props = defineProps<{
 const { grade, choose } = useReaderGrade()
 const MINUTES_PER_HOUR = 60
 
-const reader = computed(() => props.guide.grades.find((candidate) => candidate.id === grade.value))
-const courseGrade = computed(() => {
-  const rank = props.guide.courses[props.courseId]?.gradeRank
-  return rank === null || rank === undefined ? undefined : props.guide.grades[rank]
-})
+/** Only the years the course is written for: its own and the two before it. */
+const choices = computed(() =>
+  readingChoices(props.guide, props.courseId, grade.value ?? undefined),
+)
+const reader = computed(() => choices.value.reader)
+const courseGrade = computed(() => choices.value.course)
 const path = computed(() =>
   reader.value === undefined
     ? { steps: [], minutes: 0 }
@@ -52,10 +58,10 @@ function onChange(event: Event) {
     <label class="reading-level-choice">
       <span class="reading-level-prompt reading-choice-label">Lire au niveau</span>
       <select class="reading-choice" :value="reader?.id ?? ''" @change="onChange">
-        <option value="">du cours</option>
-        <option v-for="option in guide.grades" :key="option.id" :value="option.id">
+        <option v-for="option in choices.easier" :key="option.id" :value="option.id">
           {{ option.name }}
         </option>
+        <option value="">{{ courseGrade?.name ?? 'du cours' }} (classe du cours)</option>
       </select>
     </label>
     <span v-if="courseGrade" class="reading-level-course"
