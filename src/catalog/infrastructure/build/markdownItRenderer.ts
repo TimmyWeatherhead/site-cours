@@ -11,6 +11,7 @@ import type {
 } from '../../application/ports/markdownRenderer.ts'
 import { slugify } from '../../domain/slug.ts'
 import { demonstrationPlugin } from './markdownItDemonstration.ts'
+import { solutionPlugin } from './markdownItSolution.ts'
 import { easyReadPlugin } from './markdownItEasyRead.ts'
 import { levelTextPlugin } from './markdownItLevelText.ts'
 import { calculationPlugin } from './markdownItCalculation.ts'
@@ -38,6 +39,8 @@ import { isMermaidFence, mermaidFence, type DiagramEnvironment } from './markdow
  *   too (markdownItMath.ts); their LaTeX source is searched like code.
  * - A ```mermaid block becomes a figure whose images are drawn after the
  *   build (markdownItMermaid.ts); each source is added to `diagrams`.
+ * - A paragraph made only of `**Solution**` and what follows it, up to the
+ *   next heading, become a closed details element (markdownItSolution.ts).
  * - A `::: demonstration` block becomes a closed details element
  *   (markdownItDemonstration.ts).
  * - A `::: facile` block (easy-to-read text) becomes a closed details element
@@ -68,6 +71,7 @@ export function createMarkdownItRenderer(
   md.use(easyReadPlugin)
   md.use(levelTextPlugin)
   md.use(calculationPlugin)
+  md.use(solutionPlugin)
   md.renderer.rules.fence = (tokens, index, _options, env) => {
     const token = tokens[index]
     if (token && isMathFence(token)) return mathFence(md, token)

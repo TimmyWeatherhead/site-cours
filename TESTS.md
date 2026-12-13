@@ -2,7 +2,7 @@
 
 Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, et ce qu'il simule (les « mocks »). Il se trouve dans `tests/README.md` du dépôt Cours et dans `TESTS.md` du dépôt site-cours. Il est écrit à la main en tête de section et généré pour les listes de tests ; on le régénère quand on ajoute des tests.
 
-**En tout : 1819 tests**, tous verts le 2026-12-13. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
+**En tout : 1849 tests**, tous verts le 2026-12-13. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
 
 | Dépôt      | Suite                                                                                                                                   | Tests                                                                                                                                                                                                                                        | Lancer                                                                                         | En CI                                                                                                                                                       |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -24,7 +24,7 @@ Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, 
 | Cours      | relevé des sources officielles `tools/check_sources.py`                                                                                 | tous les textes du registre                                                                                                                                                                                                                  | `python3 tools/check_sources.py .`                                                             | `check-sources.yml`, le lundi (ticket « Sources officielles à revérifier »)                                                                                 |
 | Cours      | liens externes `tools/check_links.py`                                                                                                   | tous les liens web                                                                                                                                                                                                                           | `python3 tools/check_links.py .` (`--repair` le lundi)                                         | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket)                                                                                     |
 | Cours      | vérification des cours `tools/check_format.py`                                                                                          | tous les cours et leurs dessins (règles dans `tools/format-rules.json`)                                                                                                                                                                      | `python3 tools/check_format.py .`                                                              | `check-format.yml`                                                                                                                                          |
-| site-cours | tests unitaires et de composants (Vitest)                                                                                               | 1254 dans 187 fichiers                                                                                                                                                                                                                       | `npm test`                                                                                     | `ci.yml`, à chaque PR et push                                                                                                                               |
+| site-cours | tests unitaires et de composants (Vitest)                                                                                               | 1284 dans 190 fichiers                                                                                                                                                                                                                       | `npm test`                                                                                     | `ci.yml`, à chaque PR et push                                                                                                                               |
 | site-cours | construction stricte du contenu                                                                                                         | tous les cours                                                                                                                                                                                                                               | `node tools/build-content.ts ../Cours /tmp/out --strict --check-diagrams`                      | `deploy.yml`                                                                                                                                                |
 | site-cours | affichage sur chaque écran `tools/check-screens.ts`                                                                                     | toutes les pages, aux 6 tailles de `tools/screens.json` (360 à 1920 px), au chargement, après rechargement et en changeant la taille de la fenêtre sans recharger : en-tête, menu et contenu bien placés, rien ne dépasse le bord de l'écran | `npm run screens -- http://localhost:4173/` (après `npm run build-only` et `npx vite preview`) | `ci.yml`, à chaque PR et push                                                                                                                               |
 | site-cours | réglages et secrets `tools/check-config.ts`                                                                                             | chaque fichier de `config/` validé, aucun jeton ni clé dans le dépôt                                                                                                                                                                         | `npm run check:config`                                                                         | `ci.yml` et le crochet de commit (dans `npm run check`)                                                                                                     |
@@ -1748,6 +1748,27 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
+### `src/catalog/domain/__tests__/solutionFold.spec.ts` (10)
+
+**Vérifie** : La solution d'un exercice : quel paragraphe l'ouvre (`**Solution**`) et ce que dit le repli fermé (« 14 lignes repliées »).
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- knows the two ways a course writes the label
+- ignores the spaces around the label
+- refuses any other text
+- counts the written lines, not the blank ones
+- gives zero for an empty solution
+- says how many lines are folded
+- writes one line in the singular
+- reads hidden when no solution is open
+- reads shown when every solution is open
+- reads mixed when only some are open
+
+</details>
+
 ### `src/catalog/domain/__tests__/slug.spec.ts` (3)
 
 **Vérifie** : Les adresses (minuscules, sans accents, tirets).
@@ -2125,6 +2146,29 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
+### `src/catalog/infrastructure/build/__tests__/markdownItSolution.spec.ts` (12)
+
+**Vérifie** : Les solutions des exercices repliées comme du code dans un éditeur (`**Solution**` jusqu'au titre suivant).
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- folds the solution of an exercise, up to the next heading
+- accepts the label written with a full stop
+- says in the summary how many lines are folded
+- keeps a demonstration and the formulas inside the solution
+- ends with the block that holds it
+- starts a new fold at the next solution
+- leaves a label with nothing after it as it is
+- leaves the word inside a sentence alone
+- keeps the words of the solution in the search index
+- puts one « solutions : masquées / visibles » choice under the section of the exercises
+- puts the choice under the heading of a solution without exercise heading
+- adds no choice to a course without solution
+
+</details>
+
 ### `src/catalog/infrastructure/build/__tests__/diagramLinkFiles.spec.ts` (1)
 
 **Vérifie** : Les liens des cases de schéma écrits dans les pages publiées, à la place de leur marque.
@@ -2439,6 +2483,21 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 <details><summary>Les tests</summary>
 
 - opens every step-by-step demonstration, so paper shows them all
+
+</details>
+
+### `src/catalog/ui/__tests__/solutions.spec.ts` (4)
+
+**Vérifie** : Les solutions des exercices s'ouvrent toutes avant l'impression, et le choix « solutions : masquées / visibles » les replie ou les ouvre toutes.
+
+**Simule** : une page (DOM de test).
+
+<details><summary>Les tests</summary>
+
+- opens every folded solution, for printing
+- opens every solution with « visibles », and folds them with « masquées »
+- presses neither button when only some solutions are open
+- binds a page only once
 
 </details>
 

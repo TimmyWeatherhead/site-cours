@@ -20,6 +20,7 @@ import { setPageTitle } from './pageTitle.ts'
 import ErrorNotice from '../../app/errors/ErrorNotice.vue'
 import { searchAddress } from './searchAddress.ts'
 import { addCopyButtons } from './copyableCode.ts'
+import { bindSolutionsToggle } from './solutions.ts'
 import { addHeadingLinks } from './headingLinks.ts'
 import { addDiagramCards, addImageEnlargers } from './diagramCards.ts'
 import {
@@ -176,6 +177,7 @@ function checkCodeBlocks() {
     pythonNotLoadedYet,
   )
   addHeadingLinks(article.value)
+  bindSolutionsToggle(article.value)
   applyMathStyles(article.value)
   addLatexCopyButtons(article.value)
   fitWideFormulas(article.value)
@@ -817,6 +819,126 @@ function followCourseLink(event: MouseEvent) {
 
 .course-content :deep(details.demonstration > summary)::before {
   content: '✎ ' / '';
+}
+
+/* Solution of an exercise (`**Solution**`, markdownItSolution.ts): folded
+   like a part of code in an editor, « ▸ solution · 14 lignes repliées »
+   on an aurora dotted line; open, a dotted violet guide runs along it. */
+.course-content :deep(details.solution) {
+  margin-block: 1em;
+}
+
+.course-content :deep(details.solution > summary) {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 0.4rem;
+  background-color: color-mix(in srgb, var(--color-surface) 70%, transparent);
+  color: var(--color-muted);
+  font: 500 0.85rem var(--font-code);
+  list-style: none;
+  cursor: pointer;
+}
+
+.course-content :deep(details.solution > summary::-webkit-details-marker) {
+  display: none;
+}
+
+.course-content :deep(details.solution > summary:hover) {
+  background-color: var(--color-surface);
+}
+
+.course-content :deep(details.solution[open] > summary) {
+  margin-left: -2rem;
+  background-color: transparent;
+}
+
+.course-content :deep(.solution-gutter) {
+  width: 1ch;
+  color: var(--color-accent);
+}
+
+.course-content :deep(.solution-gutter)::before {
+  content: '▸';
+}
+
+.course-content :deep(details.solution[open] .solution-gutter)::before {
+  content: '▾';
+}
+
+.course-content :deep(.solution-name) {
+  color: var(--color-violet);
+}
+
+.course-content :deep(.solution-folded),
+.course-content :deep(.solution-unfolded) {
+  white-space: nowrap;
+}
+
+.course-content :deep(.solution-unfolded),
+.course-content :deep(details.solution[open] .solution-folded) {
+  display: none;
+}
+
+.course-content :deep(details.solution[open] .solution-unfolded) {
+  display: inline;
+}
+
+.course-content :deep(.solution-dash) {
+  flex: 1;
+  border-top: 2px dotted;
+  border-image: linear-gradient(90deg, var(--color-accent), var(--color-violet), transparent) 1;
+}
+
+.course-content :deep(details.solution[open]) {
+  padding-left: 2rem;
+  background: repeating-linear-gradient(var(--color-violet) 0 4px, transparent 4px 8px) no-repeat
+    0.95rem 2.2rem / 1px calc(100% - 2.2rem);
+}
+
+/* « solutions : masquées / visibles » under the section of the exercises:
+   pills in the « code » font, the pressed one lit in the accent colour. */
+.course-content :deep(.solutions-toggle) {
+  display: inline-flex;
+  margin: 0.2em 0 0.8em;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  overflow: hidden;
+  font: 500 0.8rem var(--font-code);
+}
+
+.course-content :deep(.solutions-toggle span) {
+  padding: 0.25rem 0.75rem;
+  color: var(--color-muted);
+}
+
+.course-content :deep(.solutions-toggle button) {
+  padding: 0.25rem 0.85rem;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.course-content :deep(.solutions-toggle button[aria-pressed='true']) {
+  background-color: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  color: var(--color-accent);
+}
+
+.course-content :deep(.solutions-toggle button:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+@media print {
+  .course-content :deep(.solution-gutter),
+  .course-content :deep(.solution-unfolded),
+  .course-content :deep(.solution-dash),
+  .course-content :deep(.solutions-toggle) {
+    display: none;
+  }
 }
 
 /* Text adapted to the level (`::: niveau <year>`): a passage written for
