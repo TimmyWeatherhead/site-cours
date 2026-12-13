@@ -11,7 +11,11 @@
  * Lists what is wrong and fails.
  *
  *   npx vite preview --port 4173 &
- *   node tools/check-screens.ts http://localhost:4173/
+ *   node tools/check-screens.ts http://localhost:4173/ [part/count]
+ *
+ * With « part/count » (for example 3/8), only that shard of the pages is
+ * checked (src/app/layout/screenCheckShard.ts): the CI runs the `shards` of
+ * tools/screens.json side by side, so that the whole check takes minutes.
  *
  * Uses the Chrome installed on the machine (GitHub's runners have one);
  * another Chrome or Chromium can be named in the CHROME_PATH variable.
@@ -31,6 +35,7 @@ import { CATALOG_FILE, CONTENT_FOLDER } from '../src/catalog/application/content
 import type { CatalogDocument } from '../src/catalog/application/contentDocuments.ts'
 import { findSidewaysOverflow, type SidewaysOverflow } from '../src/app/layout/sidewaysOverflow.ts'
 import { checkScreenLayout, type ScreenLayoutProblem } from '../src/app/layout/screenLayout.ts'
+import { parseShard, routesOfShard, type Shard } from '../src/app/layout/screenCheckShard.ts'
 
 interface Screen {
   readonly name: string
@@ -42,6 +47,7 @@ interface ScreensConfig {
   readonly screens: readonly Screen[]
   readonly settleMs: number
   readonly parallelPages: number
+  readonly shards: number
 }
 interface Findings {
   readonly overflow: SidewaysOverflow[]
@@ -67,6 +73,8 @@ const config = JSON.parse(
   await readFile(new URL('screens.json', import.meta.url), 'utf8'),
 ) as ScreensConfig
 const base = new URL(process.argv[2] ?? 'http://localhost:4173/site-cours/')
+const shardText = process.argv[3]
+const shard: Shard = shardText ? parseShard(shardText) : { part: 1, count: 1 }
 const catalog = (await (
   await fetch(new URL(`${CONTENT_FOLDER}/${CATALOG_FILE}`, base))
 ).json()) as CatalogDocument
@@ -76,7 +84,7 @@ const courses = catalog.subjects.flatMap((subject) =>
     chapter.courses.map((course) => `${COURSE_ROUTE}/${course.id}`),
   ),
 )
-const routes = [
+const allRoutes = [
   '/',
   SEARCH_ROUTE,
   REVIEW_ROUTE,
@@ -87,6 +95,7 @@ const routes = [
   ...subjects,
   ...courses,
 ]
+const routes = routesOfShard(allRoutes, shard)
 
 let failures = 0
 let checks = 0
@@ -203,6 +212,7 @@ if (failures > 0) {
   console.error(`${failures} affichage(s) sur ${checks} ne tiennent pas dans l'écran.`)
   process.exit(1)
 }
+const scope = shard.count > 1 ? ` (lot ${shard.part} sur ${shard.count})` : ''
 console.log(
-  `${routes.length} pages, ${checks} affichages vérifiés (${sizes} px, au chargement, après rechargement et en changeant de taille) : tout est bien placé.`,
+  `${routes.length} pages${scope}, ${checks} affichages vérifiés (${sizes} px, au chargement, après rechargement et en changeant de taille) : tout est bien placé.`,
 )

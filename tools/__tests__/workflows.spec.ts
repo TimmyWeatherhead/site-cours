@@ -80,4 +80,17 @@ describe('GitHub workflows (project rules)', () => {
     expect(scripts['check:format']).toContain('tools/')
     expect(scripts.format).toContain('tools/')
   })
+
+  it('checks every page on every screen in the shards of tools/screens.json, side by side', () => {
+    const ci = workflows.find(({ name }) => name === 'ci.yml')?.text ?? ''
+    const screens = JSON.parse(readFileSync('tools/screens.json', 'utf8'))
+    expect(Number.isInteger(screens.shards) && screens.shards > 0).toBe(true)
+    // The matrix is read in tools/screens.json, never written by hand.
+    expect(ci).toMatch(/jq -c '\[range\(1; \.shards \+ 1\)\]' tools\/screens\.json/)
+    expect(ci).toMatch(/shard: \$\{\{ fromJSON\(needs\.build\.outputs\.shards\) \}\}/)
+    expect(ci).toMatch(/fail-fast: false/)
+    // The site is built once and shared with every shard.
+    expect(ci).toContain('npm run screens -- http://localhost:4173/ "$SHARD/$SHARDS"')
+    expect(ci).toMatch(/uses: actions\/download-artifact@/)
+  })
 })
