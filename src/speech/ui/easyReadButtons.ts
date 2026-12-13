@@ -8,7 +8,6 @@
 import { EASY_READ } from './speakableBlocks.ts'
 
 export const EASY_READ_PLAY_CLASS = 'easy-read-play'
-const PLAY_ICON = '▶'
 const LABEL = 'Écouter ce texte facile à lire'
 
 export function addEasyReadButtons(root: ParentNode, play: (box: HTMLElement) => void): void {
@@ -18,7 +17,6 @@ export function addEasyReadButtons(root: ParentNode, play: (box: HTMLElement) =>
     const button = document.createElement('button')
     button.type = 'button'
     button.className = EASY_READ_PLAY_CLASS
-    button.textContent = PLAY_ICON
     button.setAttribute('aria-label', LABEL)
     button.title = LABEL
     button.addEventListener('click', (event) => {
