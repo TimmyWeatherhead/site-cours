@@ -1,0 +1,35 @@
+/*
+ * The lists at the top of a course (« Lire au niveau », « Détail des
+ * calculs »): a small pill shaped like the facts written just under them
+ * (≈ min de lecture), lightly tinted with the accent, as high as a line of
+ * text and still a 28 px target to touch (WCAG 2.2, 2.5.8).
+ */
+.reading-choice {
+  box-sizing: border-box;
+  height: 1.75rem;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 0.5rem 0 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-accent) 8%, var(--color-surface));
+  color: var(--color-accent);
+  font-family: var(--font-code);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reading-choice:hover {
+  border-color: var(--color-accent);
+}
+
+.reading-choice:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* A label never breaks away from its list. */
+.reading-choice-label {
+  white-space: nowrap;
+}

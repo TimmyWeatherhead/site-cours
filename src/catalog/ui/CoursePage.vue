@@ -919,7 +919,8 @@ function followCourseLink(event: MouseEvent) {
 }
 
 .course-maker {
-  margin: 0 0 0.5rem;
+  /* Room above, whatever list or fact comes before it. */
+  margin: 0.6rem 0 0.5rem;
 }
 
 .review-bar {

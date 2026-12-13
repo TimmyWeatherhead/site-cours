@@ -18,8 +18,8 @@ function onChange(event: Event) {
 
 <template>
   <label class="calculation-detail">
-    <span class="calculation-detail-prompt">Détail des calculs</span>
-    <select :value="String(rank)" @change="onChange">
+    <span class="calculation-detail-prompt reading-choice-label">Détail des calculs</span>
+    <select class="reading-choice" :value="String(rank)" @change="onChange">
       <option v-for="level in DETAIL_LEVELS" :key="level.rank" :value="String(level.rank)">
         {{ level.name }}
       </option>
@@ -30,10 +30,11 @@ function onChange(event: Event) {
 <style scoped>
 .calculation-detail {
   display: inline-flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  max-width: 100%;
   align-items: center;
-  gap: 0.5rem;
-  margin: 0.75rem 1rem 0 0;
+  gap: 0.4rem;
+  margin: 0.4rem 1rem 0 0;
 }
 
 .calculation-detail-prompt {
@@ -45,15 +46,5 @@ function onChange(event: Event) {
 .calculation-detail-prompt::before {
   content: '≡ ' / '';
   color: var(--color-green);
-}
-
-select {
-  min-height: 2.75rem;
-  padding: 0.25rem 0.75rem;
-  border: 1px solid var(--color-accent);
-  border-radius: 0.6rem;
-  background: var(--color-background);
-  color: var(--color-accent);
-  font: 600 0.95rem var(--font-code);
 }
 </style>

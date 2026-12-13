@@ -50,8 +50,8 @@ function onChange(event: Event) {
 <template>
   <section class="reading-level" aria-label="Niveau de lecture">
     <label class="reading-level-choice">
-      <span class="reading-level-prompt">Lire au niveau</span>
-      <select :value="reader?.id ?? ''" @change="onChange">
+      <span class="reading-level-prompt reading-choice-label">Lire au niveau</span>
+      <select class="reading-choice" :value="reader?.id ?? ''" @change="onChange">
         <option value="">du cours</option>
         <option v-for="option in guide.grades" :key="option.id" :value="option.id">
           {{ option.name }}
@@ -83,14 +83,15 @@ function onChange(event: Event) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1rem;
-  margin: 0.75rem 0 0;
+  gap: 0.25rem 0.75rem;
+  margin: 0.5rem 0 0;
 }
 
 .reading-level-choice {
   display: inline-flex;
+  max-width: 100%;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 
 .reading-level-prompt,
@@ -103,16 +104,6 @@ function onChange(event: Event) {
 .reading-level-prompt::before {
   content: '$ ' / '';
   color: var(--color-green);
-}
-
-select {
-  min-height: 2.75rem;
-  padding: 0.25rem 0.75rem;
-  border: 1px solid var(--color-accent);
-  border-radius: 0.6rem;
-  background: var(--color-background);
-  color: var(--color-accent);
-  font: 600 0.95rem var(--font-code);
 }
 
 .reading-path {
