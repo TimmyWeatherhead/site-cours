@@ -89,6 +89,7 @@ function onChange(event: Event) {
 
 .reading-level-choice {
   display: inline-flex;
+  max-width: 100%;
   align-items: center;
   gap: 0.4rem;
 }

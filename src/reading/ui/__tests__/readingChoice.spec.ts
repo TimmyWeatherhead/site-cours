@@ -61,6 +61,14 @@ describe('reading choice pill', () => {
     expect(rule(detail, '.calculation-detail')).toContain('flex-wrap: nowrap;')
   })
 
+  it('shrinks the list rather than pushing the page sideways on a narrow screen', () => {
+    expect(rule(stylesheet, '.reading-choice')).toContain('min-width: 0;')
+    const detail = readFileSync('src/reading/ui/CalculationDetail.vue', 'utf8')
+    expect(rule(detail, '.calculation-detail')).toContain('max-width: 100%;')
+    const level = readFileSync('src/reading/ui/ReadingLevel.vue', 'utf8')
+    expect(rule(level, '.reading-level-choice')).toContain('max-width: 100%;')
+  })
+
   it('leaves room before the credit written under the lists', () => {
     const page = readFileSync('src/catalog/ui/CoursePage.vue', 'utf8')
     const credit = rule(page, '\n.course-maker')
