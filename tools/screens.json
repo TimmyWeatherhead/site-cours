@@ -1,5 +1,5 @@
 {
-  "$comment": "Tailles d'écran du contrôle d'affichage (tools/check-screens.ts, demandé par Timmy le 2026-12-06) : chaque page est ouverte à chaque taille, puis rechargée, et la fenêtre passe d'une taille à l'autre sans recharger (resizeOrder, aller puis retour). touch : écran tactile de smartphone ou de tablette. settleMs : temps laissé à la page pour dessiner ses formules et ses schémas. parallelPages : pages contrôlées en même temps.",
+  "$comment": "Tailles d'écran du contrôle d'affichage (tools/check-screens.ts, demandé par Timmy le 2026-12-06) : chaque page est ouverte à chaque taille, puis rechargée, et la fenêtre passe d'une taille à l'autre sans recharger (resizeOrder, aller puis retour). touch : écran tactile de smartphone ou de tablette. settleMs : temps laissé à la page pour dessiner ses formules et ses schémas. parallelPages : pages contrôlées en même temps. shards : nombre de lots de pages contrôlés côte à côte par la CI (ci.yml), pour que le contrôle complet tienne en quelques minutes (demandé par Timmy le 2026-12-13).",
   "screens": [
     { "name": "petit smartphone", "width": 360, "height": 800, "touch": true },
     { "name": "smartphone", "width": 390, "height": 844, "touch": true },
@@ -9,5 +9,6 @@
     { "name": "grand écran", "width": 1920, "height": 1080, "touch": false }
   ],
   "settleMs": 400,
-  "parallelPages": 4
+  "parallelPages": 4,
+  "shards": 8
 }
