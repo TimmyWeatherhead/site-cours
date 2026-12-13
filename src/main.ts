@@ -11,6 +11,7 @@ import './app/printing/printing.css'
 import './reading/ui/readingLevels.css'
 import './reading/ui/readingChoice.css'
 import './sources/ui/officialSources.css'
+import './protection/ui/copyNotice.css'
 import App from './App.vue'
 import { animateFavicon } from './app/favicon/animateFavicon.ts'
 import { createCourseSearch } from './catalog/application/searchCourses.ts'
@@ -22,6 +23,7 @@ import { readingGuideSourceKey } from './reading/ui/readingGuideSource.ts'
 import { careerGuideSourceKey } from './careers/ui/careerGuideSource.ts'
 import router from './router/index.ts'
 import { lockPrinting } from './app/printing/printingLock.ts'
+import { startCopyProtection } from './protection/ui/startCopyProtection.ts'
 
 const app = createApp(App)
 const content = createHttpContentRepository(import.meta.env.BASE_URL)
@@ -53,6 +55,7 @@ app.provide(careerGuideSourceKey, content)
 
 app.mount('#app')
 lockPrinting(window)
+startCopyProtection(document, content)
 
 const tabIcon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
 if (tabIcon) animateFavicon(tabIcon, import.meta.env.BASE_URL)

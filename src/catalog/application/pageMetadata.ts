@@ -12,6 +12,7 @@
  */
 import type { CatalogDocument } from './contentDocuments.ts'
 import type { StaticPage } from './staticPages.ts'
+import { robotsDirectives, TDM_RESERVATION } from '../../protection/domain/aiOptOut.ts'
 
 export interface PageMetadata {
   /** Title of the tab and of the search result. */
@@ -128,7 +129,8 @@ export function renderMetadata(metadata: PageMetadata, site: SiteIdentity): stri
     metadata.description === undefined
       ? undefined
       : meta('name', 'description', metadata.description),
-    metadata.indexed ? undefined : meta('name', 'robots', 'noindex'),
+    meta('name', 'robots', robotsDirectives(metadata.indexed)),
+    meta('name', TDM_RESERVATION.name, TDM_RESERVATION.content),
     metadata.indexed && address !== undefined
       ? `<link rel="canonical" href="${escapeHtml(address)}">`
       : undefined,

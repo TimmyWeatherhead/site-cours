@@ -15,6 +15,7 @@ import {
   type SecretRules,
 } from '../domain/secretScan.ts'
 import { parseSiteConfig } from '../siteConfig.ts'
+import { readProtectionSettings } from '../../protection/domain/protectionSettings.ts'
 
 export interface TextFile {
   /** From the root of the repository, with « / ». */
@@ -37,6 +38,7 @@ export const CONFIG_FILES: Readonly<
   'voices.json': { json: true, check: readVoiceCatalog },
   'reading-aloud.json': { json: true, check: readSpokenWords },
   'python-sandbox.json': { json: true, check: readPythonSandbox },
+  'protection.json': { json: true, check: readProtectionSettings },
   'secret-patterns.json': { json: true, check: readSecretRules },
 }
 

@@ -13,12 +13,17 @@ import { useContentRepository } from '../../catalog/ui/contentRepository.ts'
 import { setPageTitle } from '../../catalog/ui/pageTitle.ts'
 import { CONTACT_LINK } from '../footer/sourceLinks.ts'
 import voicesJson from '../../../config/voices.json'
+import protectionJson from '../../../config/protection.json'
+import { readProtectionSettings } from '../../protection/domain/protectionSettings.ts'
 import { readVoiceCatalog } from '../../speech/domain/voice.ts'
 import { licenceText } from '../../speech/ui/voiceLabels.ts'
 import { readingAloudAllowed } from '../../speech/application/readingAloudSwitch.ts'
 
 /** Date of the last change of this text, to update with it. */
-const UPDATED = { datetime: '2026-12-06', text: '6 décembre 2026' }
+const UPDATED = { datetime: '2026-12-13', text: '13 décembre 2026' }
+/** Code de la propriété intellectuelle, on Légifrance (article L122-5-3: text and data mining). */
+const IP_CODE_LINK = 'https://www.legifrance.gouv.fr/codes/texte_lc/LEGITEXT000006069414'
+const MAX_COPIED_WORDS = readProtectionSettings(protectionJson).settings.maxCopiedWords
 const HOST_LINK = 'https://pages.github.com/'
 const HOST_PRIVACY_LINK =
   'https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement'
@@ -79,6 +84,18 @@ const licenceLink = computed(() => (licence.value ? licenceUrl(licence.value) : 
         >.
       </template>
       Le code du site est sous licence MIT.
+    </p>
+    <p>
+      Conformément à l'article L122-5-3 du
+      <a :href="IP_CODE_LINK" class="external">Code de la propriété intellectuelle</a> et à
+      l'article 4 de la directive (UE) 2019/790, l'auteur s'oppose à toute fouille de textes et de
+      données de ces cours, en particulier pour entraîner des intelligences artificielles. Cette
+      opposition est indiquée aux machines par les balises <code>tdm-reservation</code> et
+      <code>noai</code> de chaque page et par le fichier <code>robots.txt</code>.
+    </p>
+    <p>
+      Une copie du texte d'une page garde ses {{ MAX_COPIED_WORDS }} premiers mots, suivis de la
+      source du cours. Les blocs de code se copient en entier avec leur bouton « Copier ».
     </p>
 
     <template v-if="canListen">

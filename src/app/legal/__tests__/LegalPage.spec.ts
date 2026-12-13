@@ -47,6 +47,18 @@ describe('LegalPage', () => {
     expect(links).toContain('https://creativecommons.org/licenses/by-sa/4.0/deed.fr')
   })
 
+  it('reserves the text and data mining of the courses and explains the limit of the copies', async () => {
+    const page = await mountPage(Promise.resolve(catalog))
+    const text = page.text()
+    expect(text).toContain('L122-5-3')
+    expect(text).toContain('fouille de textes et de données')
+    expect(text).toContain('intelligences artificielles')
+    expect(text).toContain('24 premiers mots')
+    expect(page.findAll('a').map((link) => link.attributes('href'))).toContain(
+      'https://www.legifrance.gouv.fr/codes/texte_lc/LEGITEXT000006069414',
+    )
+  })
+
   it('credits each voice and each part of the speech engine with its licence', async () => {
     const page = await mountPage(Promise.resolve(catalog))
     const voices = page.find('.voice-credits').text()
