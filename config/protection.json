@@ -1,0 +1,33 @@
+{
+  "$comment": "Protection des cours (demandée par Timmy le 2026-12-13), lue par src/protection/. copyLimit.maxWords : nombre de mots qu'une copie du texte d'une page garde (de 5 à 1000) ; au-delà, le presse-papiers reçoit ces premiers mots, « … », puis la source du cours (titre, auteur, adresse, licence). La sélection reste libre, et les blocs de code se copient en entier (bouton « Copier »). aiCrawlers : robots d'intelligence artificielle refusés sur tout le site dans robots.txt (npm run robots), qui n'est lu qu'à la racine du domaine (dépôt TimmyWeatherhead.github.io). Les moteurs de recherche (Googlebot, Bingbot…) ne peuvent pas y être mis. Chaque page porte aussi les balises robots « noai, noimageai » et tdm-reservation (src/protection/domain/aiOptOut.ts).",
+  "copyLimit": {
+    "maxWords": 24
+  },
+  "aiCrawlers": [
+    "GPTBot",
+    "OAI-SearchBot",
+    "ChatGPT-User",
+    "ClaudeBot",
+    "Claude-User",
+    "Claude-SearchBot",
+    "anthropic-ai",
+    "CCBot",
+    "Google-Extended",
+    "Applebot-Extended",
+    "PerplexityBot",
+    "Perplexity-User",
+    "Bytespider",
+    "meta-externalagent",
+    "meta-externalfetcher",
+    "FacebookBot",
+    "Amazonbot",
+    "cohere-ai",
+    "cohere-training-data-crawler",
+    "Diffbot",
+    "MistralAI-User",
+    "DeepSeekBot",
+    "omgili",
+    "Timpibot",
+    "img2dataset"
+  ]
+}

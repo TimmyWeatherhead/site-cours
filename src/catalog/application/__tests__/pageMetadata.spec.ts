@@ -148,6 +148,8 @@ describe('renderMetadata', () => {
       [
         '<title>UML 2 par la pratique · Cours</title>',
         '<meta name="description" content="Les 14 diagrammes UML.">',
+        '<meta name="robots" content="noai, noimageai">',
+        '<meta name="tdm-reservation" content="1">',
         '<link rel="canonical" href="https://ada.github.io/site-cours/cours/informatique/uml/uml2">',
         '<meta property="og:type" content="article">',
         '<meta property="og:site_name" content="Cours">',
@@ -166,8 +168,16 @@ describe('renderMetadata', () => {
   it('asks search engines not to index a page kept out', () => {
     const tags = renderMetadata({ ...course, indexed: false }, site)
 
-    expect(tags).toContain('<meta name="robots" content="noindex">')
+    expect(tags).toContain('<meta name="robots" content="noindex, noai, noimageai">')
     expect(tags).not.toContain('canonical')
+  })
+
+  it('reserves every page from text and data mining, also without the address of the site', () => {
+    for (const metadata of [course, { ...course, indexed: false }]) {
+      const tags = renderMetadata(metadata, { name: 'Cours' })
+      expect(tags).toContain('<meta name="tdm-reservation" content="1">')
+      expect(tags.match(/name="robots"/g)).toHaveLength(1)
+    }
   })
 
   it('writes no address without the address of the site', () => {

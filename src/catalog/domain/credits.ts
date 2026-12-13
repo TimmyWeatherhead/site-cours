@@ -2,8 +2,8 @@
  * Credits of the courses (V16), read from the root `index.md`.
  *
  * Contract (documented field names, the only place where they live):
- *   auteur: Timmy Weatherhead     to whom the courses are attributed
- *   licence: CC BY-SA 4.0         licence of the courses
+ *   auteur: Marklhor              to whom the courses are attributed
+ *   licence: CC BY-NC-ND 4.0      licence of the courses
  * Both are optional. Reading is tolerant: a list instead of a text gives an
  * `invalid-value` warning and is ignored.
  */

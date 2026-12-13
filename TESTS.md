@@ -2,7 +2,7 @@
 
 Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, et ce qu'il simule (les « mocks »). Il se trouve dans `tests/README.md` du dépôt Cours et dans `TESTS.md` du dépôt site-cours. Il est écrit à la main en tête de section et généré pour les listes de tests ; on le régénère quand on ajoute des tests.
 
-**En tout : 1849 tests**, tous verts le 2026-12-13. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
+**En tout : 1875 tests**, tous verts le 2026-12-13. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
 
 | Dépôt      | Suite                                                                                                                                   | Tests                                                                                                                                                                                                                                        | Lancer                                                                                         | En CI                                                                                                                                                       |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -24,7 +24,7 @@ Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, 
 | Cours      | relevé des sources officielles `tools/check_sources.py`                                                                                 | tous les textes du registre                                                                                                                                                                                                                  | `python3 tools/check_sources.py .`                                                             | `check-sources.yml`, le lundi (ticket « Sources officielles à revérifier »)                                                                                 |
 | Cours      | liens externes `tools/check_links.py`                                                                                                   | tous les liens web                                                                                                                                                                                                                           | `python3 tools/check_links.py .` (`--repair` le lundi)                                         | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket)                                                                                     |
 | Cours      | vérification des cours `tools/check_format.py`                                                                                          | tous les cours et leurs dessins (règles dans `tools/format-rules.json`)                                                                                                                                                                      | `python3 tools/check_format.py .`                                                              | `check-format.yml`                                                                                                                                          |
-| site-cours | tests unitaires et de composants (Vitest)                                                                                               | 1284 dans 190 fichiers                                                                                                                                                                                                                       | `npm test`                                                                                     | `ci.yml`, à chaque PR et push                                                                                                                               |
+| site-cours | tests unitaires et de composants (Vitest)                                                                                               | 1310 dans 194 fichiers                                                                                                                                                                                                                       | `npm test`                                                                                     | `ci.yml`, à chaque PR et push                                                                                                                               |
 | site-cours | construction stricte du contenu                                                                                                         | tous les cours                                                                                                                                                                                                                               | `node tools/build-content.ts ../Cours /tmp/out --strict --check-diagrams`                      | `deploy.yml`                                                                                                                                                |
 | site-cours | affichage sur chaque écran `tools/check-screens.ts`                                                                                     | toutes les pages, aux 6 tailles de `tools/screens.json` (360 à 1920 px), au chargement, après rechargement et en changeant la taille de la fenêtre sans recharger : en-tête, menu et contenu bien placés, rien ne dépasse le bord de l'écran | `npm run screens -- http://localhost:4173/` (après `npm run build-only` et `npx vite preview`) | `ci.yml`, à chaque PR et push                                                                                                                               |
 | site-cours | réglages et secrets `tools/check-config.ts`                                                                                             | chaque fichier de `config/` validé, aucun jeton ni clé dans le dépôt                                                                                                                                                                         | `npm run check:config`                                                                         | `ci.yml` et le crochet de commit (dans `npm run check`)                                                                                                     |
@@ -1238,7 +1238,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/app/legal/__tests__/LegalPage.spec.ts` (4)
+### `src/app/legal/__tests__/LegalPage.spec.ts` (5)
 
 **Vérifie** : La page « Mentions légales ».
 
@@ -1247,6 +1247,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 <details><summary>Les tests</summary>
 
 - names the publisher, the contact, the host, the licence and what is done with data
+- reserves the text and data mining of the courses and explains the limit of the copies
 - credits each voice and each part of the speech engine with its licence
 - credits no voice when the site is published with reading aloud off
 - still reads well when the catalog cannot be loaded
@@ -1951,7 +1952,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/application/__tests__/pageMetadata.spec.ts` (16)
+### `src/catalog/application/__tests__/pageMetadata.spec.ts` (17)
 
 **Vérifie** : Les titres et descriptions des pages pour les moteurs de recherche et le partage.
 
@@ -1969,6 +1970,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - titles the « Réviser » page, kept out of search engines
 - writes the title, description, canonical address and Open Graph tags
 - asks search engines not to index a page kept out
+- reserves every page from text and data mining, also without the address of the site
 - writes no address without the address of the site
 - escapes the text written from the courses
 - replaces the title of the page with the tags
@@ -3859,6 +3861,76 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - formats the whole repository, pages and documents as well as the code
 - leaves the Google Search Console file exactly as Google gave it
 - checks every page on every screen in the shards of tools/screens.json, side by side
+
+</details>
+
+## Protection des cours (copie limitée, refus des robots d'IA)
+
+### `src/protection/domain/__tests__/copyLimit.spec.ts` (8)
+
+**Vérifie** : Une copie garde les premiers mots de la sélection, puis la source du cours (titre, auteur, adresse, licence).
+
+**Simule** : rien.
+
+<details><summary>Les tests</summary>
+
+- keeps a short selection whole
+- keeps the first words of a long selection, then an ellipsis
+- keeps the line breaks of the words it keeps
+- trims the spaces around the selection
+- counts a selection of exactly the limit as whole
+- names the page, the author, the address and the licence
+- leaves out what is unknown
+- puts the source on its own line after the excerpt
+
+</details>
+
+### `src/protection/domain/__tests__/protectionSettings.spec.ts` (7)
+
+**Vérifie** : Le fichier `config/protection.json` (nombre de mots copiables, robots d'IA refusés), moteurs de recherche interdits dans la liste.
+
+**Simule** : rien (le vrai fichier du dépôt est lu).
+
+<details><summary>Les tests</summary>
+
+- reads the limit of the copies and the AI crawlers
+- accepts the file of the repository
+- refuses a limit that is not a whole number in its bounds
+- refuses an empty list of crawlers and a name that is not a user agent
+- refuses a robot of a search engine, which would take the site out of the results
+- reports an unknown key and keeps the note
+- refuses what is not an object
+
+</details>
+
+### `src/protection/domain/__tests__/aiOptOut.spec.ts` (5)
+
+**Vérifie** : Les balises `robots` (noai, noimageai) et `tdm-reservation` de chaque page, et le fichier robots.txt.
+
+**Simule** : rien.
+
+<details><summary>Les tests</summary>
+
+- asks every page not to be used by artificial intelligences
+- keeps a page out of the search results when it is not indexed
+- reserves the text and data mining with the TDMRep tag of the W3C
+- refuses the whole site to each AI crawler and leaves it open to the others
+- writes no sitemap line without its address
+
+</details>
+
+### `src/protection/ui/__tests__/copyGuard.spec.ts` (4)
+
+**Vérifie** : La copie dans le navigateur : premiers mots et source, blocs de code et champs laissés au navigateur.
+
+**Simule** : page et sélection dans jsdom ; événement « copy » avec un faux presse-papiers.
+
+<details><summary>Les tests</summary>
+
+- copies the first words of a long selection, then the source
+- copies a short selection whole, with the source
+- leaves the code blocks, the fields and an empty selection to the browser
+- stops guarding when asked
 
 </details>
 

@@ -1,0 +1,45 @@
+/* Notice after a copy (copyNotice.ts): glass of the header, at the bottom of the screen. */
+.copy-notice {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  z-index: 60;
+  max-width: min(32rem, calc(100vw - 2rem));
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  backdrop-filter: blur(12px);
+  color: var(--color-text);
+  font-size: 0.9rem;
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 25%);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 0.5rem);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.copy-notice--visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.copy-notice::before {
+  content: '$ ';
+  color: var(--color-green);
+  font-family: var(--font-code);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy-notice {
+    transition: none;
+  }
+}
+
+@media print {
+  .copy-notice {
+    display: none;
+  }
+}

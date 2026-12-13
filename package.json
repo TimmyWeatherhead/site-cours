@@ -22,6 +22,7 @@
     "favicon": "node tools/build-favicon.ts",
     "app-icons": "node tools/build-app-icons.ts",
     "voices": "node tools/voices.ts",
+    "robots": "node tools/robots-txt.ts",
     "type-check": "vue-tsc --build",
     "lint": "run-s \"lint:*\"",
     "lint:oxlint": "oxlint . --fix",
