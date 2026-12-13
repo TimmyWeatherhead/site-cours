@@ -54,16 +54,6 @@ import {
 import { readCareerProfiles, type CareerWarningCode } from '../../careers/domain/careerProfiles.ts'
 import { CAREERS_FILE } from '../../careers/domain/careerRules.ts'
 import { CAREER_GUIDE_FILE, toCareerGuideDocument } from '../../careers/application/careerGuide.ts'
-import {
-  readPromptLibrary,
-  type PromptLibraryWarningCode,
-} from '../../prompts/domain/promptLibrary.ts'
-import { PROMPTS_FILE } from '../../prompts/domain/promptRules.ts'
-import {
-  PROMPTS_DOCUMENT_FILE,
-  toPromptsDocument,
-  type PromptBuildWarningCode,
-} from '../../prompts/application/promptsDocument.ts'
 import { SITE_VERSION_FILE, toSiteVersion } from '../../updates/application/siteVersion.ts'
 import type { PublishedCourse, SiteVersion } from '../../updates/domain/releaseNotes.ts'
 import {
@@ -87,8 +77,6 @@ export type BuildWarningCode =
   | GlossaryWarningCode
   | CareerWarningCode
   | 'unknown-career-course'
-  | PromptLibraryWarningCode
-  | PromptBuildWarningCode
   | OfficialSourceWarningCode
 
 export interface BuildWarning {
@@ -114,11 +102,6 @@ export interface BuildContentInput {
    * a new publication (« Nouveautés »).
    */
   readonly site?: SiteVersion['site']
-  /**
-   * Why a prompt of prompts.md holds a secret (config/secret-patterns.json),
-   * one reason per secret; such a prompt is never published. None by default.
-   */
-  readonly findSecrets?: (text: string) => readonly string[]
 }
 
 const FOLDER_FILE = 'index.md'
@@ -258,7 +241,6 @@ export async function buildContent(
     courseIdByFile,
     warnings,
   )
-  await writePromptLibrary(input, markdownFiles, courseIdByFile, warnings)
   return { catalog, warnings }
 }
 
@@ -346,31 +328,14 @@ function isCareers(path: string): boolean {
   return path.toLowerCase() === CAREERS_FILE
 }
 
+/**
+ * The register of the prompts of the courses repository (prompts.md): kept for
+ * the checker of the courses, never published (Timmy, 2026-12-13).
+ */
+const PROMPTS_FILE = 'prompts.md'
+
 function isPromptLibrary(path: string): boolean {
   return path.toLowerCase() === PROMPTS_FILE
-}
-
-/** Writes the prompt library of the « Prompts » page, when the content has a prompts.md. */
-async function writePromptLibrary(
-  input: BuildContentInput,
-  markdownFiles: readonly string[],
-  courseIdByFile: ReadonlyMap<string, string>,
-  warnings: BuildWarning[],
-): Promise<void> {
-  const path = markdownFiles.find((file) => isPromptLibrary(file))
-  if (path === undefined) return
-  const read = readPromptLibrary(await input.source.readText(path))
-  warnings.push(...read.warnings.map((warning) => ({ file: path, ...warning })))
-  const prompts = await toPromptsDocument({
-    groups: read.groups,
-    // The agents live in a hidden folder (.claude/agents), never listed: each is read by its path.
-    readText: async (file) =>
-      (await input.source.exists(file)) ? input.source.readText(file) : undefined,
-    courseIdOf: (file) => courseIdByFile.get(file),
-    findSecrets: input.findSecrets ?? (() => []),
-  })
-  warnings.push(...prompts.warnings.map((warning) => ({ file: path, ...warning })))
-  await input.writer.writeJson(PROMPTS_DOCUMENT_FILE, prompts.document)
 }
 
 /** Writes the career guide of the « Métiers » tab, when the content has career profiles. */
