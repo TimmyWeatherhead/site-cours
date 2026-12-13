@@ -6,6 +6,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { openDemonstrations } from './demonstrations.ts'
+import { openSolutions } from './solutions.ts'
 import MakerCredit from '../../app/maker/MakerCredit.vue'
 import { licenceMeaning, pageMarginRules } from '../../app/print/printCredits.ts'
 import { usePrintMargins } from '../../app/print/usePrintMargins.ts'
@@ -58,6 +59,7 @@ function beforePrint() {
     image.loading = 'eager'
   })
   openDemonstrations(document)
+  openSolutions(document)
   printedOn.value = longDate.format(new Date())
   address.value = `${window.location.origin}${window.location.pathname}`
 }
