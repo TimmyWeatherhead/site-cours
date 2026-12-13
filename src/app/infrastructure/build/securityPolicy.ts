@@ -10,7 +10,10 @@ import type { Plugin } from 'vite'
 /** The page loads only what the site serves; no plugin, no foreign base. */
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  "script-src 'self'",
+  // Pyodide compiles its WebAssembly: allowed, while JavaScript eval stays refused.
+  "script-src 'self' 'wasm-unsafe-eval'",
+  // The Python worker starts from a blob: address to keep this policy (pythonWorkerStart.ts).
+  "worker-src 'self' blob:",
   "style-src 'self'",
   "img-src 'self'",
   "font-src 'self'",

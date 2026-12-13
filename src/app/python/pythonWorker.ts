@@ -6,6 +6,14 @@
  */
 import type { PyodideInterface } from 'pyodide'
 import type { PythonRequest, PythonResult } from './pythonProtocol.ts'
+import sandboxJson from '../../../config/python-sandbox.json'
+import { guardNetwork, type NetworkScope } from './domain/networkGuard.ts'
+import { importGuardSource, readPythonSandbox } from './domain/pythonSandbox.ts'
+
+// Before anything is loaded: the worker reaches its own site only.
+guardNetwork(self as unknown as NetworkScope, self.location.origin)
+/** Run in the names of each course: its imports refuse the modules of config/python-sandbox.json. */
+const IMPORT_GUARD = importGuardSource(readPythonSandbox(sandboxJson).sandbox.blockedModules)
 
 let python: Promise<PyodideInterface> | undefined
 let names: ReturnType<PyodideInterface['globals']['get']> | undefined
@@ -24,7 +32,8 @@ self.addEventListener('message', async (event: MessageEvent<PythonRequest>) => {
   const output: string[] = []
   let result: PythonResult
   try {
-    const pyodide = await loadPython(indexURL)
+    // Started from a blob: address (pythonWorkerStart.ts): the address is read from the site.
+    const pyodide = await loadPython(new URL(indexURL, self.location.origin).href)
     pyodide.setStdout({ batched: (line) => output.push(line) })
     pyodide.setStderr({ batched: (line) => output.push(line) })
     // input() has nobody to answer it: it ends with an error, explained below.
@@ -33,6 +42,7 @@ self.addEventListener('message', async (event: MessageEvent<PythonRequest>) => {
       names?.destroy()
       names = pyodide.globals.get('dict')()
       names.set('__name__', '__main__')
+      pyodide.runPython(IMPORT_GUARD, { globals: names })
       currentSession = session
     }
     try {
