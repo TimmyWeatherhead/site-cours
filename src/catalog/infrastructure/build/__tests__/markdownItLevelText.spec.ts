@@ -28,4 +28,16 @@ describe('markdownItLevelText', () => {
     const html = render(md('::: niveau Terminale', 'On a $x^2 = 4$.', ':::')).html
     expect(html).toContain('class="katex')
   })
+
+  it('hides the marker that names a zone, from the page and from the search', () => {
+    const { html, sections } = render(
+      md('<!-- zone-niveau definition : 3ème → Première -->', '::: niveau 3ème', 'Simple.', ':::'),
+    )
+    expect(html).toBe('<div class="level-text" data-grade="3ème">\n<p>Simple.</p>\n</div>\n')
+    expect(JSON.stringify(sections)).not.toContain('zone-niveau')
+  })
+
+  it('still shows any other comment written in the text, as text', () => {
+    expect(render('<!-- note -->').html).toContain('&lt;!-- note --&gt;')
+  })
 })
