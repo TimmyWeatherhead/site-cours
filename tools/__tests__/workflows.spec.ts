@@ -75,10 +75,14 @@ describe('GitHub workflows (project rules)', () => {
     expect(readFileSync('.github/CODEOWNERS', 'utf8')).toMatch(/^\/config\/\s+@TimmyWeatherhead$/m)
   })
 
-  it('formats the tools as well as the application', () => {
+  it('formats the whole repository, pages and documents as well as the code', () => {
     const scripts = JSON.parse(readFileSync('package.json', 'utf8')).scripts
-    expect(scripts['check:format']).toContain('tools/')
-    expect(scripts.format).toContain('tools/')
+    expect(scripts['check:format']).toMatch(/ \.$/)
+    expect(scripts.format).toMatch(/ \.$/)
+  })
+
+  it('leaves the Google Search Console file exactly as Google gave it', () => {
+    expect(readFileSync('.prettierignore', 'utf8')).toMatch(/^public\/google[0-9a-f]+\.html$/m)
   })
 
   it('checks every page on every screen in the shards of tools/screens.json, side by side', () => {

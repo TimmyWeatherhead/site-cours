@@ -12,7 +12,7 @@ describe('favicon images in public/', () => {
 
   it('show the still cube in the tab before the site starts', () => {
     expect(readFileSync('index.html', 'utf8')).toMatch(
-      /<link rel="icon" type="image\/svg\+xml" href="\/favicon\/morph-00.svg">/,
+      /<link rel="icon" type="image\/svg\+xml" href="\/favicon\/morph-00.svg"\s*\/?>/,
     )
   })
 })
