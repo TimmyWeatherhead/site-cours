@@ -2,11 +2,11 @@
 
 Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, et ce qu'il simule (les « mocks »). Il se trouve dans `tests/README.md` du dépôt Cours et dans `TESTS.md` du dépôt site-cours. Il est écrit à la main en tête de section et généré pour les listes de tests ; on le régénère quand on ajoute des tests.
 
-**En tout : 1798 tests**, tous verts le 2026-12-13. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
+**En tout : 1819 tests**, tous verts le 2026-12-13. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
 
 | Dépôt      | Suite                                                                                                                                   | Tests                                                                                                                                                                                                                                        | Lancer                                                                                         | En CI                                                                                                                                                       |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cours      | vérificateur de mise en forme `tests/test_check_format.py`                                                                              | 270                                                                                                                                                                                                                                          | `python3 -m unittest discover -s tests -v`                                                     | `check-format.yml`, à chaque PR et push sur main                                                                                                            |
+| Cours      | vérificateur de mise en forme `tests/test_check_format.py`                                                                              | 272                                                                                                                                                                                                                                          | `python3 -m unittest discover -s tests -v`                                                     | `check-format.yml`, à chaque PR et push sur main                                                                                                            |
 | Cours      | outils du humaniseur `tests/test_humanizer.py`                                                                                          | 22                                                                                                                                                                                                                                           | même commande                                                                                  | `check-format.yml`                                                                                                                                          |
 | Cours      | outils de l'agent texte français `tests/test_french_text.py`                                                                            | 32                                                                                                                                                                                                                                           | même commande                                                                                  | `check-format.yml`                                                                                                                                          |
 | Cours      | lecture des dessins par l'agent schémas `tests/test_figure_reading.py`                                                                  | 17                                                                                                                                                                                                                                           | même commande                                                                                  | `check-format.yml`                                                                                                                                          |
@@ -19,7 +19,7 @@ Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, 
 | Cours      | qualité des sources (officielle, sinon universitaire) `tests/test_source_quality.py`                                                    | 11                                                                                                                                                                                                                                           | même commande                                                                                  | `check-format.yml`                                                                                                                                          |
 | Cours      | agent des sources officielles `tests/test_official_sources.py`                                                                          | 24                                                                                                                                                                                                                                           | même commande                                                                                  | `check-format.yml`                                                                                                                                          |
 | Cours      | filières des cours `tests/test_tracks.py`                                                                                               | 16                                                                                                                                                                                                                                           | même commande                                                                                  | `check-format.yml`                                                                                                                                          |
-| Cours      | texte adapté au niveau de lecture `tests/test_level_text.py`                                                                            | 7                                                                                                                                                                                                                                            | même commande                                                                                  | `check-format.yml`                                                                                                                                          |
+| Cours      | texte adapté au niveau de lecture `tests/test_level_text.py`                                                                            | 16                                                                                                                                                                                                                                           | même commande                                                                                  | `check-format.yml`                                                                                                                                          |
 | Cours      | bibliothèque des prompts `tests/test_prompt_library.py`                                                                                 | 17                                                                                                                                                                                                                                           | même commande                                                                                  | `check-format.yml` (chaque prompt du dépôt listé dans `prompts.md`)                                                                                         |
 | Cours      | relevé des sources officielles `tools/check_sources.py`                                                                                 | tous les textes du registre                                                                                                                                                                                                                  | `python3 tools/check_sources.py .`                                                             | `check-sources.yml`, le lundi (ticket « Sources officielles à revérifier »)                                                                                 |
 | Cours      | liens externes `tools/check_links.py`                                                                                                   | tous les liens web                                                                                                                                                                                                                           | `python3 tools/check_links.py .` (`--repair` le lundi)                                         | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket)                                                                                     |
@@ -535,29 +535,42 @@ Tests unitaires du paquet `tools/official_sources/` (conception par le domaine) 
 | Texte facile : une phrase de plus de 15 mots dans un bloc « ::: facile » est une erreur « facile-phrase », dans n'importe quel cours. | `facile-phrase` |
 | Texte facile : un bloc « ::: facile » jamais refermé est une erreur « facile-bloc ».                                                  | `facile-bloc`   |
 
-### Texte adapté au niveau de lecture : blocs « ::: niveau » dans tous les cours (5)
+### Texte adapté au niveau de lecture : blocs « ::: niveau » dans tous les cours (7)
 
-| Test                                                                                                      | Code vérifié    |
-| --------------------------------------------------------------------------------------------------------- | --------------- |
-| Texte par niveau : un passage écrit pour la 3e et pour le BAC+1 dans un cours de BAC+1 ne déclenche rien. | —               |
-| Texte par niveau : un passage écrit pour une seule classe est une erreur « niveau-seul ».                 | `niveau-seul`   |
-| Texte par niveau : une classe absente de l'échelle de index.md est une erreur « niveau-classe ».          | `niveau-classe` |
-| Texte par niveau : sans variante pour la classe du cours ou avant, erreur « niveau-cours ».               | `niveau-cours`  |
-| Texte par niveau : un bloc « ::: niveau » jamais refermé est une erreur « niveau-bloc ».                  | `niveau-bloc`   |
+Chaque zone est nommée par un repère caché « <!-- zone-niveau <nom> : <classe> → <classe> --> » (choix A de Timmy, 2026-12-13) ; variantes de N-2 à la classe du cours.
 
-### Texte adapté au niveau de lecture : domaine (`tests/test_level_text.py`) (7)
+| Test                                                                                                                                   | Code vérifié    |
+| -------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| Texte par niveau : une zone repérée, écrite pour la première et pour le BAC+1 dans un cours de BAC+1, ne déclenche rien.               | —               |
+| Texte par niveau : une zone sans repère caché « <!-- zone-niveau … --> » est une erreur « niveau-repere ».                             | `niveau-repere` |
+| Texte par niveau : une variante plus de deux classes avant celle du cours (3e dans un cours de BAC+1) est une erreur « niveau-plage ». | `niveau-plage`  |
+| Texte par niveau : un passage écrit pour une seule classe est une erreur « niveau-seul ».                                              | `niveau-seul`   |
+| Texte par niveau : une classe absente de l'échelle de index.md est une erreur « niveau-classe ».                                       | `niveau-classe` |
+| Texte par niveau : sans variante pour la classe du cours, erreur « niveau-cours ».                                                     | `niveau-cours`  |
+| Texte par niveau : un bloc « ::: niveau » jamais refermé est une erreur « niveau-bloc ».                                               | `niveau-bloc`   |
+
+### Texte adapté au niveau de lecture : domaine (`tests/test_level_text.py`) (16)
 
 Tests unitaires du paquet `tools/level_text/` (conception par le domaine) : passages lus dans des lignes écrites dans le test, échelle de classes fabriquée.
 
-| Test                                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------------- |
-| Niveau de lecture : un passage écrit pour la 3e et pour la terminale, dans un cours de terminale, rien à signaler.              |
-| Niveau de lecture : deux blocs séparés par du texte sont deux passages (chacun seul : erreur « niveau-seul »).                  |
-| Niveau de lecture : classe absente de l'échelle de index.md (« niveau-classe »).                                                |
-| Niveau de lecture : variantes d'un passage rangées de la plus jeune classe à la plus avancée (« niveau-ordre »).                |
-| Niveau de lecture : un lecteur de la classe du cours doit avoir une variante écrite pour sa classe ou avant (« niveau-cours »). |
-| Niveau de lecture : bloc « ::: niveau » jamais refermé (« niveau-bloc »).                                                       |
-| Niveau de lecture : la classe s'écrit comme on veut (« bac+1 » = « BAC+1 »).                                                    |
+| Test                                                                                                                                        | Code vérifié           |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| Niveau de lecture : une zone repérée, écrite pour la seconde et pour la terminale, dans un cours de terminale, rien à signaler.             | —                      |
+| Niveau de lecture : deux blocs séparés par du texte sont deux passages (chacun seul : erreur « niveau-seul »).                              | `niveau-seul`          |
+| Niveau de lecture : classe absente de l'échelle de index.md (« niveau-classe »).                                                            | `niveau-classe`        |
+| Niveau de lecture : variantes d'un passage rangées de la plus jeune classe à la plus avancée (« niveau-ordre »).                            | `niveau-ordre`         |
+| Niveau de lecture : chaque zone a une variante écrite pour la classe du cours, la plus avancée (« niveau-cours »).                          | `niveau-cours`         |
+| Niveau de lecture : bloc « ::: niveau » jamais refermé (« niveau-bloc »).                                                                   | `niveau-bloc`          |
+| Niveau de lecture : la classe s'écrit comme on veut (« bac+1 » = « BAC+1 »).                                                                | —                      |
+| Niveau de lecture : variantes limitées de N-2 à la classe du cours ; une 3e dans un cours de terminale est trop loin (« niveau-plage »).    | `niveau-plage`         |
+| Niveau de lecture : aucune variante au-dessus de la classe du cours (« niveau-plage »).                                                     | `niveau-plage`         |
+| Niveau de lecture : une zone sans repère caché « <!-- zone-niveau nom : classe → classe --> » juste avant est signalée (« niveau-repere »). | `niveau-repere`        |
+| Niveau de lecture : le repère peut être séparé de sa zone par une ligne vide, et le passage garde son nom.                                  | —                      |
+| Niveau de lecture : un repère qui n'est suivi d'aucune zone est signalé (« niveau-repere »).                                                | `niveau-repere`        |
+| Niveau de lecture : un repère sans nom ou sans plage « classe → classe » est signalé (« niveau-repere »).                                   | `niveau-repere`        |
+| Niveau de lecture : deux zones du même cours ne portent pas le même nom (« niveau-repere-double »).                                         | `niveau-repere-double` |
+| Niveau de lecture : la plage écrite dans le repère est celle des variantes, de la première à la dernière (« niveau-repere-plage »).         | `niveau-repere-plage`  |
+| Niveau de lecture : un cours sans classe n'a pas de plage à respecter.                                                                      | —                      |
 
 ### Démonstrations des formules : dépliables, sources officielles ou universitaires (8)
 
@@ -905,7 +918,7 @@ Après la PR Cours #153 (protection du Python des cours) : modules du navigateur
 - la commande ne lit pas les images binaires (PNG, JPEG).
 - le domaine de la garde ne lit aucun fichier (DDD, règle de Timmy).
 
-# 2. Dépôt site-cours : les tests du site (1254)
+# 2. Dépôt site-cours : les tests du site (1258)
 
 Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le code ; il décrit un comportement visible.
 
@@ -2803,7 +2816,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/reading/domain/__tests__/levelText.spec.ts` (5)
+### `src/reading/domain/__tests__/levelText.spec.ts` (7)
 
 **Vérifie** : Le choix de la variante d'un passage écrit pour plusieurs classes (« ::: niveau »), selon la classe du lecteur.
 
@@ -2816,6 +2829,8 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - shows the easiest variant to a reader younger than every variant
 - never shows a variant written for an unknown year while another fits
 - shows the first variant when no year is known
+- recognises the hidden marker that names a zone for the writers
+- leaves alone any other line, even a comment
 
 </details>
 
@@ -2834,7 +2849,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/infrastructure/build/__tests__/markdownItLevelText.spec.ts` (4)
+### `src/catalog/infrastructure/build/__tests__/markdownItLevelText.spec.ts` (6)
 
 **Vérifie** : Les blocs « ::: niveau <classe> » rendus en divisions qui nomment leur classe.
 
@@ -2846,6 +2861,8 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - keeps the variants of a passage next to each other
 - escapes the year written in the course
 - renders the formulas written inside a variant
+- hides the marker that names a zone, from the page and from the search
+- still shows any other comment written in the text, as text
 
 </details>
 

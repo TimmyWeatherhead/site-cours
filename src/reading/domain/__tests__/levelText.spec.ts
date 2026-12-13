@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chooseLevelVariant } from '../levelText.ts'
+import { chooseLevelVariant, isZoneMarker } from '../levelText.ts'
 
 describe('chooseLevelVariant', () => {
   it('shows the variant written for the reader year when there is one', () => {
@@ -24,5 +24,18 @@ describe('chooseLevelVariant', () => {
   it('shows the first variant when no year is known', () => {
     expect(chooseLevelVariant([undefined, undefined], 2)).toBe(0)
     expect(chooseLevelVariant([1, 3], undefined)).toBe(0)
+  })
+})
+
+describe('isZoneMarker', () => {
+  it('recognises the hidden marker that names a zone for the writers', () => {
+    expect(isZoneMarker('<!-- zone-niveau definition-trinome : 3ème → Première -->')).toBe(true)
+    expect(isZoneMarker('  <!-- zone-niveau pente : Seconde → Terminale -->  ')).toBe(true)
+  })
+
+  it('leaves alone any other line, even a comment', () => {
+    expect(isZoneMarker('<!-- note -->')).toBe(false)
+    expect(isZoneMarker('Voir <!-- zone-niveau x : a → b --> ici')).toBe(false)
+    expect(isZoneMarker('<!-- zone-niveau sans fin')).toBe(false)
   })
 })
