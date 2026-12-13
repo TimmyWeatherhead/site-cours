@@ -52,6 +52,7 @@ import ListenDock from '../../speech/ui/ListenDock.vue'
 import {
   atReaderPace,
   hasReadingLevels,
+  readingChoices,
   type ReadingGuideDocument,
 } from '../../reading/application/readingGuide.ts'
 import { useReadingGuideSource } from '../../reading/ui/readingGuideSource.ts'
@@ -128,6 +129,17 @@ const shortDate = new Intl.DateTimeFormat('fr-FR', {
   timeZone: 'UTC',
 })
 
+/**
+ * Year whose pace times the course: for a course read at several years, the
+ * year it is read at (« Lire au niveau »), else the year chosen by the reader.
+ */
+function paceGradeId(current: ReadingGuideDocument, courseId: string): string | undefined {
+  const reader = readerGradeId.value ?? undefined
+  if (!hasReadingLevels(current, courseId)) return reader
+  const choices = readingChoices(current, courseId, reader)
+  return (choices.reader ?? choices.course)?.id
+}
+
 /** Reading time and date of the last change (7B), when the build gave them. */
 const facts = computed(() => {
   if (state.value.status !== 'found') return []
@@ -136,8 +148,9 @@ const facts = computed(() => {
   const readingMinutes =
     guide.value === undefined || readerGradeId.value === null
       ? state.value.document.readingMinutes
-      : (atReaderPace(guide.value, readerGradeId.value)[state.value.summary.id]?.minutes ??
-        state.value.document.readingMinutes)
+      : (atReaderPace(guide.value, paceGradeId(guide.value, state.value.summary.id))[
+          state.value.summary.id
+        ]?.minutes ?? state.value.document.readingMinutes)
   const list: { icon: string; text: string; datetime?: string }[] = []
   if (readingMinutes) list.push({ icon: '◷', text: `≈ ${readingMinutes} min de lecture` })
   const day = updatedAt?.slice(0, 10)
@@ -199,8 +212,15 @@ guideSource?.loadReadingGuide().then(
   () => (guide.value = undefined),
 )
 const { grade: readerGradeId } = useReaderGrade()
-const readerRank = computed(
-  () => guide.value?.grades.find((grade) => grade.id === readerGradeId.value)?.rank,
+/**
+ * Year the course is read at, among the years « Lire au niveau » offers for it
+ * (its own year and the two before it); none for its own year.
+ */
+const readerRank = computed(() =>
+  guide.value === undefined || state.value.status !== 'found'
+    ? undefined
+    : readingChoices(guide.value, state.value.summary.id, readerGradeId.value ?? undefined).reader
+        ?.rank,
 )
 /** « Lire au niveau » is offered only for a course written for a later year than the first. */
 const offersReadingLevels = computed(

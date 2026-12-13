@@ -2,7 +2,7 @@
 
 Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, et ce qu'il simule (les « mocks »). Il se trouve dans `tests/README.md` du dépôt Cours et dans `TESTS.md` du dépôt site-cours. Il est écrit à la main en tête de section et généré pour les listes de tests ; on le régénère quand on ajoute des tests.
 
-**En tout : 1875 tests**, tous verts le 2026-12-13. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
+**En tout : 1890 tests**, tous verts le 2026-12-13. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
 
 | Dépôt      | Suite                                                                                                                                   | Tests                                                                                                                                                                                                                                        | Lancer                                                                                         | En CI                                                                                                                                                       |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -24,7 +24,7 @@ Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, 
 | Cours      | relevé des sources officielles `tools/check_sources.py`                                                                                 | tous les textes du registre                                                                                                                                                                                                                  | `python3 tools/check_sources.py .`                                                             | `check-sources.yml`, le lundi (ticket « Sources officielles à revérifier »)                                                                                 |
 | Cours      | liens externes `tools/check_links.py`                                                                                                   | tous les liens web                                                                                                                                                                                                                           | `python3 tools/check_links.py .` (`--repair` le lundi)                                         | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket)                                                                                     |
 | Cours      | vérification des cours `tools/check_format.py`                                                                                          | tous les cours et leurs dessins (règles dans `tools/format-rules.json`)                                                                                                                                                                      | `python3 tools/check_format.py .`                                                              | `check-format.yml`                                                                                                                                          |
-| site-cours | tests unitaires et de composants (Vitest)                                                                                               | 1310 dans 194 fichiers                                                                                                                                                                                                                       | `npm test`                                                                                     | `ci.yml`, à chaque PR et push                                                                                                                               |
+| site-cours | tests unitaires et de composants (Vitest)                                                                                               | 1325 dans 195 fichiers                                                                                                                                                                                                                       | `npm test`                                                                                     | `ci.yml`, à chaque PR et push                                                                                                                               |
 | site-cours | construction stricte du contenu                                                                                                         | tous les cours                                                                                                                                                                                                                               | `node tools/build-content.ts ../Cours /tmp/out --strict --check-diagrams`                      | `deploy.yml`                                                                                                                                                |
 | site-cours | affichage sur chaque écran `tools/check-screens.ts`                                                                                     | toutes les pages, aux 6 tailles de `tools/screens.json` (360 à 1920 px), au chargement, après rechargement et en changeant la taille de la fenêtre sans recharger : en-tête, menu et contenu bien placés, rien ne dépasse le bord de l'écran | `npm run screens -- http://localhost:4173/` (après `npm run build-only` et `npx vite preview`) | `ci.yml`, à chaque PR et push                                                                                                                               |
 | site-cours | réglages et secrets `tools/check-config.ts`                                                                                             | chaque fichier de `config/` validé, aucun jeton ni clé dans le dépôt                                                                                                                                                                         | `npm run check:config`                                                                         | `ci.yml` et le crochet de commit (dans `npm run check`)                                                                                                     |
@@ -2696,7 +2696,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 ## Niveaux de lecture (classe, glossaire, chemin, approfondissements)
 
-### `src/reading/application/__tests__/readingGuide.spec.ts` (5)
+### `src/reading/application/__tests__/readingGuide.spec.ts` (10)
 
 **Vérifie** : Le fichier reading.json du niveau de lecture : classes, cours avec classe, prérequis et durée, glossaire.
 
@@ -2709,6 +2709,11 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - times every course at the pace of the reader, with the time to think
 - keeps the time of each course at its own year when the reader has none
 - offers easier years only for a course with a year after the first one
+- lists the year of the course and the two years before it, easiest first
+- keeps a year chosen among them
+- reads at the easiest year offered for a reader of an easier year
+- reads at the year of the course for a reader of a later year
+- offers nothing for a course without a year
 
 </details>
 
@@ -2748,9 +2753,9 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/reading/domain/__tests__/grades.spec.ts` (5)
+### `src/reading/domain/__tests__/grades.spec.ts` (11)
 
-**Vérifie** : L'échelle des classes (3ème → BAC+3) lue dans index.md, sans doublon, comparée sans accents.
+**Vérifie** : L'échelle des classes (3ème → BAC+3) lue dans index.md, sans doublon, comparée sans accents ; les classes proposées pour lire un cours (sa classe et les deux d'avant).
 
 **Simule** : aucune : fonction pure, données écrites dans le test.
 
@@ -2761,6 +2766,12 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - warns about a number and about a duplicate year
 - finds a year whatever its accents and capitals
 - finds nothing for an unknown year
+- offers the year of the course and the two years before it, no later one
+- stops at the first year of the scale
+- offers nothing for a course outside the scale
+- keeps a year of the range
+- reads an easier year at the easiest year offered
+- reads a later year, or no year, at the year of the course
 
 </details>
 
@@ -2822,6 +2833,21 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - keeps the words inside the width and the height it gives
 - draws the same cloud each time
 - gives an empty cloud for no word
+
+</details>
+
+### `src/reading/ui/__tests__/ReadingLevel.spec.ts` (4)
+
+**Vérifie** : Le menu « Lire au niveau » d'un cours ne propose que sa classe et les deux classes d'avant.
+
+**Simule** : composant monté dans jsdom (@vue/test-utils), lien du routeur remplacé par un bouchon.
+
+<details><summary>Les tests</summary>
+
+- lists only the year of the course and the two years before it
+- stops at the first year of the scale
+- shows the easiest year offered to a reader of an easier year
+- shows the year of the course to a reader of a later year
 
 </details>
 

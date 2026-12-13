@@ -5,7 +5,14 @@
  * year chosen by the visitor (reading levels B + C).
  */
 import type { GlossaryEntry } from '../domain/glossary.ts'
-import { findGrade, type Grade, type GradeScale } from '../domain/grades.ts'
+import {
+  findGrade,
+  readableGrades,
+  readerRankWithin,
+  type Grade,
+  type GradeScale,
+} from '../domain/grades.ts'
+import { LOWEST_READING_OFFSET } from '../domain/readingRules.ts'
 import type { GuideCourse } from '../domain/readingPath.ts'
 import { readingMinutesFor, speedFor, type ReadingSettings } from '../domain/readingSpeed.ts'
 
@@ -104,4 +111,46 @@ export function atReaderPace(
 export function hasReadingLevels(guide: ReadingGuideDocument, courseId: string): boolean {
   const rank = guide.courses[courseId]?.gradeRank
   return rank !== null && rank !== undefined && rank > 0
+}
+
+/** What « Lire au niveau » offers for one course, and the year it is read at. */
+export interface ReadingChoices {
+  /** Easier years offered, easiest first (two at most, before the course). */
+  readonly easier: readonly Grade[]
+  /** Year of the course, the default choice; none for a course without a year. */
+  readonly course: Grade | undefined
+  /** Easier year the course is read at; none when read at its own year. */
+  readonly reader: Grade | undefined
+  /** Rank of the year the course is read at; none for a course without a year. */
+  readonly readerRank: number | undefined
+}
+
+/**
+ * The years « Lire au niveau » lists for a course: its own year and the years
+ * its adapted passages are written for (LOWEST_READING_OFFSET before it). The
+ * year chosen by the reader on another course is brought into that range.
+ */
+export function readingChoices(
+  guide: ReadingGuideDocument,
+  courseId: string,
+  readerGradeId: string | undefined,
+): ReadingChoices {
+  const courseRank = guide.courses[courseId]?.gradeRank
+  const offered =
+    courseRank === null || courseRank === undefined
+      ? []
+      : readableGrades({ grades: guide.grades }, courseRank, LOWEST_READING_OFFSET)
+  const course = offered[offered.length - 1]
+  const lowest = offered[0]
+  if (course === undefined || lowest === undefined) {
+    return { easier: [], course: undefined, reader: undefined, readerRank: undefined }
+  }
+  const chosen = guide.grades.find((grade) => grade.id === readerGradeId)
+  const readerRank = readerRankWithin({ lowest: lowest.rank, highest: course.rank }, chosen?.rank)
+  return {
+    easier: offered.slice(0, -1),
+    course,
+    reader: readerRank < course.rank ? guide.grades[readerRank] : undefined,
+    readerRank,
+  }
 }
