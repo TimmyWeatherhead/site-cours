@@ -16,9 +16,9 @@ concurrency:
 
 jobs:
   check:
-    name: Lint, types, tests, build
+    name: Lint, types, tests
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -41,6 +41,25 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      - run: npm audit --omit=dev --audit-level=high
+
+  # The site is built once, beside the checks above, and shared with every
+  # shard of the screen check.
+  build:
+    name: Build the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      shards: ${{ steps.shards.outputs.list }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
       - name: Read the course repository in the global settings
         id: settings
         run: echo "courses=$(jq -r '.identity.githubOwner + "/" + .identity.coursesRepository' config/site.json)" >> "$GITHUB_OUTPUT"
@@ -60,15 +79,52 @@ jobs:
           path: build-report.json
           if-no-files-found: ignore
       - run: npm run build-only
-      # Asked by Timmy: every page sits well on every screen, from a phone to a wide
-      # desktop, when it loads, once reloaded and while the window changes size
-      # (sizes in tools/screens.json); on a phone, no page may slide sideways.
-      - name: Every page sits well on every screen
+      - name: Share the built site with the screen check
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: dist
+          retention-days: 1
+          if-no-files-found: error
+      - name: Read the number of shards of the screen check
+        id: shards
+        run: echo "list=$(jq -c '[range(1; .shards + 1)]' tools/screens.json)" >> "$GITHUB_OUTPUT"
+
+  # Asked by Timmy: every page sits well on every screen, from a phone to a wide
+  # desktop, when it loads, once reloaded and while the window changes size
+  # (sizes in tools/screens.json); on a phone, no page may slide sideways.
+  # The pages are shared out between the shards of tools/screens.json, checked
+  # side by side so that the whole check takes minutes (asked on 2026-12-13).
+  screens:
+    name: Every page sits well on every screen (${{ matrix.shard }})
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.build.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: dist
+      - name: Check this shard of the pages on every screen
+        env:
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ strategy.job-total }}
         run: |
           npx vite preview --port 4173 --strictPort &
           for attempt in $(seq 1 30); do curl -sf http://localhost:4173/ > /dev/null && break; sleep 1; done
-          npm run screens -- http://localhost:4173/
-      - run: npm audit --omit=dev --audit-level=high
+          npm run screens -- http://localhost:4173/ "$SHARD/$SHARDS"
 
   voices:
     name: Free voices (licences, digests, genders)
