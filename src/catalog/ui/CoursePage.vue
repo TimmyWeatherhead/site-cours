@@ -65,6 +65,7 @@ import WordCloud from '../../reading/ui/WordCloud.vue'
 import { isLesson } from '../domain/pageKind.ts'
 import { foldDeepSections } from '../../reading/ui/deepSections.ts'
 import { printingAllowed } from '../../app/printing/printingLock.ts'
+import { readingAloudAllowed } from '../../speech/application/readingAloudSwitch.ts'
 
 const props = defineProps<{
   /** Course id from the URL, e.g. `informatique/python/poo`. */
@@ -158,6 +159,8 @@ const html = computed(() =>
  * and a Python block marked to run its « Exécuter » button (6); one still too wide for the page
  * (a word longer than a line) can be scrolled with the keyboard (2-7).
  */
+/** The admin may publish the site with reading aloud off (config/site.json): nothing to listen to then. */
+const canListen = readingAloudAllowed()
 function checkCodeBlocks() {
   if (!article.value) return
   addCopyButtons(article.value)
@@ -178,7 +181,7 @@ function checkCodeBlocks() {
   fitWideFormulas(article.value)
   letKeyboardScrollCode(article.value)
   letKeyboardScrollTables(article.value)
-  addEasyReadButtons(article.value, (box) => useReadAloud().listenAside(box))
+  if (canListen) addEasyReadButtons(article.value, (box) => useReadAloud().listenAside(box))
 }
 watch(html, checkCodeBlocks, { flush: 'post' })
 
@@ -446,8 +449,10 @@ function followCourseLink(event: MouseEvent) {
           </button>
           <span class="review-percent">lu à {{ readPercent }} %</span>
         </div>
-        <ListenBar :key="state.summary.id" :article="article" />
-        <ListenDock />
+        <template v-if="canListen">
+          <ListenBar :key="state.summary.id" :article="article" />
+          <ListenDock />
+        </template>
         <ul v-if="state.summary.tags.length > 0" aria-label="Étiquettes" class="tags">
           <li v-for="tag in state.summary.tags" :key="tag">
             <RouterLink :to="searchAddress('', { tag })">{{ tag }}</RouterLink>

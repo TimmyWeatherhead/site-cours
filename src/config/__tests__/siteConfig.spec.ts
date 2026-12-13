@@ -20,6 +20,17 @@ describe('readSiteConfig', () => {
     expect(problems).toEqual(['« maintenance » doit valoir true ou false, pas "oui"'])
   })
 
+  it('reads the reading aloud switch, reading aloud allowed by default', () => {
+    expect(DEFAULT_SITE_CONFIG.readingAloud).toBe(true)
+    expect(readSiteConfig('{"readingAloud": false}')).toEqual({
+      config: { ...DEFAULT_SITE_CONFIG, readingAloud: false },
+      problems: [],
+    })
+    expect(readSiteConfig('{"readingAloud": 0}').problems).toEqual([
+      '« readingAloud » doit valoir true ou false, pas 0',
+    ])
+  })
+
   it('reads the printing switch, printing allowed by default', () => {
     expect(DEFAULT_SITE_CONFIG.printing).toBe(true)
     expect(readSiteConfig('{"printing": false}')).toEqual({
@@ -33,7 +44,7 @@ describe('readSiteConfig', () => {
 
   it('names an unknown setting, a typing mistake for instance', () => {
     expect(readSiteConfig('{"maintenace": true}').problems).toEqual([
-      'réglage inconnu « maintenace » (réglages connus : maintenance, printing, reading, identity, updates)',
+      'réglage inconnu « maintenace » (réglages connus : maintenance, printing, readingAloud, reading, identity, updates)',
     ])
   })
 

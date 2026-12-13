@@ -55,6 +55,23 @@ describe('tools/apply-site-config.ts', () => {
     expect(await readFile(join(site(), 'catalog.json'), 'utf8')).toBe('{}')
   })
 
+  it('marks every page so that it offers no reading aloud when reading aloud is off', async () => {
+    await writeFile(join(site(), 'cours/poo.html'), '<html lang="fr"><body>cours</body></html>')
+    expect(await write('{"readingAloud": false}')).toContain('lecture à voix haute désactivée')
+    expect(await readFile(join(site(), 'cours/poo.html'), 'utf8')).toBe(
+      '<html lang="fr" data-reading-aloud="off"><body>cours</body></html>',
+    )
+    expect(await readFile(join(site(), 'catalog.json'), 'utf8')).toBe('{}')
+  })
+
+  it('marks a page for both switches when printing and reading aloud are off', async () => {
+    await writeFile(join(site(), 'cours/poo.html'), '<html lang="fr"><body>cours</body></html>')
+    await write('{"printing": false, "readingAloud": false}')
+    expect(await readFile(join(site(), 'cours/poo.html'), 'utf8')).toBe(
+      '<html lang="fr" data-printing="off" data-reading-aloud="off"><body>cours</body></html>',
+    )
+  })
+
   it('stops the publication on an invalid setting, and says why', async () => {
     await expect(write('{"maintenance": "oui"}')).rejects.toThrow(/doit valoir true ou false/)
     expect(await readFile(join(site(), 'index.html'), 'utf8')).toBe('accueil')

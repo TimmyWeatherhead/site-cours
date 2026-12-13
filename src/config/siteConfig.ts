@@ -36,6 +36,8 @@ export interface SiteConfig {
   readonly maintenance: boolean
   /** false: the pages of the site cannot be printed (no button, no shortcut, nothing on paper). */
   readonly printing: boolean
+  /** false: no reading aloud on the site (no « $ écouter », no play button, no voice credited). */
+  readonly readingAloud: boolean
   /** Paces of reading by school year and time to think (reading levels). */
   readonly reading: ReadingSettings
   readonly identity: SiteIdentity
@@ -46,6 +48,7 @@ export const SITE_CONFIG_FILE = 'config/site.json'
 export const DEFAULT_SITE_CONFIG: SiteConfig = {
   maintenance: false,
   printing: true,
+  readingAloud: true,
   reading: { reflectionMargin: 0, defaultWordsPerMinute: 200, wordsPerMinute: {} },
   identity: {
     maker: 'Marklhor',
@@ -85,14 +88,20 @@ export function parseSiteConfig(raw: unknown): SiteConfigReading {
     return { config: DEFAULT_SITE_CONFIG, problems: ['le fichier doit contenir un objet { … }'] }
   }
   const problems: string[] = []
-  unknownKeys(raw, ['maintenance', 'printing', 'reading', 'identity', 'updates'], '', problems)
+  unknownKeys(
+    raw,
+    ['maintenance', 'printing', 'readingAloud', 'reading', 'identity', 'updates'],
+    '',
+    problems,
+  )
   const maintenance = readSwitch(raw, 'maintenance', problems)
   const printing = readSwitch(raw, 'printing', problems)
+  const readingAloud = readSwitch(raw, 'readingAloud', problems)
   const reading = readReading(raw.reading, problems)
   const identity = readIdentity(raw.identity, problems)
   const updates = readUpdates(raw.updates, problems)
   if (problems.length > 0) return { config: DEFAULT_SITE_CONFIG, problems }
-  return { config: { maintenance, printing, reading, identity, updates }, problems }
+  return { config: { maintenance, printing, readingAloud, reading, identity, updates }, problems }
 }
 
 /** The links of the footer and the contact, all on GitHub. */
@@ -167,7 +176,11 @@ function readGroup(
 }
 
 /** A true/false setting, its default value when missing. */
-function readSwitch(raw: Fields, key: 'maintenance' | 'printing', problems: string[]): boolean {
+function readSwitch(
+  raw: Fields,
+  key: 'maintenance' | 'printing' | 'readingAloud',
+  problems: string[],
+): boolean {
   const value = raw[key] ?? DEFAULT_SITE_CONFIG[key]
   if (typeof value === 'boolean') return value
   problems.push(`« ${key} » doit valoir true ou false, pas ${JSON.stringify(value)}`)

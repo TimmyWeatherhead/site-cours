@@ -59,6 +59,14 @@ describe('LegalPage', () => {
     expect(links).toContain('https://huggingface.co/rhasspy/piper-voices')
   })
 
+  it('credits no voice when the site is published with reading aloud off', async () => {
+    window.document.documentElement.setAttribute('data-reading-aloud', 'off')
+    const page = await mountPage(Promise.resolve(catalog))
+    expect(page.find('.voice-credits').exists()).toBe(false)
+    expect(page.text()).not.toContain('Voix de la lecture à voix haute')
+    window.document.documentElement.removeAttribute('data-reading-aloud')
+  })
+
   it('still reads well when the catalog cannot be loaded', async () => {
     const page = await mountPage(Promise.reject(new Error('offline')))
     expect(page.text()).toContain("édité par l'auteur des cours")

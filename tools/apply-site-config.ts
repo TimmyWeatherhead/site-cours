@@ -5,7 +5,9 @@
  *
  * Runs last in deploy.yml, on the finished site (default directory `dist`).
  * With "maintenance": true, every page becomes the maintenance page; with
- * "printing": false, every page is marked so that it cannot be printed. An
+ * "printing": false, every page is marked so that it cannot be printed; with
+ * "readingAloud": false, every page is marked so that it offers no reading
+ * aloud. An
  * invalid file stops the publication (exit code 1): the site online stays
  * as it was, and the message says what to fix.
  */
@@ -17,6 +19,7 @@ import {
   pagesToReplace,
 } from '../src/maintenance/application/maintenancePages.ts'
 import { withPrintingOff } from '../src/app/printing/printingLock.ts'
+import { withReadingAloudOff } from '../src/speech/application/readingAloudSwitch.ts'
 
 const CONFIG_OPTION = '--config='
 const HTML_EXTENSION = '.html'
@@ -46,13 +49,24 @@ if (!config.maintenance) {
   console.log(`Réglages du site : maintenance, ${pages.length} pages remplacées.`)
 }
 
-if (!config.printing) {
-  const pages = files.filter((file) => file.endsWith(HTML_EXTENSION))
+const pages = files.filter((file) => file.endsWith(HTML_EXTENSION))
+
+/** Applies `mark` to every page of the built site. */
+async function markPages(mark: (html: string) => string): Promise<void> {
   await Promise.all(
     pages.map(async (file) => {
       const path = join(siteRoot, file)
-      await writeFile(path, withPrintingOff(await readFile(path, 'utf8')))
+      await writeFile(path, mark(await readFile(path, 'utf8')))
     }),
   )
+}
+
+if (!config.printing) {
+  await markPages(withPrintingOff)
   console.log(`Réglages du site : impression désactivée sur ${pages.length} pages.`)
+}
+
+if (!config.readingAloud) {
+  await markPages(withReadingAloudOff)
+  console.log(`Réglages du site : lecture à voix haute désactivée sur ${pages.length} pages.`)
 }

@@ -595,6 +595,36 @@ describe('CoursePage', () => {
       page.unmount()
     })
 
+    describe('reading aloud', () => {
+      const easyRead =
+        '<details class="easy-read"><summary>Facile à lire</summary><p>Un texte simple.</p></details>'
+      const withEasyRead: Partial<ContentRepository> = {
+        loadCourse: () => Promise.resolve({ ...document, html: document.html + easyRead }),
+      }
+      afterEach(() => window.document.documentElement.removeAttribute('data-reading-aloud'))
+
+      it('offers to listen to the course and to each easy-to-read box', async () => {
+        useProgressStorage(memoryStorage())
+        const page = mountPage('informatique/python/poo', withEasyRead)
+        await flushPromises()
+        expect(page.find('.listen-bar').exists()).toBe(true)
+        expect(page.find('.easy-read-play').exists()).toBe(true)
+        page.unmount()
+      })
+
+      it('offers nothing to listen to when the site is published with reading aloud off', async () => {
+        useProgressStorage(memoryStorage())
+        window.document.documentElement.setAttribute('data-reading-aloud', 'off')
+        const page = mountPage('informatique/python/poo', withEasyRead)
+        await flushPromises()
+        expect(page.find('.listen-bar').exists()).toBe(false)
+        expect(page.find('.listen-dock').exists()).toBe(false)
+        expect(page.find('.easy-read-play').exists()).toBe(false)
+        expect(page.find('details.easy-read').exists()).toBe(true)
+        page.unmount()
+      })
+    })
+
     it('records how far down the text the reader is', async () => {
       const storage = memoryStorage()
       useProgressStorage(storage)

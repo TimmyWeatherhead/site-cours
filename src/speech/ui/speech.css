@@ -80,3 +80,11 @@
     display: none;
   }
 }
+
+/* Reading aloud switched off by the admin (config/site.json, « readingAloud »: false):
+   a safety net, the components are not even created (readingAloudSwitch.ts). */
+html[data-reading-aloud='off'] .listen-bar,
+html[data-reading-aloud='off'] .listen-dock,
+html[data-reading-aloud='off'] .easy-read-play {
+  display: none !important;
+}
