@@ -10,7 +10,7 @@ Ce dossier regroupe tous les réglages que l'admin, **Marklhor** (compte GitHub 
 
 | Fichier | Ce qu'il règle |
 |---|---|
-| `site.json` | maintenance, impression, vitesses de lecture par classe, identité (nom « Réalisé par », compte et dépôts GitHub, contact), « Nouveautés » de l'appli installée |
+| `site.json` | maintenance, impression, lecture à voix haute (oui/non), vitesses de lecture par classe, identité (nom « Réalisé par », compte et dépôts GitHub, contact), « Nouveautés » de l'appli installée |
 | `decor.json` | décor des marges sur grand écran (engrenages de Fibonacci, course, largeur minimale) |
 | `voices.json` | voix de la lecture à voix haute (licences vérifiées, révision figée) |
 | `reading-aloud.json` | mots dits à la place des formules, tableaux, dessins, unités, symboles et code ; parties jamais lues ; pauses de la voix ; suivi de la lecture par la page |

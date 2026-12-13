@@ -6,24 +6,21 @@
  * A browser cannot be kept from a screenshot: this stops printing, not copying.
  */
 
-export const PRINTING_ATTRIBUTE = 'data-printing'
-export const PRINTING_OFF = 'off'
+import { isSwitchedOff, SWITCHED_OFF, switchOff } from '../../config/domain/pageSwitch.ts'
 
-const HTML_TAG = /<html(?=[\s>])([^>]*)>/i
+export const PRINTING_ATTRIBUTE = 'data-printing'
+export const PRINTING_OFF = SWITCHED_OFF
+
 const PRINT_KEY = 'p'
 
 /** The page `html`, marked so that it cannot be printed. */
 export function withPrintingOff(html: string): string {
-  return html.replace(HTML_TAG, (tag: string, attributes: string) =>
-    attributes.includes(`${PRINTING_ATTRIBUTE}=`)
-      ? tag
-      : `<html${attributes} ${PRINTING_ATTRIBUTE}="${PRINTING_OFF}">`,
-  )
+  return switchOff(html, PRINTING_ATTRIBUTE)
 }
 
 /** Whether the published page may be printed. */
 export function printingAllowed(root: HTMLElement = document.documentElement): boolean {
-  return root.getAttribute(PRINTING_ATTRIBUTE) !== PRINTING_OFF
+  return !isSwitchedOff(PRINTING_ATTRIBUTE, root)
 }
 
 /** Ctrl + P, or ⌘ + P on a Mac. */

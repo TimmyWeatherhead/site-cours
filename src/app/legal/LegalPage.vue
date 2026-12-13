@@ -15,6 +15,7 @@ import { CONTACT_LINK } from '../footer/sourceLinks.ts'
 import voicesJson from '../../../config/voices.json'
 import { readVoiceCatalog } from '../../speech/domain/voice.ts'
 import { licenceText } from '../../speech/ui/voiceLabels.ts'
+import { readingAloudAllowed } from '../../speech/application/readingAloudSwitch.ts'
 
 /** Date of the last change of this text, to update with it. */
 const UPDATED = { datetime: '2026-12-06', text: '6 décembre 2026' }
@@ -27,6 +28,8 @@ setPageTitle('Mentions légales')
 /** The voices of the reading aloud and the engine that computes them (config/voices.json). */
 const { catalog: voices } = readVoiceCatalog(voicesJson)
 const VOICE_SOURCE = voicesJson.source.repository
+/** With reading aloud off (config/site.json), no voice is used, so none is credited. */
+const canListen = readingAloudAllowed()
 
 const author = ref<string | null>(null)
 const licence = ref<string | null>(null)
@@ -78,25 +81,28 @@ const licenceLink = computed(() => (licence.value ? licenceUrl(licence.value) : 
       Le code du site est sous licence MIT.
     </p>
 
-    <h2 class="section-mark">Voix de la lecture à voix haute</h2>
-    <div class="voice-credits">
-      <p>
-        Les voix sont calculées dans ton navigateur, à partir de modèles
-        <a :href="VOICE_SOURCE" class="external">Piper</a> entraînés sur des enregistrements libres.
-        Seules des voix dont la licence libre est vérifiée à chaque publication sont proposées.
-      </p>
-      <ul>
-        <li v-for="model in voices.models" :key="model.id">
-          {{ model.credit }} : licence {{ licenceText(model.licence) }}
-        </li>
-      </ul>
-      <p>Logiciels qui calculent la voix :</p>
-      <ul>
-        <li v-for="part in voices.engine" :key="part.name">
-          <a :href="part.url" class="external">{{ part.name }}</a> : licence {{ part.licence }}
-        </li>
-      </ul>
-    </div>
+    <template v-if="canListen">
+      <h2 class="section-mark">Voix de la lecture à voix haute</h2>
+      <div class="voice-credits">
+        <p>
+          Les voix sont calculées dans ton navigateur, à partir de modèles
+          <a :href="VOICE_SOURCE" class="external">Piper</a> entraînés sur des enregistrements
+          libres. Seules des voix dont la licence libre est vérifiée à chaque publication sont
+          proposées.
+        </p>
+        <ul>
+          <li v-for="model in voices.models" :key="model.id">
+            {{ model.credit }} : licence {{ licenceText(model.licence) }}
+          </li>
+        </ul>
+        <p>Logiciels qui calculent la voix :</p>
+        <ul>
+          <li v-for="part in voices.engine" :key="part.name">
+            <a :href="part.url" class="external">{{ part.name }}</a> : licence {{ part.licence }}
+          </li>
+        </ul>
+      </div>
+    </template>
 
     <h2 class="section-mark">Données personnelles et cookies</h2>
     <ul>
