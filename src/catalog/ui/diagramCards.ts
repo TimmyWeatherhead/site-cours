@@ -1,11 +1,14 @@
 /**
  * Each Mermaid diagram of a course (point 2, card B) is shown in a card like
- * a code block: « ◇ schéma » at the top left, and two buttons. « Agrandir »
+ * a code block: « ◇ schéma » at the top left, and two buttons at the top
+ * right, in a row of their own above the image (blockTools). « Agrandir »
  * shows the diagram over the whole page (Échap or a touch beside it closes
  * it); « Code » shows its Mermaid source, with its « Copier » button. The
  * image of the theme in use is shown (CSS); a diagram whose image is missing
  * shows its source. Calling it again on the same page adds nothing.
  */
+import { TOOL_BAR_CLASS } from '../../blockTools/ui/toolBar.ts'
+
 const ENLARGE = 'Agrandir'
 const CODE = 'Code'
 /** A touch that moves more than this (in CSS pixels) is a scroll, not a tap. */
@@ -38,7 +41,7 @@ export function addDiagramCards(root: ParentNode): void {
     label.textContent = '◇ schéma'
 
     const tools = document.createElement('div')
-    tools.className = 'diagram-tools'
+    tools.className = `diagram-tools ${TOOL_BAR_CLASS} ${TOOL_BAR_CLASS}--top`
     const enlarge = button('diagram-enlarge', '⤢', ENLARGE, `Agrandir le schéma ${number}`)
     const toggle = button('diagram-toggle', '‹/›', CODE, `Code du schéma ${number}`)
     toggle.setAttribute('aria-expanded', 'false')
@@ -54,8 +57,8 @@ export function addDiagramCards(root: ParentNode): void {
     const layer = figure.querySelector<SVGSVGElement>('svg.diagram-links')
     if (layer) guardTaps(layer)
     enlarge.addEventListener('click', () => showLarge(images, number, layer))
-    tools.append(enlarge, toggle)
-    figure.prepend(label, tools)
+    tools.append(label, enlarge, toggle)
+    figure.prepend(tools)
 
     // No image (drawn nowhere, or not found): the source stands in for it.
     for (const image of images) {

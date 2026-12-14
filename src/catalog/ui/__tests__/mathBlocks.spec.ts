@@ -40,6 +40,25 @@ describe('addLatexCopyButtons', () => {
     expect(buttons[1]?.getAttribute('aria-label')).toBe('Copier le LaTeX de la formule 2')
   })
 
+  it('puts the button in a row above a formula on its own, apart from the formula', () => {
+    const root = article()
+    addLatexCopyButtons(root, () => Promise.resolve())
+    const block = root.querySelector('.math-block')!
+    expect(block.firstElementChild?.matches('.block-tools--top')).toBe(true)
+    expect(block.firstElementChild?.querySelector('.copy-code')).not.toBeNull()
+  })
+
+  it('puts it in a row at the bottom right inside a calculation, whose top right holds « − détail » / « + détail »', () => {
+    const root = document.createElement('article')
+    root.innerHTML =
+      '<div class="calculation"><div class="calculation-tools"><button>− détail</button></div>' +
+      '<ul><li><div class="math-block" data-tex="R_e"><span class="katex-display"></span></div></li></ul></div>'
+    addLatexCopyButtons(root, () => Promise.resolve())
+    const block = root.querySelector('.math-block')!
+    expect(block.lastElementChild?.matches('.block-tools--bottom')).toBe(true)
+    expect(block.lastElementChild?.textContent).toBe('Copier LaTeX')
+  })
+
   it('copies the LaTeX source of its block, says so, then reads « Copier LaTeX » again', async () => {
     const copied: string[] = []
     const root = article()

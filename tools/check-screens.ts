@@ -3,7 +3,8 @@
  * phone to a wide desktop (asked by Timmy on 2026-12-06): the page must not
  * slide sideways (src/app/layout/sidewaysOverflow.ts), and the header, the
  * side menu and the content must stand where they belong
- * (src/app/layout/screenLayout.ts). Each page is checked
+ * (src/app/layout/screenLayout.ts), and no button may lie over the text or a
+ * drawing of a course (src/app/layout/coveredContent.ts). Each page is checked
  *   - when it loads, at each screen size of tools/screens.json;
  *   - once reloaded, at the same size;
  *   - while the window goes from one size to the next without a reload,
@@ -35,6 +36,7 @@ import { CATALOG_FILE, CONTENT_FOLDER } from '../src/catalog/application/content
 import type { CatalogDocument } from '../src/catalog/application/contentDocuments.ts'
 import { findSidewaysOverflow, type SidewaysOverflow } from '../src/app/layout/sidewaysOverflow.ts'
 import { checkScreenLayout, type ScreenLayoutProblem } from '../src/app/layout/screenLayout.ts'
+import { findCoveredContent, type CoveredContent } from '../src/app/layout/coveredContent.ts'
 import { parseShard, routesOfShard, type Shard } from '../src/app/layout/screenCheckShard.ts'
 
 interface Screen {
@@ -52,6 +54,7 @@ interface ScreensConfig {
 interface Findings {
   readonly overflow: SidewaysOverflow[]
   readonly layout: ScreenLayoutProblem[]
+  readonly covered: CoveredContent[]
 }
 
 /** A page that does not exist: the page « Page introuvable ». */
@@ -119,12 +122,13 @@ async function inspect(page: Page, width: number): Promise<Findings> {
   return {
     overflow: await page.evaluate(`(${findSidewaysOverflow.toString()})(document, ${width})`),
     layout: await page.evaluate(`(${checkScreenLayout.toString()})(document, ${width})`),
+    covered: await page.evaluate(`(${findCoveredContent.toString()})(document)`),
   }
 }
 
 function report(route: string, when: string, findings: Findings): void {
   checks += 1
-  if (findings.overflow.length === 0 && findings.layout.length === 0) return
+  if (findings.overflow.length + findings.layout.length + findings.covered.length === 0) return
   failures += 1
   console.error(`${route}, ${when} :`)
   for (const problem of findings.layout) console.error(`  ${PROBLEMS[problem]}`)
@@ -132,6 +136,9 @@ function report(route: string, when: string, findings: Findings): void {
     console.error(
       `  la page glisse sur le côté à cause de ${item.element} (de ${item.left} à ${item.right} px) « ${item.text} »`,
     )
+  }
+  for (const item of findings.covered) {
+    console.error(`  le bouton « ${item.button} » cache ${item.content} « ${item.text} »`)
   }
 }
 

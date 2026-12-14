@@ -120,19 +120,53 @@ pre {
   box-shadow: 0 0.625rem 1.875rem -0.75rem color-mix(in srgb, var(--color-accent) 35%, transparent);
 }
 
-/* A code block and its « Copier » button, in the top right corner. */
-.code-block {
-  position: relative;
+/*
+ * The row of buttons of a block (src/blockTools): part of the block, so it
+ * takes its own room and no button ever lies over a word, a formula or a
+ * drawing (Timmy, 2026-12-14). The buttons are packed at its right end, on
+ * the same right edge as the other rows of the box; a row too narrow for
+ * them goes on a second line rather than over its neighbour.
+ */
+.block-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
 }
 
-.code-block pre {
-  padding-top: 2.5rem;
+.block-tools--top {
+  margin-block-end: 0.4rem;
+}
+
+.block-tools--bottom {
+  margin-block-start: 0.4rem;
+}
+
+/* A code block: the frame holds the row of buttons, then the code. */
+.code-block {
+  margin: 1em 0;
+  padding: 0.5rem 0.5rem 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 0.625rem 1.875rem -0.75rem color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+
+.code-block > .block-tools--top {
+  margin-block-end: 0;
+}
+
+.code-block > pre {
+  margin: 0;
+  padding: 0.5rem 0.5rem 0.75rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }
 
 .copy-code {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
   padding: 0.2rem 0.6rem;
   border: 1px solid var(--color-border);
   border-radius: 0.5rem;
@@ -149,18 +183,11 @@ pre {
 }
 
 /*
- * A Python block that runs (point 6): « ▶ Exécuter » in green beside
- * « Copier », over a band of its own so no code hides under the buttons,
- * and the output just below, in the same frame.
+ * A Python block that runs (point 6): « ▶ Exécuter » in green just before
+ * « Copier », in the row of buttons of the block, and the output just below,
+ * in the same frame.
  */
-.code-block.runnable pre {
-  padding-top: 2.75rem;
-}
-
 .run-code {
-  position: absolute;
-  top: 0.5rem;
-  right: 5.25rem;
   padding: 0.2rem 0.6rem;
   border: 1px solid var(--color-green);
   border-radius: 0.5rem;
@@ -180,8 +207,14 @@ pre {
   opacity: 0.75;
 }
 
+.code-block.runnable:has(+ .code-output:not([hidden])) {
+  margin-block-end: 0;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
 .code-output {
-  margin: -0.75rem 0 1.25rem;
+  margin: 0 0 1.25rem;
   padding: 0.75rem 1rem;
   border: 1px solid var(--color-border);
   border-top: 1px dashed var(--color-border);
@@ -351,15 +384,20 @@ td {
 }
 
 /* A formula on its own (point 1, mathBlocks.ts): framed like a code block, its
-   « Copier LaTeX » button in a band of its own above the formula. */
+   « Copier LaTeX » button in the row of buttons above the formula. A formula
+   wider than the frame scrolls alone, under a row that stays in place. */
 .math-block {
-  position: relative;
   margin: 1.25rem 0;
-  padding: 2.75rem 1rem 0.9rem;
+  padding: 0.5rem 0.5rem 0.9rem;
   border: 1px solid var(--color-border);
   border-radius: 0.75rem;
   background: color-mix(in srgb, var(--color-surface) 72%, transparent);
+}
+
+.math-block .katex-display {
   overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25em 0.5rem;
 }
 
 /* A formula of the text wider than its line (mathBlocks.ts, fitWideFormulas):
@@ -373,7 +411,7 @@ td {
 }
 
 .math-block .katex-display {
-  margin: 0.4rem 0;
+  margin: 0.2rem 0;
 }
 
 .katex {
@@ -412,9 +450,8 @@ td {
  * the image of the theme in use, centred.
  */
 .diagram {
-  position: relative;
   margin: 1.25rem 0;
-  padding: 2.75rem 1rem 1rem;
+  padding: 0.5rem 0.5rem 1rem;
   border: 1px solid var(--color-border);
   border-radius: 0.75rem;
   background: color-mix(in srgb, var(--color-surface) 72%, transparent);
@@ -422,19 +459,9 @@ td {
 }
 
 .diagram-label {
-  position: absolute;
-  top: 0.65rem;
-  left: 1rem;
+  margin-inline: 0.5rem auto;
   color: var(--color-violet);
   font: 500 0.78rem var(--font-code);
-}
-
-.diagram-tools {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  display: flex;
-  gap: 0.4rem;
 }
 
 .diagram-button,
@@ -513,7 +540,7 @@ td {
   display: block;
 }
 
-.diagram-code pre {
+.diagram-code .code-block {
   margin: 1rem 0 0;
 }
 

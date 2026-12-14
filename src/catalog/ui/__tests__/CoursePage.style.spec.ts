@@ -78,11 +78,13 @@ describe('course page style (Aurore × Terminal)', () => {
     expect(block).toMatch(/overflow-wrap:\s*anywhere/)
   })
 
-  it('puts the copy button in the top right corner of its code block', () => {
-    expect(rule(base, '.code-block')).toMatch(/position:\s*relative/)
-    const button = rule(base, '.copy-code')
-    expect(button).toMatch(/position:\s*absolute/)
-    expect(button).toMatch(/top:/)
-    expect(button).toMatch(/right:/)
+  it('packs the buttons of a block at the right end of a row of their own, never over the content', () => {
+    const row = rule(base, '.block-tools')
+    expect(row).toMatch(/display:\s*flex/)
+    expect(row).toMatch(/justify-content:\s*flex-end/)
+    expect(row).toMatch(/flex-wrap:\s*wrap/)
+    for (const button of ['.copy-code', '.run-code', '.diagram-button']) {
+      expect(rule(base, button)).not.toMatch(/position:\s*absolute/)
+    }
   })
 })

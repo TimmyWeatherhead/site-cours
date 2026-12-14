@@ -781,17 +781,14 @@ function followCourseLink(event: MouseEvent) {
 }
 
 /* Inside a calculation, a formula is a line of the calculation, not a card:
-   no frame, its « Copier LaTeX » button at the right of the line. */
+   no frame. The top right holds « − détail » / « + détail », so its
+   « Copier LaTeX » goes under it, at the bottom right (blockTools), on the
+   same right edge as those buttons. */
 .course-content :deep(.calculation .math-block) {
   margin: 0.25rem 0;
-  padding: 0.25rem 7.5rem 0.25rem 0;
+  padding: 0.25rem 0;
   border: 0;
   background: transparent;
-}
-
-.course-content :deep(.calculation .math-block .copy-code) {
-  top: 50%;
-  transform: translateY(-50%);
 }
 
 /* On a phone, the level of the calculation on its own line, the two buttons side by side. */
