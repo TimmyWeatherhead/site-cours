@@ -1,10 +1,11 @@
 /**
  * A Python block marked to run (```python run, data-runnable) gets an
- * « ▶ Exécuter » button beside « Copier » (point 6), and what the program
+ * « ▶ Exécuter » button just before « Copier », in the same row (point 6), and what the program
  * prints shows in a frame under the block. Python is loaded at the first
  * click only. Calling it again on the same page adds nothing.
  */
 import type { RunOutcome } from '../../app/python/runPython.ts'
+import { toolBar } from '../../blockTools/ui/toolBar.ts'
 
 export type RunCode = (code: string) => Promise<RunOutcome>
 
@@ -46,7 +47,7 @@ export function addRunButtons(root: ParentNode, run: () => RunCode, firstRun: ()
       button.disabled = false
       button.textContent = RUN
     })
-    frame.append(button)
+    toolBar(frame, 'top').prepend(button)
     frame.after(output)
   }
 }

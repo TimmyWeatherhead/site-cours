@@ -4,11 +4,14 @@
  * - KaTeX sizes its boxes with style attributes, which the security policy
  *   of the site blocks; the build moved them to `data-style`, applied here
  *   through the CSSOM, which the policy allows.
- * - Each formula block gets a « Copier LaTeX » button in its top right
- *   corner, which puts its LaTeX source in the clipboard.
+ * - Each formula block gets a « Copier LaTeX » button, which puts its LaTeX
+ *   source in the clipboard. It stands in the row of buttons of the block
+ *   (blockTools): at its top right, or at its bottom right inside a
+ *   calculation, whose top right holds « − détail » / « + détail ».
  *
  * Calling it again on the same page adds nothing.
  */
+import { toolBar } from '../../blockTools/ui/toolBar.ts'
 import { COPIED_MS, type CopyText } from './copyableCode.ts'
 
 const COPY = 'Copier LaTeX'
@@ -42,7 +45,7 @@ export function addLatexCopyButtons(
       clearTimeout(reset)
       reset = setTimeout(() => (button.textContent = COPY), COPIED_MS)
     })
-    block.append(button)
+    toolBar(block).append(button)
   }
 }
 

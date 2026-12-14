@@ -1,9 +1,12 @@
 /**
  * Each code block of a course gets a « Copier » button in its top right
  * corner, which puts the text of the block in the clipboard. The block is
- * wrapped in a `.code-block` frame that holds the button, so the copied text
- * is the code alone. Calling it again on the same page adds nothing.
+ * wrapped in a `.code-block` frame whose row of buttons (blockTools) stands
+ * above the code, so the copied text is the code alone and no line of code
+ * hides under a button. Calling it again on the same page adds nothing.
  */
+import { toolBar } from '../../blockTools/ui/toolBar.ts'
+
 const COPY = 'Copier'
 const COPIED = 'Copié'
 const FAILED = 'Échec de la copie'
@@ -37,6 +40,6 @@ export function addCopyButtons(
       clearTimeout(reset)
       reset = setTimeout(() => (button.textContent = COPY), COPIED_MS)
     })
-    frame.append(button)
+    toolBar(frame, 'top').append(button)
   }
 }
