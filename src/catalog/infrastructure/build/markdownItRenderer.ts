@@ -113,7 +113,8 @@ export function createMarkdownItRenderer(
 }
 
 const MAX_HTML_HEADING = 6
-const RUN_FLAG = 'run'
+/** The word after `python` that makes a code block runnable in the page. */
+export const RUN_FLAG = 'run'
 
 function renderCodeBlock(md: MarkdownIt, token: Token | undefined): string {
   const [language = '', ...flags] = (token?.info ?? '').trim().split(/\s+/)

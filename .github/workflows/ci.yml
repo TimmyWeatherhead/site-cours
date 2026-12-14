@@ -69,6 +69,10 @@ jobs:
           persist-credentials: false
           repository: ${{ steps.settings.outputs.courses }}
           path: cours-content
+      # The structure guide of the courses cites every element the rendering reads (asked
+      # by Timmy on 2026-12-14: the document is created and kept up to date).
+      - name: Check that the structure guide of the courses cites what the rendering reads
+        run: node tools/check-structure-guide.ts cours-content
       - name: Build the content
         run: node tools/build-content.ts cours-content --check-diagrams
       - name: Keep the build report

@@ -34,6 +34,11 @@ describe('GitHub workflows (project rules)', () => {
     expect(ci).toMatch(/AUTHOR: \$\{\{ github\.event\.pull_request\.user\.login \}\}/)
   })
 
+  it('checks that the structure guide of the courses cites what the rendering reads', () => {
+    const ci = workflows.find(({ name }) => name === 'ci.yml')?.text ?? ''
+    expect(ci).toMatch(/node tools\/check-structure-guide\.ts cours-content/)
+  })
+
   it('reads the course repository in config/site.json, never by hand', () => {
     for (const { text } of workflows.filter((workflow) =>
       workflow.text.includes('cours-content'),

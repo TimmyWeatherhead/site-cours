@@ -15,7 +15,7 @@
  * never sees it.
  */
 
-const ZONE_MARKER_OPENING = '<!-- zone-niveau '
+export const ZONE_MARKER_OPENING = '<!-- zone-niveau '
 const ZONE_MARKER_CLOSING = '-->'
 
 /** True for a line that is only the hidden marker of a zone. */

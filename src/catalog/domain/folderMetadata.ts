@@ -35,6 +35,8 @@ const ORDER = 'ordre'
 const DESCRIPTION = 'description'
 /** Fields of the root index.md read by other parts of the catalog. */
 const ROOT_ONLY_FIELDS: readonly string[] = ['niveaux', GRADES_FIELD, ...CREDIT_FIELDS]
+/** Every field of the front matter of an index.md that the site reads (root included). */
+export const FOLDER_FIELDS: readonly string[] = [NAME, ORDER, DESCRIPTION, ...ROOT_ONLY_FIELDS]
 
 export function readFolderMetadata(
   fields: ReadonlyMap<string, FrontMatterValue>,
