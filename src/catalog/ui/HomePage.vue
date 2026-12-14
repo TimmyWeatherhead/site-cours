@@ -171,7 +171,7 @@ h2 {
 }
 
 /*
- * Between two chapters, the gradient line of the author name (SiteAuthor),
+ * Between two chapters, the gradient line of the name of the site (SiteName),
  * centred and fading at both ends, with room around it.
  */
 .chapter + .chapter {

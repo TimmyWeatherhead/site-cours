@@ -13,6 +13,8 @@ import { isObject, unknownKeys, type Fields } from './domain/settingsFields.ts'
 
 /** Who made the site and where its sources live, on GitHub. */
 export interface SiteIdentity {
+  /** The name of the site, in the middle of the header. */
+  readonly siteName: string
   /** Shown in « Réalisé par … », in the margin and on printed pages. */
   readonly maker: string
   /** The GitHub account that owns both repositories. */
@@ -51,6 +53,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   readingAloud: true,
   reading: { reflectionMargin: 0, defaultWordsPerMinute: 200, wordsPerMinute: {} },
   identity: {
+    siteName: 'Timmy Weatherhead',
     maker: 'Marklhor',
     githubOwner: 'TimmyWeatherhead',
     coursesRepository: 'Cours',
@@ -125,6 +128,7 @@ function readIdentity(raw: unknown, problems: string[]): SiteIdentity {
     return defaults[key]
   }
   return {
+    siteName: text('siteName', (value) => value.trim() !== '', 'un nom non vide'),
     maker: text('maker', (value) => value.trim() !== '', 'un nom non vide'),
     githubOwner: text(
       'githubOwner',

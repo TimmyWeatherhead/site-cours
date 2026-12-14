@@ -84,6 +84,7 @@ describe('readSiteConfig', () => {
 
   it('reads who made the site and where its repositories are', () => {
     const identity = {
+      siteName: 'Timmy Weatherhead',
       maker: 'Marklhor',
       githubOwner: 'TimmyWeatherhead',
       coursesRepository: 'Cours',
@@ -97,13 +98,24 @@ describe('readSiteConfig', () => {
 
   it('refuses a name that GitHub would not accept, or an empty maker', () => {
     const { problems } = parseSiteConfig({
-      identity: { maker: ' ', githubOwner: 'Timmy Weatherhead', coursesRepository: 'Cours/x' },
+      identity: {
+        siteName: '',
+        maker: ' ',
+        githubOwner: 'Timmy Weatherhead',
+        coursesRepository: 'Cours/x',
+      },
     })
     expect(problems).toEqual([
+      '« identity.siteName » doit être un nom non vide, pas ""',
       '« identity.maker » doit être un nom non vide, pas " "',
       '« identity.githubOwner » doit être un compte GitHub (lettres, chiffres, tirets), pas "Timmy Weatherhead"',
       '« identity.coursesRepository » doit être un nom de dépôt GitHub, pas "Cours/x"',
     ])
+  })
+
+  it('names the site apart from its maker: the header shows the site, the credits the maker', () => {
+    expect(DEFAULT_SITE_CONFIG.identity.siteName).toBe('Timmy Weatherhead')
+    expect(DEFAULT_SITE_CONFIG.identity.maker).toBe('Marklhor')
   })
 
   it('reads the settings of « Nouveautés », whole numbers from 1', () => {
