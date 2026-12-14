@@ -11,7 +11,7 @@ import DisplaySettings from './app/display/DisplaySettings.vue'
 import SiteLogo from './app/header/SiteLogo.vue'
 import HeaderTabName from './app/header/HeaderTabName.vue'
 import CatalogSidebar from './catalog/ui/CatalogSidebar.vue'
-import SiteAuthor from './catalog/ui/SiteAuthor.vue'
+import SiteName from './app/header/SiteName.vue'
 import SiteFooter from './catalog/ui/SiteFooter.vue'
 import SiteUpdates from './updates/ui/SiteUpdates.vue'
 import MarginDecor from './decor/ui/MarginDecor.vue'
@@ -79,7 +79,7 @@ function isWide(): boolean {
 }
 const menuOpen = ref(isWide())
 /**
- * Smartphones: the header shows the cube, the author's name, « ~/Cours » and a
+ * Smartphones: the header shows the cube, the name of the site, « ~/Cours » and a
  * button that unfolds a second line with the search, « Réviser », the theme
  * and the text size (asked by Timmy on 2026-12-04). Wider, the second line
  * is part of the first and the button is gone.
@@ -209,7 +209,7 @@ watch(menuOpen, (open) => {
       </RouterLink>
       <DisplaySettings />
     </div>
-    <SiteAuthor />
+    <SiteName />
   </header>
   <div class="site-body" :class="{ 'without-sidebar': !menuOpen }">
     <aside id="catalogue" class="site-sidebar" :class="{ open: menuOpen }">
@@ -454,7 +454,7 @@ watch(menuOpen, (open) => {
 }
 
 /*
- * Smartphones: two lines. The first holds the cube, the author's name,
+ * Smartphones: two lines. The first holds the cube, the name of the site,
  * « ~/Cours » and the unfolding button; the second, shown on demand, the
  * search, « Réviser », the theme and the text size.
  */
@@ -468,7 +468,7 @@ watch(menuOpen, (open) => {
     order: 1;
   }
 
-  .site-header :deep(.site-author) {
+  .site-header :deep(.site-name) {
     order: 2;
     flex: 0 1 auto;
   }

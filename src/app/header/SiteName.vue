@@ -1,39 +1,27 @@
 <script setup lang="ts">
 /**
- * The author of the courses, as written in the root index.md, in the middle
- * of the header on wide screens: the first name light, the rest bold, in
- * spaced capitals with the aurora gradient of the course titles. Nothing is
- * shown when no author is given or the catalog cannot be loaded. The name
- * leads to the home page and its tabs Cours, Parcours and Métiers.
+ * The name of the site, in the middle of the header on wide screens and
+ * beside the cube on smartphones: the first name light, the rest bold, in
+ * spaced capitals with the aurora gradient of the course titles. The name is
+ * a setting of the admin (config/site.json, identity.siteName), apart from
+ * the author of the courses. It leads to the home page and its tabs Cours,
+ * Parcours and Métiers.
  */
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { browseCatalog } from '../application/browseCatalog.ts'
-import { useContentRepository } from './contentRepository.ts'
+import { splitSiteName } from './domain/siteName.ts'
+import { SITE_NAME } from './siteName.ts'
 
-const author = ref<string | null>(null)
-
-browseCatalog(useContentRepository()).then(
-  (result) => {
-    if (result.status === 'found') author.value = result.catalog.author ?? null
-  },
-  () => {},
-)
+const props = withDefaults(defineProps<{ name?: string }>(), { name: SITE_NAME })
 
 const HOME_LABEL = 'Accueil'
 
-const parts = computed(() => {
-  const name = author.value?.trim() ?? ''
-  const space = name.indexOf(' ')
-  return space < 0
-    ? { first: '', last: name }
-    : { first: name.slice(0, space), last: name.slice(space + 1) }
-})
+const parts = computed(() => splitSiteName(props.name))
 </script>
 
 <template>
-  <p v-if="parts.last" class="site-author">
-    <RouterLink to="/" class="site-author-link" :aria-label="`${HOME_LABEL} : ${author?.trim()}`"
+  <p v-if="parts.last" class="site-name">
+    <RouterLink to="/" class="site-name-link" :aria-label="`${HOME_LABEL} : ${name.trim()}`"
       ><template v-if="parts.first"
         ><span class="first">{{ parts.first }}</span
         >{{ ' ' }}</template
@@ -43,12 +31,12 @@ const parts = computed(() => {
 </template>
 
 <style scoped>
-.site-author {
+.site-name {
   display: none;
 }
 
 @media (min-width: 64rem) {
-  .site-author {
+  .site-name {
     display: block;
     position: absolute;
     top: 50%;
@@ -79,7 +67,7 @@ const parts = computed(() => {
 
 /* Smartphones: on the first line of the header, beside the cube (App.vue). */
 @media (max-width: 39.99rem) {
-  .site-author {
+  .site-name {
     display: block;
     min-width: 0;
     margin: 0;
@@ -107,19 +95,19 @@ const parts = computed(() => {
 }
 
 /* The name stays painted by the gradient of the paragraph: the link adds no colour or line. */
-.site-author-link {
+.site-name-link {
   color: inherit;
   text-decoration: none;
 }
 
-.site-author-link:focus-visible {
+.site-name-link:focus-visible {
   outline: 2px solid var(--color-violet);
   outline-offset: 0.25rem;
   border-radius: 0.2rem;
 }
 
 @media (forced-colors: active) {
-  .site-author {
+  .site-name {
     background: none;
     color: CanvasText;
   }

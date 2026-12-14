@@ -73,12 +73,13 @@ describe('App', () => {
     expect(app.find('header a.home-link .site-logo').exists()).toBe(false)
     expect(app.find('header button.menu-button .site-logo').exists()).toBe(true)
     expect(app.find('header a.home-link').attributes('href')).toBe('/')
-    expect(app.findAll('header a[href="/"]')).toHaveLength(1)
+    // Besides the name of the site, which also leads home, one link to all the courses.
+    expect(app.findAll('header a[href="/"]:not(.site-name-link)')).toHaveLength(1)
+    expect(app.find('header .site-name-link').text()).toBe('Timmy Weatherhead')
     expect(app.find('header button[data-setting="theme"]').exists()).toBe(true)
-    // The author of the courses, in the middle of the header on wide screens.
-    // The author of the courses, in the middle of the header on wide screens.
+    // The name of the site, in the middle of the header on wide screens.
     expect(readFileSync('src/App.vue', 'utf8')).toMatch(
-      /<DisplaySettings \/>\s*<\/div>\s*<SiteAuthor \/>/,
+      /<DisplaySettings \/>\s*<\/div>\s*<SiteName \/>/,
     )
     expect(app.find('aside nav[aria-label="Catalogue"]').exists()).toBe(true)
     expect(app.find('.site-content > :not(footer)').text()).toBe('Page')
