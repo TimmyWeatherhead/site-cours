@@ -1572,7 +1572,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/domain/__tests__/course.spec.ts` (13)
+### `src/catalog/domain/__tests__/course.spec.ts` (14)
 
 **Vérifie** : La lecture de l'en-tête d'un cours (titre, niveau, tags, ordre, résumé…).
 
@@ -1583,6 +1583,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - reads every field of the contract
 - keeps the school year of the course as written, for the reading levels
 - keeps the tracks of a course shared by several tracks (filiere), in order
+- accepts the stable reference of a course (id) and keeps the id of its address
 - has no tracks when the field is absent
 - is a course with only a title
 - is not a course without a title, and says so for the report

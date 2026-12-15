@@ -8,6 +8,7 @@
  *   ordre: 1                    resume: Texte court.     serie: poo
  *   matiere: informatique       chapitre: python         brouillon: oui | non
  *   classe: terminale           (school year, for the reading levels)
+ *   id: Timmy-IND-ACQ-RIDE-001  (stable reference in Timmy's catalogue: accepted, not read)
  *
  * Reading is tolerant: a wrong value or an unknown field gives a warning on
  * its line and is ignored; the course is kept. Where the course goes in the
@@ -75,7 +76,9 @@ const FIELDS = {
 } as const
 /** Every field of the front matter of a course that the site reads. */
 export const COURSE_FIELDS: readonly string[] = Object.values(FIELDS)
-const KNOWN_FIELDS = COURSE_FIELDS
+/** Accepted without a warning but not read: the address of a course comes from its file name, not from `id`. */
+const REFERENCE_FIELD = 'id'
+const KNOWN_FIELDS: readonly string[] = [...COURSE_FIELDS, REFERENCE_FIELD]
 const DRAFT_VALUES: Readonly<Record<string, boolean>> = { oui: true, non: false }
 const MARKDOWN_EXTENSION = /\.md$/i
 

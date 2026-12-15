@@ -66,6 +66,16 @@ describe('readCourse', () => {
     expect(course?.tracks).toEqual(['BUT', 'prépa'])
   })
 
+  it('accepts the stable reference of a course (id) and keeps the id of its address', () => {
+    const { course, warnings } = readCourse(
+      'a1-besoin.md',
+      doc('---', 'id: Timmy-IND-ACQ-RIDE-001', 'titre: Besoin', '---', 'Texte'),
+      scale,
+    )
+    expect(warnings).toEqual([])
+    expect(course?.id).toBe('a1-besoin')
+  })
+
   it('has no tracks when the field is absent', () => {
     const { course } = readCourse('poo.md', doc('---', 'titre: POO', '---', 'x'), scale)
     expect(course?.tracks).toBeUndefined()
