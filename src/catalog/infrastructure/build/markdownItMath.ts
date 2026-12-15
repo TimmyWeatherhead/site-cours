@@ -145,7 +145,9 @@ export function renderFormulas(
   return warnings
 }
 
-export const isMathFence = (token: Token) => token.info.trim().split(/\s+/)[0] === 'math'
+/** The language of a fence that holds a formula on its own. */
+export const MATH_FENCE = 'math'
+export const isMathFence = (token: Token) => token.info.trim().split(/\s+/)[0] === MATH_FENCE
 
 /** KaTeX writes only `style="…"` attributes; they become `data-style="…"`. */
 export function withoutStyleAttributes(html: string): string {

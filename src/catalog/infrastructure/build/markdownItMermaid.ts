@@ -24,8 +24,11 @@ export type DiagramTheme = (typeof DIAGRAM_THEMES)[number]
 
 const DEFAULT_ALT = 'Schéma'
 
+/** The language of a fence that holds a diagram. */
+export const MERMAID_FENCE = 'mermaid'
+
 export function isMermaidFence(token: Token): boolean {
-  return token.info.trim().split(/\s+/)[0] === 'mermaid'
+  return token.info.trim().split(/\s+/)[0] === MERMAID_FENCE
 }
 
 export function diagramId(source: string): string {

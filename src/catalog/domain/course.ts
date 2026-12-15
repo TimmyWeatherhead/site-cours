@@ -73,7 +73,9 @@ const FIELDS = {
   grade: GRADE_FIELD,
   tracks: 'filiere',
 } as const
-const KNOWN_FIELDS: readonly string[] = Object.values(FIELDS)
+/** Every field of the front matter of a course that the site reads. */
+export const COURSE_FIELDS: readonly string[] = Object.values(FIELDS)
+const KNOWN_FIELDS = COURSE_FIELDS
 const DRAFT_VALUES: Readonly<Record<string, boolean>> = { oui: true, non: false }
 const MARKDOWN_EXTENSION = /\.md$/i
 

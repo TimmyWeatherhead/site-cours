@@ -2,7 +2,7 @@
 
 Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, et ce qu'il simule (les « mocks »). Il se trouve dans `tests/README.md` du dépôt Cours et dans `TESTS.md` du dépôt site-cours. Il est écrit à la main en tête de section et généré pour les listes de tests ; on le régénère quand on ajoute des tests.
 
-**En tout : 1890 tests**, tous verts le 2026-12-13. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
+**En tout : 1908 tests**, tous verts le 2026-12-13. Règle du projet : toute nouvelle règle de rédaction arrive avec son contrôle dans `check_format.py` et son test. Chaque test Python porte une phrase en français (sa docstring) : c'est elle qui est reprise ici.
 
 | Dépôt      | Suite                                                                                                                                   | Tests                                                                                                                                                                                                                                        | Lancer                                                                                         | En CI                                                                                                                                                       |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -21,6 +21,7 @@ Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, 
 | Cours      | filières des cours `tests/test_tracks.py`                                                                                               | 16                                                                                                                                                                                                                                           | même commande                                                                                  | `check-format.yml`                                                                                                                                          |
 | Cours      | texte adapté au niveau de lecture `tests/test_level_text.py`                                                                            | 16                                                                                                                                                                                                                                           | même commande                                                                                  | `check-format.yml`                                                                                                                                          |
 | Cours      | bibliothèque des prompts `tests/test_prompt_library.py`                                                                                 | 17                                                                                                                                                                                                                                           | même commande                                                                                  | `check-format.yml` (chaque prompt du dépôt listé dans `prompts.md`)                                                                                         |
+| Cours      | ordre et structure d'un cours `tests/test_course_structure.py`                                                                          | 14                                                                                                                                                                                                                                           | même commande                                                                                  | `check-format.yml` (`course_structure_guide.py` : document de structure à jour)                                                                             |
 | Cours      | relevé des sources officielles `tools/check_sources.py`                                                                                 | tous les textes du registre                                                                                                                                                                                                                  | `python3 tools/check_sources.py .`                                                             | `check-sources.yml`, le lundi (ticket « Sources officielles à revérifier »)                                                                                 |
 | Cours      | liens externes `tools/check_links.py`                                                                                                   | tous les liens web                                                                                                                                                                                                                           | `python3 tools/check_links.py .` (`--repair` le lundi)                                         | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket)                                                                                     |
 | Cours      | vérification des cours `tools/check_format.py`                                                                                          | tous les cours et leurs dessins (règles dans `tools/format-rules.json`)                                                                                                                                                                      | `python3 tools/check_format.py .`                                                              | `check-format.yml`                                                                                                                                          |
@@ -918,7 +919,26 @@ Après la PR Cours #153 (protection du Python des cours) : modules du navigateur
 - la commande ne lit pas les images binaires (PNG, JPEG).
 - le domaine de la garde ne lit aucun fichier (DDD, règle de Timmy).
 
-# 2. Dépôt site-cours : les tests du site (1258)
+# 1 decies. Dépôt Cours : le document sur l'ordre et la structure d'un cours (14)
+
+`tests/test_course_structure.py` : paquet `tools/course_structure/` (conception par le domaine : le domaine ne lit aucun fichier) et commande `tools/course_structure_guide.py`. Elle vérifie que `guide-redaction/ordonnancement-structure-cours-pour-affichage-web.md` cite chaque élément des règles de `format-rules.json` (section `course_structure`), les sections d'un cours dans leur ordre et chaque code du vérificateur sur la structure entre accents graves ; `--copy-to` en écrit une copie. Tests sur des textes écrits dans le test, puis sur un dossier temporaire et sur le vrai dépôt.
+
+- un chemin donne un texte, une liste, les valeurs d'un dictionnaire (sans « $comment ») ou un champ de chaque élément d'une liste (« [] »).
+- un chemin qui n'existe plus dans les règles est signalé (le réglage doit suivre les règles).
+- seules les chaînes égales à un code « exact » ou qui commencent par un préfixe sont des codes ; « demonstrations » (une clé) n'en est pas un.
+- un document qui cite tout, dans l'ordre, ne donne aucun constat.
+- un élément des règles absent du document est signalé, avec le chemin de sa règle.
+- les sections citées dans un autre ordre que celui des règles sont signalées.
+- un code du vérificateur doit être cité entre accents graves ; écrit sans eux, il est signalé absent.
+- un nouveau code du vérificateur (préfixe connu) absent du document est signalé.
+- un code « exact » du réglage que le vérificateur n'émet plus est signalé (réglage à nettoyer).
+- le domaine ne lit aucun fichier (DDD, règle de Timmy).
+- la commande passe sur un document à jour et en écrit la copie (--copy-to).
+- la commande échoue sur un document qui ne cite plus un élément, en disant lequel.
+- la commande échoue si le document n'existe pas.
+- le document guide-redaction/ordonnancement-structure-cours-pour-affichage-web.md cite tous les éléments des règles, dans l'ordre, et tous les codes du vérificateur sur la structure.
+
+# 2. Dépôt site-cours : les tests du site (1262)
 
 Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le code ; il décrit un comportement visible.
 
@@ -1770,6 +1790,20 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
+### `src/catalog/domain/__tests__/structureGuide.spec.ts` (3)
+
+**Vérifie** : Le document sur l'ordre et la structure d'un cours (dépôt Cours) cite chaque élément que le rendu connaît.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- is the document that describes the order and structure of a course
+- finds nothing missing when the guide cites every element
+- lists each element the guide no longer cites, once and in order
+
+</details>
+
 ### `src/catalog/domain/__tests__/slug.spec.ts` (3)
 
 **Vérifie** : Les adresses (minuscules, sans accents, tirets).
@@ -2106,6 +2140,18 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - shows a formula KaTeX cannot read as its source, with a warning on its line
 - searches the source of a formula block like code
 - moves every style attribute to data-style
+
+</details>
+
+### `src/catalog/infrastructure/build/__tests__/renderedElements.spec.ts` (1)
+
+**Vérifie** : La liste des éléments d'un cours que le rendu lit (blocs, marqueurs, champs d'en-tête), contrôlée contre le document de structure du dépôt Cours.
+
+**Simule** : aucune : constantes du rendu.
+
+<details><summary>Les tests</summary>
+
+- names every block, fence, marker and field the renderer reads
 
 </details>
 
