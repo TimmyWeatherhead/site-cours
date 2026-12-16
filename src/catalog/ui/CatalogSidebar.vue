@@ -32,6 +32,7 @@ import {
   subjectBranch,
   type MenuBranch,
 } from '../../navigation/domain/menuFolding.ts'
+import { revealInMenu } from '../../navigation/ui/revealInMenu.ts'
 import { useMenuFolding } from '../../navigation/ui/useMenuFolding.ts'
 import type { ReadingGuideDocument } from '../../reading/application/readingGuide.ts'
 import { useReadingGuideSource } from '../../reading/ui/readingGuideSource.ts'
@@ -73,9 +74,7 @@ watch(
     folding.reveal(currentMenuBranch(all, route.path))
     // The course being read comes into view inside the menu.
     await nextTick()
-    nav.value
-      ?.querySelector('.courses [aria-current="page"]')
-      ?.scrollIntoView?.({ block: 'nearest' })
+    revealInMenu(nav.value?.querySelector('.courses [aria-current="page"]'))
   },
   { immediate: true },
 )
