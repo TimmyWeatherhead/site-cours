@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { readFileSync } from 'node:fs'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import type { CatalogDocument } from '../../application/contentDocuments.ts'
 import type { ContentRepository } from '../../application/ports/contentRepository.ts'
@@ -8,6 +8,46 @@ import CatalogSidebar from '../CatalogSidebar.vue'
 import { contentRepositoryKey } from '../contentRepository.ts'
 import { PROGRESS_STORAGE_KEY } from '../../../app/progress/readingProgress.ts'
 import { useProgressStorage } from '../../../app/progress/useReadingProgress.ts'
+import type { MenuFoldingStore } from '../../../navigation/application/menuFoldingStore.ts'
+import type { MenuBranch } from '../../../navigation/domain/menuFolding.ts'
+import { useMenuFoldingStore } from '../../../navigation/ui/useMenuFolding.ts'
+import type { ReadingGuideDocument } from '../../../reading/application/readingGuide.ts'
+import { readingGuideSourceKey } from '../../../reading/ui/readingGuideSource.ts'
+
+/** The last branch unfolded, kept in memory as the browser would between two visits. */
+let savedBranch: MenuBranch = []
+const memoryFolding: MenuFoldingStore = {
+  loadLastUnfolded: () => savedBranch,
+  saveLastUnfolded: (branch) => (savedBranch = branch),
+}
+beforeEach(() => {
+  savedBranch = []
+  useMenuFoldingStore(memoryFolding)
+})
+afterEach(() => useMenuFoldingStore(null))
+
+const guideCourse = (gradeRank: number | null) => ({
+  title: '',
+  gradeRank,
+  prerequisites: [],
+  words: 0,
+  minutes: 1,
+})
+const readingGuide = {
+  schemaVersion: 1,
+  grades: [
+    { id: 'premiere', name: 'Première', rank: 0 },
+    { id: 'bac-1', name: 'BAC+1', rank: 1 },
+    { id: 'bac-5', name: 'BAC+5', rank: 2 },
+  ],
+  reading: {},
+  courses: {
+    'informatique/python/poo': guideCourse(1),
+    'informatique/python/heritage': guideCourse(1),
+    'informatique/uml/uml2': guideCourse(0),
+  },
+  glossary: [],
+} as unknown as ReadingGuideDocument
 
 const course = (id: string, title: string) => ({
   id,
@@ -66,7 +106,11 @@ const catalog: CatalogDocument = {
   ],
 }
 
-async function mountSidebar(loadCatalog: ContentRepository['loadCatalog'], path = '/') {
+async function mountSidebar(
+  loadCatalog: ContentRepository['loadCatalog'],
+  path = '/',
+  guide?: ReadingGuideDocument,
+) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: '/:path(.*)', component: { template: '<p />' } }],
@@ -77,7 +121,17 @@ async function mountSidebar(loadCatalog: ContentRepository['loadCatalog'], path 
     loadCourse: () => Promise.reject(new Error('not used')),
   }
   const sidebar = mount(CatalogSidebar, {
-    global: { plugins: [router], provide: { [contentRepositoryKey as symbol]: repository } },
+    global: {
+      plugins: [router],
+      provide: {
+        [contentRepositoryKey as symbol]: repository,
+        ...(guide
+          ? {
+              [readingGuideSourceKey as symbol]: { loadReadingGuide: () => Promise.resolve(guide) },
+            }
+          : {}),
+      },
+    },
   })
   await flushPromises()
   return sidebar
@@ -170,7 +224,7 @@ describe('CatalogSidebar', () => {
     expect(chapters.map((list) => list.attributes('hidden'))).toEqual([undefined, ''])
   })
 
-  it('folds and unfolds a subject and a chapter at a click', async () => {
+  it('folds and unfolds a subject and a chapter at a click, one level at a time', async () => {
     const sidebar = await mountSidebar(() => Promise.resolve(catalog), '/matiere/maths')
     const maths = () => sidebar.findAll('button.subject-toggle')[1]!
     expect(maths().attributes('aria-expanded')).toBe('true')
@@ -180,11 +234,43 @@ describe('CatalogSidebar', () => {
     const informatique = sidebar.findAll('button.subject-toggle')[0]!
     await informatique.trigger('click')
     expect(informatique.attributes('aria-expanded')).toBe('true')
+    // One level at a time: the chapters of the unfolded subject stay folded.
     const python = () => sidebar.findAll('button.chapter-toggle')[0]!
-    expect(python().attributes('aria-expanded')).toBe('true')
-    await python().trigger('click')
     expect(python().attributes('aria-expanded')).toBe('false')
     expect(sidebar.findAll('.chapter > .courses')[0]!.attributes('hidden')).toBe('')
+    await python().trigger('click')
+    expect(python().attributes('aria-expanded')).toBe('true')
+    expect(sidebar.findAll('.chapter > .courses')[0]!.attributes('hidden')).toBeUndefined()
+
+    // Folding the subject folds its chapter too.
+    await informatique.trigger('click')
+    await informatique.trigger('click')
+    expect(python().attributes('aria-expanded')).toBe('false')
+  })
+
+  it('unfolds the chapter of the course being read, and no other', async () => {
+    const sidebar = await mountSidebar(
+      () => Promise.resolve(catalog),
+      '/cours/informatique/uml/uml2',
+    )
+    expect(
+      sidebar.findAll('button.chapter-toggle').map((toggle) => toggle.attributes('aria-expanded')),
+    ).toEqual(['false', 'true', 'false'])
+  })
+
+  it('unfolds again the last branch the visitor unfolded, at the next visit', async () => {
+    const first = await mountSidebar(() => Promise.resolve(catalog), '/')
+    await first.findAll('button.subject-toggle')[1]!.trigger('click')
+    await first.findAll('button.chapter-toggle')[2]!.trigger('click')
+    first.unmount()
+
+    const next = await mountSidebar(() => Promise.resolve(catalog), '/cours/informatique/uml/uml2')
+    expect(
+      next.findAll('button.subject-toggle').map((toggle) => toggle.attributes('aria-expanded')),
+    ).toEqual(['true', 'true'])
+    expect(
+      next.findAll('button.chapter-toggle').map((toggle) => toggle.attributes('aria-expanded')),
+    ).toEqual(['false', 'true', 'true'])
   })
 
   it('unfolds the only subject when nothing is being read', async () => {
@@ -245,28 +331,41 @@ describe('CatalogSidebar', () => {
     expect(headings).toEqual(['# site', '# matières', '# à propos'])
   })
 
-  it('opens each subject on « Tous les cours », folded, that lists its courses', async () => {
+  it('opens each subject on « Tous les cours », folded, sorted by school year', async () => {
     const sidebar = await mountSidebar(
       () => Promise.resolve(catalog),
       '/cours/informatique/python/heritage',
+      readingGuide,
     )
     const all = sidebar.find('.all-courses')
     const toggle = all.find('button.all-courses-toggle')
     expect(toggle.text()).toContain('Tous les cours')
     expect(toggle.find('.count').text()).toBe('3 cours')
     expect(toggle.attributes('aria-expanded')).toBe('false')
-    expect(all.find('.all-courses-list').attributes('hidden')).toBeDefined()
+    expect(all.find('.grades').attributes('hidden')).toBeDefined()
 
     await toggle.trigger('click')
     expect(toggle.attributes('aria-expanded')).toBe('true')
-    expect(all.find('.all-courses-list').attributes('hidden')).toBeUndefined()
-    expect(
-      all.findAll('.all-courses-list a').map((link) => [link.text(), link.attributes('href')]),
-    ).toEqual([
+    expect(all.find('.grades').attributes('hidden')).toBeUndefined()
+    // The school years with a course, earliest first, each folded.
+    const grades = all.findAll('button.grade-toggle')
+    expect(grades.map((grade) => grade.find('.grade-name').text())).toEqual(['Première', 'BAC+1'])
+    expect(grades.map((grade) => grade.find('.count').text())).toEqual(['1 cours', '2 cours'])
+    expect(grades.map((grade) => grade.attributes('aria-expanded'))).toEqual(['false', 'false'])
+
+    await grades[1]!.trigger('click')
+    const lists = all.findAll('.all-courses-list')
+    expect(lists.map((list) => list.attributes('hidden'))).toEqual(['', undefined])
+    expect(lists[1]!.findAll('a').map((link) => [link.text(), link.attributes('href')])).toEqual([
       ['Programmation objet, Python', '/cours/informatique/python/poo'],
       ['Héritage, Python', '/cours/informatique/python/heritage'],
-      ['UML 2 par la pratique, UML', '/cours/informatique/uml/uml2'],
     ])
+  })
+
+  it('gathers the courses under « Autres cours » when their school year is not known', async () => {
+    const sidebar = await mountSidebar(() => Promise.resolve(catalog), '/matiere/informatique')
+    await sidebar.find('button.all-courses-toggle').trigger('click')
+    expect(sidebar.find('.all-courses .grade-name').text()).toBe('Autres cours')
   })
 
   it('shows the tip sheets of every subject together, folded until opened', async () => {

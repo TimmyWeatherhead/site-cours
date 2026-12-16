@@ -9,7 +9,7 @@
  */
 import { courseState, type CourseState } from '../../app/progress/readingProgress.ts'
 import { useReadingProgress } from '../../app/progress/useReadingProgress.ts'
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { browseCatalog, type BrowseCatalogResult } from '../application/browseCatalog.ts'
 import { COURSE_ROUTE, SUBJECT_ROUTE } from '../application/contentPaths.ts'
@@ -18,7 +18,24 @@ import { useContentRepository } from './contentRepository.ts'
 import LoadError from './LoadError.vue'
 import { ABOUT_LINKS, SITE_LINKS, sectionLabel } from '../../navigation/domain/menuSections.ts'
 import FavoriteList from '../../favorites/ui/FavoriteList.vue'
-import { subjectLessons } from '../application/sidebarSections.ts'
+import {
+  currentMenuBranch,
+  lessonsByGrade,
+  subjectLessons,
+  type GradeLessons,
+} from '../application/sidebarSections.ts'
+import type { SubjectDocument } from '../application/contentDocuments.ts'
+import {
+  allCoursesBranch,
+  chapterBranch,
+  gradeBranch,
+  subjectBranch,
+  type MenuBranch,
+} from '../../navigation/domain/menuFolding.ts'
+import { revealInMenu } from '../../navigation/ui/revealInMenu.ts'
+import { useMenuFolding } from '../../navigation/ui/useMenuFolding.ts'
+import type { ReadingGuideDocument } from '../../reading/application/readingGuide.ts'
+import { useReadingGuideSource } from '../../reading/ui/readingGuideSource.ts'
 import SidebarTips from './SidebarTips.vue'
 
 type SidebarState = BrowseCatalogResult | { status: 'loading' } | { status: 'error' }
@@ -40,40 +57,43 @@ const subjects = computed(() =>
   state.value.status === 'found' ? filterSubjects(state.value.catalog.subjects, filter.value) : [],
 )
 
-/** Subject of the page being read: `/cours/<subject>/…` or `/matiere/<subject>`. */
+/**
+ * Folding (asked by Timmy on 2026-12-16, navigation/domain/menuFolding.ts):
+ * the menu unfolds on the page being read and on the last branch the visitor
+ * unfolded, one level at a time. With a single subject, it is unfolded at first.
+ */
 const route = useRoute()
-const currentSubject = computed(() => {
-  for (const prefix of [`${COURSE_ROUTE}/`, `${SUBJECT_ROUTE}/`]) {
-    if (route.path.startsWith(prefix)) return route.path.slice(prefix.length).split('/')[0]
-  }
-  return undefined
-})
-
-const openSubjects = reactive(new Set<string>())
-const closedChapters = reactive(new Set<string>())
-/** « Tous les cours » of each subject: folded at first. */
-const allCoursesOpen = reactive(new Set<string>())
-/** The subject being read unfolds; with a single subject, it is always unfolded at first. */
+const folding = useMenuFolding()
+const nav = ref<HTMLElement | null>(null)
 watch(
-  [currentSubject, () => state.value.status],
-  () => {
-    if (currentSubject.value) openSubjects.add(currentSubject.value)
-    if (state.value.status === 'found' && state.value.catalog.subjects.length === 1) {
-      openSubjects.add(state.value.catalog.subjects[0]!.id)
-    }
+  [() => route.path, () => state.value.status],
+  async () => {
+    if (state.value.status !== 'found') return
+    const all = state.value.catalog.subjects
+    if (all.length === 1) folding.reveal(subjectBranch(all[0]!.id))
+    folding.reveal(currentMenuBranch(all, route.path))
+    // The course being read comes into view inside the menu.
+    await nextTick()
+    revealInMenu(nav.value?.querySelector('.courses [aria-current="page"]'))
   },
   { immediate: true },
 )
 
-function subjectOpen(id: string): boolean {
-  return filtering.value || openSubjects.has(id)
+function isOpen(branch: MenuBranch): boolean {
+  return filtering.value || folding.isOpen(branch)
 }
-function chapterOpen(key: string): boolean {
-  return filtering.value || !closedChapters.has(key)
-}
-function toggle(set: Set<string>, key: string) {
-  if (set.has(key)) set.delete(key)
-  else set.add(key)
+
+/** School years of the courses (reading guide), to sort « Tous les cours » by year. */
+const guide = shallowRef<ReadingGuideDocument | null>(null)
+useReadingGuideSource()
+  ?.loadReadingGuide()
+  .then(
+    (loaded) => (guide.value = loaded),
+    () => (guide.value = null),
+  )
+function gradeGroups(subject: SubjectDocument): readonly GradeLessons[] {
+  const courses = guide.value?.courses ?? {}
+  return lessonsByGrade(subject, guide.value?.grades ?? [], (id) => courses[id]?.gradeRank ?? null)
 }
 
 /** Reading progress of each course (point 3): read, started, or not opened yet. */
@@ -87,7 +107,7 @@ const READING_NAMES: Record<CourseState, string> = {
 </script>
 
 <template>
-  <nav aria-label="Catalogue" class="catalog-sidebar">
+  <nav ref="nav" aria-label="Catalogue" class="catalog-sidebar">
     <!-- Every page of the site, top to bottom: site, favorites, tips, subjects, about. -->
     <p class="section-heading" aria-hidden="true">
       <span class="hash">#</span> {{ sectionLabel('site') }}
@@ -128,10 +148,10 @@ const READING_NAMES: Record<CourseState, string> = {
             <button
               type="button"
               class="subject-toggle"
-              :aria-expanded="subjectOpen(subject.id)"
+              :aria-expanded="isOpen(subjectBranch(subject.id))"
               :aria-label="`${subject.name} : déplier ou replier`"
               :disabled="filtering"
-              @click="toggle(openSubjects, subject.id)"
+              @click="folding.toggle(subjectBranch(subject.id))"
             >
               <span class="chevron" aria-hidden="true"></span>
             </button>
@@ -140,13 +160,13 @@ const READING_NAMES: Record<CourseState, string> = {
             }}</RouterLink>
             <span class="count">{{ countCourses(subject) }}<span class="unit"> cours</span></span>
           </div>
-          <ul class="chapters" :hidden="!subjectOpen(subject.id)">
+          <ul class="chapters" :hidden="!isOpen(subjectBranch(subject.id))">
             <li v-if="!filtering" class="all-courses">
               <button
                 type="button"
                 class="all-courses-toggle"
-                :aria-expanded="allCoursesOpen.has(subject.id)"
-                @click="toggle(allCoursesOpen, subject.id)"
+                :aria-expanded="isOpen(allCoursesBranch(subject.id))"
+                @click="folding.toggle(allCoursesBranch(subject.id))"
               >
                 <span class="chevron" aria-hidden="true"></span>
                 <span class="all-courses-name">Tous les cours</span>
@@ -154,14 +174,31 @@ const READING_NAMES: Record<CourseState, string> = {
                   >{{ subjectLessons(subject).length }}<span class="unit"> cours</span></span
                 >
               </button>
-              <ul class="all-courses-list" :hidden="!allCoursesOpen.has(subject.id)">
-                <li v-for="lesson in subjectLessons(subject)" :key="lesson.id">
-                  <RouterLink :to="`${COURSE_ROUTE}/${lesson.id}`"
-                    >{{ lesson.title
-                    }}<span class="lesson-chapter"
-                      ><span class="visually-hidden">, </span>{{ lesson.chapter }}</span
-                    ></RouterLink
+              <!-- Sorted by school year, each year folded on its own (one level at a time). -->
+              <ul class="grades" :hidden="!isOpen(allCoursesBranch(subject.id))">
+                <li v-for="grade in gradeGroups(subject)" :key="grade.id" class="grade">
+                  <button
+                    type="button"
+                    class="grade-toggle"
+                    :aria-expanded="isOpen(gradeBranch(subject.id, grade.id))"
+                    @click="folding.toggle(gradeBranch(subject.id, grade.id))"
                   >
+                    <span class="chevron" aria-hidden="true"></span>
+                    <span class="grade-name">{{ grade.name }}</span>
+                    <span class="count"
+                      >{{ grade.lessons.length }}<span class="unit"> cours</span></span
+                    >
+                  </button>
+                  <ul class="all-courses-list" :hidden="!isOpen(gradeBranch(subject.id, grade.id))">
+                    <li v-for="lesson in grade.lessons" :key="lesson.id">
+                      <RouterLink :to="`${COURSE_ROUTE}/${lesson.id}`"
+                        >{{ lesson.title
+                        }}<span class="lesson-chapter"
+                          ><span class="visually-hidden">, </span>{{ lesson.chapter }}</span
+                        ></RouterLink
+                      >
+                    </li>
+                  </ul>
                 </li>
               </ul>
             </li>
@@ -169,9 +206,9 @@ const READING_NAMES: Record<CourseState, string> = {
               <button
                 type="button"
                 class="chapter-toggle"
-                :aria-expanded="chapterOpen(`${subject.id}/${chapter.id}`)"
+                :aria-expanded="isOpen(chapterBranch(subject.id, chapter.id))"
                 :disabled="filtering"
-                @click="toggle(closedChapters, `${subject.id}/${chapter.id}`)"
+                @click="folding.toggle(chapterBranch(subject.id, chapter.id))"
               >
                 <span class="chevron" aria-hidden="true"></span>
                 <span class="chapter-name">{{ chapter.name }}</span>
@@ -179,7 +216,7 @@ const READING_NAMES: Record<CourseState, string> = {
                   >{{ chapter.courses.length }}<span class="unit"> cours</span></span
                 >
               </button>
-              <ul class="courses" :hidden="!chapterOpen(`${subject.id}/${chapter.id}`)">
+              <ul class="courses" :hidden="!isOpen(chapterBranch(subject.id, chapter.id))">
                 <li v-for="course in chapter.courses" :key="course.id">
                   <RouterLink :to="`${COURSE_ROUTE}/${course.id}`"
                     ><span
@@ -344,7 +381,8 @@ const READING_NAMES: Record<CourseState, string> = {
 
 .subject-toggle,
 .chapter-toggle,
-.all-courses-toggle {
+.all-courses-toggle,
+.grade-toggle {
   display: inline-flex;
   align-items: center;
   border: none;
@@ -368,13 +406,15 @@ const READING_NAMES: Record<CourseState, string> = {
 
 .subject-toggle:hover:not(:disabled),
 .chapter-toggle:hover:not(:disabled),
-.all-courses-toggle:hover {
+.all-courses-toggle:hover,
+.grade-toggle:hover {
   color: var(--color-accent);
 }
 
 .subject-toggle:focus-visible,
 .chapter-toggle:focus-visible,
-.all-courses-toggle:focus-visible {
+.all-courses-toggle:focus-visible,
+.grade-toggle:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
 }
@@ -456,7 +496,8 @@ const READING_NAMES: Record<CourseState, string> = {
 }
 
 .chapter-toggle .chevron,
-.all-courses-toggle .chevron {
+.all-courses-toggle .chevron,
+.grade-toggle .chevron {
   width: 0.35rem;
   height: 0.35rem;
 }
@@ -510,6 +551,29 @@ const READING_NAMES: Record<CourseState, string> = {
 .all-courses-list a:hover,
 .all-courses-list a[aria-current='page'] {
   color: var(--color-accent);
+}
+
+.grades {
+  margin-inline-start: 0.6rem;
+  padding-inline-start: 0.5rem;
+  border-inline-start: 1px solid var(--color-border);
+}
+
+.grade-toggle {
+  gap: 0.5rem;
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.4rem;
+  text-align: start;
+}
+
+.grade-name {
+  flex: 1;
+  color: var(--color-violet);
+  font-family: var(--font-code);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
 }
 
 .lesson-chapter {
