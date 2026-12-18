@@ -62,6 +62,21 @@ export function labelWords(source: string): string[] {
   return [...new Set(words)]
 }
 
+/**
+ * The UML signs drawn in full colour: the bar that splits or joins parallel
+ * actions, the first node and the heart of the last one. Mermaid leaves them
+ * in the colour of a box: an empty, flattened one.
+ */
+function umlSigns(theme: DiagramTheme): string {
+  const full = [
+    '.node > g:not([class]):only-child > path',
+    '.node > circle.state-start',
+    '.node > g.outer-path:only-child g path',
+  ].join(', ')
+  const { text } = THEME_COLOURS[theme]
+  return `${full} { fill: ${text} !important; stroke: ${text} !important; }`
+}
+
 export function mermaidConfig(theme: DiagramTheme) {
   const c = THEME_COLOURS[theme]
   return {
@@ -70,6 +85,7 @@ export function mermaidConfig(theme: DiagramTheme) {
     htmlLabels: false,
     flowchart: { htmlLabels: false, wrappingWidth: LABEL_WIDTH },
     theme: 'base',
+    themeCSS: umlSigns(theme),
     fontFamily: DIAGRAM_FONT,
     themeVariables: {
       darkMode: theme === 'dark',
