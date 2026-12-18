@@ -4007,6 +4007,12 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
+### `src/protection/ui/__tests__/startCopyProtection.spec.ts` (1)
+
+**Vérifie** : L'adresse citée dans un texte copié est celle de la page lue, même après être passé d'un cours à l'autre.
+
+- cites the address of the page being read, not of the first page opened
+
 ## Sources officielles (icône après chaque programme cité)
 
 ### `src/sources/domain/__tests__/officialSources.spec.ts` (9)

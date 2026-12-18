@@ -32,11 +32,13 @@ export function startCopyProtection(target: Document, repository: ContentReposit
   })
 }
 
-/** The page being read: its main title (else the tab title), and its canonical address when it has one. */
+/**
+ * The page being read: its main title (else the tab title) and the address
+ * shown by the browser. The canonical link of the head is not used: it stays
+ * that of the first page opened when the visitor goes from course to course.
+ */
 function pageSource(target: Document, credits: Credits): CopySource {
-  const canonical = target.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href
-  const here = new URL(target.location.href)
-  here.hash = ''
+  const { origin, pathname } = target.location
   const heading = target.querySelector('main h1')?.textContent?.trim()
-  return { title: heading || target.title, url: canonical || here.href, ...credits }
+  return { title: heading || target.title, url: `${origin}${pathname}`, ...credits }
 }
