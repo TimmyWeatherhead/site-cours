@@ -65,6 +65,12 @@ describe('Mermaid diagrams', () => {
     expect(labelWords('flowchart LR\n  A --> B')).toEqual([])
   })
 
+  it('fills the UML bars and discs with the colour of the text, in each theme', () => {
+    expect(mermaidConfig('light').themeCSS).toContain('fill: #1d1f23')
+    expect(mermaidConfig('dark').themeCSS).toContain('fill: #e6e6e6')
+    expect(mermaidConfig('light').themeCSS).toContain('circle.state-start')
+  })
+
   it('draws in the colours of each theme, with labels an image can show', () => {
     expect(mermaidConfig('dark').themeVariables.primaryBorderColor).toBe('#7cb7ff')
     expect(mermaidConfig('light').themeVariables.primaryBorderColor).toBe('#0b5cad')
