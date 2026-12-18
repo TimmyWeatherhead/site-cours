@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { linkLayerPlaceholder } from '../diagramLinkLayer.ts'
 import { diagramAlt, diagramFile, diagramId } from '../markdownItMermaid.ts'
 import { createMarkdownItRenderer } from '../markdownItRenderer.ts'
-import { mermaidConfig } from '../mermaidDiagrams.ts'
+import { labelWords, mermaidConfig } from '../mermaidDiagrams.ts'
 
 const SOURCE = 'classDiagram\n  accTitle: Héritage\n  Animal <|-- Chat\n'
 
@@ -48,6 +48,21 @@ describe('Mermaid diagrams', () => {
     expect(diagramAlt('flowchart LR\n accTitle: Cycle\n accDescr: de vie\n A --> B')).toBe(
       'Cycle : de vie',
     )
+  })
+
+  it('finds the words of the labels, so that a box is never narrower than its longest word', () => {
+    const source =
+      'flowchart TB\n  subgraph APP["«package» application"]\n    S["Service<br/>RecordIntervention"]\n  end\n  S -->|dépend de| D[Durée]\n'
+    expect(labelWords(source)).toEqual([
+      '«package»',
+      'application',
+      'Service',
+      'RecordIntervention',
+      'dépend',
+      'de',
+      'Durée',
+    ])
+    expect(labelWords('flowchart LR\n  A --> B')).toEqual([])
   })
 
   it('draws in the colours of each theme, with labels an image can show', () => {

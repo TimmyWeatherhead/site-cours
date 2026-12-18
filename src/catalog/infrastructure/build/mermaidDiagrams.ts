@@ -41,20 +41,41 @@ const THEME_COLOURS: Record<DiagramTheme, Record<string, string>> = {
 
 export const DIAGRAM_FONT = 'Arial, Helvetica, "Liberation Sans", sans-serif'
 
+const DIAGRAM_FONT_SIZE = '15px'
+
+/** The width, in pixels, at which the text of a box goes to the next line. */
+const LABEL_WIDTH = 120
+
+/**
+ * The words written in the labels of a diagram (between brackets, quotes or
+ * bars). Mermaid cuts a word wider than its box (« RecordInterventio / n »):
+ * the box must be as wide as the longest of them.
+ */
+export function labelWords(source: string): string[] {
+  const labels = source.match(/"[^"]*"|\[[^\]\n]*\]|\([^)\n]*\)|\{[^}\n]*\}|\|[^|\n]*\|/g) ?? []
+  const words = labels.flatMap((label) =>
+    label
+      .replace(/<br\s*\/?>/gi, ' ')
+      .split(/[\s"[\](){}|]+/)
+      .filter((word) => word !== ''),
+  )
+  return [...new Set(words)]
+}
+
 export function mermaidConfig(theme: DiagramTheme) {
   const c = THEME_COLOURS[theme]
   return {
     startOnLoad: false,
     securityLevel: 'strict',
     htmlLabels: false,
-    flowchart: { htmlLabels: false },
+    flowchart: { htmlLabels: false, wrappingWidth: LABEL_WIDTH },
     theme: 'base',
     fontFamily: DIAGRAM_FONT,
     themeVariables: {
       darkMode: theme === 'dark',
       background: 'transparent',
       fontFamily: DIAGRAM_FONT,
-      fontSize: '15px',
+      fontSize: DIAGRAM_FONT_SIZE,
       primaryColor: c.surface,
       primaryTextColor: c.text,
       primaryBorderColor: c.accent,
@@ -116,9 +137,10 @@ export async function drawDiagrams(
     await page.addScriptTag({ path: mermaidScript })
     for (const theme of DIAGRAM_THEMES) {
       const drawn = await page.evaluate(
-        async ([config, entries, linkedIds]) => {
+        async ([config, entries, linkedIds, font]) => {
           const mermaid = (window as unknown as { mermaid: MermaidApi }).mermaid
-          mermaid.initialize(config)
+          const ruler = document.createElement('canvas').getContext('2d')!
+          ruler.font = font
           const results: {
             id: string
             svg?: string
@@ -126,8 +148,12 @@ export async function drawDiagrams(
             layout?: DrawnLayout
             error?: string
           }[] = []
-          for (const [id, source] of entries) {
+          for (const [id, source, words] of entries) {
             try {
+              // Wide enough for the longest word, so that none is cut in two.
+              const longest = Math.max(0, ...words.map((word) => ruler.measureText(word).width))
+              const wrappingWidth = Math.max(config.flowchart.wrappingWidth, Math.ceil(longest) + 2)
+              mermaid.initialize({ ...config, flowchart: { ...config.flowchart, wrappingWidth } })
               const { svg } = await mermaid.render(`d${id}`, source)
               // An image needs its own size: the one of its drawing.
               const holder = document.createElement('div')
@@ -234,7 +260,12 @@ export async function drawDiagrams(
             render(id: string, source: string): Promise<{ svg: string }>
           }
         },
-        [mermaidConfig(theme), [...diagrams], [...links.keys()]] as const,
+        [
+          mermaidConfig(theme),
+          [...diagrams].map(([id, source]) => [id, source, labelWords(source)] as const),
+          [...links.keys()],
+          `${DIAGRAM_FONT_SIZE} ${DIAGRAM_FONT}`,
+        ] as const,
       )
       for (const result of drawn) {
         if (result.svg === undefined) {
