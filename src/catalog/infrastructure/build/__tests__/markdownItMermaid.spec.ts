@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { linkLayerPlaceholder } from '../diagramLinkLayer.ts'
 import { diagramAlt, diagramFile, diagramId } from '../markdownItMermaid.ts'
 import { createMarkdownItRenderer } from '../markdownItRenderer.ts'
-import { labelWords, mermaidConfig } from '../mermaidDiagrams.ts'
+import { labelWords, mermaidConfig, moveArrowTip } from '../mermaidDiagrams.ts'
 
 const SOURCE = 'classDiagram\n  accTitle: Héritage\n  Animal <|-- Chat\n'
 
@@ -63,6 +63,15 @@ describe('Mermaid diagrams', () => {
       'Durée',
     ])
     expect(labelWords('flowchart LR\n  A --> B')).toEqual([])
+  })
+
+  it('moves the last stretch of an arrow to the place where its tip must arrive', () => {
+    expect(moveArrowTip('M9,0L9,5Q9,8 6,8L4,8Q2,8 2,10L2,20', true, 3)).toBe(
+      'M9,0L9,5Q9,8 6,8L4,8Q3,8 3,10L3,20',
+    )
+    expect(moveArrowTip('M0,9L5,9Q8,9 8,6L8,4Q8,2 10,2L20,2', false, 3)).toBe(
+      'M0,9L5,9Q8,9 8,6L8,4Q8,3 10,3L20,3',
+    )
   })
 
   it('fills the UML bars and discs with the colour of the text, in each theme', () => {

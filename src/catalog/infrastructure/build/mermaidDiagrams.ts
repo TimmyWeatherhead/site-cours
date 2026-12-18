@@ -118,6 +118,30 @@ export function mermaidConfig(theme: DiagramTheme) {
   }
 }
 
+/**
+ * The path of an arrow, its last straight stretch moved sideways so that its
+ * tip arrives at `place`: an x when it arrives upright, a y when it arrives
+ * flat. Runs in the page: it must not use anything from outside.
+ */
+export function moveArrowTip(path: string, upright: boolean, place: number): string {
+  const points = [...path.matchAll(/(-?[\d.]+)[ ,]+(-?[\d.]+)/g)]
+  const side = upright ? 1 : 2
+  const last = Number(points[points.length - 1]?.[side])
+  let from = path.length
+  for (const point of points.reverse()) {
+    if (Math.abs(Number(point[side]) - last) > 0.01) break
+    from = point.index
+  }
+  return (
+    path.slice(0, from) +
+    path
+      .slice(from)
+      .replace(/(-?[\d.]+)[ ,]+(-?[\d.]+)/g, (_, x: string, y: string) =>
+        upright ? `${place},${y}` : `${x},${place}`,
+      )
+  )
+}
+
 export interface DiagramProblem {
   readonly id: string
   /** `unreadable`: Mermaid could not read it ; `off-centre`: some text stays off the middle of its shape. */
@@ -151,12 +175,15 @@ export async function drawDiagrams(
     const page = await browser.newPage()
     await page.setContent('<!doctype html><html><body></body></html>')
     await page.addScriptTag({ path: mermaidScript })
+    await page.addScriptTag({ content: `window.moveArrowTip = ${moveArrowTip.toString()}` })
     for (const theme of DIAGRAM_THEMES) {
       const drawn = await page.evaluate(
         async ([config, entries, linkedIds, font]) => {
           const mermaid = (window as unknown as { mermaid: MermaidApi }).mermaid
           const ruler = document.createElement('canvas').getContext('2d')!
           ruler.font = font
+          /** The size, in pixels, of the largest sign without text (a disc). */
+          const SMALL_SIGN = 24
           const results: {
             id: string
             svg?: string
@@ -183,6 +210,7 @@ export async function drawDiagrams(
               // some kinds of diagram place it from its left edge.
               document.body.append(holder)
               centreLabels(element)
+              joinArrowTips(element)
               const offCentre = centreLabels(element)
               const layout = linkedIds.includes(id) ? nodeBoxes(element, `d${id}`) : undefined
               holder.remove()
@@ -229,6 +257,46 @@ export async function drawDiagrams(
               label.setAttribute('transform', `${transform} translate(${dx.toFixed(2)}, 0)`.trim())
             }
             return moved
+          }
+
+          /**
+           * Two arrows that reach a small sign (the final disc) a few pixels
+           * apart show two tips half on top of each other: both are brought
+           * to the middle of the sign, where they make one tip.
+           */
+          function joinArrowTips(svgElement: SVGSVGElement): void {
+            const { moveArrowTip } = window as unknown as {
+              moveArrowTip: (path: string, upright: boolean, place: number) => string
+            }
+            const arrows = [...svgElement.querySelectorAll<SVGPathElement>('path[marker-end]')].map(
+              (path) => {
+                const length = path.getTotalLength()
+                const tip = path.getPointAtLength(length)
+                const before = path.getPointAtLength(Math.max(0, length - 1))
+                return { path, tip, upright: Math.abs(tip.x - before.x) < 0.01 }
+              },
+            )
+            for (const node of svgElement.querySelectorAll<SVGGElement>('g.node')) {
+              const size = node.getBBox()
+              if (Math.max(size.width, size.height) > SMALL_SIGN) continue
+              const toNode = node.getCTM()
+              for (const upright of [true, false]) {
+                const reaching = arrows.flatMap((arrow) => {
+                  const toArrow = arrow.path.getCTM()
+                  if (arrow.upright !== upright || toNode === null || toArrow === null) return []
+                  const centre = new DOMPoint(0, 0)
+                    .matrixTransform(toNode)
+                    .matrixTransform(toArrow.inverse())
+                  const distance = Math.hypot(arrow.tip.x - centre.x, arrow.tip.y - centre.y)
+                  return distance < SMALL_SIGN ? [{ ...arrow, centre }] : []
+                })
+                if (reaching.length < 2) continue
+                for (const { path, centre } of reaching) {
+                  const place = upright ? centre.x : centre.y
+                  path.setAttribute('d', moveArrowTip(path.getAttribute('d')!, upright, place))
+                }
+              }
+            }
           }
 
           /**
