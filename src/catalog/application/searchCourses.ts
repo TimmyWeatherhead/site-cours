@@ -8,6 +8,9 @@
  * matched word, or the start of the section when none is found in it. The
  * code of a section is searched but never shown in an excerpt.
  *
+ * The courses asked by their reference (`Timmy-RDM-BAS-HMOD-001`, in full or
+ * in part) come first, with their summary.
+ *
  * Filters (V05) narrow the courses by subject, chapter, tag or level. With
  * filters and no words, every course within them is listed in the order of
  * the catalog, with its summary, and the search index is not loaded.
@@ -18,6 +21,7 @@ import {
   type CourseSummaryDocument,
   type LevelDocument,
 } from './contentDocuments.ts'
+import { findByReference } from '../domain/courseReference.ts'
 import type { Place } from './openCourse.ts'
 import type { ContentRepository } from './ports/contentRepository.ts'
 import type { SearchIndexSource } from './ports/searchIndexSource.ts'
@@ -159,20 +163,19 @@ export function createCourseSearch(dependencies: {
     const within = (place: CoursePlace) => matches(place, filters, ready.levels)
 
     if (words === '') {
-      const results = [...ready.places.values()].filter(within).map((place) => ({
-        ...place,
-        section: { anchor: null, heading: null },
-        excerpt: place.course.summary ?? '',
-      }))
-      return { status: 'found', results }
+      return { status: 'found', results: [...ready.places.values()].filter(within).map(whole) }
     }
 
     searchable ??= retrying(prepare(ready.places), () => (searchable = undefined))
     const index = await searchable
     if (index === 'unsupported-format') return { status: 'unsupported-format' }
 
-    const results: CourseFound[] = []
-    const seen = new Set<string>()
+    const courses = [...ready.places.values()].map((place) => place.course)
+    const referenced = findByReference(courses, words).flatMap(
+      ({ id }) => ready.places.get(id) ?? [],
+    )
+    const results: CourseFound[] = referenced.filter(within).map(whole)
+    const seen = new Set(referenced.map((place) => place.course.id))
     for (const hit of index.engine.search(words)) {
       const section = index.sections.get(hit.id)
       const place = section && ready.places.get(section.courseId)
@@ -188,6 +191,15 @@ export function createCourseSearch(dependencies: {
       })
     }
     return { status: 'found', results }
+  }
+}
+
+/** A course found as a whole, not at one of its sections: its summary stands for it. */
+function whole(place: CoursePlace): CourseFound {
+  return {
+    ...place,
+    section: { anchor: null, heading: null },
+    excerpt: place.course.summary ?? '',
   }
 }
 

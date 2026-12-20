@@ -118,7 +118,7 @@ const placeOf = (found: CourseFound) =>
   <main class="search-page">
     <h1 class="aurora-title">Recherche</h1>
     <form role="search" class="search-form" @submit.prevent="submit">
-      <label for="search-words">Rechercher dans les cours</label>
+      <label for="search-words">Rechercher dans les cours, par mots ou par ID</label>
       <input
         id="search-words"
         ref="field"
@@ -186,6 +186,9 @@ const placeOf = (found: CourseFound) =>
         <li v-for="found in state.results" :key="found.course.id" class="card">
           <RouterLink :to="linkTo(found)" class="result-title">{{ found.course.title }}</RouterLink>
           <p class="result-place">{{ placeOf(found) }}</p>
+          <p v-if="found.course.reference" class="result-reference">
+            ID : {{ found.course.reference }}
+          </p>
           <p class="result-excerpt">{{ found.excerpt }}</p>
         </li>
       </ol>
@@ -297,6 +300,7 @@ const placeOf = (found: CourseFound) =>
 }
 
 .result-place,
+.result-reference,
 .result-excerpt {
   margin: 0.25rem 0 0;
 }
@@ -306,6 +310,12 @@ const placeOf = (found: CourseFound) =>
 }
 
 .result-place {
+  color: var(--color-muted);
+  font-family: var(--font-code);
+  font-size: 0.8rem;
+}
+
+.result-reference {
   color: var(--color-muted);
   font-family: var(--font-code);
   font-size: 0.8rem;

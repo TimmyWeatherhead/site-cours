@@ -8,7 +8,7 @@
  *   ordre: 1                    resume: Texte court.     serie: poo
  *   matiere: informatique       chapitre: python         brouillon: oui | non
  *   classe: terminale           (school year, for the reading levels)
- *   id: Timmy-IND-ACQ-RIDE-001  (stable reference in Timmy's catalogue: accepted, not read)
+ *   id: Timmy-IND-ACQ-RIDE-001  (stable reference in Timmy's catalogue)
  *
  * Reading is tolerant: a wrong value or an unknown field gives a warning on
  * its line and is ignored; the course is kept. Where the course goes in the
@@ -28,6 +28,8 @@ import { slugify } from './slug.ts'
 export interface Course {
   /** Slug of the file name without extension, e.g. `poo`. */
   readonly id: string
+  /** Stable reference in Timmy's catalogue, e.g. `Timmy-RDM-BAS-HMOD-001`; not the address. */
+  readonly reference?: string
   readonly title: string
   readonly tags: readonly string[]
   readonly level?: LevelRange
@@ -76,7 +78,7 @@ const FIELDS = {
 } as const
 /** Every field of the front matter of a course that the site reads. */
 export const COURSE_FIELDS: readonly string[] = Object.values(FIELDS)
-/** Accepted without a warning but not read: the address of a course comes from its file name, not from `id`. */
+/** The reference of a course, shown and searched; its address comes from its file name, not from `id`. */
 const REFERENCE_FIELD = 'id'
 const KNOWN_FIELDS: readonly string[] = [...COURSE_FIELDS, REFERENCE_FIELD]
 const DRAFT_VALUES: Readonly<Record<string, boolean>> = { oui: true, non: false }
@@ -119,6 +121,7 @@ export function readCourse(
   const series = textField(FIELDS.series)
   const course: Course = {
     id: slugify(fileName.replace(MARKDOWN_EXTENSION, '')),
+    ...optional('reference', textField(REFERENCE_FIELD)),
     title,
     tags: readTags(fields.get(FIELDS.tags)),
     ...optional('level', level.range),

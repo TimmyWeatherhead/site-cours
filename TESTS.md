@@ -1583,7 +1583,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - reads every field of the contract
 - keeps the school year of the course as written, for the reading levels
 - keeps the tracks of a course shared by several tracks (filiere), in order
-- accepts the stable reference of a course (id) and keeps the id of its address
+- reads the stable reference of a course (id) and keeps the id of its address
 - has no tracks when the field is absent
 - is a course with only a title
 - is not a course without a title, and says so for the report
@@ -1594,6 +1594,22 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - reports level warnings on the line of the level and returns the extended scale
 - passes on the front matter warnings
 - counts lines the same way with Windows line endings
+
+</details>
+
+### `src/catalog/domain/__tests__/courseReference.spec.ts` (5)
+
+**Vérifie** : La recherche d'un cours par son ID, en entier ou en partie.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- finds one course by its whole reference, without minding case or spaces around
+- finds the courses that share the parts asked, joined by dashes or spaces
+- accepts an unfinished last part, so that typing narrows the list
+- takes a single part only when one course alone has it
+- finds nothing when the parts do not follow one another, or nothing is asked
 
 </details>
 
@@ -1937,9 +1953,9 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/application/__tests__/filterCatalog.spec.ts` (6)
+### `src/catalog/application/__tests__/filterCatalog.spec.ts` (7)
 
-**Vérifie** : Le filtre du menu : titre, étiquettes, chapitre, matière, sans accents.
+**Vérifie** : Le filtre du menu : titre, étiquettes, chapitre, matière, sans accents, ou ID du cours.
 
 **Simule** : aucune : fonction pure, données écrites dans le test.
 
@@ -1950,6 +1966,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - keeps the courses whose title matches, without minding case or accents
 - keeps a whole chapter or subject when its name matches
 - finds a course by one of its tags
+- finds a course by its reference, in full or in part
 - needs every word of the filter, in any order
 
 </details>
@@ -2015,7 +2032,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/application/__tests__/searchCourses.spec.ts` (12)
+### `src/catalog/application/__tests__/searchCourses.spec.ts` (13)
 
 **Vérifie** : La recherche : un résultat par cours, extrait autour du mot, filtres.
 
@@ -2028,6 +2045,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - takes the excerpt from the text, never from the code
 - takes the summary of the course as excerpt when the section has only code
 - starts the excerpt at the beginning of the section when no matched word is found in it
+- puts the course asked by its reference first, as a whole, then the courses of the text
 - answers nothing for an empty query, without loading the index
 - loads the index once for every search
 - answers unsupported-format for an index written in another format
@@ -2364,7 +2382,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/ui/__tests__/CoursePage.spec.ts` (47)
+### `src/catalog/ui/__tests__/CoursePage.spec.ts` (48)
 
 **Vérifie** : La page de cours : chargement, sommaire, temps de lecture, barre « $ réviser », erreurs.
 
@@ -2376,6 +2394,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - shows the place, the title, the summary, the table of contents and the course
 - follows the size of the course once it has arrived, to fit its formulas when the window narrows
 - shows the reading time and the date of the last change, when the build gave them
+- shows the reference of the course, when it has one
 - shows neither for a course built before them
 - table of contents on small screens › folds the table of contents under « Sommaire » when the screen is too small
 - table of contents on small screens › keeps it unfolded on wide screens, and folds it when the screen gets small

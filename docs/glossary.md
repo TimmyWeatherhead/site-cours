@@ -19,6 +19,7 @@ Deux acteurs seulement (cas d'utilisation validés le 1er décembre 2026).
 | Matière            | Subject        | Domaine regroupant des chapitres (ex. informatique)              |
 | Chapitre           | Chapter        | Regroupement de cours dans une matière                           |
 | Cours              | Course         | Un fichier Markdown, unité de lecture                            |
+| ID du cours        | Reference      | Identifiant stable du catalogue, ex. Timmy-RDM-BAS-HMOD-001      |
 | Tag                | Tag            | Mot-clé libre associé à un cours                                 |
 | Série              | Series         | Versions d'un même cours dans un chapitre (ex. débutant, avancé) |
 | Brouillon          | Draft          | Cours présent dans le dossier des cours mais non publié          |

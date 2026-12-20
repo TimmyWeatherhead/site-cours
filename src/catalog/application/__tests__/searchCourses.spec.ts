@@ -19,10 +19,13 @@ const summary = (
   series: null,
   contentPath: `courses/${id}.json`,
 })
-const poo = summary('informatique/python/poo', 'Programmation objet', ['python', 'poo'], {
-  min: 'debutant',
-  max: 'avance',
-})
+const poo = {
+  ...summary('informatique/python/poo', 'Programmation objet', ['python', 'poo'], {
+    min: 'debutant',
+    max: 'avance',
+  }),
+  reference: 'Timmy-INF-PYT-POOB-001',
+}
 const uml = summary('informatique/uml/uml2', 'UML 2', ['uml', 'poo'], {
   min: 'avance',
   max: 'expert',
@@ -224,6 +227,26 @@ describe('createCourseSearch', () => {
     })
     const result = await search('herytage')
     expect(result.status === 'found' && result.results[0]?.excerpt.startsWith('Avant.')).toBe(true)
+  })
+
+  it('puts the course asked by its reference first, as a whole, then the courses of the text', async () => {
+    const { search } = setUp({
+      'inf-pyt-poob': {
+        ids: ['informatique/uml/uml2#classes', 'informatique/python/poo#heritage'],
+        terms: [],
+      },
+    })
+    const result = await search('inf-pyt-poob')
+    if (result.status !== 'found') throw new Error(result.status)
+    expect(result.results.map((found) => [found.course.id, found.section.anchor])).toEqual([
+      [poo.id, null],
+      [uml.id, 'classes'],
+    ])
+    expect(result.results[0]?.excerpt).toBe('Résumé de Programmation objet')
+    expect(await search('inf-pyt-poob', { subject: 'physique' })).toEqual({
+      status: 'found',
+      results: [],
+    })
   })
 
   it('answers nothing for an empty query, without loading the index', async () => {

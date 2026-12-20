@@ -82,6 +82,29 @@ describe('filterSubjects', () => {
     ])
   })
 
+  it('finds a course by its reference, in full or in part', () => {
+    const referenced = [
+      {
+        ...subjects[0]!,
+        chapters: [
+          {
+            ...subjects[0]!.chapters[0]!,
+            courses: [
+              { ...course('poo', 'Programmation objet'), reference: 'Timmy-INF-PYT-POOB-001' },
+              { ...course('heritage', 'Héritage'), reference: 'Timmy-INF-PYT-HERI-001' },
+            ],
+          },
+        ],
+      },
+    ]
+    const ids = (filter: string) =>
+      filterSubjects(referenced, filter).flatMap(({ chapters }) =>
+        chapters.flatMap(({ courses }) => courses.map(({ id }) => id)),
+      )
+    expect(ids('Timmy-INF-PYT-POOB-001')).toEqual(['poo'])
+    expect(ids('inf-pyt')).toEqual(['poo', 'heritage'])
+  })
+
   it('needs every word of the filter, in any order', () => {
     expect(countCourses(filterSubjects(subjects, 'pratique uml')[0]!)).toBe(1)
     expect(filterSubjects(subjects, 'pratique python')).toEqual([])

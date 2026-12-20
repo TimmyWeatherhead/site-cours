@@ -66,13 +66,14 @@ describe('readCourse', () => {
     expect(course?.tracks).toEqual(['BUT', 'prépa'])
   })
 
-  it('accepts the stable reference of a course (id) and keeps the id of its address', () => {
+  it('reads the stable reference of a course (id) and keeps the id of its address', () => {
     const { course, warnings } = readCourse(
       'a1-besoin.md',
       doc('---', 'id: Timmy-IND-ACQ-RIDE-001', 'titre: Besoin', '---', 'Texte'),
       scale,
     )
     expect(warnings).toEqual([])
+    expect(course?.reference).toBe('Timmy-IND-ACQ-RIDE-001')
     expect(course?.id).toBe('a1-besoin')
   })
 

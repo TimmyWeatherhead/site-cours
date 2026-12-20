@@ -14,6 +14,7 @@ const [debutant, avance] = scale.levels
 const poo: CourseEntry = {
   id: 'informatique/python/poo',
   path: 'informatique/python/poo.md',
+  reference: 'Timmy-INF-PYT-POOB-001',
   title: 'La POO',
   tags: ['python', 'poo'],
   level: debutant && avance ? { from: debutant, to: avance } : undefined,
@@ -77,6 +78,7 @@ describe('toCatalogDocument', () => {
               courses: [
                 {
                   id: 'informatique/python/poo',
+                  reference: 'Timmy-INF-PYT-POOB-001',
                   title: 'La POO',
                   summary: 'Classes.',
                   tags: ['python', 'poo'],
@@ -86,6 +88,7 @@ describe('toCatalogDocument', () => {
                 },
                 {
                   id: 'informatique/python/bare',
+                  reference: null,
                   title: 'Nu',
                   summary: null,
                   tags: [],
