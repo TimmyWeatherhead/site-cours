@@ -110,6 +110,24 @@ describe('CareersPage', () => {
     })
   })
 
+  it('lists the tips and the memos of the career under its roadmap', async () => {
+    const sheets = [
+      { id: 'maths/tips/3eme', title: 'Tips 3ème', subject: 'maths', gradeRank: 0 },
+      { id: 'maths/tips/memo-aires', title: 'Mémo aires', subject: 'maths', gradeRank: 0 },
+    ]
+    const { page } = await mountPage(() => Promise.resolve({ ...guide, sheets }))
+    expect(page.findAll('.sheets h3').map((title) => title.text())).toEqual(['Tips', 'Fiches mémo'])
+    expect(page.findAll('.sheets a').map((link) => link.attributes('href'))).toEqual([
+      '/cours/maths/tips/3eme',
+      '/cours/maths/tips/memo-aires',
+    ])
+  })
+
+  it('shows no sheet section when the career has none', async () => {
+    const { page } = await mountPage(() => Promise.resolve(guide))
+    expect(page.find('.sheets').exists()).toBe(false)
+  })
+
   it('offers to try again when the guide cannot be loaded', async () => {
     const { page } = await mountPage(() => Promise.reject(new Error('réseau')))
     expect(page.text()).toContain("Les métiers n'ont pas pu être chargés")

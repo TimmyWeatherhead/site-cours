@@ -87,7 +87,7 @@ describe('HomePage', () => {
     expect(page.find('[aria-current="page"]').text()).toBe('~/Cours')
   })
 
-  it('lists only the path chapter of each subject in the Parcours tab', async () => {
+  it('lists the path pages of each subject, then its courses in order, in the Parcours tab', async () => {
     const pathChapter = {
       id: 'parcours',
       name: 'Parcours',
@@ -105,8 +105,15 @@ describe('HomePage', () => {
     const page = mountPage(() => Promise.resolve(withPath), undefined, 'paths')
     await flushPromises()
     expect(page.find('h1').text()).toBe('Parcours')
-    expect(page.findAll('h2').map((title) => title.text())).toEqual(['Mathématiques'])
-    expect(page.findAll('h3').map((title) => title.text())).toEqual(['Parcours'])
+    expect(page.findAll('h2').map((title) => title.text())).toEqual([
+      'Informatique',
+      'Mathématiques',
+    ])
+    expect(page.findAll('.chapter h3').map((title) => title.text())).toEqual(['Parcours'])
+    expect(page.findAll('.subject-path summary').map((line) => line.text())).toEqual([
+      "Les 2 cours, dans l'ordre",
+      "Le cours, dans l'ordre",
+    ])
     expect(page.find('[aria-current="page"]').text()).toBe('~/Parcours')
   })
 

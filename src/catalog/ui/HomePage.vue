@@ -9,8 +9,9 @@
  * full list starts with the course to take up again, if any (3).
  *
  * The home page has tabs (~/Cours, ~/Parcours, ~/Métiers): this page shows the
- * « Cours » tab, and the « Parcours » tab, where only the path chapter of each
- * subject is listed.
+ * « Cours » tab, and the « Parcours » tab, with the path chapter of each subject
+ * and its courses in reading order (SubjectPath.vue), read from the catalog: a
+ * new course is there as soon as it is published.
  */
 import { computed, nextTick, onBeforeUnmount, ref, watch, watchEffect } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -19,7 +20,10 @@ import { chapterAnchor, COURSE_ROUTE, SUBJECT_ROUTE } from '../application/conte
 import ErrorNotice from '../../app/errors/ErrorNotice.vue'
 import ResumeCard from '../../app/progress/ResumeCard.vue'
 import HomeTabs from '../../app/home/HomeTabs.vue'
-import { pathChapters } from '../../app/home/homeTabs.ts'
+import { subjectsWithPath } from '../../app/home/homeTabs.ts'
+import { PATH_CHAPTER_ID } from '../domain/pageKind.ts'
+import type { SubjectDocument } from '../application/contentDocuments.ts'
+import SubjectPath from './SubjectPath.vue'
 import { useContentRepository } from './contentRepository.ts'
 import FavoriteButton from '../../favorites/ui/FavoriteButton.vue'
 import { setPageTitle } from './pageTitle.ts'
@@ -46,11 +50,17 @@ load()
 const subjects = computed(() => {
   if (state.value.status !== 'found') return []
   const all = state.value.catalog.subjects
-  if (props.tab === 'paths') return pathChapters(all)
+  if (props.tab === 'paths') return subjectsWithPath(all)
   if (props.subject === undefined) return all
   const found = all.find((subject) => subject.id === props.subject)
   return found ? [found] : undefined
 })
+/** The chapters shown as cards: all of them, or only the path chapter in the « Parcours » tab. */
+function cardChapters(subject: SubjectDocument) {
+  return props.tab === 'paths'
+    ? subject.chapters.filter((chapter) => chapter.id === PATH_CHAPTER_ID)
+    : subject.chapters
+}
 const subjectName = computed(() =>
   props.subject === undefined ? undefined : subjects.value?.[0]?.name,
 )
@@ -106,7 +116,7 @@ watch(
       <section v-for="subject in subjects" :key="subject.id">
         <h2 v-if="!subjectName" class="section-mark">{{ subject.name }}</h2>
         <p v-if="subject.description">{{ subject.description }}</p>
-        <section v-for="chapter in subject.chapters" :key="chapter.id" class="chapter">
+        <section v-for="chapter in cardChapters(subject)" :key="chapter.id" class="chapter">
           <h3 :id="subjectName ? chapterAnchor(chapter.id) : undefined">{{ chapter.name }}</h3>
           <p v-if="chapter.description">{{ chapter.description }}</p>
           <ul class="course-cards">
@@ -124,6 +134,7 @@ watch(
             </li>
           </ul>
         </section>
+        <SubjectPath v-if="tab === 'paths'" :subject="subject" />
       </section>
     </template>
 

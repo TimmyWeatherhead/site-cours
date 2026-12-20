@@ -8,6 +8,7 @@
  *   ordre: 1                    resume: Texte court.     serie: poo
  *   matiere: informatique       chapitre: python         brouillon: oui | non
  *   classe: terminale           (school year, for the reading levels)
+ *   metiers: [Maintenance]  (careers of the « Métiers » page the course is useful to)
  *   id: Timmy-IND-ACQ-RIDE-001  (stable reference in Timmy's catalogue)
  *
  * Reading is tolerant: a wrong value or an unknown field gives a warning on
@@ -45,6 +46,8 @@ export interface Course {
   readonly grade?: string
   /** Tracks of studies the course belongs to (`filiere`: lycée, BUT, prépa…), several for a shared course. */
   readonly tracks?: readonly string[]
+  /** Careers (sector, function or post of `metiers.md`) the course declares itself useful to. */
+  readonly careers?: readonly string[]
   /** A draft is read and checked but not published. */
   readonly draft: boolean
   /** Markdown text after the front matter. */
@@ -75,6 +78,7 @@ const FIELDS = {
   draft: 'brouillon',
   grade: GRADE_FIELD,
   tracks: 'filiere',
+  careers: 'metiers',
 } as const
 /** Every field of the front matter of a course that the site reads. */
 export const COURSE_FIELDS: readonly string[] = Object.values(FIELDS)
@@ -137,6 +141,10 @@ export function readCourse(
     ...optional(
       'tracks',
       fields.has(FIELDS.tracks) ? readTags(fields.get(FIELDS.tracks)) : undefined,
+    ),
+    ...optional(
+      'careers',
+      fields.has(FIELDS.careers) ? readTags(fields.get(FIELDS.careers)) : undefined,
     ),
     draft: draft ?? false,
     body,

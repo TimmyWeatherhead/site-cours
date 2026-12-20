@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { HOME_TABS, pathChapters, tabOfRoute } from '../homeTabs.ts'
+import { HOME_TABS, subjectsWithPath, tabOfRoute } from '../homeTabs.ts'
 
 describe('HOME_TABS', () => {
   it('lists Cours, Parcours and Métiers, each with its address', () => {
@@ -20,8 +20,8 @@ describe('tabOfRoute', () => {
   })
 })
 
-describe('pathChapters', () => {
-  it('keeps the path chapters of each subject, and the subjects that have one', () => {
+describe('subjectsWithPath', () => {
+  it('keeps the subjects with a path page or with courses, not those with tips only', () => {
     const chapter = (id: string) => ({ id, name: id, description: null, courses: [] })
     const subjects = [
       {
@@ -31,9 +31,8 @@ describe('pathChapters', () => {
         chapters: [chapter('parcours'), chapter('fil-1')],
       },
       { id: 'info', name: 'Info', description: null, chapters: [chapter('python')] },
+      { id: 'seul', name: 'Seul', description: null, chapters: [chapter('tips')] },
     ]
-    expect(pathChapters(subjects)).toEqual([
-      { id: 'maths', name: 'Maths', description: null, chapters: [chapter('parcours')] },
-    ])
+    expect(subjectsWithPath(subjects).map((subject) => subject.id)).toEqual(['maths', 'info'])
   })
 })

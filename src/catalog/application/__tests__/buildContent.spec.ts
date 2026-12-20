@@ -406,6 +406,27 @@ describe('buildContent', () => {
     })
     expect(warnings.some((warning) => warning.code === 'not-a-course')).toBe(false)
   })
+  it('adds a new course to the careers of its header, and lists the tips and memos', async () => {
+    const { json, warnings } = await build({
+      'index.md': '---\nnom: Cours\nclasses: [Seconde]\n---\n',
+      'metiers.md':
+        '## Fonction : Méthodes\n- famille : Industrie\n- à venir : RDM\n\n## Poste : Technicien\n- description : Prépare.\n',
+      'maths/fil/neuf.md': course('Neuf', 'classe: Seconde\nmetiers: [Méthodes, Astronaute]\n'),
+      'maths/tips/memo-neuf.md': course('Mémo neuf', 'classe: Seconde\n'),
+    })
+
+    expect(json.get('careers.json')).toMatchObject({
+      families: [{ functions: [{ id: 'methodes', courses: ['maths/fil/neuf'] }] }],
+      sheets: [{ id: 'maths/tips/memo-neuf', title: 'Mémo neuf', subject: 'maths', gradeRank: 0 }],
+    })
+    expect(warnings).toContainEqual({
+      file: 'maths/fil/neuf.md',
+      code: 'unknown-career',
+      line: 1,
+      detail: 'Astronaute',
+    })
+  })
+
   it('never publishes prompts.md, the register of the prompts of the courses repository', async () => {
     const { json, warnings } = await build({
       'index.md': '---\nnom: Cours\n---\n',
