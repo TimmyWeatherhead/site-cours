@@ -133,6 +133,28 @@ describe('toCareerGuideDocument', () => {
   })
 })
 
+describe('careers declared by a course', () => {
+  it('puts the course in the roadmap of its careers, and reports an unknown one', () => {
+    const { document, unknownCareers } = toCareerGuideDocument({
+      grades: scale.grades,
+      subjects: [],
+      courses: [
+        { id: 'maths/f/neuf', subject: 'maths', title: 'Neuf', gradeRank: 0, prerequisites: [] },
+      ],
+      profiles: {
+        sectors: [],
+        functions: [{ id: 'web', name: 'Web', family: 'Numérique', courses: [], upcoming: [] }],
+        posts: [{ id: 'inge', name: 'Ingé', courses: [], upcoming: [] }],
+      },
+      declared: [{ courseId: 'maths/f/neuf', careers: ['Web', 'Inconnu'] }],
+      resolve: () => undefined,
+    })
+    const roadmap = roadmapFor(document, { function: 'web', post: 'inge' })
+    expect(roadmap?.steps.map((step) => step.id)).toEqual(['maths/f/neuf'])
+    expect(unknownCareers).toEqual([{ courseId: 'maths/f/neuf', name: 'Inconnu' }])
+  })
+})
+
 describe('roadmapFor', () => {
   const document: CareerGuideDocument = guide().document
 

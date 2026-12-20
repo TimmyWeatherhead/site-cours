@@ -1,11 +1,11 @@
 /**
- * The tabs of the home page: « Cours » (every course), « Parcours » (the path
- * chapters of every subject) and « Métiers » (the courses a career needs).
+ * The tabs of the home page: « Cours » (every course), « Parcours » (how to
+ * read every subject) and « Métiers » (the courses a career needs).
  * Each tab has its own address, so it can be shared; the header names the tab
  * the visitor is in (~/Cours, ~/Parcours, ~/Métiers).
  */
 import { CAREERS_ROUTE, PATHS_ROUTE } from '../../catalog/application/contentPaths.ts'
-import { PATH_CHAPTER_ID } from '../../catalog/domain/pageKind.ts'
+import { isLesson, PATH_CHAPTER_ID } from '../../catalog/domain/pageKind.ts'
 
 export type HomeTabId = 'courses' | 'paths' | 'careers'
 
@@ -45,14 +45,11 @@ export function tabOfRoute(routeName: string | undefined): HomeTab {
   return HOME_TABS.find((tab) => tab.routeName === routeName) ?? COURSES_TAB
 }
 
-/** The subjects that have a path chapter, with only that chapter. */
-export function pathChapters<S extends { chapters: readonly { id: string }[] }>(
+/** The subjects of the « Parcours » tab: those with a path page or with courses to put in order. */
+export function subjectsWithPath<S extends { chapters: readonly { id: string }[] }>(
   subjects: readonly S[],
 ): S[] {
-  return subjects
-    .map((subject) => ({
-      ...subject,
-      chapters: subject.chapters.filter((chapter) => chapter.id === PATH_CHAPTER_ID),
-    }))
-    .filter((subject) => subject.chapters.length > 0)
+  return subjects.filter((subject) =>
+    subject.chapters.some((chapter) => chapter.id === PATH_CHAPTER_ID || isLesson(chapter.id)),
+  )
 }

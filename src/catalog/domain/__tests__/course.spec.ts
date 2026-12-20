@@ -77,6 +77,16 @@ describe('readCourse', () => {
     expect(course?.id).toBe('a1-besoin')
   })
 
+  it('keeps the careers a course declares itself (metiers), without a warning', () => {
+    const { course, warnings } = readCourse(
+      'neuf.md',
+      '---\ntitre: Neuf\nmetiers: [Maintenance, Qualité]\n---\nTexte',
+      { levels: [] },
+    )
+    expect(course?.careers).toEqual(['Maintenance', 'Qualité'])
+    expect(warnings).toEqual([])
+  })
+
   it('has no tracks when the field is absent', () => {
     const { course } = readCourse('poo.md', doc('---', 'titre: POO', '---', 'x'), scale)
     expect(course?.tracks).toBeUndefined()

@@ -8,6 +8,7 @@
  *  - the layered graph: one band per school year, easiest at the bottom,
  *    the courses linked by their prerequisites and the job on top, linked to
  *    its essential courses; the view of wide screens.
+ * Under them, the tips and memos of these courses (domain/careerSheets.ts).
  * The choices live in the address, so a roadmap can be shared.
  */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
@@ -22,6 +23,7 @@ import {
   type CareerSelection,
 } from '../application/careerGuide.ts'
 import type { RoadmapStep } from '../domain/careerRoadmap.ts'
+import { careerSheets } from '../domain/careerSheets.ts'
 import { addressOfSelection, selectionFromAddress } from './careerAddress.ts'
 import { useCareerGuideSource } from './careerGuideSource.ts'
 import { layeredGraph } from './layeredGraph.ts'
@@ -111,12 +113,24 @@ const roadmap = computed(() =>
     : roadmapFor(guide.value, selection.value),
 )
 
+/** The tips and memos of the career, each kind shown only when it has sheets. */
+const sheetGroups = computed(() => {
+  const sheets = careerSheets(roadmap.value?.steps ?? [], guide.value?.sheets ?? [])
+  return [
+    { name: 'Tips', sheets: sheets.tips },
+    { name: 'Fiches mémo', sheets: sheets.memos },
+  ].filter((group) => group.sheets.length > 0)
+})
+
 function gradeName(rank: number | null): string {
   return rank === null ? NO_GRADE : (guide.value?.grades[rank]?.name ?? NO_GRADE)
 }
 function colourOf(subject: string): string {
   const index = guide.value?.subjects.findIndex((candidate) => candidate.id === subject) ?? -1
   return SUBJECT_COLOURS[index % SUBJECT_COLOURS.length] ?? 'var(--color-muted)'
+}
+function subjectName(id: string): string {
+  return guide.value?.subjects.find((subject) => subject.id === id)?.name ?? ''
 }
 function courseRoute(id: string): string {
   return `${COURSE_ROUTE}/${id}`
@@ -384,6 +398,23 @@ function openCourse(event: MouseEvent, id: string) {
           À venir : {{ roadmap.upcoming.join(' ; ') }}
         </p>
       </section>
+
+      <section v-if="sheetGroups.length > 0" class="sheets" aria-labelledby="career-sheets">
+        <h2 id="career-sheets">Fiches de révision</h2>
+        <div v-for="group in sheetGroups" :key="group.name" class="grade-group">
+          <h3>{{ group.name }}</h3>
+          <ul>
+            <li
+              v-for="sheet in group.sheets"
+              :key="sheet.id"
+              :style="{ '--subject-colour': colourOf(sheet.subject) }"
+            >
+              <RouterLink :to="courseRoute(sheet.id)">{{ sheet.title }}</RouterLink>
+              <span class="tag">{{ subjectName(sheet.subject) }}</span>
+            </li>
+          </ul>
+        </div>
+      </section>
     </template>
   </main>
 </template>
@@ -622,6 +653,11 @@ select {
 .upcoming-line {
   color: var(--color-muted);
   font-size: 0.9rem;
+}
+
+.sheets h2 {
+  margin: 2rem 0 0;
+  font-size: 1.2rem;
 }
 
 /* On paper, the roadmap only: it reads in order and fits the page. */

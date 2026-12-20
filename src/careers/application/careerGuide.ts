@@ -11,7 +11,13 @@ import type {
   CareerPost,
   CareerProfiles,
 } from '../domain/careerProfiles.ts'
+import {
+  withDeclaredCourses,
+  type DeclaredCareers,
+  type UnknownCareer,
+} from '../domain/careerMembership.ts'
 import { careerRoadmap, type Roadmap, type RoadmapCourse } from '../domain/careerRoadmap.ts'
+import type { RevisionSheet } from '../domain/careerSheets.ts'
 
 export const CAREER_GUIDE_FILE = 'careers.json'
 const SCHEMA_VERSION = 1
@@ -32,6 +38,8 @@ export interface CareerGuideDocument {
   readonly families: readonly CareerFamily[]
   readonly posts: readonly CareerPost[]
   readonly courses: Readonly<Record<string, RoadmapCourse>>
+  /** Tips and memos of every subject; missing from a guide built before them. */
+  readonly sheets?: readonly RevisionSheet[]
 }
 
 export interface CareerGuideInput {
@@ -40,6 +48,9 @@ export interface CareerGuideInput {
   readonly courses: readonly (RoadmapCourse & { readonly id: string })[]
   /** Profiles with their course links as written. */
   readonly profiles: CareerProfiles
+  /** Careers the courses declare in their own header. */
+  readonly declared?: readonly DeclaredCareers[]
+  readonly sheets?: readonly RevisionSheet[]
   /** Id of the published course a link of `metiers.md` leads to, if any. */
   readonly resolve: (href: string) => string | undefined
 }
@@ -48,6 +59,8 @@ export function toCareerGuideDocument(input: CareerGuideInput): {
   document: CareerGuideDocument
   /** Links that lead to no published course, in the order of the file. */
   unresolved: string[]
+  /** Careers declared by a course that `metiers.md` does not have. */
+  unknownCareers: UnknownCareer[]
 } {
   const unresolved: string[] = []
   const resolved = <T extends CareerChoice>(choice: T): T => ({
@@ -58,9 +71,15 @@ export function toCareerGuideDocument(input: CareerGuideInput): {
       return id ?? []
     }),
   })
-  const sectors = input.profiles.sectors.map(resolved)
-  const functions = input.profiles.functions.map(resolved)
-  const posts = input.profiles.posts.map(resolved)
+  const { profiles, unknown } = withDeclaredCourses(
+    {
+      sectors: input.profiles.sectors.map(resolved),
+      functions: input.profiles.functions.map(resolved),
+      posts: input.profiles.posts.map(resolved),
+    },
+    input.declared ?? [],
+  )
+  const { sectors, functions, posts } = profiles
   // One group per family and sub-domain, in the order they first appear in the file.
   const groupOf = (fn: CareerFunction) => JSON.stringify([fn.family, fn.subfamily ?? null])
   const families = [...new Map(functions.map((fn) => [groupOf(fn), fn])).values()].map((first) => ({
@@ -80,8 +99,10 @@ export function toCareerGuideDocument(input: CareerGuideInput): {
       families,
       posts,
       courses,
+      sheets: input.sheets ?? [],
     },
     unresolved,
+    unknownCareers: unknown,
   }
 }
 

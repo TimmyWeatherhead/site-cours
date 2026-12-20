@@ -1197,7 +1197,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 - lists Cours, Parcours and Métiers, each with its address
 - names the tab of the page, the courses for every other page
-- keeps the path chapters of each subject, and the subjects that have one
+- keeps the subjects with a path page or with courses, not those with tips only
 
 </details>
 
@@ -1572,7 +1572,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/domain/__tests__/course.spec.ts` (14)
+### `src/catalog/domain/__tests__/course.spec.ts` (15)
 
 **Vérifie** : La lecture de l'en-tête d'un cours (titre, niveau, tags, ordre, résumé…).
 
@@ -1594,6 +1594,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - reports level warnings on the line of the level and returns the extended scale
 - passes on the front matter warnings
 - counts lines the same way with Windows line endings
+- keeps the careers a course declares itself (metiers), without a warning
 
 </details>
 
@@ -1850,7 +1851,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/application/__tests__/buildContent.spec.ts` (17)
+### `src/catalog/application/__tests__/buildContent.spec.ts` (18)
 
 **Vérifie** : La construction du contenu publié (catalog.json et un fichier par cours) à partir du dépôt Cours.
 
@@ -1875,6 +1876,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - never publishes prompts.md, the register of the prompts of the courses repository
 - gives the renderer the official texts of the registry, to link them
 - links no official text when the content directory has no registry
+- adds a new course to the careers of its header, and lists the tips and memos
 
 </details>
 
@@ -2462,6 +2464,20 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
+### `src/catalog/ui/__tests__/SubjectPath.spec.ts` (3)
+
+**Vérifie** : La liste des cours d'une matière dans l'ordre, sous ses pages Parcours : chapitres, classes, sans parcours ni tips.
+
+**Simule** : faux guide de lecture ; composant monté dans jsdom (@vue/test-utils).
+
+<details><summary>Les tests</summary>
+
+- lists every course in reading order, chapter after chapter, without paths nor tips
+- shows the school year of a course when it is known
+- shows nothing for a subject without course
+
+</details>
+
 ### `src/catalog/ui/__tests__/HomePage.spec.ts` (13)
 
 **Vérifie** : La page « Tous les cours » : cartes cliquables, séparateurs de chapitres.
@@ -2471,7 +2487,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 <details><summary>Les tests</summary>
 
 - shows the tabs Cours, Parcours and Métiers, the current one marked
-- lists only the path chapter of each subject in the Parcours tab
+- lists the path pages of each subject, then its courses in order, in the Parcours tab
 - lists subjects, chapters and courses in the order of the catalog
 - shows each course as a card with its summary under the title
 - says when no course is published yet
@@ -3248,7 +3264,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 ## Profils métier (onglet Métiers)
 
-### `src/careers/application/__tests__/careerGuide.spec.ts` (5)
+### `src/careers/application/__tests__/careerGuide.spec.ts` (6)
 
 **Vérifie** : Le guide des métiers careers.json : liens résolus en cours, fonctions par famille, feuille de route d'un choix.
 
@@ -3261,6 +3277,21 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - builds the roadmap of a sector, a function and a post chosen by id
 - stops at the year of the post
 - works without sector, and gives nothing for an unknown function or post
+- puts the course in the roadmap of its careers, and reports an unknown one
+
+</details>
+
+### `src/careers/domain/__tests__/careerMembership.spec.ts` (3)
+
+**Vérifie** : Les métiers qu'un cours déclare dans son en-tête : ajout sans doublon, métier inconnu signalé.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- adds a course to every career it declares: sector, function or post
+- never repeats a course that metiers.md already names
+- reports a career that metiers.md does not have, and changes nothing
 
 </details>
 
@@ -3299,7 +3330,21 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/careers/ui/__tests__/CareersPage.spec.ts` (5)
+### `src/careers/domain/__tests__/careerSheets.spec.ts` (3)
+
+**Vérifie** : Les fiches d'un métier : tips des matières et classes de la feuille de route, fiches mémo de ses cours.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- keeps the tips of the subjects and school years of the roadmap, easiest first
+- keeps the memo of each course of the roadmap, in the order of the courses
+- never takes the memo of a course of another subject
+
+</details>
+
+### `src/careers/ui/__tests__/CareersPage.spec.ts` (7)
 
 **Vérifie** : L'onglet Métiers : feuille de route par classe, titres courts du graphe, choix gardés dans l'adresse, erreur de chargement.
 
@@ -3312,6 +3357,8 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - names each course of the graph by the words before the colon
 - writes a new choice in the address
 - offers to try again when the guide cannot be loaded
+- lists the tips and the memos of the career under its roadmap
+- shows no sheet section when the career has none
 
 </details>
 

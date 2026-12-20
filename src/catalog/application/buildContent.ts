@@ -62,7 +62,7 @@ import {
   type OfficialSourceWarningCode,
 } from '../../sources/domain/officialSources.ts'
 import { OFFICIAL_SOURCES_FILE } from '../../sources/domain/officialSourceRules.ts'
-import { PATH_CHAPTER_ID } from '../domain/pageKind.ts'
+import { PATH_CHAPTER_ID, TIPS_CHAPTER_ID } from '../domain/pageKind.ts'
 import type { ContentWriter } from './ports/contentWriter.ts'
 import type { CourseSource } from './ports/courseSource.ts'
 import type { MarkdownRenderer, RenderWarningCode, SectionText } from './ports/markdownRenderer.ts'
@@ -77,6 +77,7 @@ export type BuildWarningCode =
   | GlossaryWarningCode
   | CareerWarningCode
   | 'unknown-career-course'
+  | 'unknown-career'
   | OfficialSourceWarningCode
 
 export interface BuildWarning {
@@ -102,6 +103,13 @@ export interface BuildContentInput {
    * a new publication (« Nouveautés »).
    */
   readonly site?: SiteVersion['site']
+}
+
+/** A published course, as the reading guide and the career guide need it. */
+type PublishedGuideCourse = GuideCourseInput & {
+  readonly file: string
+  readonly careers: readonly string[]
+  readonly chapter: string
 }
 
 const FOLDER_FILE = 'index.md'
@@ -142,7 +150,7 @@ export async function buildContent(
   const courseIdByFile = new Map([...published].map(([path, { entry }]) => [path, entry.id]))
   const copiedImages = new Map<string, string>()
   const sectionsById = new Map<string, readonly SectionText[]>()
-  const guideCourses: (GuideCourseInput & { file: string })[] = []
+  const guideCourses: PublishedGuideCourse[] = []
 
   for (const { path, course } of courses) {
     const target = published.get(path)
@@ -202,6 +210,8 @@ export async function buildContent(
         id: target.entry.id,
         title: course.title,
         ...(course.grade === undefined ? {} : { grade: course.grade }),
+        careers: course.careers ?? [],
+        chapter: target.location.chapter,
         prerequisites: prerequisiteLinks(course.body).flatMap(
           (href) => linkedCourseId(path, href, courseIdByFile) ?? [],
         ),
@@ -344,7 +354,7 @@ async function writeCareerGuide(
   markdownFiles: readonly string[],
   grades: GradeScale,
   catalog: ReturnType<typeof assembleCatalog>['catalog'],
-  guideCourses: readonly GuideCourseInput[],
+  guideCourses: readonly PublishedGuideCourse[],
   courseIdByFile: ReadonlyMap<string, string>,
   warnings: BuildWarning[],
 ): Promise<void> {
@@ -372,10 +382,23 @@ async function writeCareerGuide(
       subject: subjectOf.get(course.id) ?? '',
     })),
     profiles: read.profiles,
+    declared: guideCourses.map(({ id, careers }) => ({ courseId: id, careers })),
+    sheets: guideCourses
+      .filter((course) => course.chapter === TIPS_CHAPTER_ID)
+      .map((sheet) => ({
+        id: sheet.id,
+        title: sheet.title,
+        subject: subjectOf.get(sheet.id) ?? '',
+        gradeRank: rankOf(sheet.grade),
+      })),
     resolve: (href) => linkedCourseId(path, href, courseIdByFile),
   })
   for (const href of careers.unresolved) {
     warnings.push({ file: path, code: 'unknown-career-course', line: 1, detail: href })
+  }
+  for (const { courseId, name } of careers.unknownCareers) {
+    const file = guideCourses.find((course) => course.id === courseId)?.file ?? courseId
+    warnings.push({ file, code: 'unknown-career', line: 1, detail: name })
   }
   await input.writer.writeJson(CAREER_GUIDE_FILE, careers.document)
 }

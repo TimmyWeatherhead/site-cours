@@ -70,6 +70,7 @@ const MESSAGES: Readonly<Record<BuildWarningCode, string>> = {
   'missing-family': 'Fonction sans famille : elle est ignorée',
   'duplicate-career': 'Profil métier déjà écrit',
   'unknown-career-course': 'Profil métier : lien vers un cours introuvable',
+  'unknown-career': 'Champ metiers : ce métier est absent de metiers.md',
   'unlinked-official-source':
     'Ligne « Programme officiel » sans texte du registre des sources : aucun lien',
   'invalid-official-sources': 'Registre des sources officielles illisible',
