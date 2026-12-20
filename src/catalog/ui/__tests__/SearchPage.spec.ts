@@ -105,7 +105,7 @@ describe('SearchPage', () => {
 
     expect(asked).toEqual(['heritage'])
     expect((page.find('input[type="search"]').element as HTMLInputElement).value).toBe('heritage')
-    expect(page.find('label').text()).toBe('Rechercher dans les cours')
+    expect(page.find('label').text()).toBe('Rechercher dans les cours, par mots ou par ID')
     expect(page.find('h1').classes()).toContain('aurora-title')
     const result = page.find('ol.results li.card')
     expect(result.find('a').text()).toBe('Programmation objet')

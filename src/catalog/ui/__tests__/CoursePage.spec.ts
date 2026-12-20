@@ -175,6 +175,19 @@ describe('CoursePage', () => {
     expect(page.find('.course-facts time').attributes('datetime')).toBe('2026-12-01')
   })
 
+  it('shows the reference of the course, when it has one', async () => {
+    const withReference = structuredClone(catalog)
+    const [course] = withReference.subjects[0]?.chapters[0]?.courses ?? []
+    Object.assign(course ?? {}, { reference: 'Timmy-INF-PYT-POOB-001' })
+    const page = mountPage('informatique/python/poo', {
+      loadCatalog: () => Promise.resolve(withReference),
+    })
+    await flushPromises()
+    expect(page.findAll('.course-facts li').map((fact) => fact.text())).toEqual([
+      '#ID : Timmy-INF-PYT-POOB-001',
+    ])
+  })
+
   it('shows neither for a course built before them', async () => {
     const page = mountPage('informatique/python/poo')
     await flushPromises()

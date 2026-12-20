@@ -34,6 +34,8 @@ export interface LevelDocument {
 
 export interface CourseSummaryDocument {
   readonly id: string
+  /** Stable reference of the course; missing from a catalog built before it. */
+  readonly reference?: string | null
   readonly title: string
   readonly summary: string | null
   readonly tags: readonly string[]
@@ -158,6 +160,7 @@ export function toCourseDocument(
 function toCourseSummary(course: CourseEntry): CourseSummaryDocument {
   return {
     id: course.id,
+    reference: course.reference ?? null,
     title: course.title,
     summary: course.summary ?? null,
     tags: course.tags,

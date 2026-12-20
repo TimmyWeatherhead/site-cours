@@ -140,7 +140,7 @@ function paceGradeId(current: ReadingGuideDocument, courseId: string): string | 
   return (choices.reader ?? choices.course)?.id
 }
 
-/** Reading time and date of the last change (7B), when the build gave them. */
+/** Reading time, date of the last change (7B) and reference, when the build gave them. */
 const facts = computed(() => {
   if (state.value.status !== 'found') return []
   const { updatedAt } = state.value.document
@@ -161,6 +161,8 @@ const facts = computed(() => {
       datetime: day,
     })
   }
+  const { reference } = state.value.summary
+  if (reference) list.push({ icon: '#', text: `ID : ${reference}` })
   return list
 })
 
