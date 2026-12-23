@@ -5,32 +5,52 @@
  * on the other, only the current one visible, so the name always takes the
  * room of the longest one: changing tab never moves the rest of the header.
  * On a smartphone the name takes the room left on the first line, and its
- * font gets smaller rather than pushing the header onto one more line.
+ * font gets smaller rather than pushing the header onto one more line. When
+ * even the smallest words would run over the name of the site, the tab goes by
+ * its initial: ~/C:, ~/P: or ~/M:.
  */
-import { computed, nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { HOME_TABS, tabOfRoute } from '../home/homeTabs.ts'
-import { TAB_NAME_MIN_SCALE, fittedFontSize } from './tabNameFit.ts'
+import {
+  TAB_NAME_MIN_SCALE,
+  fittedFontSize,
+  tabInitial,
+  tabNameForm,
+  type TabNameForm,
+  type TabNameRoom,
+} from './domain/tabNameFit.ts'
 
 const route = useRoute()
 const current = computed(() => tabOfRoute(typeof route.name === 'string' ? route.name : undefined))
 
 const names = useTemplateRef<HTMLElement>('names')
 
-function fit() {
-  const box = names.value
-  const link = box?.parentElement
-  if (!box || !link) return
+const form = ref<TabNameForm>('words')
+
+/** Lays the names out in a form, at the normal size, and measures the room they have. */
+function measure(box: HTMLElement, link: HTMLElement, tried: TabNameForm): TabNameRoom {
+  box.classList.toggle('initials', tried === 'initial')
   box.style.fontSize = ''
   const baseSize = Number.parseFloat(getComputedStyle(box).fontSize)
-  const size = fittedFontSize({
+  return {
     baseSize,
     minSize: baseSize * TAB_NAME_MIN_SCALE,
     currentSize: baseSize,
     available: link.getBoundingClientRect().width,
     natural: box.getBoundingClientRect().width,
-  })
-  if (size < baseSize) box.style.fontSize = `${size}px`
+  }
+}
+
+function fit() {
+  const box = names.value
+  const link = box?.parentElement
+  if (!box || !link) return
+  let room = measure(box, link, 'words')
+  form.value = tabNameForm(room)
+  if (form.value === 'initial') room = measure(box, link, 'initial')
+  const size = fittedFontSize(room)
+  if (size < room.baseSize) box.style.fontSize = `${size}px`
 }
 
 let observer: ResizeObserver | undefined
@@ -48,7 +68,10 @@ watch(current, () => void nextTick(fit))
 </script>
 
 <template>
-  <RouterLink :to="current.route" class="home-link"
+  <RouterLink
+    :to="current.route"
+    class="home-link"
+    :aria-label="form === 'initial' ? current.label : undefined"
     ><span ref="names" class="tab-names"
       ><span
         v-for="tab in HOME_TABS"
@@ -57,7 +80,8 @@ watch(current, () => void nextTick(fit))
         :class="{ current: tab.id === current.id }"
         ><span class="prompt" aria-hidden="true">~/</span
         ><span class="words-long">{{ tab.longLabel }}</span
-        ><span class="words-short">{{ tab.label }}</span></span
+        ><span class="words-short">{{ tab.label }}</span
+        ><span class="words-initial">{{ tabInitial(tab.label) }}</span></span
       ></span
     ></RouterLink
   >
@@ -99,7 +123,8 @@ watch(current, () => void nextTick(fit))
   font-weight: 500;
 }
 
-.words-short {
+.words-short,
+.words-initial {
   display: none;
 }
 
@@ -121,5 +146,15 @@ watch(current, () => void nextTick(fit))
   .words-short {
     display: inline;
   }
+}
+
+/* No room left for the words, even small: ~/C:, ~/P: or ~/M:. */
+.initials .words-long,
+.initials .words-short {
+  display: none;
+}
+
+.initials .words-initial {
+  display: inline;
 }
 </style>

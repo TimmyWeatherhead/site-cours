@@ -1111,7 +1111,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/app/header/__tests__/HeaderTabName.spec.ts` (2)
+### `src/app/header/__tests__/HeaderTabName.spec.ts` (4)
 
 **Vérifie** : —
 
@@ -1121,6 +1121,8 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 - lays the three tab names in the same cell, so changing tab never moves the header
 - names the courses tab on any other page
+- shows ~/C:, ~/P: or ~/M: when the words would cover the site name, and says the whole name
+- keeps the words, without another label, when they fit
 
 </details>
 
@@ -1170,7 +1172,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/app/header/__tests__/tabNameFit.spec.ts` (6)
+### `src/app/header/domain/__tests__/tabNameFit.spec.ts` (10)
 
 **Vérifie** : —
 
@@ -1184,6 +1186,10 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - scales from the current size, since the width follows the font size
 - never goes under the smallest readable size
 - keeps the current size while the name is not laid out yet
+- keeps the words while they fit, at worst at the smallest readable size
+- goes down to the initial once the smallest words would cover the site name
+- keeps the words while the name is not laid out yet
+- names each tab by its first letter, like a drive: C:, P: and M:
 
 </details>
 

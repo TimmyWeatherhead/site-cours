@@ -75,7 +75,8 @@ const parts = computed(() => splitSiteName(props.name))
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    font-size: 0.8rem;
+    /* With the large text size, the name still leaves room for ~/C: on a small screen. */
+    font-size: min(0.8rem, 3.6vw);
     font-weight: 300;
     letter-spacing: clamp(0.06em, 3vw - 0.6rem, 0.18em);
     text-transform: uppercase;

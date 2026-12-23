@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import HeaderTabName from '../HeaderTabName.vue'
 
@@ -20,6 +20,17 @@ async function mountAt(path: string) {
   return wrapper
 }
 
+/** Widths jsdom does not compute: the room of the link, and the names laid out in it. */
+function layOut(room: number, names: number) {
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    return new DOMRect(0, 0, this.classList.contains('tab-names') ? names : room, 20)
+  })
+}
+
+afterEach(() => vi.restoreAllMocks())
+
 describe('HeaderTabName', () => {
   it('lays the three tab names in the same cell, so changing tab never moves the header', async () => {
     const wrapper = await mountAt('/parcours')
@@ -38,5 +49,20 @@ describe('HeaderTabName', () => {
     const wrapper = await mountAt('/')
     expect(wrapper.find('.tab-name.current .words-short').text()).toBe('Cours')
     expect(wrapper.find('.tab-name.current .prompt').attributes('aria-hidden')).toBe('true')
+  })
+
+  it('shows ~/C:, ~/P: or ~/M: when the words would cover the site name, and says the whole name', async () => {
+    layOut(50, 100)
+    const wrapper = await mountAt('/parcours')
+    expect(wrapper.find('.tab-names').classes()).toContain('initials')
+    expect(wrapper.findAll('.words-initial').map((name) => name.text())).toEqual(['C:', 'P:', 'M:'])
+    expect(wrapper.attributes('aria-label')).toBe('Parcours')
+  })
+
+  it('keeps the words, without another label, when they fit', async () => {
+    layOut(100, 100)
+    const wrapper = await mountAt('/parcours')
+    expect(wrapper.find('.tab-names').classes()).not.toContain('initials')
+    expect(wrapper.attributes('aria-label')).toBeUndefined()
   })
 })
