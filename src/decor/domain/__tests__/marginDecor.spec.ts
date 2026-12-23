@@ -19,11 +19,11 @@ describe('scrollProgress', () => {
 })
 
 describe('contactProgress', () => {
-  it('keeps the gears away from the straight edges that close their spirals', () => {
-    const travel = { start: 0.1, end: 0.9 }
+  it('goes through the chosen number of turns from the top to the bottom of the page', () => {
+    const travel = { start: 0.1, turns: 2 }
     expect(contactProgress(0, travel)).toBeCloseTo(0.1)
-    expect(contactProgress(0.5, travel)).toBeCloseTo(0.5)
-    expect(contactProgress(1, travel)).toBeCloseTo(0.9)
+    expect(contactProgress(0.5, travel)).toBeCloseTo(1.1)
+    expect(contactProgress(1, travel)).toBeCloseTo(2.1)
   })
 })
 

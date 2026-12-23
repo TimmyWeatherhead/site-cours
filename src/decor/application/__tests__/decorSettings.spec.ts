@@ -11,9 +11,7 @@ describe('DECOR_SETTINGS', () => {
     expect(fibonacci).toContain(DECOR_SETTINGS.gears.teeth)
   })
 
-  it('keeps the travel of the gears inside their pitch curve', () => {
-    expect(DECOR_SETTINGS.travel.start).toBeGreaterThan(0)
-    expect(DECOR_SETTINGS.travel.end).toBeLessThan(1)
-    expect(DECOR_SETTINGS.travel.start).toBeLessThan(DECOR_SETTINGS.travel.end)
+  it('turns the gears at least one full turn over the whole page', () => {
+    expect(DECOR_SETTINGS.travel.turns).toBeGreaterThanOrEqual(1)
   })
 })

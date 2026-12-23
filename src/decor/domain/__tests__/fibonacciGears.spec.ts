@@ -17,6 +17,7 @@ const settings: GearPairSettings = {
 }
 const pair = createGearPair(settings)
 const PRECISION = 6
+const FULL_TURN = 2 * Math.PI
 
 describe('createGearPair', () => {
   it('grows the pitch curve by the golden ratio squared over one turn', () => {
@@ -65,9 +66,21 @@ describe('meshAt', () => {
     )
   })
 
-  it('clamps the progress between the top and the bottom of the page', () => {
-    expect(meshAt(pair, -1)).toEqual(meshAt(pair, 0))
-    expect(meshAt(pair, 2)).toEqual(meshAt(pair, 1))
+  it('turns both gears one full turn for each unit of progress', () => {
+    for (const start of [0, 0.14, 0.6]) {
+      const before = meshAt(pair, start)
+      const after = meshAt(pair, start + 1)
+      expect(after.drivingTurn - before.drivingTurn).toBeCloseTo(-FULL_TURN, PRECISION)
+      expect(after.drivenTurn - before.drivenTurn).toBeCloseTo(FULL_TURN, PRECISION)
+    }
+  })
+
+  it('passes the straight edges without a jump', () => {
+    const step = 1e-6
+    const before = meshAt(pair, 1 - step)
+    const after = meshAt(pair, 1 + step)
+    expect(after.drivingTurn).toBeCloseTo(before.drivingTurn, 3)
+    expect(after.drivenTurn).toBeCloseTo(before.drivenTurn, 3)
   })
 })
 
@@ -88,6 +101,15 @@ describe('gearOutline', () => {
       const radius = Math.hypot(points[index] ?? 0, points[index + 1] ?? 0)
       expect(radius).toBeLessThanOrEqual(pair.outerRadius + settings.toothDepth + 1e-6)
       expect(radius).toBeGreaterThanOrEqual(settings.innerRadius - settings.toothDepth - 1e-6)
+    }
+  })
+
+  it('flattens the teeth at the straight edge, so that they pass each other without crossing', () => {
+    for (const role of ['driving', 'driven'] as const) {
+      const points = gearOutline(pair, role).replace(/[MLZ]/g, ' ').trim().split(/\s+/).map(Number)
+      const [lastX = 0, lastY = 0] = points.slice(-2)
+      expect(Math.hypot(points[0] ?? 0, points[1] ?? 0)).toBeCloseTo(settings.innerRadius, 1)
+      expect(Math.hypot(lastX, lastY)).toBeCloseTo(pair.outerRadius, 1)
     }
   })
 
