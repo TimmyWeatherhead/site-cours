@@ -2391,7 +2391,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/ui/__tests__/CoursePage.spec.ts` (48)
+### `src/catalog/ui/__tests__/CoursePage.spec.ts` (49)
 
 **Vérifie** : La page de cours : chargement, sommaire, temps de lecture, barre « $ réviser », erreurs.
 
@@ -2405,8 +2405,9 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - shows the reading time and the date of the last change, when the build gave them
 - shows the reference of the course, when it has one
 - shows neither for a course built before them
-- table of contents on small screens › folds the table of contents under « Sommaire » when the screen is too small
-- table of contents on small screens › keeps it unfolded on wide screens, and folds it when the screen gets small
+- table of contents › is folded under « Sommaire »
+- table of contents › stays above the text of a course that names no « Programme officiel »
+- table of contents › goes in the text under the « Programme officiel », once, whatever course comes next
 - shows the levels and the tags of the course under its title
 - links each tag to the courses that have it (V18)
 - names a single level once
@@ -2431,7 +2432,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - loads the new course when the id changes
 - offers a button to go back to the top while the reader scrolls up, a screen down
 - « $ réviser » › marks the course read by hand, or takes it back, and keeps it in the browser
-- « $ réviser » › prints the course, or saves it as PDF, from the same bar
+- « $ réviser » › prints the course, or saves it as PDF, from the sheet of the course
 - « $ réviser » › has no print button when the site is published with printing off
 - « $ réviser » › reading aloud › offers to listen to the course and to each easy-to-read box
 - « $ réviser » › reading aloud › offers nothing to listen to when the site is published with reading aloud off
@@ -2460,7 +2461,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 - writes the path as a « $ cd » command, a decoration screen readers skip
 - marks each section title with a violet « ## », a decoration screen readers skip
-- takes the room of a hidden side bar on its left, the table of contents staying in place
+- takes the 17rem of a hidden side bar for its text
 - keeps the back-to-top button in view at the bottom right of the text column
 - breaks a long address or bit of code in the text rather than widen the page
 - shows the table of contents without underlined links, on every screen
@@ -2482,6 +2483,22 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - lists every course in reading order, chapter after chapter, without paths nor tips
 - shows the school year of a course when it is known
 - shows nothing for a subject without course
+
+</details>
+
+### `src/catalog/ui/__tests__/CourseTools.spec.ts` (5)
+
+**Vérifie** : La ligne d'outils sous la phrase d'introduction d'un cours et la fiche ouverte par « ⋯ ».
+
+**Simule** : composant monté dans jsdom (@vue/test-utils).
+
+<details><summary>Les tests</summary>
+
+- says on one line the year, the reading time and how far the course is read
+- names its three buttons, written as signs, for screen readers
+- unfolds the sheet of the course with « ⋯ », and folds it back
+- leaves out what the course does not have
+- folds the sheet on screen only: a printed course keeps its date and reference
 
 </details>
 
@@ -2589,6 +2606,20 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - opens every solution with « visibles », and folds them with « masquées »
 - presses neither button when only some solutions are open
 - binds a page only once
+
+</details>
+
+### `src/catalog/ui/__tests__/tocPlace.spec.ts` (3)
+
+**Vérifie** : La place du sommaire dans le texte, sous l'encadré « Programme officiel ».
+
+**Simule** : page fabriquée dans jsdom.
+
+<details><summary>Les tests</summary>
+
+- is just under the box of the « Programme officiel »
+- is made once, however often the page is laid out again
+- does not exist for a course that names no official programme in its opening
 
 </details>
 
@@ -2925,7 +2956,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/reading/ui/__tests__/ReadingLevel.spec.ts` (4)
+### `src/reading/ui/__tests__/ReadingLevel.spec.ts` (5)
 
 **Vérifie** : Le menu « Lire au niveau » d'un cours ne propose que sa classe et les deux classes d'avant.
 
@@ -2934,6 +2965,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 <details><summary>Les tests</summary>
 
 - lists only the year of the course and the two years before it
+- sets the year of the course apart in the open list, its name alone in the closed one
 - stops at the first year of the scale
 - shows the easiest year offered to a reader of an easier year
 - shows the year of the course to a reader of a later year
@@ -4414,7 +4446,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/speech/ui/__tests__/speakableBlocks.spec.ts` (16)
+### `src/speech/ui/__tests__/speakableBlocks.spec.ts` (17)
 
 **Vérifie** : Les morceaux d'un cours lus à voix haute : ordre, formules en mots, dessins, schémas et tableaux décrits, mots du glossaire, blocs « Facile à lire » à part, place de la phrase lue dans la page.
 
@@ -4425,6 +4457,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - reads headings, paragraphs and items in the order of the page, each ending with a stop
 - reads an item once, without the list nested in it
 - reads an item made of paragraphs paragraph by paragraph
+- does not read the table of contents placed in the text
 - does not read code, buttons, nor a closed part
 - reads a formula in words, not its TeX source nor its drawing
 - describes a diagram by its boxes and arrows, from its source

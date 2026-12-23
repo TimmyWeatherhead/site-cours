@@ -34,10 +34,10 @@ const TABLE = 'table'
 const DIAGRAM = 'figure.diagram'
 /**
  * Never read, nor anything inside. A word of the glossary is a button, read;
- * its definition is a tooltip, not read.
+ * its definition is a tooltip, not read. The table of contents (nav) is not text.
  */
 const SKIPPED =
-  'pre, code.block, .code-block, .code-output, button:not(.glossary-word), [role="tooltip"], [hidden], [aria-hidden="true"], .katex-html, .katex-mathml, summary, annotation'
+  'nav, pre, code.block, .code-block, .code-output, button:not(.glossary-word), [role="tooltip"], [hidden], [aria-hidden="true"], .katex-html, .katex-mathml, summary, annotation'
 /** Inside a read element, but read on their own: not read twice. */
 const NESTED = 'ul, ol, p, table, blockquote, dl, .math-block, figure.diagram'
 

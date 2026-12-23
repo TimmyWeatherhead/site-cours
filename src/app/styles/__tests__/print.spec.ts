@@ -10,7 +10,13 @@ describe('printed course (point 4)', () => {
   })
 
   it('keeps only the course on paper', () => {
-    for (const part of ['.site-header', '.site-sidebar', '.site-footer', '.toc', '.review-bar']) {
+    for (const part of [
+      '.site-header',
+      '.site-sidebar',
+      '.site-footer',
+      '.toc',
+      '.course-actions',
+    ]) {
       expect(print).toContain(part)
     }
     expect(print).toMatch(/display: none !important/)

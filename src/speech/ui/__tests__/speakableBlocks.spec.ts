@@ -37,6 +37,12 @@ describe('speakableBlocks', () => {
     ])
   })
 
+  it('does not read the table of contents placed in the text', () => {
+    expect(texts('<nav><ul><li><a>1 Titre</a></li></ul></nav><p>Un texte.</p>')).toEqual([
+      'Un texte.',
+    ])
+  })
+
   it('does not read code, buttons, nor a closed part', () => {
     const html =
       '<p>Avant <button>Copier</button></p><pre><code>x = 1</code></pre>' +

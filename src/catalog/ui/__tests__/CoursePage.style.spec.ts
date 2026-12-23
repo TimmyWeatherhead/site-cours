@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { contrast, themeVariables } from '../../../app/styles/__tests__/cssTokens.ts'
 
 const page = readFileSync('src/catalog/ui/CoursePage.vue', 'utf8')
+const tools = readFileSync('src/catalog/ui/CourseTools.vue', 'utf8')
 const base = readFileSync('src/app/styles/base.css', 'utf8')
 const THEMES = ['dark', 'light'] as const
 
@@ -27,10 +28,9 @@ describe('course page style (Aurore × Terminal)', () => {
     expect(mark).toMatch(/font-family:\s*var\(--font-code\)/)
   })
 
-  it('takes the room of a hidden side bar on its left, the table of contents staying in place', () => {
-    // 66rem centred beside the 17rem side bar, or 83rem centred without it: the right margin is the same.
+  it('takes the 17rem of a hidden side bar for its text', () => {
     expect(page).toMatch(
-      /@media \(min-width: 75rem\)\s*\{[^@]*:global\(\.without-sidebar \.course-page\)\s*\{\s*max-width:\s*83rem/,
+      /@media \(min-width: 75rem\)\s*\{[^@]*:global\(\.without-sidebar \.course-page\)\s*\{\s*max-width:\s*67rem/,
     )
   })
 
@@ -53,10 +53,10 @@ describe('course page style (Aurore × Terminal)', () => {
   })
 
   it('writes the tags as #tags in the code font, in cyan', () => {
-    const tag = rule(page, '.tags a')
+    const tag = rule(tools, '.tags a')
     expect(tag).toMatch(/font-family:\s*var\(--font-code\)/)
     expect(tag).toMatch(/color:\s*var\(--color-cyan\)/)
-    expect(rule(page, '.tags a::before')).toMatch(/content:\s*'#'\s*\/\s*''/)
+    expect(rule(tools, '.tags a::before')).toMatch(/content:\s*'#'\s*\/\s*''/)
     for (const theme of THEMES) {
       const colours = themeVariables(base, theme)
       for (const background of ['--color-background', '--color-surface']) {
