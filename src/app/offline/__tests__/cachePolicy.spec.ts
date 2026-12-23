@@ -15,11 +15,14 @@ describe('cache policy of the service worker', () => {
     )
   })
 
+  it('asks the network first for the images of the courses, which can be corrected', () => {
+    expect(cacheStrategy(get(`${SCOPE}content/media/informatique/uml/acteur.svg`), SCOPE)).toBe(
+      'network-first',
+    )
+  })
+
   it('uses the copy kept first for files that never change under one address', () => {
     expect(cacheStrategy(get(`${SCOPE}assets/index-a1b2c3.js`), SCOPE)).toBe('cache-first')
-    expect(cacheStrategy(get(`${SCOPE}content/media/informatique/uml/acteur.svg`), SCOPE)).toBe(
-      'cache-first',
-    )
   })
 
   it('leaves alone other sites and anything but reading', () => {

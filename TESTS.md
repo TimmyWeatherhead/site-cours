@@ -1274,7 +1274,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/app/offline/__tests__/cachePolicy.spec.ts` (4)
+### `src/app/offline/__tests__/cachePolicy.spec.ts` (5)
 
 **Vérifie** : Les règles du cache hors ligne : réseau d'abord pour le contenu, copie d'abord pour les fichiers fixes.
 
@@ -1283,6 +1283,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 <details><summary>Les tests</summary>
 
 - asks the network first for the pages and the content, to show the last publication
+- asks the network first for the images of the courses, which can be corrected
 - uses the copy kept first for files that never change under one address
 - leaves alone other sites and anything but reading
 - keeps one copy per page, whatever the anchor or the search words
