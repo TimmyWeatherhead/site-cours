@@ -70,10 +70,7 @@ describe('reading choice pill', () => {
   })
 
   it('leaves room before the credit written under the lists', () => {
-    const page = readFileSync('src/catalog/ui/CoursePage.vue', 'utf8')
-    const credit = rule(page, '\n.course-maker')
-    const margin = /\n\s*margin: ([\d.]+)rem /.exec(credit)
-    expect(margin).not.toBeNull()
-    expect(Number(margin?.[1])).toBeGreaterThanOrEqual(MINIMUM_GAP_UNDER_REM)
+    const tools = readFileSync('src/catalog/ui/CourseTools.vue', 'utf8')
+    expect(rem(rule(tools, '\n.course-sheet'), 'gap')).toBeGreaterThanOrEqual(MINIMUM_GAP_UNDER_REM)
   })
 })

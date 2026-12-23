@@ -3,8 +3,7 @@
  * Page of one course (visitor reads a course): where it sits, its title,
  * its summary, its table of contents and its rendered content.
  */
-import FavoriteButton from '../../favorites/ui/FavoriteButton.vue'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { chapterAddress, COURSE_ROUTE, subjectAddress } from '../application/contentPaths.ts'
 import {
@@ -16,9 +15,9 @@ import {
 import { useContentRepository } from './contentRepository.ts'
 import { courseRouteOf, prepareCourseHtml } from './courseHtml.ts'
 import { currentSection } from './currentSection.ts'
+import { makeTocPlace } from './tocPlace.ts'
 import { setPageTitle } from './pageTitle.ts'
 import ErrorNotice from '../../app/errors/ErrorNotice.vue'
-import { searchAddress } from './searchAddress.ts'
 import { addCopyButtons } from './copyableCode.ts'
 import { bindSolutionsToggle } from './solutions.ts'
 import { addHeadingLinks } from './headingLinks.ts'
@@ -34,11 +33,9 @@ import { pythonNotLoadedYet, sharedPythonRunner } from '../../app/python/runPyth
 import { letKeyboardScrollCode, letKeyboardScrollTables } from './scrollableCode.ts'
 import { useReadingProgress } from '../../app/progress/useReadingProgress.ts'
 import PrintCredits from './PrintCredits.vue'
-import MakerCredit from '../../app/maker/MakerCredit.vue'
-import ReadingLevel from '../../reading/ui/ReadingLevel.vue'
+import CourseTools, { type CourseFact } from './CourseTools.vue'
 import { showLevelText } from '../../reading/ui/levelText.ts'
 import { findGrade } from '../../reading/domain/grades.ts'
-import CalculationDetail from '../../reading/ui/CalculationDetail.vue'
 import {
   addDetailButtons,
   hasCalculations,
@@ -80,11 +77,14 @@ const route = useRoute()
 const router = useRouter()
 type PageState = OpenCourseResult | { status: 'loading' } | { status: 'error' }
 const state = ref<PageState>({ status: 'loading' })
+/** Place of the table of contents in the text of the course (tocPlace.ts). */
+const tocPlace = shallowRef<HTMLElement | undefined>()
 
 let lastRequest = 0
 async function load(id: string) {
   const request = ++lastRequest
   state.value = { status: 'loading' }
+  tocPlace.value = undefined
   let result: PageState
   try {
     result = await openCourse(repository, id)
@@ -140,20 +140,20 @@ function paceGradeId(current: ReadingGuideDocument, courseId: string): string | 
   return (choices.reader ?? choices.course)?.id
 }
 
-/** Reading time, date of the last change (7B) and reference, when the build gave them. */
+/** At the pace of the year chosen by the reader (reading levels), else as built. */
+const readingMinutes = computed(() => {
+  if (state.value.status !== 'found') return undefined
+  const { id } = state.value.summary
+  const built = state.value.document.readingMinutes
+  if (guide.value === undefined || readerGradeId.value === null) return built
+  return atReaderPace(guide.value, paceGradeId(guide.value, id))[id]?.minutes ?? built
+})
+
+/** Date of the last change (7B) and reference, when the build gave them. */
 const facts = computed(() => {
   if (state.value.status !== 'found') return []
-  const { updatedAt } = state.value.document
-  // At the pace of the year chosen by the reader (reading levels), else as built.
-  const readingMinutes =
-    guide.value === undefined || readerGradeId.value === null
-      ? state.value.document.readingMinutes
-      : (atReaderPace(guide.value, paceGradeId(guide.value, state.value.summary.id))[
-          state.value.summary.id
-        ]?.minutes ?? state.value.document.readingMinutes)
-  const list: { icon: string; text: string; datetime?: string }[] = []
-  if (readingMinutes) list.push({ icon: '◷', text: `≈ ${readingMinutes} min de lecture` })
-  const day = updatedAt?.slice(0, 10)
+  const list: CourseFact[] = []
+  const day = state.value.document.updatedAt?.slice(0, 10)
   if (day && !Number.isNaN(Date.parse(day))) {
     list.push({
       icon: '↻',
@@ -231,6 +231,12 @@ const offersReadingLevels = computed(
     state.value.status === 'found' &&
     hasReadingLevels(guide.value, state.value.summary.id),
 )
+/** Year of the course, when the guide knows it. */
+const courseYear = computed(() =>
+  guide.value === undefined || state.value.status !== 'found'
+    ? undefined
+    : readingChoices(guide.value, state.value.summary.id, undefined).course?.name,
+)
 /** The words of the course defined by a standard, for the cloud at its end. */
 const cloudWords = ref<DescribedTerm[]>([])
 /** Only a real course ends with its words: not a page of a path, nor a tip sheet. */
@@ -305,17 +311,13 @@ function headerHeight(): number {
 }
 const activeAnchor = ref<string | undefined>()
 
-/** Width from which the table of contents stays unfolded beside the text (see the styles). */
-const WIDE_TOC = '(min-width: 75rem)'
-const wideToc = window.matchMedia?.(WIDE_TOC)
-/** The table of contents is folded under « Sommaire » when the screen is too small for it. */
-const tocOpen = ref(wideToc?.matches ?? true)
-function followScreenWidth() {
-  tocOpen.value = wideToc?.matches ?? true
-}
-function rememberToc(event: Event) {
-  tocOpen.value = (event.target as HTMLDetailsElement).open
-}
+watch(
+  html,
+  () => {
+    tocPlace.value = article.value ? makeTocPlace(article.value) : undefined
+  },
+  { flush: 'post' },
+)
 
 /** Highlights in the table of contents the section being read (V03). */
 function followReading() {
@@ -391,14 +393,12 @@ onMounted(() => {
   window.addEventListener('scroll', followReading, { passive: true })
   window.addEventListener('scroll', followScrollDepth, { passive: true })
   window.addEventListener('scroll', followProgress, { passive: true })
-  wideToc?.addEventListener('change', followScreenWidth)
   stopRefitting = refitWhenFontsLoad(() => article.value && fitWideFormulas(article.value))
 })
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', followReading)
   window.removeEventListener('scroll', followScrollDepth)
   window.removeEventListener('scroll', followProgress)
-  wideToc?.removeEventListener('change', followScreenWidth)
   articleObserver?.disconnect()
   stopRefitting()
   setPageTitle()
@@ -441,47 +441,27 @@ function followCourseLink(event: MouseEvent) {
         </nav>
         <h1 class="aurora-title">{{ state.summary.title }}</h1>
         <p v-if="state.summary.summary" class="summary">{{ state.summary.summary }}</p>
-        <p v-if="state.level" class="course-level">Niveau : {{ levelText(state.level) }}</p>
-        <ReadingLevel
-          v-if="guide && offersReadingLevels"
-          :guide="guide"
+        <CourseTools
+          :key="state.summary.id"
           :course-id="state.summary.id"
+          :title="state.summary.title"
+          :guide="offersReadingLevels ? guide : undefined"
+          :year="courseYear"
+          :level="state.level ? levelText(state.level) : undefined"
+          :minutes="readingMinutes"
+          :percent="readPercent"
+          :read="courseRead"
+          :calculations="offersCalculationDetail"
+          :printable="canPrint"
+          :facts="facts"
+          :tags="state.summary.tags"
+          @toggle-read="toggleRead"
+          @print="printCourse"
         />
-        <CalculationDetail v-if="offersCalculationDetail" />
-        <MakerCredit class="course-maker" />
-        <ul v-if="facts.length > 0" class="course-facts">
-          <li v-for="fact in facts" :key="fact.icon">
-            <span class="fact-icon" aria-hidden="true">{{ fact.icon }}</span>
-            <time v-if="fact.datetime" :datetime="fact.datetime">{{ fact.text }}</time>
-            <template v-else>{{ fact.text }}</template>
-          </li>
-        </ul>
-        <div class="review-bar" role="group" aria-label="Réviser ce cours">
-          <span class="review-prompt" aria-hidden="true">$ réviser</span>
-          <button
-            type="button"
-            class="review-button"
-            :class="{ done: courseRead }"
-            :aria-label="courseRead ? 'Lu. Marquer comme non lu' : undefined"
-            @click="toggleRead"
-          >
-            {{ courseRead ? '✓ Lu' : '✓ Marquer comme lu' }}
-          </button>
-          <FavoriteButton :course-id="state.summary.id" :title="state.summary.title" />
-          <button v-if="canPrint" type="button" class="review-button" @click="printCourse">
-            <span aria-hidden="true">⎙ </span>Imprimer / PDF
-          </button>
-          <span class="review-percent">lu à {{ readPercent }} %</span>
-        </div>
         <template v-if="canListen">
           <ListenBar :key="state.summary.id" :article="article" />
           <ListenDock />
         </template>
-        <ul v-if="state.summary.tags.length > 0" aria-label="Étiquettes" class="tags">
-          <li v-for="tag in state.summary.tags" :key="tag">
-            <RouterLink :to="searchAddress('', { tag })">{{ tag }}</RouterLink>
-          </li>
-        </ul>
         <nav v-if="state.versions.length > 0" aria-label="Versions de ce cours" class="versions">
           <ul>
             <li v-for="version in state.versions" :key="version.course.id">
@@ -496,25 +476,27 @@ function followCourseLink(event: MouseEvent) {
         </nav>
       </header>
 
-      <nav v-if="state.document.toc.length > 0" aria-label="Sommaire" class="toc">
-        <details :open="tocOpen" @toggle="rememberToc">
-          <summary>Sommaire</summary>
-          <ul>
-            <li
-              v-for="entry in state.document.toc"
-              :key="entry.anchor"
-              :style="{ marginInlineStart: `${entry.depth - 1}em` }"
-            >
-              <a
-                :href="`#${entry.anchor}`"
-                :aria-current="entry.anchor === activeAnchor ? 'location' : undefined"
-                >{{ entry.number }} {{ entry.text }}</a
+      <!-- In the text, under the « Programme officiel »; above it for a course that names none. -->
+      <Teleport v-if="state.document.toc.length > 0" :to="tocPlace" :disabled="!tocPlace">
+        <nav aria-label="Sommaire" class="toc">
+          <details>
+            <summary>Sommaire</summary>
+            <ul>
+              <li
+                v-for="entry in state.document.toc"
+                :key="entry.anchor"
+                :style="{ marginInlineStart: `${entry.depth - 1}em` }"
               >
-            </li>
-          </ul>
-        </details>
-      </nav>
-
+                <a
+                  :href="`#${entry.anchor}`"
+                  :aria-current="entry.anchor === activeAnchor ? 'location' : undefined"
+                  >{{ entry.number }} {{ entry.text }}</a
+                >
+              </li>
+            </ul>
+          </details>
+        </nav>
+      </Teleport>
       <div class="course-body">
         <!-- Built from Markdown with raw HTML disabled (html: false): no author HTML gets here. -->
         <!-- eslint-disable-next-line vue/no-v-html -->
@@ -631,49 +613,15 @@ function followCourseLink(event: MouseEvent) {
   outline-offset: 2px;
 }
 
-/* Wide screens: the table of contents stays beside the text while it scrolls. */
+/* Wide screens: a wider column of text, wider still when the cube hides the
+   side bar; centred, so both margins stay equal. */
 @media (min-width: 75rem) {
   .course-page {
-    max-width: 66rem;
+    max-width: 50rem;
   }
 
-  /* Side bar hidden by the cube: the page takes its 17rem on the left, so that
-     the table of contents keeps its place and both margins stay equal. */
   :global(.without-sidebar .course-page) {
-    max-width: 83rem;
-  }
-
-  .course-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 14rem;
-    grid-template-areas:
-      'head toc'
-      'body toc';
-    column-gap: 2rem;
-  }
-
-  .course-head {
-    grid-area: head;
-  }
-
-  .course-body {
-    grid-area: body;
-  }
-
-  .toc {
-    grid-area: toc;
-    position: sticky;
-    top: var(--header-height, 0px);
-    align-self: start;
-    max-height: calc(100vh - var(--header-height, 0px));
-    overflow-y: auto;
-    padding: 1rem 0;
-    font-size: 0.875rem;
-  }
-
-  /* There is room for it here: it stays unfolded, without its « Sommaire » switch. */
-  .toc summary {
-    display: none;
+    max-width: 67rem;
   }
 }
 
@@ -1015,14 +963,19 @@ function followCourseLink(event: MouseEvent) {
   content: 'Aa ' / '';
 }
 
-.breadcrumb,
+/* The sentence that opens the course stands out from the line of tools under it. */
 .summary {
-  color: var(--color-muted);
+  margin-block: 1rem;
+  padding-inline-start: 0.9rem;
+  border-inline-start: 3px solid;
+  border-image: linear-gradient(var(--color-accent), var(--color-violet)) 1;
+  font-size: 1.08rem;
 }
 
 /* Terminal touches: the path as a command, « ## » before sections, #tags.
    The « / '' » alt text keeps these decorations away from screen readers. */
 .breadcrumb {
+  color: var(--color-muted);
   font-family: var(--font-code);
   font-size: 0.85rem;
 }
@@ -1055,62 +1008,6 @@ function followCourseLink(event: MouseEvent) {
   font-weight: 400;
 }
 
-.course-level {
-  margin: 0.25rem 0;
-}
-
-.course-maker {
-  /* Room above, whatever list or fact comes before it. */
-  margin: 0.6rem 0 0.5rem;
-}
-
-.review-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0.9rem 0 0;
-  padding: 0.6rem 0.7rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
-  background: color-mix(in srgb, var(--color-surface) 72%, transparent);
-  font-family: var(--font-code);
-  font-size: 0.8rem;
-}
-
-.review-prompt {
-  margin-right: 0.25rem;
-  color: var(--color-green);
-}
-
-.review-button {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.25rem 0.65rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.5rem;
-  background: var(--color-background);
-  color: var(--color-text);
-  font: 500 0.8rem var(--font-code);
-  cursor: pointer;
-}
-
-.review-button:hover,
-.review-button:focus-visible {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
-}
-
-.review-button.done {
-  border-color: var(--color-green);
-  color: var(--color-green);
-}
-
-.review-percent {
-  margin-left: auto;
-  color: var(--color-muted);
-}
-
 /* How far down the text the reader is, under the fixed header (point 3). */
 .reading-bar {
   position: fixed;
@@ -1137,61 +1034,6 @@ function followCourseLink(event: MouseEvent) {
   .reading-bar {
     transition: none;
   }
-}
-
-.course-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0.5rem 0 0;
-  padding: 0;
-  list-style: none;
-  color: var(--color-muted);
-  font-family: var(--font-code);
-  font-size: 0.78rem;
-}
-
-.course-facts li {
-  padding: 0.125rem 0.6rem;
-  border: 1px solid var(--color-border);
-  border-radius: 1rem;
-  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
-}
-
-.fact-icon {
-  margin-right: 0.35rem;
-  color: var(--color-cyan);
-  font-weight: 600;
-}
-
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  list-style: none;
-  padding: 0;
-}
-
-.tags a {
-  display: inline-block;
-  padding: 0.125rem 0.5rem;
-  border: 1px solid color-mix(in srgb, var(--color-cyan) 45%, transparent);
-  border-radius: 0.4rem;
-  background: var(--color-surface);
-  color: var(--color-cyan);
-  font-family: var(--font-code);
-  font-size: 0.8rem;
-  text-decoration: none;
-}
-
-.tags a::before {
-  content: '#' / '';
-  opacity: 0.7;
-}
-
-.tags a:hover {
-  border-color: var(--color-cyan);
-  box-shadow: 0 0 0.75rem color-mix(in srgb, var(--color-cyan) 35%, transparent);
 }
 
 .versions ul {
@@ -1224,5 +1066,15 @@ function followCourseLink(event: MouseEvent) {
 .toc ul {
   list-style: none;
   padding: 0;
+}
+
+/* Inside the text, the table of contents keeps its own tight lines. */
+.course-content .toc {
+  margin-block: 1rem;
+  line-height: 1.5;
+}
+
+.course-content .toc li {
+  margin-block: 0;
 }
 </style>

@@ -168,10 +168,8 @@ describe('CoursePage', () => {
     })
     await flushPromises()
     const facts = page.findAll('.course-facts li')
-    expect(facts.map((fact) => fact.text())).toEqual([
-      '◷≈ 35 min de lecture',
-      '↻mis à jour le 1 déc. 2026',
-    ])
+    expect(page.find('.course-line .reading-time').text()).toBe('≈ 35 min de lecture')
+    expect(facts.map((fact) => fact.text())).toEqual(['↻mis à jour le 1 déc. 2026'])
     expect(page.find('.course-facts time').attributes('datetime')).toBe('2026-12-01')
   })
 
@@ -194,29 +192,8 @@ describe('CoursePage', () => {
     expect(page.find('.course-facts').exists()).toBe(false)
   })
 
-  describe('table of contents on small screens', () => {
-    const screen = { wide: false, onChange: undefined as (() => void) | undefined }
-    function stubScreen(wide: boolean) {
-      screen.wide = wide
-      vi.stubGlobal('matchMedia', (query: string) => ({
-        media: query,
-        get matches() {
-          return screen.wide
-        },
-        addEventListener(_type: string, listener: () => void) {
-          screen.onChange = listener
-        },
-        removeEventListener() {
-          screen.onChange = undefined
-        },
-      }))
-    }
-    afterEach(() => {
-      vi.unstubAllGlobals()
-    })
-
-    it('folds the table of contents under « Sommaire » when the screen is too small', async () => {
-      stubScreen(false)
+  describe('table of contents', () => {
+    it('is folded under « Sommaire »', async () => {
       const page = mountPage('informatique/python/poo')
       await flushPromises()
 
@@ -226,18 +203,31 @@ describe('CoursePage', () => {
       expect(folder.findAll('a')).toHaveLength(2)
     })
 
-    it('keeps it unfolded on wide screens, and folds it when the screen gets small', async () => {
-      stubScreen(true)
+    it('stays above the text of a course that names no « Programme officiel »', async () => {
       const page = mountPage('informatique/python/poo')
       await flushPromises()
-      const folder = () =>
-        page.find('nav[aria-label="Sommaire"] details').element as HTMLDetailsElement
-      expect(folder().open).toBe(true)
+      expect(page.find('article .toc').exists()).toBe(false)
+      expect(page.findAll('.toc')).toHaveLength(1)
+    })
 
-      screen.wide = false
-      screen.onChange?.()
+    it('goes in the text under the « Programme officiel », once, whatever course comes next', async () => {
+      const programme =
+        '<blockquote><p><strong>Programme officiel</strong> · BUT</p></blockquote><p>Suite</p>'
+      const page = mountPage('informatique/python/poo', {
+        loadCourse: () => Promise.resolve({ ...document, html: programme + document.html }),
+      })
       await flushPromises()
-      expect(folder().open).toBe(false)
+      const tocs = page.element.getElementsByClassName('toc')
+      const inText = () => {
+        expect(tocs).toHaveLength(1)
+        expect(page.get('article').element.contains(tocs[0]!)).toBe(true)
+        expect(tocs[0]!.parentElement?.previousElementSibling?.localName).toBe('blockquote')
+      }
+      inText()
+      await page.setProps({ id: 'informatique/python/heritage' })
+      await flushPromises()
+      inText()
+      page.unmount()
     })
   })
 
@@ -566,30 +556,31 @@ describe('CoursePage', () => {
       const page = mountPage('informatique/python/poo')
       await flushPromises()
       const bar = page.get('[role="group"][aria-label="Réviser ce cours"]')
-      expect(bar.text()).toContain('lu à 0 %')
+      expect(page.get('.review-percent').text()).toBe('lu à 0 %')
       const button = bar.get('button')
-      expect(button.text()).toBe('✓ Marquer comme lu')
+      expect(button.attributes('aria-label')).toBe('Marquer comme lu')
+      expect(button.attributes('aria-pressed')).toBe('false')
 
       await button.trigger('click')
-      expect(button.text()).toBe('✓ Lu')
-      expect(button.attributes('aria-label')).toBe('Lu. Marquer comme non lu')
-      expect(bar.text()).toContain('lu à 100 %')
+      expect(button.attributes('aria-pressed')).toBe('true')
+      expect(button.attributes('title')).toBe('Lu. Marquer comme non lu')
+      expect(page.get('.review-percent').text()).toBe('lu à 100 %')
       expect(
         JSON.parse(storage.data[PROGRESS_STORAGE_KEY]!).courses['informatique/python/poo'],
       ).toMatchObject({ read: true })
 
       await button.trigger('click')
-      expect(button.text()).toBe('✓ Marquer comme lu')
+      expect(button.attributes('aria-pressed')).toBe('false')
       page.unmount()
     })
 
-    it('prints the course, or saves it as PDF, from the same bar', async () => {
+    it('prints the course, or saves it as PDF, from the sheet of the course', async () => {
       useProgressStorage(memoryStorage())
       const print = vi.spyOn(window, 'print').mockImplementation(() => {})
       const page = mountPage('informatique/python/poo')
       await flushPromises()
       const button = page
-        .findAll('[aria-label="Réviser ce cours"] button')
+        .findAll('.course-sheet button')
         .find((candidate) => candidate.text().includes('Imprimer / PDF'))!
       await button.trigger('click')
       expect(print).toHaveBeenCalledOnce()
@@ -602,7 +593,7 @@ describe('CoursePage', () => {
       window.document.documentElement.setAttribute('data-printing', 'off')
       const page = mountPage('informatique/python/poo')
       await flushPromises()
-      const labels = page.findAll('[aria-label="Réviser ce cours"] button').map((b) => b.text())
+      const labels = page.findAll('.course-tools button').map((b) => b.text())
       expect(labels.some((label) => label.includes('Imprimer'))).toBe(false)
       window.document.documentElement.removeAttribute('data-printing')
       page.unmount()
@@ -725,7 +716,7 @@ describe('CoursePage, reading levels (B + C)', () => {
     const page = mountWithGuide()
     await flushPromises()
     expect(page.find('.reading-level select').element).toHaveProperty('value', '')
-    expect(page.text()).toContain('classe du cours : Terminale')
+    expect(page.find('.reading-level option[value=""]').text()).toBe('Terminale')
     expect(page.find('.glossary-term').text()).toContain('Un moule à objets.')
     expect(page.find('.glossary-term--new').exists()).toBe(false)
     expect(page.find('.deep-toggle').exists()).toBe(false)
@@ -770,6 +761,7 @@ describe('CoursePage, reading levels (B + C)', () => {
     const page = mountWithGuide(withoutYear)
     await flushPromises()
     expect(page.find('.reading-level').exists()).toBe(false)
+    expect(page.find('.reading-path').exists()).toBe(false)
     expect(page.find('.glossary-term--new').exists()).toBe(false)
     expect(page.find('.deep-toggle').exists()).toBe(false)
     page.unmount()

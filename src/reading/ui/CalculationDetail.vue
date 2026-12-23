@@ -34,7 +34,6 @@ function onChange(event: Event) {
   max-width: 100%;
   align-items: center;
   gap: 0.4rem;
-  margin: 0.4rem 1rem 0 0;
 }
 
 .calculation-detail-prompt {

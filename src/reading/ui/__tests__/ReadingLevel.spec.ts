@@ -30,6 +30,7 @@ function optionsOf(courseId: string) {
     global: { stubs: { RouterLink: true } },
   })
   return {
+    groups: wrapper.findAll('optgroup').map((group) => group.attributes('label')),
     labels: wrapper.findAll('option').map((option) => option.text()),
     selected: (wrapper.find('select').element as HTMLSelectElement).value,
   }
@@ -39,15 +40,15 @@ describe('ReadingLevel', () => {
   beforeEach(() => useReaderGrade().choose(null))
 
   it('lists only the year of the course and the two years before it', () => {
-    expect(optionsOf('maths/stocks').labels).toEqual([
-      'Terminale',
-      'BAC+1',
-      'BAC+2 (classe du cours)',
-    ])
+    expect(optionsOf('maths/stocks').labels).toEqual(['Terminale', 'BAC+1', 'BAC+2'])
+  })
+
+  it('sets the year of the course apart in the open list, its name alone in the closed one', () => {
+    expect(optionsOf('maths/stocks').groups).toEqual(['Plus facile', 'Classe du cours'])
   })
 
   it('stops at the first year of the scale', () => {
-    expect(optionsOf('maths/seconde').labels).toEqual(['3ème', 'Seconde (classe du cours)'])
+    expect(optionsOf('maths/seconde').labels).toEqual(['3ème', 'Seconde'])
   })
 
   it('shows the easiest year offered to a reader of an easier year', () => {
