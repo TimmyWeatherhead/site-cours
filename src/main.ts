@@ -21,6 +21,12 @@ import { createHttpContentRepository } from './catalog/infrastructure/http/httpC
 import { listenForInstall, startOffline } from './app/offline/offline.ts'
 import { readingGuideSourceKey } from './reading/ui/readingGuideSource.ts'
 import { careerGuideSourceKey } from './careers/ui/careerGuideSource.ts'
+import type { ProjectMapSource } from './projectMap/application/ports/projectMapSource.ts'
+import { browserProjectProgressStore } from './projectMap/infrastructure/browserProjectProgressStore.ts'
+import {
+  projectMapSourceKey,
+  projectProgressStoreKey,
+} from './projectMap/ui/projectMapDependencies.ts'
 import router from './router/index.ts'
 import { lockPrinting } from './app/printing/printingLock.ts'
 import { startCopyProtection } from './protection/ui/startCopyProtection.ts'
@@ -47,11 +53,22 @@ const courseSearch: CourseSearch = async (query, filters) => {
   return (await search)(query, filters)
 }
 
+// The map of a project is downloaded when its page is opened.
+const projectMapSource: ProjectMapSource = {
+  loadProjectMap: async () =>
+    (await import('./projectMap/infrastructure/projectMapFile.ts')).projectMap,
+}
+
 app.use(router)
 app.provide(contentRepositoryKey, content)
 app.provide(courseSearchKey, courseSearch)
 app.provide(readingGuideSourceKey, content)
 app.provide(careerGuideSourceKey, content)
+app.provide(projectMapSourceKey, projectMapSource)
+app.provide(
+  projectProgressStoreKey,
+  browserProjectProgressStore(() => window.localStorage),
+)
 
 app.mount('#app')
 lockPrinting(window)
@@ -73,6 +90,7 @@ if (import.meta.env.PROD) {
         if (typeof component === 'function') void (component as () => Promise<unknown>)()
       }
       void import('./catalog/infrastructure/search/miniSearchTextSearch.ts')
+      void projectMapSource.loadProjectMap()
     },
     { once: true },
   )

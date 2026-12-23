@@ -3429,6 +3429,117 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
+## Projet industriel (carte des documents)
+
+### `src/projectMap/application/__tests__/projectView.spec.ts` (5)
+
+**Vérifie** : La carte vue par le visiteur : documents de son type de projet, numéros, filtres, fiche d'un document, tableau « qui écrit quoi ».
+
+**Simule** : aucune : fonction pure, petite carte écrite pour les tests.
+
+<details><summary>Les tests</summary>
+
+- shows the general map without a type, numbered in order
+- adapts the documents and the words of the phases to the kind of project
+- filters by actor, decisive document and words, and keeps the numbers
+- links a document to the ones of this project only
+- puts each document shown in the row of its author, and drops empty rows
+
+</details>
+
+### `src/projectMap/domain/__tests__/documentMap.spec.ts` (7)
+
+**Vérifie** : Les règles de la carte : quand un document est utile, rôle de chacun, mots des phases ; une carte fausse est refusée.
+
+**Simule** : aucune : fonction pure, petite carte écrite pour les tests.
+
+<details><summary>Les tests</summary>
+
+- needs a document without condition in every project
+- needs a conditional document only with all its traits, one of its choices and its size
+- gives the role of an actor, the author first
+- finds a project type by its id, and nothing for an unknown one
+- changes the words of a phase when the project lacks the trait
+- refuses a map that breaks a rule
+- refuses a decision that waits for a document written later
+
+</details>
+
+### `src/projectMap/domain/__tests__/projectProgress.spec.ts` (4)
+
+**Vérifie** : Les documents cochés, à part pour chaque type de projet, et leur sauvegarde relue.
+
+**Simule** : aucune : fonction pure.
+
+<details><summary>Les tests</summary>
+
+- ticks a document of one kind of project, and takes the tick back
+- forgets one project and keeps the others
+- reads back what it wrote
+- reads nothing, a damaged save or another version as empty
+
+</details>
+
+### `src/projectMap/infrastructure/__tests__/browserProjectProgressStore.spec.ts` (2)
+
+**Vérifie** : Les coches gardées dans le navigateur, et un navigateur qui refuse de garder.
+
+**Simule** : faux stockage en mémoire.
+
+<details><summary>Les tests</summary>
+
+- keeps the ticks between two visits
+- works without storage: nothing is kept, nothing breaks
+
+</details>
+
+### `src/projectMap/infrastructure/__tests__/projectMapFile.spec.ts` (4)
+
+**Vérifie** : La vraie carte (`projectMap.json`) : besoin, spécification et budget dans tous les types de projet, aucune phase vide.
+
+**Simule** : rien : le fichier du site est lu.
+
+<details><summary>Les tests</summary>
+
+- starts every kind of project with the need and its specification
+- gives every kind of project a budget
+- leaves no phase empty
+- names courses by their id, as the address of a course does
+
+</details>
+
+### `src/projectMap/ui/__tests__/ProjectMapPage.spec.ts` (8)
+
+**Vérifie** : La page Projet industriel : phases à déplier, type gardé dans l'adresse, coches, recherche, fiche d'un document, accessibilité (axe).
+
+**Simule** : faux `matchMedia` et `showModal` ; carte, catalogue et stockage en mémoire ; routeur en mémoire ; composant monté dans jsdom (@vue/test-utils).
+
+<details><summary>Les tests</summary>
+
+- opens the first phase and folds the others
+- writes the kind of project in the address and shows its documents
+- ticks a document, keeps it, and asks before clearing
+- finds a document in a folded phase, and says when nothing fits
+- opens a document with its published courses only; « back » closes it
+- opens the document of a shared address, and closes it on the same page
+- offers to try again when the map cannot be loaded
+- has no accessibility fault, sheet open or closed
+
+</details>
+
+### `src/projectMap/ui/__tests__/projectAddress.spec.ts` (2)
+
+**Vérifie** : Les choix de la page écrits dans l'adresse, pour partager une carte.
+
+**Simule** : aucune : fonction pure.
+
+<details><summary>Les tests</summary>
+
+- reads back the choices it wrote
+- leaves out what it does not know
+
+</details>
+
 ## Décor des marges (grands écrans)
 
 ### `src/decor/application/__tests__/decorSettings.spec.ts` (3)

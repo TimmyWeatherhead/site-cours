@@ -175,6 +175,7 @@ describe('CatalogSidebar', () => {
       ['~/Cours', '/'],
       ['~/Parcours', '/parcours'],
       ['~/Métiers', '/metiers'],
+      ['~/Projet industriel', '/projet-industriel'],
       ['$ Recherche', '/recherche'],
       ['$ Réviser', '/reviser'],
     ])

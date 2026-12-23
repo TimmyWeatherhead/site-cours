@@ -80,6 +80,18 @@ Deux acteurs seulement (cas d'utilisation validés le 1er décembre 2026).
 | Cours dans l'ordre | Subject path     | Liste des cours d'une matière, fil par fil, écrite seule dans l'onglet ~/Parcours             |
 | Guide des métiers  | Career guide     | Le fichier `careers.json` écrit à la publication, lu seul par l'onglet Métiers                |
 
+## Projet industriel
+
+| Terme               | Code              | Définition                                                                                                  |
+| ------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------- |
+| Carte des documents | Document map      | Les documents d'un projet industriel, du besoin à la fin de la garantie : `projectMap.json`                 |
+| Type de projet      | Project type      | Une sorte de projet (rétrofit, transfert…) : ses caractères, ses documents décisifs, son point à surveiller |
+| Caractère           | Trait             | Ce que le projet comporte (chantier, robot, revente…) et qui rend un document utile                         |
+| Phase               | Phase             | Une étape du projet, close par une décision                                                                 |
+| Décision            | Gate              | Question à trancher pour passer à la phase suivante, avec celui qui décide et les documents qui le prouvent |
+| Document décisif    | Decisive document | Document marqué ★ : s'il est raté, le projet l'est aussi                                                    |
+| Document fait       | Document done     | Case cochée par le visiteur, gardée dans son navigateur, à part pour chaque type de projet                  |
+
 ## Nouveautés de l'appli installée
 
 | Terme                | Code          | Définition                                                                                        |
