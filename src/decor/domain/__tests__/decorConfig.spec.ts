@@ -4,7 +4,7 @@ import { readDecorConfig } from '../decorConfig.ts'
 const VALID = {
   $comment: 'décor',
   gears: { innerRadius: 40, teeth: 21, toothDepth: 7, samplesPerTooth: 10 },
-  travel: { start: 0.14, end: 0.86 },
+  travel: { start: 0.14, turns: 1 },
   minimumMarginRem: 15,
 }
 
@@ -28,9 +28,12 @@ describe('readDecorConfig', () => {
     ])
   })
 
-  it('keeps the travel inside the spirals: 0 < start < end < 1', () => {
-    expect(readDecorConfig({ ...VALID, travel: { start: 0.9, end: 0.2 } }).problems).toEqual([
-      '« travel » doit vérifier 0 < start < end < 1, pas start 0.9 et end 0.2',
+  it('asks for a start within the first turn and at least one full turn', () => {
+    expect(readDecorConfig({ ...VALID, travel: { start: 1.2, turns: 1 } }).problems).toEqual([
+      '« travel » doit vérifier 0 ≤ start < 1 et turns ≥ 1, pas start 1.2 et turns 1',
+    ])
+    expect(readDecorConfig({ ...VALID, travel: { start: 0, turns: 0.7 } }).problems).toEqual([
+      '« travel » doit vérifier 0 ≤ start < 1 et turns ≥ 1, pas start 0 et turns 0.7',
     ])
   })
 

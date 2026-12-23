@@ -12,7 +12,7 @@ export interface DecorConfig {
     readonly toothDepth: number
     readonly samplesPerTooth: number
   }
-  readonly travel: { readonly start: number; readonly end: number }
+  readonly travel: { readonly start: number; readonly turns: number }
   readonly minimumMarginRem: number
 }
 
@@ -23,6 +23,8 @@ export interface DecorConfigReading {
 }
 
 const GEAR_KEYS = ['innerRadius', 'teeth', 'toothDepth', 'samplesPerTooth'] as const
+/** The gears turn at least once, all the way round, over a whole page. */
+const MINIMUM_TURNS = 1
 
 export function readDecorConfig(raw: unknown): DecorConfigReading {
   const problems: string[] = []
@@ -58,14 +60,20 @@ function positive(value: unknown, name: string, problems: string[]): number {
 
 function readTravel(raw: unknown, problems: string[]): DecorConfig['travel'] {
   const fields: Fields = isObject(raw) ? raw : {}
-  unknownKeys(fields, ['start', 'end'], 'travel.', problems)
-  const { start, end } = fields
-  if (typeof start === 'number' && typeof end === 'number' && 0 < start && start < end && end < 1)
-    return { start, end }
-  problems.push(
-    `« travel » doit vérifier 0 < start < end < 1, pas start ${String(start)} et end ${String(end)}`,
+  unknownKeys(fields, ['start', 'turns'], 'travel.', problems)
+  const { start, turns } = fields
+  if (
+    typeof start === 'number' &&
+    typeof turns === 'number' &&
+    0 <= start &&
+    start < 1 &&
+    turns >= MINIMUM_TURNS
   )
-  return { start: 0, end: 1 }
+    return { start, turns }
+  problems.push(
+    `« travel » doit vérifier 0 ≤ start < 1 et turns ≥ ${MINIMUM_TURNS}, pas start ${String(start)} et turns ${String(turns)}`,
+  )
+  return { start: 0, turns: MINIMUM_TURNS }
 }
 
 function isFibonacci(value: number): boolean {

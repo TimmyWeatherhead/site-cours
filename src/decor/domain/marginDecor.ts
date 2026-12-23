@@ -11,10 +11,12 @@ export interface ScrollState {
   readonly viewportHeight: number
 }
 
-/** Share of the page between the gears' first and last point of contact. */
+/** Course of the gears from the top to the bottom of the page. */
 export interface GearTravel {
+  /** Share of a turn already done at the top of the page. */
   readonly start: number
-  readonly end: number
+  /** Turns done from the top to the bottom. */
+  readonly turns: number
 }
 
 export interface PageLayout {
@@ -42,9 +44,9 @@ export function scrollProgress({ scrollTop, scrollHeight, viewportHeight }: Scro
   return Math.max(0, Math.min(1, scrollTop / room))
 }
 
-/** Progress of the gears for a progress of the page. */
+/** Turns of the gears for a progress of the page. */
 export function contactProgress(progress: number, travel: GearTravel): number {
-  return travel.start + progress * (travel.end - travel.start)
+  return travel.start + progress * travel.turns
 }
 
 export function freeMargins(layout: PageLayout, minimumWidth: number): FreeMargins {

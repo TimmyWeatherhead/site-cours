@@ -3441,13 +3441,13 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 - grows the spiral by the golden ratio squared over one turn (Fibonacci spiral)
 - gives the gears a number of teeth taken from the Fibonacci sequence
-- keeps the travel of the gears inside their pitch curve
+- turns the gears at least one full turn over the whole page
 
 </details>
 
 ### `src/decor/domain/__tests__/decorConfig.spec.ts` (5)
 
-**Vérifie** : Le fichier config/decor.json : nombres positifs, dents de la suite de Fibonacci, course dans les spirales, réglage inconnu signalé.
+**Vérifie** : Le fichier config/decor.json : nombres positifs, dents de la suite de Fibonacci, course d'un tour au moins, réglage inconnu signalé.
 
 **Simule** : aucune : fonction pure, données écrites dans le test.
 
@@ -3456,14 +3456,14 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - reads the settings of the margin decoration
 - asks for a number of teeth taken from the Fibonacci sequence
 - refuses sizes that are not positive numbers
-- keeps the travel inside the spirals: 0 < start < end < 1
+- asks for a start within the first turn and at least one full turn
 - names an unknown or missing setting
 
 </details>
 
-### `src/decor/domain/__tests__/fibonacciGears.spec.ts` (10)
+### `src/decor/domain/__tests__/fibonacciGears.spec.ts` (12)
 
-**Vérifie** : Les engrenages en spirale de Fibonacci : courbes primitives, entraxe, roulement sans glissement, dents.
+**Vérifie** : Les engrenages en spirale de Fibonacci : courbes primitives, entraxe, roulement sans glissement, tours complets, dents.
 
 **Simule** : rien.
 
@@ -3475,9 +3475,11 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - keeps the two pitch curves touching on the line of the axles
 - rolls without slipping: both curves travel the same length
 - turns the two gears in opposite directions
-- clamps the progress between the top and the bottom of the page
+- turns both gears one full turn for each unit of progress
+- passes the straight edges without a jump
 - draws one closed SVG path
 - stays within a tooth of the pitch curve
+- flattens the teeth at the straight edge, so that they pass each other without crossing
 - offsets the teeth of the driven gear by half a tooth, so that they fit in the gaps
 
 </details>
@@ -3493,7 +3495,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - goes from 0 at the top of the page to 1 at the bottom
 - stays at 0 on a page shorter than the window
 - stays between 0 and 1 when the page bounces past its ends
-- keeps the gears away from the straight edges that close their spirals
+- goes through the chosen number of turns from the top to the bottom of the page
 - opens both margins when the column leaves room on each side
 - starts the left margin after the side bar, and drops it when too narrow
 - opens no margin on a narrow screen

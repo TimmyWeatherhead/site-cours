@@ -8,9 +8,10 @@
  * all along the turn.
  *
  * The pitch curve covers one turn, from the inner radius to the outer one;
- * a straight edge closes it. The gears therefore turn back and forth over
- * one turn and never all the way round: the progress (0 at the top of the
- * page, 1 at the bottom) chooses the point of contact.
+ * a straight edge closes it. When the contact reaches that edge, the large
+ * side of one gear gives way to its small side while the other does the
+ * opposite: the sum of the radii stays the same, so the gears turn round and
+ * round. The progress counts the turns and chooses the point of contact.
  */
 
 export interface GearPairSettings {
@@ -49,6 +50,8 @@ export type GearRole = 'driving' | 'driven'
 const FULL_TURN = 2 * Math.PI
 /** Above this share of a tooth, the flanks of the teeth are flat (trapezoidal teeth). */
 const TOOTH_SQUARENESS = 1.6
+/** Teeth that flatten towards the straight edge, so that both edges pass without crossing. */
+const EASED_TEETH = 2
 const DECIMALS = 2
 
 export function createGearPair(settings: GearPairSettings): GearPair {
@@ -77,14 +80,16 @@ export function pitchRadius(pair: GearPair, angle: number): number {
   return pair.settings.innerRadius * Math.exp(pair.rate * angle)
 }
 
+/** Mesh after `progress` turns: 1.25 is a quarter of the way through the second turn. */
 export function meshAt(pair: GearPair, progress: number): Mesh {
-  const contact = clamp(progress) * FULL_TURN
+  const turnsDone = Math.floor(progress)
+  const contact = (progress - turnsDone) * FULL_TURN
   const drivingRadius = pitchRadius(pair, contact)
   const drivenRadius = pair.axleDistance - drivingRadius
   const drivenContact = Math.log(drivenRadius / pair.settings.innerRadius) / pair.rate
   return {
-    drivingTurn: -contact,
-    drivenTurn: -drivenContact,
+    drivingTurn: -progress * FULL_TURN,
+    drivenTurn: turnsDone * FULL_TURN - drivenContact,
     drivingRadius,
     drivenRadius,
   }
@@ -105,7 +110,8 @@ export function gearOutline(pair: GearPair, role: GearRole): string {
     const length = (sample / samples) * pair.pitchLength
     const radius = innerRadius + length / arcFactor(pair.rate)
     const angle = Math.log(radius / innerRadius) / pair.rate
-    const height = toothDepth * toothWave(length / toothLength + phase)
+    const tooth = length / toothLength
+    const height = toothDepth * edgeEasing(tooth, teeth) * toothWave(tooth + phase)
     const [x, y] = offsetFromSpiral(pair.rate, radius, angle, height)
     points.push(`${sample === 0 ? 'M' : 'L'}${round(x)} ${round(y)}`)
   }
@@ -120,6 +126,11 @@ function arcFactor(rate: number): number {
 /** Between -1 and 1, flat at both ends, opposite after half a period. */
 function toothWave(position: number): number {
   return Math.max(-1, Math.min(1, TOOTH_SQUARENESS * Math.cos(FULL_TURN * position)))
+}
+
+/** From 0 at both ends of the pitch curve to 1 after a few teeth. */
+function edgeEasing(tooth: number, teeth: number): number {
+  return Math.min(1, tooth / EASED_TEETH, (teeth - tooth) / EASED_TEETH)
 }
 
 /** Point of the spiral moved by `height` along its outward normal. */
@@ -137,10 +148,6 @@ function offsetFromSpiral(
   const normalX = tangentY / norm
   const normalY = -tangentX / norm
   return [radius * cos + height * normalX, radius * sin + height * normalY]
-}
-
-function clamp(progress: number): number {
-  return Math.max(0, Math.min(1, progress))
 }
 
 function round(value: number): number {
