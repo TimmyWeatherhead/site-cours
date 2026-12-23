@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fittedFontSize } from '../tabNameFit.ts'
+import { fittedFontSize, tabInitial, tabNameForm } from '../tabNameFit.ts'
 
 const sizes = { baseSize: 16, minSize: 12 }
 
@@ -26,5 +26,27 @@ describe('fittedFontSize', () => {
 
   it('keeps the current size while the name is not laid out yet', () => {
     expect(fittedFontSize({ ...sizes, currentSize: 14, available: 0, natural: 0 })).toBe(14)
+  })
+})
+
+describe('tabNameForm', () => {
+  it('keeps the words while they fit, at worst at the smallest readable size', () => {
+    expect(tabNameForm({ available: 120, natural: 89 })).toBe('words')
+    expect(tabNameForm({ available: 75, natural: 100 })).toBe('words')
+  })
+
+  it('goes down to the initial once the smallest words would cover the site name', () => {
+    expect(tabNameForm({ available: 74, natural: 100 })).toBe('initial')
+    expect(tabNameForm({ available: 0, natural: 100 })).toBe('initial')
+  })
+
+  it('keeps the words while the name is not laid out yet', () => {
+    expect(tabNameForm({ available: 0, natural: 0 })).toBe('words')
+  })
+})
+
+describe('tabInitial', () => {
+  it('names each tab by its first letter, like a drive: C:, P: and M:', () => {
+    expect(['Cours', 'Parcours', 'Métiers'].map(tabInitial)).toEqual(['C:', 'P:', 'M:'])
   })
 })
