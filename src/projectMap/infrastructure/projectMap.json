@@ -367,7 +367,9 @@
       "when": {
         "all": ["urgent"]
       },
-      "courses": []
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/demonter-louer-deplacer-moyen"
+      ]
     },
     {
       "id": "existing-diagnosis",
@@ -837,7 +839,9 @@
       "when": {
         "any": ["energy", "endoflife", "utilities", "civil"]
       },
-      "courses": []
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/batiment-reseaux-protection-site"
+      ]
     },
     {
       "id": "ground-study",
@@ -853,7 +857,10 @@
       "when": {
         "all": ["civil"]
       },
-      "courses": ["physique/fil-4-matiere-contrainte/pression-appuis"]
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/batiment-reseaux-protection-site",
+        "physique/fil-4-matiere-contrainte/pression-appuis"
+      ]
     },
     {
       "id": "pollution-survey",
@@ -869,7 +876,9 @@
       "when": {
         "any": ["endoflife", "civil", "utilities", "existing", "move"]
       },
-      "courses": []
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/batiment-reseaux-protection-site"
+      ]
     },
     {
       "id": "relocation-plan",
@@ -886,6 +895,7 @@
         "all": ["move"]
       },
       "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/demonter-louer-deplacer-moyen",
         "management-de-projet/fil-1-predictif/waterfall-chemin-critique",
         "management-de-projet/fil-4-pilotage/risques"
       ]
@@ -920,7 +930,9 @@
       "when": {
         "all": ["protection"]
       },
-      "courses": []
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/batiment-reseaux-protection-site"
+      ]
     },
     {
       "id": "cyber-risk",
@@ -1275,7 +1287,10 @@
       "when": {
         "all": ["rental"]
       },
-      "courses": []
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/demonter-louer-deplacer-moyen",
+        "management-de-projet/fil-1-predictif/contrats-achats"
+      ]
     },
     {
       "id": "rejection-letter",
@@ -1531,7 +1546,8 @@
       },
       "courses": [
         "conception-industrielle/fil-3-acquisition-et-integration/amdec-moyen-neuf-chantier-reception",
-        "conception-industrielle/fil-2-analyse-technique/diagramme-de-blocs"
+        "conception-industrielle/fil-2-analyse-technique/diagramme-de-blocs",
+        "conception-industrielle/fil-3-acquisition-et-integration/batiment-reseaux-protection-site"
       ]
     },
     {
@@ -1670,6 +1686,7 @@
       },
       "courses": [
         "conception-industrielle/fil-3-acquisition-et-integration/amdec-moyen-neuf-chantier-reception",
+        "conception-industrielle/fil-3-acquisition-et-integration/demonter-louer-deplacer-moyen",
         "physique/fil-1-forces-equilibre/statique-solide-liaisons"
       ]
     },
@@ -1740,7 +1757,10 @@
       "when": {
         "all": ["civil"]
       },
-      "courses": []
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/batiment-reseaux-protection-site",
+        "conception-industrielle/fil-3-acquisition-et-integration/prevention-chantier"
+      ]
     },
     {
       "id": "installation-risks",
@@ -1815,7 +1835,9 @@
       "when": {
         "all": ["move"]
       },
-      "courses": []
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/demonter-louer-deplacer-moyen"
+      ]
     },
     {
       "id": "fire-permit",
@@ -1849,7 +1871,8 @@
         "any": ["factory", "machine", "move", "rental"]
       },
       "courses": [
-        "conception-industrielle/fil-3-acquisition-et-integration/amdec-moyen-neuf-chantier-reception"
+        "conception-industrielle/fil-3-acquisition-et-integration/amdec-moyen-neuf-chantier-reception",
+        "conception-industrielle/fil-3-acquisition-et-integration/demonter-louer-deplacer-moyen"
       ]
     },
     {
@@ -1952,7 +1975,9 @@
       "when": {
         "all": ["utilities"]
       },
-      "courses": []
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/batiment-reseaux-protection-site"
+      ]
     },
     {
       "id": "as-built",
@@ -1968,7 +1993,9 @@
       "when": {
         "any": ["civil", "utilities"]
       },
-      "courses": []
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/batiment-reseaux-protection-site"
+      ]
     },
     {
       "id": "protection-certificate",
@@ -1984,7 +2011,9 @@
       "when": {
         "all": ["protection"]
       },
-      "courses": []
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/batiment-reseaux-protection-site"
+      ]
     },
     {
       "id": "calibration",
@@ -2396,7 +2425,9 @@
       "when": {
         "all": ["rental"]
       },
-      "courses": []
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/demonter-louer-deplacer-moyen"
+      ]
     },
     {
       "id": "project-review",
@@ -2780,6 +2811,14 @@
     {
       "id": "conception-industrielle/fil-3-acquisition-et-integration/cybersecurite-machine-connectee",
       "why": "Séparer les réseaux, gérer les comptes, sauvegarder les programmes."
+    },
+    {
+      "id": "conception-industrielle/fil-3-acquisition-et-integration/batiment-reseaux-protection-site",
+      "why": "Demander et relire les études de sol, d’amiante, d’incendie et de réseaux."
+    },
+    {
+      "id": "conception-industrielle/fil-3-acquisition-et-integration/demonter-louer-deplacer-moyen",
+      "why": "Constater l’état, démonter, louer, lever, transporter et remettre en service."
     }
   ],
   "mainThread": [
