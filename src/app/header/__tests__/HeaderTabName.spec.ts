@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { HEADER_TABS } from '../domain/headerTabs.ts'
+import { HOME_TABS } from '../../home/homeTabs.ts'
 import { tabInitial } from '../domain/tabNameFit.ts'
 import HeaderTabName from '../HeaderTabName.vue'
 
@@ -39,7 +39,7 @@ describe('HeaderTabName', () => {
     const wrapper = await mountAt('/parcours')
     const names = wrapper.findAll('.tab-name')
     expect(names.map((name) => name.find('.words-short').text())).toEqual(
-      HEADER_TABS.map((tab) => tab.label),
+      HOME_TABS.map((tab) => tab.label),
     )
     expect(wrapper.findAll('.tab-name.current')).toHaveLength(1)
     expect(wrapper.find('.tab-name.current .words-long').text()).toBe('Tous les parcours')
@@ -63,7 +63,7 @@ describe('HeaderTabName', () => {
     const wrapper = await mountAt('/parcours')
     expect(wrapper.find('.tab-names').classes()).toContain('initials')
     expect(wrapper.findAll('.words-initial').map((name) => name.text())).toEqual(
-      HEADER_TABS.map((tab) => tabInitial(tab.label)),
+      HOME_TABS.map((tab) => tabInitial(tab.label)),
     )
     expect(wrapper.attributes('aria-label')).toBe('Parcours')
   })
