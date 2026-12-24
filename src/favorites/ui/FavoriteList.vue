@@ -45,7 +45,9 @@ const lines = computed(() => {
   <ul v-else-if="lines.length > 0" class="sidebar-favorites" aria-label="Favoris">
     <li class="sidebar-favorites-title" aria-hidden="true"><span class="star">★</span> favoris</li>
     <li v-for="line in lines" :key="line.id">
-      <RouterLink :to="`${COURSE_ROUTE}/${line.id}`">{{ line.title }}</RouterLink>
+      <RouterLink :to="`${COURSE_ROUTE}/${line.id}`" :title="line.title">{{
+        line.title
+      }}</RouterLink>
     </li>
   </ul>
 </template>
@@ -118,7 +120,7 @@ const lines = computed(() => {
 }
 
 .sidebar-favorites {
-  margin: 1.25rem 0 0;
+  margin: 0.9rem 0 0;
   padding: 0 0 0.625rem;
   border-bottom: 1px solid var(--color-border);
   list-style: none;
@@ -136,9 +138,12 @@ const lines = computed(() => {
 .sidebar-favorites a {
   display: block;
   padding: 0.2rem 0 0.2rem 1.4rem;
+  overflow: hidden;
   color: var(--color-text);
   font-size: 0.9rem;
   text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .sidebar-favorites a:hover,

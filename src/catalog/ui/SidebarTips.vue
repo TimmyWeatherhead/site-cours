@@ -1,11 +1,11 @@
 <script setup lang="ts">
 /**
- * The tip sheets of every subject together, in the side bar under the
- * favorites (asked by Timmy on 2026-12-07). Folded at first, unfolded when
- * a tip sheet is being read; each subject names its sheets.
+ * The tip sheets of every subject together, at the end of the side bar
+ * (asked by Timmy on 2026-12-07). Folded at first: the sheet being read is
+ * already shown with its chapter. Each subject names its sheets.
  */
-import { computed, ref, watch } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { computed, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import { COURSE_ROUTE } from '../application/contentPaths.ts'
 import type { SubjectDocument } from '../application/contentDocuments.ts'
 import { tipSheets } from '../application/sidebarSections.ts'
@@ -15,23 +15,17 @@ const props = defineProps<{ subjects: readonly SubjectDocument[] }>()
 const groups = computed(() => tipSheets(props.subjects))
 const total = computed(() => groups.value.reduce((sum, group) => sum + group.sheets.length, 0))
 
-const route = useRoute()
-const reading = computed(() =>
-  groups.value.some((group) =>
-    group.sheets.some((sheet) => route.path === `${COURSE_ROUTE}/${sheet.id}`),
-  ),
-)
 const open = ref(false)
-watch(reading, (value) => value && (open.value = true), { immediate: true })
 </script>
 
 <template>
   <section v-if="total > 0" class="sidebar-tips" aria-label="Tips">
     <button type="button" class="tips-toggle" :aria-expanded="open" @click="open = !open">
       <span class="chevron" aria-hidden="true"></span>
-      <span class="tips-title"><span class="bulb" aria-hidden="true">✦</span> tips</span>
+      <span class="tips-title"><span class="bulb" aria-hidden="true">✦</span> Tips</span>
       <span class="count"
-        >{{ total }}<span class="unit">{{ total > 1 ? ' fiches' : ' fiche' }}</span></span
+        >{{ total
+        }}<span class="visually-hidden">{{ total > 1 ? ' fiches' : ' fiche' }}</span></span
       >
     </button>
     <ul class="tips-groups" :hidden="!open">
@@ -49,9 +43,7 @@ watch(reading, (value) => value && (open.value = true), { immediate: true })
 
 <style scoped>
 .sidebar-tips {
-  margin: 1rem 0 0;
-  padding: 0 0 0.625rem;
-  border-bottom: 1px solid var(--color-border);
+  margin: 0;
 }
 
 .sidebar-tips ul {
@@ -63,14 +55,16 @@ watch(reading, (value) => value && (open.value = true), { immediate: true })
 .tips-toggle {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.6rem;
   width: 100%;
-  padding: 0.15rem 0.4rem 0.15rem 0.55rem;
+  padding: 0.35rem 0.5rem;
   border: none;
   border-radius: 0.4rem;
   background: none;
-  color: var(--color-muted);
+  color: var(--color-text);
   font: inherit;
+  font-size: 0.92rem;
+  line-height: 1.3;
   text-align: start;
   cursor: pointer;
 }
@@ -105,10 +99,6 @@ watch(reading, (value) => value && (open.value = true), { immediate: true })
 
 .tips-title {
   flex: 1;
-  font-family: var(--font-code);
-  font-size: 0.8rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .bulb {
@@ -116,24 +106,11 @@ watch(reading, (value) => value && (open.value = true), { immediate: true })
 }
 
 .count {
+  position: relative;
   flex: none;
-  min-width: 1.5rem;
-  padding: 0.05rem 0.4rem;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
   color: var(--color-muted);
   font-family: var(--font-code);
   font-size: 0.75rem;
-  text-align: center;
-}
-
-.unit {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 .tips-subject {

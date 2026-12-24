@@ -1,7 +1,9 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import type { MenuPlaceStore } from '../../../navigation/application/menuPlaceStore.ts'
+import { MENU_TOP, type MenuPlace } from '../../../navigation/domain/menuPlace.ts'
+import { useMenuPlaceStore } from '../../../navigation/ui/useMenuPlace.ts'
 import { SITE_LINKS } from '../../../navigation/domain/menuSections.ts'
 import type { CatalogDocument } from '../../application/contentDocuments.ts'
 import type { ContentRepository } from '../../application/ports/contentRepository.ts'
@@ -9,46 +11,18 @@ import CatalogSidebar from '../CatalogSidebar.vue'
 import { contentRepositoryKey } from '../contentRepository.ts'
 import { PROGRESS_STORAGE_KEY } from '../../../app/progress/readingProgress.ts'
 import { useProgressStorage } from '../../../app/progress/useReadingProgress.ts'
-import type { MenuFoldingStore } from '../../../navigation/application/menuFoldingStore.ts'
-import type { MenuBranch } from '../../../navigation/domain/menuFolding.ts'
-import { useMenuFoldingStore } from '../../../navigation/ui/useMenuFolding.ts'
-import type { ReadingGuideDocument } from '../../../reading/application/readingGuide.ts'
-import { readingGuideSourceKey } from '../../../reading/ui/readingGuideSource.ts'
 
-/** The last branch unfolded, kept in memory as the browser would between two visits. */
-let savedBranch: MenuBranch = []
-const memoryFolding: MenuFoldingStore = {
-  loadLastUnfolded: () => savedBranch,
-  saveLastUnfolded: (branch) => (savedBranch = branch),
+/** The last place chosen, kept in memory as the browser would between two visits. */
+let savedPlace: MenuPlace = MENU_TOP
+const memoryPlace: MenuPlaceStore = {
+  loadPlace: () => savedPlace,
+  savePlace: (place) => (savedPlace = place),
 }
 beforeEach(() => {
-  savedBranch = []
-  useMenuFoldingStore(memoryFolding)
+  savedPlace = MENU_TOP
+  useMenuPlaceStore(memoryPlace)
 })
-afterEach(() => useMenuFoldingStore(null))
-
-const guideCourse = (gradeRank: number | null) => ({
-  title: '',
-  gradeRank,
-  prerequisites: [],
-  words: 0,
-  minutes: 1,
-})
-const readingGuide = {
-  schemaVersion: 1,
-  grades: [
-    { id: 'premiere', name: 'Première', rank: 0 },
-    { id: 'bac-1', name: 'BAC+1', rank: 1 },
-    { id: 'bac-5', name: 'BAC+5', rank: 2 },
-  ],
-  reading: {},
-  courses: {
-    'informatique/python/poo': guideCourse(1),
-    'informatique/python/heritage': guideCourse(1),
-    'informatique/uml/uml2': guideCourse(0),
-  },
-  glossary: [],
-} as unknown as ReadingGuideDocument
+afterEach(() => useMenuPlaceStore(null))
 
 const course = (id: string, title: string) => ({
   id,
@@ -107,11 +81,7 @@ const catalog: CatalogDocument = {
   ],
 }
 
-async function mountSidebar(
-  loadCatalog: ContentRepository['loadCatalog'],
-  path = '/',
-  guide?: ReadingGuideDocument,
-) {
+async function mountSidebar(loadCatalog: ContentRepository['loadCatalog'], path = '/') {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: '/:path(.*)', component: { template: '<p />' } }],
@@ -122,178 +92,166 @@ async function mountSidebar(
     loadCourse: () => Promise.reject(new Error('not used')),
   }
   const sidebar = mount(CatalogSidebar, {
+    attachTo: document.body,
     global: {
       plugins: [router],
-      provide: {
-        [contentRepositoryKey as symbol]: repository,
-        ...(guide
-          ? {
-              [readingGuideSourceKey as symbol]: { loadReadingGuide: () => Promise.resolve(guide) },
-            }
-          : {}),
-      },
+      provide: { [contentRepositoryKey as symbol]: repository },
     },
   })
   await flushPromises()
   return sidebar
 }
 
+const texts = (found: { text(): string }[]) => found.map((item) => item.text())
 /** Text of a link without the reading mark shown before a course title (✓ ◐ ○). */
 const title = (link: { text(): string }) => link.text().replace(/^[✓◐○]/, '')
 
+/** The entries of the level shown (subjects or chapters), without their number of courses. */
+const names = (sidebar: Awaited<ReturnType<typeof mountSidebar>>) =>
+  texts(sidebar.findAll('.entries .entry-name'))
+
 describe('CatalogSidebar', () => {
-  it('lists the subjects, their chapters and their courses, in the catalog order', async () => {
-    const sidebar = await mountSidebar(() => Promise.resolve(catalog))
-
-    const nav = sidebar.find('nav[aria-label="Catalogue"]')
-    expect(nav.findAll('.subject-name').map((name) => name.text())).toEqual([
-      'Informatique',
-      'Mathématiques',
-    ])
-    expect(nav.findAll('.chapter-name').map((name) => name.text())).toEqual([
-      'Python',
-      'UML',
-      'Analyse',
-    ])
-    expect(
-      nav
-        .findAll('.subject-name, .courses a')
-        .map((link) => [title(link), link.attributes('href')]),
-    ).toEqual([
-      ['Informatique', '/matiere/informatique'],
-      ['Programmation objet', '/cours/informatique/python/poo'],
-      ['Héritage', '/cours/informatique/python/heritage'],
-      ['UML 2 par la pratique', '/cours/informatique/uml/uml2'],
-      ['Mathématiques', '/matiere/maths'],
-      ['Dérivées', '/cours/maths/analyse/derivees'],
-    ])
-  })
-
   it('leads first to the pages of the site, the current one marked', async () => {
     const sidebar = await mountSidebar(() => Promise.resolve(catalog), '/parcours')
     const links = sidebar.findAll('ul[aria-label="Pages du site"] a')
     expect(links.map((link) => [link.text(), link.attributes('href')])).toEqual(
-      SITE_LINKS.map((link) => [`${link.prompt}${link.label}`, link.route]),
+      SITE_LINKS.map((link) => [`~/${link.label}`, link.route]),
     )
     expect(links[1]?.attributes('aria-current')).toBe('page')
     expect(links[0]?.attributes('aria-current')).toBeUndefined()
   })
 
-  it('leads from a subject to the list of its courses, marked while shown', async () => {
-    const sidebar = await mountSidebar(() => Promise.resolve(catalog), '/matiere/informatique')
-    const subject = sidebar.find('a.subject-name')
-    expect(subject.attributes('href')).toBe('/matiere/informatique')
-    expect(subject.attributes('aria-current')).toBe('page')
+  it('shows only the subjects at first, with their number of courses', async () => {
+    const sidebar = await mountSidebar(() => Promise.resolve(catalog))
+    expect(names(sidebar)).toEqual(['Informatique', 'Mathématiques'])
+    expect(texts(sidebar.findAll('.entries .count'))).toEqual(['3 cours', '1 cours'])
+    expect(sidebar.find('.courses').exists()).toBe(false)
   })
 
-  it('marks the course being read', async () => {
+  it('goes down one level at a time: subject, chapter, courses', async () => {
+    const sidebar = await mountSidebar(() => Promise.resolve(catalog))
+    await sidebar.findAll('.subjects .entry')[0]!.trigger('click')
+    expect(names(sidebar)).toEqual(['Python', 'UML'])
+    expect(sidebar.find('.subject-title').attributes('href')).toBe('/matiere/informatique')
+    expect(sidebar.find('.courses').exists()).toBe(false)
+
+    await sidebar.findAll('.chapters .entry')[0]!.trigger('click')
+    expect(names(sidebar)).toEqual([])
+    expect(sidebar.find('.chapter-choice').text()).toBe('Python')
+    expect(
+      sidebar.findAll('.courses a').map((link) => [title(link), link.attributes('href')]),
+    ).toEqual([
+      ['Programmation objet', '/cours/informatique/python/poo'],
+      ['Héritage', '/cours/informatique/python/heritage'],
+    ])
+  })
+
+  it('goes back to the subjects, the focus on the one it leaves', async () => {
+    const sidebar = await mountSidebar(() => Promise.resolve(catalog), '/matiere/maths')
+    expect(sidebar.find('.back').text()).toBe('‹ Toutes les matières')
+    await sidebar.find('.back').trigger('click')
+    await flushPromises()
+    expect(names(sidebar)).toEqual(['Informatique', 'Mathématiques'])
+    expect(document.activeElement?.textContent).toContain('Mathématiques')
+    sidebar.unmount()
+  })
+
+  it('opens on the chapter of the course being read, this course marked', async () => {
     const sidebar = await mountSidebar(
       () => Promise.resolve(catalog),
       '/cours/informatique/python/heritage',
     )
-
+    expect(sidebar.find('.subject-title').text()).toBe('Informatique')
+    expect(sidebar.find('.chapter-choice').text()).toBe('Python')
     const current = sidebar.findAll('.courses a[aria-current="page"]')
     expect(current.map(title)).toEqual(['Héritage'])
   })
 
-  it('shows how many courses each subject and chapter holds', async () => {
-    const sidebar = await mountSidebar(() => Promise.resolve(catalog))
-    expect(sidebar.findAll('.row .count').map((count) => count.text())).toEqual([
-      '3 cours',
-      '1 cours',
-    ])
-    expect(sidebar.findAll('.chapter .count').map((count) => count.text())).toEqual([
-      '2 cours',
-      '1 cours',
-      '1 cours',
-    ])
+  it('opens on the chapters of a subject on its page, its name marked', async () => {
+    const sidebar = await mountSidebar(() => Promise.resolve(catalog), '/matiere/informatique')
+    expect(names(sidebar)).toEqual(['Python', 'UML'])
+    expect(sidebar.find('.subject-title').attributes('aria-current')).toBe('page')
   })
 
-  it('unfolds only the subject of the course being read', async () => {
+  it('lists the other chapters under the name of the current one', async () => {
     const sidebar = await mountSidebar(
       () => Promise.resolve(catalog),
-      '/cours/informatique/python/heritage',
+      '/cours/informatique/python/poo',
     )
-    const toggles = sidebar.findAll('button.subject-toggle')
-    expect(toggles.map((toggle) => toggle.attributes('aria-expanded'))).toEqual(['true', 'false'])
-    expect(toggles[0]!.attributes('aria-label')).toBe('Informatique : déplier ou replier')
-    const chapters = sidebar.findAll('.subject > .chapters')
-    expect(chapters.map((list) => list.attributes('hidden'))).toEqual([undefined, ''])
+    const choice = sidebar.find('.chapter-choice')
+    expect(choice.attributes('aria-expanded')).toBe('false')
+    await choice.trigger('click')
+    expect(choice.attributes('aria-expanded')).toBe('true')
+    expect(names(sidebar)).toEqual(['Python', 'UML'])
+    expect(sidebar.find('.entry[aria-current="true"] .entry-name').text()).toBe('Python')
+
+    await sidebar.findAll('.chapters .entry')[1]!.trigger('click')
+    expect(sidebar.find('.chapter-choice').text()).toBe('UML')
+    expect(sidebar.findAll('.courses a').map(title)).toEqual(['UML 2 par la pratique'])
   })
 
-  it('folds and unfolds a subject and a chapter at a click, one level at a time', async () => {
-    const sidebar = await mountSidebar(() => Promise.resolve(catalog), '/matiere/maths')
-    const maths = () => sidebar.findAll('button.subject-toggle')[1]!
-    expect(maths().attributes('aria-expanded')).toBe('true')
-    await maths().trigger('click')
-    expect(maths().attributes('aria-expanded')).toBe('false')
-
-    const informatique = sidebar.findAll('button.subject-toggle')[0]!
-    await informatique.trigger('click')
-    expect(informatique.attributes('aria-expanded')).toBe('true')
-    // One level at a time: the chapters of the unfolded subject stay folded.
-    const python = () => sidebar.findAll('button.chapter-toggle')[0]!
-    expect(python().attributes('aria-expanded')).toBe('false')
-    expect(sidebar.findAll('.chapter > .courses')[0]!.attributes('hidden')).toBe('')
-    await python().trigger('click')
-    expect(python().attributes('aria-expanded')).toBe('true')
-    expect(sidebar.findAll('.chapter > .courses')[0]!.attributes('hidden')).toBeUndefined()
-
-    // Folding the subject folds its chapter too.
-    await informatique.trigger('click')
-    await informatique.trigger('click')
-    expect(python().attributes('aria-expanded')).toBe('false')
-  })
-
-  it('unfolds the chapter of the course being read, and no other', async () => {
+  it('leads to the next chapter, none after the last', async () => {
     const sidebar = await mountSidebar(
+      () => Promise.resolve(catalog),
+      '/cours/informatique/python/poo',
+    )
+    expect(sidebar.find('.next-chapter').text()).toBe('Chapitre suivant : UML')
+    await sidebar.find('.next-chapter').trigger('click')
+    expect(sidebar.find('.chapter-choice').text()).toBe('UML')
+    expect(sidebar.find('.next-chapter').exists()).toBe(false)
+  })
+
+  it('opens again on the last place chosen, unless a course is being read', async () => {
+    const first = await mountSidebar(() => Promise.resolve(catalog))
+    await first.findAll('.subjects .entry')[1]!.trigger('click')
+    first.unmount()
+
+    const home = await mountSidebar(() => Promise.resolve(catalog))
+    expect(names(home)).toEqual(['Analyse'])
+    const reading = await mountSidebar(
       () => Promise.resolve(catalog),
       '/cours/informatique/uml/uml2',
     )
-    expect(
-      sidebar.findAll('button.chapter-toggle').map((toggle) => toggle.attributes('aria-expanded')),
-    ).toEqual(['false', 'true', 'false'])
+    expect(reading.find('.chapter-choice').text()).toBe('UML')
   })
 
-  it('unfolds again the last branch the visitor unfolded, at the next visit', async () => {
-    const first = await mountSidebar(() => Promise.resolve(catalog), '/')
-    await first.findAll('button.subject-toggle')[1]!.trigger('click')
-    await first.findAll('button.chapter-toggle')[2]!.trigger('click')
-    first.unmount()
-
-    const next = await mountSidebar(() => Promise.resolve(catalog), '/cours/informatique/uml/uml2')
-    expect(
-      next.findAll('button.subject-toggle').map((toggle) => toggle.attributes('aria-expanded')),
-    ).toEqual(['true', 'true'])
-    expect(
-      next.findAll('button.chapter-toggle').map((toggle) => toggle.attributes('aria-expanded')),
-    ).toEqual(['false', 'true', 'true'])
-  })
-
-  it('unfolds the only subject when nothing is being read', async () => {
-    const single = { ...catalog, subjects: [catalog.subjects[0]!] }
-    const sidebar = await mountSidebar(() => Promise.resolve(single))
-    expect(sidebar.find('button.subject-toggle').attributes('aria-expanded')).toBe('true')
-  })
-
-  it('filters the courses as the visitor types, unfolding what matches', async () => {
+  it('shows a title up to its « : », the whole one in the tooltip and for screen readers', async () => {
+    const long = 'Héritage : réutiliser une classe'
+    const [informatique] = catalog.subjects
+    const [python] = informatique!.chapters
     const sidebar = await mountSidebar(
-      () => Promise.resolve(catalog),
-      '/cours/maths/analyse/derivees',
+      () =>
+        Promise.resolve({
+          ...catalog,
+          subjects: [
+            {
+              ...informatique!,
+              chapters: [{ ...python!, courses: [course('informatique/python/heritage', long)] }],
+            },
+          ],
+        }),
+      '/cours/informatique/python/heritage',
     )
+    const link = sidebar.find('.courses a')
+    expect(link.attributes('title')).toBe(long)
+    expect(link.find('.course-title').element.firstChild?.textContent).toBe('Héritage')
+    expect(link.find('.visually-hidden').text()).toContain(': réutiliser une classe')
+  })
+
+  it('filters the courses of every subject as the visitor types', async () => {
+    const sidebar = await mountSidebar(() => Promise.resolve(catalog))
     const filter = sidebar.find('input[type="search"]')
     expect(filter.attributes('aria-label')).toBe('Filtrer les cours')
 
     await filter.setValue('uml')
+    expect(texts(sidebar.findAll('.match .subject-title'))).toEqual(['Informatique'])
     expect(sidebar.findAll('.courses a').map(title)).toEqual(['UML 2 par la pratique'])
-    expect(sidebar.find('button.subject-toggle').attributes('aria-expanded')).toBe('true')
-    expect(sidebar.find('.row .count').text()).toBe('1 cours')
 
     await filter.setValue('chimie')
     expect(sidebar.find('.no-match').text()).toBe('Aucun cours ne correspond à « chimie ».')
 
     await filter.setValue('')
-    expect(sidebar.findAll('.courses a')).toHaveLength(4)
+    expect(names(sidebar)).toEqual(['Informatique', 'Mathématiques'])
   })
 
   it('says when the catalog cannot be loaded, and tries again on demand', async () => {
@@ -308,7 +266,7 @@ describe('CatalogSidebar', () => {
     await sidebar.find('button.retry').trigger('click')
     await flushPromises()
     expect(sidebar.find('[role="alert"]').exists()).toBe(false)
-    expect(sidebar.findAll('.courses a')).toHaveLength(4)
+    expect(names(sidebar)).toEqual(['Informatique', 'Mathématiques'])
   })
 
   it('asks to reload when the site was updated', async () => {
@@ -322,47 +280,8 @@ describe('CatalogSidebar', () => {
     const sidebar = await mountSidebar(() => Promise.resolve(catalog))
     const links = sidebar.findAll('ul[aria-label="À propos"] a')
     expect(links.map((link) => [link.text(), link.attributes('href')])).toEqual([
-      ['~/Mentions légales', '/mentions-legales'],
+      ['Mentions légales', '/mentions-legales'],
     ])
-    const headings = sidebar.findAll('.section-heading').map((heading) => heading.text())
-    expect(headings).toEqual(['# site', '# matières', '# à propos'])
-  })
-
-  it('opens each subject on « Tous les cours », folded, sorted by school year', async () => {
-    const sidebar = await mountSidebar(
-      () => Promise.resolve(catalog),
-      '/cours/informatique/python/heritage',
-      readingGuide,
-    )
-    const all = sidebar.find('.all-courses')
-    const toggle = all.find('button.all-courses-toggle')
-    expect(toggle.text()).toContain('Tous les cours')
-    expect(toggle.find('.count').text()).toBe('3 cours')
-    expect(toggle.attributes('aria-expanded')).toBe('false')
-    expect(all.find('.grades').attributes('hidden')).toBeDefined()
-
-    await toggle.trigger('click')
-    expect(toggle.attributes('aria-expanded')).toBe('true')
-    expect(all.find('.grades').attributes('hidden')).toBeUndefined()
-    // The school years with a course, earliest first, each folded.
-    const grades = all.findAll('button.grade-toggle')
-    expect(grades.map((grade) => grade.find('.grade-name').text())).toEqual(['Première', 'BAC+1'])
-    expect(grades.map((grade) => grade.find('.count').text())).toEqual(['1 cours', '2 cours'])
-    expect(grades.map((grade) => grade.attributes('aria-expanded'))).toEqual(['false', 'false'])
-
-    await grades[1]!.trigger('click')
-    const lists = all.findAll('.all-courses-list')
-    expect(lists.map((list) => list.attributes('hidden'))).toEqual(['', undefined])
-    expect(lists[1]!.findAll('a').map((link) => [link.text(), link.attributes('href')])).toEqual([
-      ['Programmation objet, Python', '/cours/informatique/python/poo'],
-      ['Héritage, Python', '/cours/informatique/python/heritage'],
-    ])
-  })
-
-  it('gathers the courses under « Autres cours » when their school year is not known', async () => {
-    const sidebar = await mountSidebar(() => Promise.resolve(catalog), '/matiere/informatique')
-    await sidebar.find('button.all-courses-toggle').trigger('click')
-    expect(sidebar.find('.all-courses .grade-name').text()).toBe('Autres cours')
   })
 
   it('shows the tip sheets of every subject together, folded until opened', async () => {
@@ -393,56 +312,18 @@ describe('CatalogSidebar', () => {
     await toggle.trigger('click')
     expect(tips.find('.tips-subject').text()).toBe('Mathématiques')
     expect(tips.find('a').attributes('href')).toBe('/cours/maths/tips/3eme')
-    // Tip sheets are not courses: « Tous les cours » leaves them out.
-    const mathsAll = sidebar.findAll('.all-courses')[1]
-    expect(mathsAll?.findAll('a').map((link) => link.attributes('href'))).toEqual([
-      '/cours/maths/analyse/derivees',
-    ])
-  })
-
-  it('unfolds the tip sheets when one is being read', async () => {
-    const withTips: CatalogDocument = {
-      ...catalog,
-      subjects: [
-        {
-          id: 'maths',
-          name: 'Mathématiques',
-          description: null,
-          chapters: [
-            {
-              id: 'tips',
-              name: 'Tips',
-              description: null,
-              courses: [course('maths/tips/3eme', 'Tips 3ème')],
-            },
-          ],
-        },
-      ],
-    }
-    const sidebar = await mountSidebar(() => Promise.resolve(withTips), '/cours/maths/tips/3eme')
-    expect(sidebar.find('section[aria-label="Tips"] button').attributes('aria-expanded')).toBe(
-      'true',
-    )
   })
 
   it('leaves out the tip sheets when there are none', async () => {
     const sidebar = await mountSidebar(() => Promise.resolve(catalog))
     expect(sidebar.find('section[aria-label="Tips"]').exists()).toBe(false)
   })
-
-  it('writes the chapters in the code font and shows the open course as a pill', () => {
-    const style = readFileSync('src/catalog/ui/CatalogSidebar.vue', 'utf8')
-    expect(style).toMatch(/\.chapter-name[^{]*\{[^}]*font-family:\s*var\(--font-code\)/)
-    expect(style).toMatch(
-      /a\[aria-current='page'\]\s*\{[^}]*background:\s*color-mix\([^)]*var\(--color-accent\)/,
-    )
-  })
 })
 
 describe('CatalogSidebar reading marks', () => {
   afterEach(() => useProgressStorage(null))
 
-  it('marks each course read, started or not opened yet, in words for screen readers', async () => {
+  it('marks each course read or started, in words for screen readers', async () => {
     const saved = {
       version: 1,
       courses: {
@@ -455,10 +336,11 @@ describe('CatalogSidebar reading marks', () => {
       setItem: () => {},
       removeItem: () => {},
     })
-    const sidebar = await mountSidebar(() => Promise.resolve(catalog), '/')
+    const sidebar = await mountSidebar(() => Promise.resolve(catalog), '/matiere/informatique')
+    await sidebar.findAll('.chapters .entry')[0]!.trigger('click')
     const marks = sidebar.findAll('.courses a .reading-mark').map((mark) => mark.text())
-    expect(marks.slice(0, 3)).toEqual(['✓', '◐', '○'])
+    expect(marks).toEqual(['✓', '◐'])
     const said = sidebar.findAll('.courses a .visually-hidden').map((words) => words.text())
-    expect(said.slice(0, 3)).toEqual(['(lu)', '(commencé)', ''])
+    expect(said).toEqual(['(lu)', '(commencé)'])
   })
 })
