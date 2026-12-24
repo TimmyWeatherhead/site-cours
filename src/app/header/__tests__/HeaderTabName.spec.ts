@@ -1,6 +1,8 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import { HEADER_TABS } from '../domain/headerTabs.ts'
+import { tabInitial } from '../domain/tabNameFit.ts'
 import HeaderTabName from '../HeaderTabName.vue'
 
 const Empty = { template: '<div />' }
@@ -12,6 +14,7 @@ async function mountAt(path: string) {
       { path: '/', name: 'home', component: Empty },
       { path: '/parcours', name: 'paths', component: Empty },
       { path: '/metiers', name: 'careers', component: Empty },
+      { path: '/projet-industriel', name: 'project-map', component: Empty },
     ],
   })
   await router.push(path)
@@ -32,17 +35,21 @@ function layOut(room: number, names: number) {
 afterEach(() => vi.restoreAllMocks())
 
 describe('HeaderTabName', () => {
-  it('lays the three tab names in the same cell, so changing tab never moves the header', async () => {
+  it('lays the tab names in the same cell, so changing tab never moves the header', async () => {
     const wrapper = await mountAt('/parcours')
     const names = wrapper.findAll('.tab-name')
-    expect(names.map((name) => name.find('.words-short').text())).toEqual([
-      'Cours',
-      'Parcours',
-      'Métiers',
-    ])
+    expect(names.map((name) => name.find('.words-short').text())).toEqual(
+      HEADER_TABS.map((tab) => tab.label),
+    )
     expect(wrapper.findAll('.tab-name.current')).toHaveLength(1)
     expect(wrapper.find('.tab-name.current .words-long').text()).toBe('Tous les parcours')
     expect(wrapper.attributes('href')).toBe('/parcours')
+  })
+
+  it('says ~/Indus on the page « Projet industriel », and leads to it', async () => {
+    const wrapper = await mountAt('/projet-industriel')
+    expect(wrapper.find('.tab-name.current .words-short').text()).toBe('Indus')
+    expect(wrapper.attributes('href')).toBe('/projet-industriel')
   })
 
   it('names the courses tab on any other page', async () => {
@@ -51,11 +58,13 @@ describe('HeaderTabName', () => {
     expect(wrapper.find('.tab-name.current .prompt').attributes('aria-hidden')).toBe('true')
   })
 
-  it('shows ~/C:, ~/P: or ~/M: when the words would cover the site name, and says the whole name', async () => {
+  it('shows the initial (~/C:, ~/P:) when the words would cover the site name, and says the whole name', async () => {
     layOut(50, 100)
     const wrapper = await mountAt('/parcours')
     expect(wrapper.find('.tab-names').classes()).toContain('initials')
-    expect(wrapper.findAll('.words-initial').map((name) => name.text())).toEqual(['C:', 'P:', 'M:'])
+    expect(wrapper.findAll('.words-initial').map((name) => name.text())).toEqual(
+      HEADER_TABS.map((tab) => tabInitial(tab.label)),
+    )
     expect(wrapper.attributes('aria-label')).toBe('Parcours')
   })
 

@@ -87,6 +87,12 @@ describe('staticPages', () => {
     expect(pages).toContainEqual({ kind: 'not-found', file: '404.html' })
   })
 
+  it('gives no « Métiers » page when the admin switched it off', () => {
+    const kinds = (careers: boolean) => staticPages(catalog, { careers }).map((page) => page.kind)
+    expect(kinds(true)).toContain('careers')
+    expect(kinds(false)).toEqual(kinds(true).filter((kind) => kind !== 'careers'))
+  })
+
   it('gives only the pages of the site itself for an empty catalog', () => {
     expect(staticPages({ ...catalog, subjects: [] })).toEqual([
       { kind: 'home', file: 'index.html' },

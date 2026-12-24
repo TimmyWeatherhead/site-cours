@@ -2,9 +2,12 @@
  * The tabs of the home page: « Cours » (every course), « Parcours » (how to
  * read every subject) and « Métiers » (the courses a career needs).
  * Each tab has its own address, so it can be shared; the header names the tab
- * the visitor is in (~/Cours, ~/Parcours, ~/Métiers).
+ * the visitor is in (src/app/header/domain/headerTabs.ts). The admin may
+ * switch « Métiers » off (config/site.json, « careers »: false).
  */
 import { CAREERS_ROUTE, PATHS_ROUTE } from '../../catalog/application/contentPaths.ts'
+import { SITE_SETTINGS } from '../../config/application/siteSettings.ts'
+import type { PageSwitches } from '../../config/siteConfig.ts'
 import { isLesson, PATH_CHAPTER_ID } from '../../catalog/domain/pageKind.ts'
 
 export type HomeTabId = 'courses' | 'paths' | 'careers'
@@ -20,30 +23,34 @@ export interface HomeTab {
   readonly longLabel: string
 }
 
-export const HOME_TABS: readonly HomeTab[] = [
-  { id: 'courses', routeName: 'home', route: '/', label: 'Cours', longLabel: 'Tous les cours' },
-  {
-    id: 'paths',
-    routeName: 'paths',
-    route: PATHS_ROUTE,
-    label: 'Parcours',
-    longLabel: 'Tous les parcours',
-  },
-  {
-    id: 'careers',
-    routeName: 'careers',
-    route: CAREERS_ROUTE,
-    label: 'Métiers',
-    longLabel: 'Métiers',
-  },
-]
-
-const [COURSES_TAB] = HOME_TABS as [HomeTab, ...HomeTab[]]
-
-/** The tab of a page by its route name; the courses tab for every other page. */
-export function tabOfRoute(routeName: string | undefined): HomeTab {
-  return HOME_TABS.find((tab) => tab.routeName === routeName) ?? COURSES_TAB
+export const COURSES_TAB: HomeTab = {
+  id: 'courses',
+  routeName: 'home',
+  route: '/',
+  label: 'Cours',
+  longLabel: 'Tous les cours',
 }
+const PATHS_TAB: HomeTab = {
+  id: 'paths',
+  routeName: 'paths',
+  route: PATHS_ROUTE,
+  label: 'Parcours',
+  longLabel: 'Tous les parcours',
+}
+const CAREERS_TAB: HomeTab = {
+  id: 'careers',
+  routeName: 'careers',
+  route: CAREERS_ROUTE,
+  label: 'Métiers',
+  longLabel: 'Métiers',
+}
+
+/** The tabs of the site, without the pages the admin switched off. */
+export function homeTabs({ careers }: PageSwitches): readonly HomeTab[] {
+  return [COURSES_TAB, PATHS_TAB, ...(careers ? [CAREERS_TAB] : [])]
+}
+
+export const HOME_TABS = homeTabs(SITE_SETTINGS)
 
 /** The subjects of the « Parcours » tab: those with a path page or with courses to put in order. */
 export function subjectsWithPath<S extends { chapters: readonly { id: string }[] }>(

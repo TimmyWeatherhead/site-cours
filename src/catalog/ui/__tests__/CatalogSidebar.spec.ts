@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import { SITE_LINKS } from '../../../navigation/domain/menuSections.ts'
 import type { CatalogDocument } from '../../application/contentDocuments.ts'
 import type { ContentRepository } from '../../application/ports/contentRepository.ts'
 import CatalogSidebar from '../CatalogSidebar.vue'
@@ -171,14 +172,9 @@ describe('CatalogSidebar', () => {
   it('leads first to the pages of the site, the current one marked', async () => {
     const sidebar = await mountSidebar(() => Promise.resolve(catalog), '/parcours')
     const links = sidebar.findAll('ul[aria-label="Pages du site"] a')
-    expect(links.map((link) => [link.text(), link.attributes('href')])).toEqual([
-      ['~/Cours', '/'],
-      ['~/Parcours', '/parcours'],
-      ['~/Métiers', '/metiers'],
-      ['~/Projet industriel', '/projet-industriel'],
-      ['$ Recherche', '/recherche'],
-      ['$ Réviser', '/reviser'],
-    ])
+    expect(links.map((link) => [link.text(), link.attributes('href')])).toEqual(
+      SITE_LINKS.map((link) => [`${link.prompt}${link.label}`, link.route]),
+    )
     expect(links[1]?.attributes('aria-current')).toBe('page')
     expect(links[0]?.attributes('aria-current')).toBeUndefined()
   })

@@ -42,9 +42,20 @@ describe('readSiteConfig', () => {
     ])
   })
 
+  it('reads the careers switch, the « Métiers » page published by default', () => {
+    expect(DEFAULT_SITE_CONFIG.careers).toBe(true)
+    expect(readSiteConfig('{"careers": false}')).toEqual({
+      config: { ...DEFAULT_SITE_CONFIG, careers: false },
+      problems: [],
+    })
+    expect(readSiteConfig('{"careers": "non"}').problems).toEqual([
+      '« careers » doit valoir true ou false, pas "non"',
+    ])
+  })
+
   it('names an unknown setting, a typing mistake for instance', () => {
     expect(readSiteConfig('{"maintenace": true}').problems).toEqual([
-      'réglage inconnu « maintenace » (réglages connus : maintenance, printing, readingAloud, reading, identity, updates)',
+      'réglage inconnu « maintenace » (réglages connus : maintenance, printing, readingAloud, careers, reading, identity, updates)',
     ])
   })
 

@@ -1,17 +1,17 @@
 <script setup lang="ts">
 /**
- * The name of the home tab in the header: ~/Cours, ~/Parcours or ~/Métiers
- * (« ~/Tous les cours »… when there is room). The three names are laid one
+ * The name of the current tab in the header: ~/Cours, ~/Parcours, ~/Métiers or
+ * ~/Indus (« ~/Tous les cours »… when there is room). The names are laid one
  * on the other, only the current one visible, so the name always takes the
  * room of the longest one: changing tab never moves the rest of the header.
  * On a smartphone the name takes the room left on the first line, and its
  * font gets smaller rather than pushing the header onto one more line. When
  * even the smallest words would run over the name of the site, the tab goes by
- * its initial: ~/C:, ~/P: or ~/M:.
+ * its initial: ~/C:, ~/P:, ~/M: or ~/I:.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { HOME_TABS, tabOfRoute } from '../home/homeTabs.ts'
+import { HEADER_TABS, tabOfRoute } from './domain/headerTabs.ts'
 import {
   TAB_NAME_MIN_SCALE,
   fittedFontSize,
@@ -74,7 +74,7 @@ watch(current, () => void nextTick(fit))
     :aria-label="form === 'initial' ? current.label : undefined"
     ><span ref="names" class="tab-names"
       ><span
-        v-for="tab in HOME_TABS"
+        v-for="tab in HEADER_TABS"
         :key="tab.id"
         class="tab-name"
         :class="{ current: tab.id === current.id }"
@@ -102,7 +102,7 @@ watch(current, () => void nextTick(fit))
   color: var(--color-accent);
 }
 
-/* The three names in the same cell: the cell is as wide as the longest. */
+/* The names in the same cell: the cell is as wide as the longest. */
 .tab-names {
   display: inline-grid;
   justify-items: start;
@@ -148,7 +148,7 @@ watch(current, () => void nextTick(fit))
   }
 }
 
-/* No room left for the words, even small: ~/C:, ~/P: or ~/M:. */
+/* No room left for the words, even small: ~/C:, ~/P:, ~/M: or ~/I:. */
 .initials .words-long,
 .initials .words-short {
   display: none;

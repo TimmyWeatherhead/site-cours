@@ -29,6 +29,7 @@ import {
 } from '../src/catalog/application/pageMetadata.ts'
 import { renderSitemap, SITEMAP_FILE } from '../src/catalog/application/sitemap.ts'
 import { HOME_FILE, staticPages } from '../src/catalog/application/staticPages.ts'
+import { readSiteConfig, SITE_CONFIG_FILE } from '../src/config/siteConfig.ts'
 import { MANIFEST_FILE, webManifest } from '../src/app/offline/webManifest.ts'
 import { renderStructuredData, structuredData } from '../src/catalog/application/structuredData.ts'
 
@@ -51,7 +52,13 @@ if (siteName === undefined) {
 }
 const language = languageOf(template)
 
-const pages = staticPages(catalog)
+const { config, problems } = readSiteConfig(await readFile(SITE_CONFIG_FILE, 'utf8'))
+if (problems.length > 0) {
+  console.error(`${SITE_CONFIG_FILE} : ${problems.join(' ; ')}`)
+  process.exit(1)
+}
+
+const pages = staticPages(catalog, config)
 const allMetadata: PageMetadata[] = []
 for (const page of pages) {
   const metadata = pageMetadata(page, catalog, siteName)

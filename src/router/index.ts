@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import {
   CAREERS_ROUTE,
   COURSE_ROUTE,
@@ -9,8 +9,16 @@ import {
   SEARCH_ROUTE,
   SUBJECT_ROUTE,
 } from '../catalog/application/contentPaths.ts'
+import { SITE_SETTINGS } from '../config/application/siteSettings.ts'
 import { searchFromAddress } from '../catalog/ui/searchAddress.ts'
 import { waitUntilReachable } from './savedScroll.ts'
+
+/** The « Métiers » page, which the admin may switch off (config/site.json). */
+const CAREERS_PAGE: RouteRecordRaw = {
+  path: CAREERS_ROUTE,
+  name: 'careers',
+  component: () => import('../careers/ui/CareersPage.vue'),
+}
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -33,11 +41,7 @@ const router = createRouter({
       component: () => import('../catalog/ui/HomePage.vue'),
       props: { tab: 'paths' },
     },
-    {
-      path: CAREERS_ROUTE,
-      name: 'careers',
-      component: () => import('../careers/ui/CareersPage.vue'),
-    },
+    ...(SITE_SETTINGS.careers ? [CAREERS_PAGE] : []),
     {
       path: PROJECT_MAP_ROUTE,
       name: 'project-map',
