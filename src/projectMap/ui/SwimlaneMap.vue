@@ -1,11 +1,22 @@
 <script setup lang="ts">
 /**
- * The map « qui écrit quoi »: one row per actor, team by team, one column per
- * phase. Each document is in the row of the actor who writes it; the numbers
- * are the ones the actor approves or helps to write. A line follows the main
- * thread, or the exchanges of the chosen document.
+ * The map « qui écrit quoi », always as wide as its place: one row per actor
+ * and one column per phase where the eight phases fit; otherwise the phases
+ * one above the other, to unfold, each with its actors. Each document is in the row of
+ * the actor who writes it. A line follows the main thread, or the exchanges
+ * of the chosen document.
  */
-import { computed, onBeforeUnmount, onMounted, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+  useId,
+  useTemplateRef,
+  watch,
+} from 'vue'
 import {
   documentSheet,
   type ActorGroupRows,
@@ -13,8 +24,9 @@ import {
   type ProjectView,
 } from '../application/projectView.ts'
 import { rolesOf, type Actor, type DocumentRole } from '../domain/documentMap.ts'
-import ActorIcon from './ActorIcon.vue'
 import { groupColour } from './groupColours.ts'
+import LaneCell from './LaneCell.vue'
+import LaneName from './LaneName.vue'
 import { wirePath, type Box } from './wires.ts'
 
 const props = defineProps<{
@@ -40,14 +52,12 @@ const ROLES: Readonly<Record<DocumentRole, string>> = {
   recipient: 'reçoit',
 }
 
-const table = useTemplateRef<HTMLTableElement>('table')
+const paper = useTemplateRef<HTMLElement>('paper')
 const auroraId = useId()
 
 const sheet = computed(() =>
   props.selected ? documentSheet(props.view, props.selected) : undefined,
 )
-const isDim = (line: DocumentLine) =>
-  props.related !== undefined && !props.related.has(line.document.id)
 /** What the actor does here: with the chosen document, or at the chosen gate. */
 function badge(actor: string): string {
   if (sheet.value) {
@@ -62,11 +72,62 @@ function badge(actor: string): string {
 }
 const gatePassed = (evidence: readonly DocumentLine[]) =>
   evidence.length > 0 && evidence.every((line) => props.done.has(line.document.id))
-const pills = (cell: ActorGroupRows['rows'][number]['cells'][number]) =>
-  [
-    { verb: 'valide', lines: cell.approves },
-    { verb: 'contribue', lines: cell.helps },
-  ].filter(({ lines }) => lines.length > 0)
+
+// --- side by side or one above the other
+/** Below this width in pixels, eight columns would cut the words. */
+const COLUMNS_WIDTH = 960
+const stacked = ref(false)
+const cellRows = computed(() =>
+  props.view.phases.map((phase, index) => ({
+    phase,
+    rows: props.groups.flatMap(({ group, rows }) =>
+      rows.flatMap(({ actor, cells }) => {
+        const cell = cells[index]
+        const used = cell && cell.writes.length + cell.approves.length + cell.helps.length > 0
+        return used ? [{ group, actor, cell }] : []
+      }),
+    ),
+  })),
+)
+const phaseColour = (index: number) => ({
+  '--at': `${(100 * index) / Math.max(1, props.view.phases.length - 1)}%`,
+})
+/** The phases unfolded one above the other: at first the one with work left. */
+const openPhases = ref<ReadonlySet<string>>(new Set())
+const countDone = (lines: readonly DocumentLine[]) =>
+  lines.filter((line) => props.done.has(line.document.id)).length
+watch(
+  () => props.view.scope,
+  () => {
+    const { phases } = props.view
+    const current = phases.find(({ all }) => countDone(all) < all.length) ?? phases[0]
+    openPhases.value = new Set(current ? [current.id] : [])
+  },
+  { immediate: true },
+)
+/** The open document and what the filters keep are never left in a folded phase. */
+watch(
+  [() => props.selected, () => props.related],
+  () => {
+    const shown = props.view.phases.filter(({ all }) =>
+      all.some(({ document }) =>
+        props.selected ? document.id === props.selected : props.related?.has(document.id),
+      ),
+    )
+    openPhases.value = new Set([...openPhases.value, ...shown.map(({ id }) => id)])
+  },
+  { immediate: true },
+)
+const allOpen = computed(() => props.view.phases.every(({ id }) => openPhases.value.has(id)))
+function togglePhase(id: string) {
+  const next = new Set(openPhases.value)
+  if (!next.delete(id)) next.add(id)
+  openPhases.value = next
+}
+function toggleAll() {
+  openPhases.value = new Set(allOpen.value ? [] : props.view.phases.map(({ id }) => id))
+}
+const selectedDocument = computed(() => (props.selected ? { selected: props.selected } : {}))
 
 // --- the lines, drawn once the documents have their place
 interface Wire {
@@ -97,10 +158,10 @@ const links = computed(() => {
 })
 
 function draw() {
-  const origin = table.value?.getBoundingClientRect()
-  if (!table.value || !origin) return
+  const origin = paper.value?.getBoundingClientRect()
+  if (!paper.value || !origin) return
   const boxes = new Map<string, Box>()
-  for (const element of table.value.querySelectorAll<HTMLElement>('.document')) {
+  for (const element of paper.value.querySelectorAll<HTMLElement>('.document')) {
     const { left, right, top, bottom } = element.getBoundingClientRect()
     boxes.set(element.dataset.document ?? '', {
       left: left - origin.left,
@@ -119,30 +180,40 @@ function draw() {
   })
 }
 
+/** A place without width is not laid out yet: the columns stay. */
+function fit() {
+  const width = paper.value?.clientWidth ?? 0
+  stacked.value = width > 0 && width < COLUMNS_WIDTH
+  void nextTick(draw)
+}
+
 let observer: ResizeObserver | undefined
 onMounted(() => {
-  draw()
-  if (typeof ResizeObserver === 'undefined' || !table.value) return
-  observer = new ResizeObserver(draw)
-  observer.observe(table.value)
+  fit()
+  if (typeof ResizeObserver === 'undefined' || !paper.value) return
+  observer = new ResizeObserver(fit)
+  observer.observe(paper.value)
 })
 onBeforeUnmount(() => observer?.disconnect())
-watch([links, () => props.overview], draw, { flush: 'post' })
+watch([links, openPhases, () => props.overview], draw, { flush: 'post' })
 /** The chosen document may be out of sight: a neighbour, or the one of a shared address. */
 function showSelected() {
   if (!props.selected) return
-  table.value
+  paper.value
     ?.querySelector(`[data-document="${props.selected}"]`)
     ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
 }
-onMounted(showSelected)
+onMounted(() => nextTick(showSelected))
 watch(() => props.selected, showSelected, { flush: 'post' })
 </script>
 
 <template>
-  <div class="swimlanes" role="region" aria-label="Carte : qui écrit quoi" tabindex="0">
-    <div class="sheet-of-paper">
-      <table ref="table" :class="{ overview }">
+  <div class="swimlanes">
+    <button v-if="stacked" type="button" class="all" @click="toggleAll">
+      {{ allOpen ? 'Tout replier' : 'Tout déplier' }}
+    </button>
+    <div ref="paper" class="paper">
+      <table v-if="!stacked" class="columns">
         <thead>
           <tr class="phases">
             <td class="lane"></td>
@@ -150,16 +221,17 @@ watch(() => props.selected, showSelected, { flush: 'post' })
               v-for="(phase, index) in view.phases"
               :key="phase.id"
               scope="col"
-              :style="{ '--at': `${(100 * index) / (view.phases.length - 1)}%` }"
+              :style="phaseColour(index)"
             >
               <span class="phase">{{ phase.name }}</span>
             </th>
           </tr>
           <tr class="gates">
-            <th scope="row" class="lane"><span class="lane-name">Jalon de sortie</span></th>
+            <th scope="row" class="lane"><span class="gate-label">Jalon de sortie</span></th>
             <td
               v-for="phase in view.phases"
               :key="phase.id"
+              class="gate"
               :class="{ chosen: phase.id === gate, passed: gatePassed(phase.gate.evidence) }"
             >
               <button type="button" @click="$emit('gate', phase.id)">
@@ -176,64 +248,93 @@ watch(() => props.selected, showSelected, { flush: 'post' })
         >
           <tr class="team">
             <th :colspan="view.phases.length + 1" scope="rowgroup">
-              <span class="team-name"
-                >{{ group.name }} <span class="team-role">{{ group.role }}</span></span
-              >
+              {{ group.name }} <span class="team-role">{{ group.role }}</span>
             </th>
           </tr>
           <tr v-for="row in rows" :key="row.actor.id" class="row">
             <th scope="row" class="lane actor" :class="{ chosen: row.actor.id === actor }">
-              <button
-                type="button"
-                :aria-pressed="row.actor.id === actor"
-                @click="$emit('actor', row.actor.id)"
-              >
-                <ActorIcon :actor="row.actor.id" />
-                <span class="lane-name">{{ row.actor.name }}</span>
-                <span v-if="badge(row.actor.id)" class="badge">{{ badge(row.actor.id) }}</span>
-              </button>
+              <LaneName
+                :actor="row.actor"
+                :chosen="row.actor.id === actor"
+                :badge="badge(row.actor.id)"
+                @choose="$emit('actor', row.actor.id)"
+              />
             </th>
             <td v-for="(cell, index) in row.cells" :key="view.phases[index]?.id">
+              <LaneCell
+                :cell="cell"
+                :done="done"
+                :overview="overview"
+                :related="related"
+                v-bind="selectedDocument"
+                @open="$emit('open', $event)"
+              />
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <table v-else class="stacked">
+        <colgroup>
+          <col class="lane-column" />
+          <col />
+        </colgroup>
+        <tbody
+          v-for="({ phase, rows }, index) in cellRows"
+          :key="phase.id"
+          :style="phaseColour(index)"
+        >
+          <tr class="phases">
+            <th colspan="2" scope="rowgroup">
               <button
-                v-for="line in cell.writes"
-                :key="line.document.id"
                 type="button"
-                class="document"
-                :class="{
-                  dim: isDim(line),
-                  chosen: line.document.id === selected,
-                  done: done.has(line.document.id),
-                }"
-                :data-document="line.document.id"
-                :title="line.document.title"
-                @click="$emit('open', line.document.id)"
+                class="phase"
+                :aria-expanded="openPhases.has(phase.id)"
+                @click="togglePhase(phase.id)"
               >
-                <span class="number" :class="line.document.assistant">{{ line.number }}</span>
-                <span class="title"
-                  >{{ line.document.title
-                  }}<small v-if="line.document.deadline">{{ line.document.deadline }}</small></span
+                <span class="phase-name">{{ phase.name }}</span>
+                <span class="count"
+                  >{{ countDone(phase.all) }}/{{ phase.all.length
+                  }}<span class="sr-only"> faits</span></span
                 >
-                <span v-if="line.decisive" class="star"
-                  ><span aria-hidden="true">★</span><span class="sr-only">décisif</span></span
-                >
-                <span v-if="done.has(line.document.id)" class="tick"
-                  ><span aria-hidden="true">✓</span><span class="sr-only">fait</span></span
-                >
+                <span class="chevron" aria-hidden="true">⌄</span>
               </button>
-              <p v-for="pill in pills(cell)" :key="pill.verb" class="pills">
-                {{ pill.verb }}
-                <button
-                  v-for="line in pill.lines"
-                  :key="line.document.id"
-                  type="button"
-                  :class="{ dim: isDim(line), chosen: line.document.id === selected }"
-                  :title="line.document.title"
-                  :aria-label="`${line.number}, ${line.document.title}`"
-                  @click="$emit('open', line.document.id)"
-                >
-                  {{ line.number }}
-                </button>
-              </p>
+            </th>
+          </tr>
+          <tr
+            v-for="row in openPhases.has(phase.id) ? rows : []"
+            :key="row.actor.id"
+            class="row"
+            :style="{ '--group-colour': groupColour(row.group.id) }"
+          >
+            <th scope="row" class="lane actor" :class="{ chosen: row.actor.id === actor }">
+              <LaneName
+                :actor="row.actor"
+                :chosen="row.actor.id === actor"
+                :badge="badge(row.actor.id)"
+                @choose="$emit('actor', row.actor.id)"
+              />
+            </th>
+            <td>
+              <LaneCell
+                :cell="row.cell"
+                :done="done"
+                :overview="overview"
+                :related="related"
+                v-bind="selectedDocument"
+                @open="$emit('open', $event)"
+              />
+            </td>
+          </tr>
+          <tr v-if="openPhases.has(phase.id)" class="gates">
+            <th scope="row" class="lane"><span class="gate-label">Jalon de sortie</span></th>
+            <td
+              class="gate"
+              :class="{ chosen: phase.id === gate, passed: gatePassed(phase.gate.evidence) }"
+            >
+              <button type="button" @click="$emit('gate', phase.id)">
+                {{ phase.gate.name }}
+                <small>décide : {{ actors.get(phase.gate.decider)?.name }}</small>
+              </button>
             </td>
           </tr>
         </tbody>
@@ -292,13 +393,11 @@ watch(() => props.selected, showSelected, { flush: 'post' })
 
 <style scoped>
 .swimlanes {
-  overflow-x: auto;
-  border-top: 2px solid var(--color-accent);
+  container: lanes / inline-size;
 }
 
-.sheet-of-paper {
+.paper {
   position: relative;
-  min-width: 80rem;
 }
 
 table {
@@ -310,49 +409,54 @@ table {
   line-height: 1.25;
 }
 
+.columns {
+  border-top: 2px solid var(--color-accent);
+}
+
 th,
 td {
   border-bottom: 1px solid var(--color-border);
   text-align: left;
 }
 
-button {
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
+.chosen {
+  outline: 3px solid var(--color-text);
+  outline-offset: -3px;
 }
 
-/* The names stay in sight while the phases slide sideways. */
+.lane-column {
+  width: 6.5rem;
+}
+
 .lane {
-  position: sticky;
-  left: 0;
-  z-index: 5;
   box-sizing: border-box;
-  width: 5.5rem;
+  width: 6rem;
   padding: 0.4rem;
-  background: var(--color-background);
 }
 
-.lane-name {
+.gate-label {
   font-size: 0.82rem;
   font-weight: 700;
-  line-height: 1.2;
 }
 
-/* The phases follow one another as arrows, from blue to violet. */
 .phases th {
   padding: 0;
 }
 
+/* The phases follow one another as arrows, from blue to violet. */
 .phase {
   display: flex;
   box-sizing: border-box;
   align-items: center;
-  min-height: 3.4rem;
-  margin-right: -0.45rem;
-  padding: 0.4rem 0.9rem 0.4rem 1.25rem;
   background: color-mix(in oklab, var(--color-accent), var(--color-violet) var(--at));
+  color: var(--color-background);
+  font-weight: 800;
+}
+
+.columns .phase {
+  min-height: 4.2rem;
+  margin-right: -0.45rem;
+  padding: 0.4rem 0.8rem 0.4rem 1.1rem;
   clip-path: polygon(
     0 0,
     calc(100% - 0.7rem) 0,
@@ -361,26 +465,91 @@ button {
     0 100%,
     0.7rem 50%
   );
-  color: var(--color-background);
-  font-size: 0.92rem;
-  font-weight: 800;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
 }
 
-.phases th:last-child .phase {
+.columns .phases th:last-child .phase {
   margin-right: 0;
 }
 
-.gates td {
+.all {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font: inherit;
+  font-size: 0.92rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* One above the other, the arrows point down, over the lines. */
+.stacked .phases th {
+  border: 0;
+}
+
+.stacked .phase {
+  position: relative;
+  z-index: 2;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 3.6rem;
+  padding: 0.7rem 1rem 1.1rem;
+  border: 0;
+  clip-path: polygon(
+    0 0,
+    50% 0.6rem,
+    100% 0,
+    100% calc(100% - 0.6rem),
+    50% 100%,
+    0 calc(100% - 0.6rem)
+  );
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+}
+
+.phase-name {
+  flex: 1;
+}
+
+.count {
+  font-family: var(--font-code);
+  font-size: 0.88rem;
+}
+
+.chevron {
+  transition: transform 0.2s;
+}
+
+[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.gate {
   position: relative;
   padding: 0;
-  border-right: 3px solid var(--color-violet);
   background: var(--color-surface);
 }
 
-.gates td::after {
+.columns .gate {
+  border-right: 3px solid var(--color-violet);
+}
+
+.gate::after {
   position: absolute;
-  top: -0.5rem;
-  right: -0.6rem;
   z-index: 3;
   box-sizing: border-box;
   width: 1.05rem;
@@ -391,50 +560,60 @@ button {
   transform: rotate(45deg);
 }
 
-.gates td:last-child::after {
+.columns .gate::after {
+  top: -0.5rem;
+  right: -0.6rem;
+}
+
+.columns .gate:last-child::after {
   right: 0;
 }
 
-.gates td.passed::after {
+.stacked .gate::after {
+  top: calc(50% - 0.5rem);
+  right: 0.9rem;
+}
+
+.gate.passed::after {
   background: var(--color-green);
 }
 
-.gates button {
+.gate button {
+  position: relative;
+  z-index: 2;
   box-sizing: border-box;
   width: 100%;
-  min-height: 4rem;
+  min-height: 3.5rem;
   padding: 0.4rem 0.75rem 0.4rem 0.55rem;
   border: 0;
-  background: transparent;
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
   font-weight: 600;
+  text-align: left;
+  cursor: pointer;
 }
 
-.gates small {
+.stacked .gate button {
+  padding: 0.5rem 3rem 0.5rem 1.35rem;
+  font-size: 0.92rem;
+}
+
+.gate small {
   display: block;
   color: var(--color-muted);
   font-size: inherit;
   font-weight: 400;
 }
 
-.gates button:hover,
-.actor button:hover .lane-name {
+.gate button:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-
-.chosen {
-  outline: 3px solid var(--color-text);
-  outline-offset: -3px;
 }
 
 .team th {
   padding: 0.6rem 0.5rem;
   font-size: 0.88rem;
-}
-
-.team-name {
-  position: sticky;
-  left: 0.5rem;
 }
 
 .team-role {
@@ -447,154 +626,19 @@ button {
   background: color-mix(in srgb, var(--group-colour) 20%, var(--color-background));
 }
 
-.actor button {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 0.5rem;
-  width: 100%;
-  min-height: 2.75rem;
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-
-.badge {
-  padding: 0.05rem 0.35rem;
-  border-radius: 0.2rem;
-  background: var(--color-text);
-  color: var(--color-background);
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
+/* The room on the left is for the lines. */
 .row td {
-  padding: 0.45rem 0.35rem 0.45rem 1.25rem;
-  border-right: 1px dashed var(--color-border);
+  padding: 0.5rem 0.3rem 0.5rem 1.2rem;
   background: color-mix(in srgb, var(--group-colour) 4%, var(--color-background));
 }
 
-.document {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  box-sizing: border-box;
-  align-items: center;
-  gap: 0.4rem;
-  width: 100%;
-  min-height: 2.75rem;
-  padding: 0.3rem 0.4rem;
-  border: 1.5px solid var(--group-colour);
-  border-radius: 0.35rem;
-  background: color-mix(in srgb, var(--group-colour) 20%, var(--color-background));
-  font-weight: 600;
-  /* Kept clear of the names on the left and of the sheet at the bottom. */
-  scroll-margin: 5rem 2rem 48vh 10rem;
+.columns .row td {
+  border-right: 1px dashed var(--color-border);
 }
 
-.document + .document {
-  margin-top: 0.45rem;
-}
-
-.document.chosen {
-  outline-offset: 1px;
-}
-
-.title {
-  min-width: 0;
-  overflow-wrap: break-word;
-  hyphens: auto;
-}
-
-.title small {
-  display: block;
-  font-size: inherit;
-  font-weight: 400;
-}
-
-.dim {
-  opacity: 0.25;
-}
-
-/* What an AI can do: write (full), prepare (outlined), check (dotted). */
-.number {
-  display: grid;
-  flex: none;
-  box-sizing: border-box;
-  place-items: center;
-  min-width: 1.5rem;
-  height: 1.5rem;
-  padding: 0 0.1rem;
-  border: 1.5px solid var(--color-text);
-  border-radius: 0.25rem;
-  font-weight: 800;
-}
-
-.number.draft {
-  background: var(--color-text);
-  color: var(--color-background);
-}
-
-.number.check {
-  border-width: 2px;
-  border-style: dotted;
-}
-
-.star,
-.tick {
-  position: absolute;
-  top: -0.55rem;
-  display: grid;
-  place-items: center;
-  width: 1.2rem;
-  height: 1.2rem;
-  border-radius: 50%;
-  background: var(--color-yellow);
-  color: var(--color-background);
-  font-size: 0.78rem;
-  line-height: 1;
-}
-
-.star {
-  left: -0.5rem;
-}
-
-.tick {
-  right: -0.4rem;
-  background: var(--color-green);
-}
-
-.pills {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem;
-  margin: 0;
-  color: var(--color-muted);
-}
-
-:is(.document, .pills) + .pills {
-  margin-top: 0.45rem;
-}
-
-.pills button {
-  position: relative;
-  z-index: 2;
-  box-sizing: border-box;
-  min-width: 1.75rem;
-  height: 1.75rem;
-  padding: 0 0.2rem;
-  border: 1.5px solid var(--color-muted);
-  border-radius: 999px;
-  background: var(--color-background);
-  color: var(--color-text);
-  font-weight: 700;
-  text-align: center;
-}
-
-.pills button:hover,
-.document:hover {
-  border-color: var(--color-text);
+.stacked .row td {
+  padding: 0.7rem 0.6rem 0.7rem 1.35rem;
+  font-size: 0.92rem;
 }
 
 .wires {
@@ -651,64 +695,42 @@ marker.use {
   stop-color: var(--color-violet);
 }
 
-/* The overview: the numbers only. */
-.overview .document {
-  display: inline-flex;
-  width: auto;
-  min-height: 0;
-  margin: 0.2rem 0.35rem 0.2rem 0;
-  padding: 0;
+@container lanes (min-width: 40rem) {
+  .lane-column {
+    width: 11rem;
+  }
+
+  .stacked .lane {
+    padding-inline: 0.75rem;
+  }
 }
 
-.overview .number {
-  min-width: 1.75rem;
-  height: 1.75rem;
-}
-
-.overview :is(.title, .pills, small) {
-  display: none;
-}
-
-.overview .row td {
-  padding-block: 0.15rem;
-}
-
-.overview .gates button {
-  min-height: 2.75rem;
-}
-
-.sheet-of-paper:has(.overview) {
-  min-width: 48rem;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
-@media (min-width: 40rem) {
-  .lane {
+@container lanes (min-width: 82rem) {
+  .columns .lane {
     width: 9rem;
     padding-inline: 0.6rem 0.4rem;
   }
 
-  .lane-name {
-    font-size: 0.88rem;
+  .columns .phase {
+    min-height: 3.4rem;
+    font-size: 0.92rem;
+  }
+}
+
+/* A very wide screen: larger words rather than empty room. */
+@container lanes (min-width: 100rem) {
+  .columns {
+    font-size: 0.92rem;
   }
 
-  .actor button {
-    flex-wrap: nowrap;
+  .columns .phase {
+    font-size: 1.05rem;
   }
+}
 
-  .actor button:has(.badge) {
-    flex-wrap: wrap;
-  }
-
-  .actor .lane-name {
-    flex: 1 1 4rem;
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
   }
 }
 </style>

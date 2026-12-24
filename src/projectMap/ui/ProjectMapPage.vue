@@ -2,8 +2,7 @@
 /**
  * « Projet industriel »: who writes what, from the need to production. The
  * visitor says which project they have; the map, the gates and the parts
- * below follow. A phone opens on the list by actor, a wide screen on the map;
- * both have the two, and the list by phase.
+ * below follow. The same documents are also listed by actor and by phase.
  */
 import { computed, inject, onMounted, ref, shallowRef, useTemplateRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -42,7 +41,7 @@ import { addressOfChoices, choicesFromAddress, type ProjectAddress } from './pro
 import { projectMapSourceKey, projectProgressStoreKey } from './projectMapDependencies.ts'
 
 const PAGE_TITLE = 'Projet industriel'
-/** From this width the map is comfortable, and the parts below are open. */
+/** From this width a sheet leaves the map in sight, and the parts below are open. */
 const WIDE_SCREEN = '(min-width: 64rem)'
 const SIZES: readonly { readonly id: ProjectSize; readonly name: string }[] = [
   { id: 'small', name: 'Petit : l’essentiel' },
@@ -67,7 +66,7 @@ const failed = ref(false)
 const courseTitles = shallowRef<ReadonlyMap<string, string>>(new Map())
 const words = ref('')
 const wide = window.matchMedia?.(WIDE_SCREEN).matches === true
-const layout = ref<Layout>(wide ? 'map' : 'actor')
+const layout = ref<Layout>('map')
 const overview = ref(false)
 const progress = shallowRef(store?.load() ?? EMPTY_PROJECT_PROGRESS)
 const askingToClear = ref(false)
@@ -393,7 +392,6 @@ const related = computed<ReadonlySet<string> | undefined>(() => {
         Aucun document ne correspond. Essaie un autre mot ou efface les filtres.
       </p>
       <template v-if="layout === 'map'">
-        <p v-if="!wide" class="hint">Fais glisser la carte vers la gauche pour voir la suite.</p>
         <SwimlaneMap
           :view="wholeView"
           :groups="actorGroups(map, wholeView)"
@@ -716,7 +714,7 @@ summary {
 
 @media (min-width: 64rem) {
   .project-page {
-    max-width: 96rem;
+    max-width: 118rem;
     padding-inline: 1.5rem;
   }
 

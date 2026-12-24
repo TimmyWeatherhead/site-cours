@@ -3551,15 +3551,15 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/projectMap/ui/__tests__/ProjectMapPage.spec.ts` (14)
+### `src/projectMap/ui/__tests__/ProjectMapPage.spec.ts` (16)
 
-**Vérifie** : La page Projet industriel : carte, listes par métier et par phase, type gardé dans l'adresse, coches, recherche, fiches d'un document et d'un jalon, accessibilité (axe).
+**Vérifie** : La page Projet industriel : carte adaptée à la largeur, listes par métier et par phase, type gardé dans l'adresse, coches, recherche, fiches d'un document et d'un jalon, accessibilité (axe).
 
 **Simule** : faux `matchMedia` et `showModal` ; carte, catalogue et stockage en mémoire ; routeur en mémoire ; composant monté dans jsdom (@vue/test-utils).
 
 <details><summary>Les tests</summary>
 
-- shows every actor first, folded, with what they write and approve
+- lists every actor, folded, with what they write and approve
 - opens the first phase and folds the others
 - writes the kind of project in the address and shows its documents
 - ticks a document, keeps it, and asks before clearing
@@ -3567,6 +3567,8 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - opens a document with its published courses only; « back » closes it
 - opens the document of a shared address, and closes it on the same page
 - draws the map: documents by actor and phase, bright only where the filters look
+- puts the phases one above the other to unfold, where eight columns do not fit
+- unfolds the phase of the open document on a small screen
 - shows the exchanges of a document on the map, and closes it on a second click
 - opens a gate with its question and its evidence
 - adds one thing to the project from the filters

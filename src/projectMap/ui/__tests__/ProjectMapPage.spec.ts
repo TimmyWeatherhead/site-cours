@@ -51,7 +51,7 @@ const showLayout = async (page: Page, name: string) => {
   await button?.trigger('click')
 }
 const showPhases = (page: Page) => showLayout(page, 'Par phase')
-const showMap = (page: Page) => showLayout(page, 'Carte')
+const showActors = (page: Page) => showLayout(page, 'Par métier')
 const titles = (page: Page) =>
   page.findAll('.document .document-title').map((title) => title.text())
 
@@ -66,10 +66,12 @@ describe('ProjectMapPage', () => {
   afterEach(() => {
     document.body.innerHTML = ''
     vi.unstubAllGlobals()
+    vi.restoreAllMocks()
   })
 
-  it('shows every actor first, folded, with what they write and approve', async () => {
+  it('lists every actor, folded, with what they write and approve', async () => {
     const { page } = await mountPage()
+    await showActors(page)
     const actors = page.findAll('.actor h3 button')
     expect(actors.map((actor) => actor.attributes('aria-expanded'))).toEqual(['false', 'false'])
     await actors[0]?.trigger('click')
@@ -91,6 +93,7 @@ describe('ProjectMapPage', () => {
 
   it('writes the kind of project in the address and shows its documents', async () => {
     const { page, router } = await mountPage()
+    await showActors(page)
     await page.get('.domain').trigger('click')
     await page.get('.types button').trigger('click')
     await flushPromises()
@@ -101,6 +104,7 @@ describe('ProjectMapPage', () => {
 
   it('ticks a document, keeps it, and asks before clearing', async () => {
     const { page, saved } = await mountPage()
+    await showActors(page)
     await page.get('.document input').setValue(true)
     expect(saved()).toEqual({ general: ['need-statement'] })
     expect(page.get('.done-line').text()).toContain('1 fait sur 2 documents')
@@ -122,6 +126,7 @@ describe('ProjectMapPage', () => {
 
   it('opens a document with its published courses only; « back » closes it', async () => {
     const { page, router } = await mountPage()
+    await showActors(page)
     await page.get('.document .open').trigger('click')
     await flushPromises()
     const sheet = page.get('dialog')
@@ -144,7 +149,6 @@ describe('ProjectMapPage', () => {
 
   it('draws the map: documents by actor and phase, bright only where the filters look', async () => {
     const { page, router } = await mountPage()
-    await showMap(page)
     const documents = () => page.findAll('.swimlanes .document')
     expect(documents().map((item) => item.attributes('data-document'))).toEqual([
       'need-statement',
@@ -157,6 +161,29 @@ describe('ProjectMapPage', () => {
     await page.get('.actor button').trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.query).toEqual({ acteur: 'client' })
+  })
+
+  it('puts the phases one above the other to unfold, where eight columns do not fit', async () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(360)
+    const { page } = await mountPage()
+    const phases = page.findAll('.stacked tbody')
+    expect(phases.map((phase) => phase.get('.phase-name').text())).toEqual([
+      'Besoin',
+      'Mise en service',
+    ])
+    expect(phases[1]?.find('.lane-name').exists()).toBe(false)
+    await phases[1]?.get('.phase').trigger('click')
+    expect(phases[1]?.findAll('.lane-name').map((name) => name.text())).toEqual([
+      'Client',
+      'Chef de projet',
+    ])
+    expect(page.findAll('.wire.thread')).toHaveLength(1)
+  })
+
+  it('unfolds the phase of the open document on a small screen', async () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(360)
+    const { page } = await mountPage('/projet-industriel?document=test-report')
+    expect(page.find('.stacked [data-document="test-report"]').exists()).toBe(true)
   })
 
   it('shows the exchanges of a document on the map, and closes it on a second click', async () => {
@@ -175,7 +202,6 @@ describe('ProjectMapPage', () => {
 
   it('opens a gate with its question and its evidence', async () => {
     const { page, router } = await mountPage()
-    await showMap(page)
     await page.get('.gates button').trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.query).toEqual({ jalon: 'need' })
@@ -225,9 +251,8 @@ describe('ProjectMapPage', () => {
     expect(await faults()).toEqual([])
     await showPhases(page)
     expect(await faults()).toEqual([])
-    await showMap(page)
+    await showActors(page)
     expect(await faults()).toEqual([])
-    await showPhases(page)
     await page.get('.document .open').trigger('click')
     await flushPromises()
     expect(await faults()).toEqual([])
