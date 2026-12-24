@@ -474,7 +474,10 @@
       "when": {
         "all": ["compliance"]
       },
-      "courses": []
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/mise-en-conformite-machine-en-service",
+        "conception-industrielle/fil-3-acquisition-et-integration/securite-machine-marquage-ce"
+      ]
     },
     {
       "id": "end-of-life-decision",
@@ -490,7 +493,10 @@
       "when": {
         "all": ["endoflife"]
       },
-      "courses": []
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/arreter-ceder-eliminer-moyen",
+        "management-de-projet/fil-4-pilotage/rentabilite-investissement"
+      ]
     },
     {
       "id": "business-case",
@@ -608,6 +614,7 @@
       },
       "courses": [
         "conception-industrielle/fil-3-acquisition-et-integration/securite-machine-marquage-ce",
+        "conception-industrielle/fil-3-acquisition-et-integration/ergonomie-poste-travail",
         "conception-industrielle/fil-1-analyse-besoin/criteres-niveaux-flexibilite",
         "conception-industrielle/fil-1-analyse-besoin/milieu-exterieur-pieuvre"
       ]
@@ -752,7 +759,9 @@
       "when": {
         "all": ["ergonomics"]
       },
-      "courses": []
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/ergonomie-poste-travail"
+      ]
     },
     {
       "id": "compliance-plan",
@@ -768,7 +777,9 @@
       "when": {
         "all": ["compliance"]
       },
-      "courses": []
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/mise-en-conformite-machine-en-service"
+      ]
     },
     {
       "id": "flow-plan",
@@ -1258,7 +1269,10 @@
       "when": {
         "any": ["opex", "replace"]
       },
-      "courses": ["management-de-projet/fil-4-pilotage/estimation"]
+      "courses": [
+        "management-de-projet/fil-4-pilotage/estimation",
+        "conception-industrielle/fil-3-acquisition-et-integration/arreter-ceder-eliminer-moyen"
+      ]
     },
     {
       "id": "purchase-order",
@@ -1467,6 +1481,7 @@
       },
       "courses": [
         "conception-industrielle/fil-3-acquisition-et-integration/securite-machine-marquage-ce",
+        "conception-industrielle/fil-3-acquisition-et-integration/mise-en-conformite-machine-en-service",
         "conception-industrielle/fil-2-analyse-technique/vers-amdec"
       ]
     },
@@ -1889,7 +1904,10 @@
       "when": {
         "all": ["onsite"]
       },
-      "courses": ["conception-industrielle/fil-3-acquisition-et-integration/prevention-chantier"]
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/prevention-chantier",
+        "conception-industrielle/fil-3-acquisition-et-integration/arreter-ceder-eliminer-moyen"
+      ]
     },
     {
       "id": "site-log",
@@ -2114,7 +2132,10 @@
       "when": {
         "all": ["run"]
       },
-      "courses": ["conception-industrielle/fil-3-acquisition-et-integration/prevention-chantier"]
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/prevention-chantier",
+        "conception-industrielle/fil-3-acquisition-et-integration/ergonomie-poste-travail"
+      ]
     },
     {
       "id": "work-instruction",
@@ -2330,7 +2351,10 @@
       "when": {
         "all": ["replace"]
       },
-      "courses": ["management-de-projet/fil-4-pilotage/rentabilite-investissement"]
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/arreter-ceder-eliminer-moyen",
+        "management-de-projet/fil-4-pilotage/rentabilite-investissement"
+      ]
     },
     {
       "id": "sale-file",
@@ -2346,7 +2370,9 @@
       "when": {
         "all": ["resale"]
       },
-      "courses": []
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/arreter-ceder-eliminer-moyen"
+      ]
     },
     {
       "id": "destruction-proof",
@@ -2362,7 +2388,9 @@
       "when": {
         "all": ["scrapping"]
       },
-      "courses": []
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/arreter-ceder-eliminer-moyen"
+      ]
     },
     {
       "id": "reserve-closure",
@@ -2819,6 +2847,18 @@
     {
       "id": "conception-industrielle/fil-3-acquisition-et-integration/demonter-louer-deplacer-moyen",
       "why": "Constater l’état, démonter, louer, lever, transporter et remettre en service."
+    },
+    {
+      "id": "conception-industrielle/fil-3-acquisition-et-integration/arreter-ceder-eliminer-moyen",
+      "why": "Décider de garder, vendre ou détruire, puis réunir les preuves."
+    },
+    {
+      "id": "conception-industrielle/fil-3-acquisition-et-integration/mise-en-conformite-machine-en-service",
+      "why": "Relever les écarts, protéger tout de suite, puis suivre le plan."
+    },
+    {
+      "id": "conception-industrielle/fil-3-acquisition-et-integration/ergonomie-poste-travail",
+      "why": "Mesurer masses, gestes et postures avant de choisir une aide."
     }
   ],
   "mainThread": [
