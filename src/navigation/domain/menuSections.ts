@@ -13,6 +13,8 @@ import {
   REVIEW_ROUTE,
   SEARCH_ROUTE,
 } from '../../catalog/application/contentPaths.ts'
+import { SITE_SETTINGS } from '../../config/application/siteSettings.ts'
+import type { PageSwitches } from '../../config/siteConfig.ts'
 
 export type MenuSectionId = 'site' | 'favorites' | 'tips' | 'subjects' | 'about'
 
@@ -37,15 +39,19 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
   { id: 'about', label: 'à propos' },
 ]
 
-/** The pages of the site, at the top of the menu. */
-export const SITE_LINKS: readonly MenuLink[] = [
-  { route: '/', prompt: '~/', label: 'Cours' },
-  { route: PATHS_ROUTE, prompt: '~/', label: 'Parcours' },
-  { route: CAREERS_ROUTE, prompt: '~/', label: 'Métiers' },
-  { route: PROJECT_MAP_ROUTE, prompt: '~/', label: 'Projet industriel' },
-  { route: SEARCH_ROUTE, prompt: '$ ', label: 'Recherche' },
-  { route: REVIEW_ROUTE, prompt: '$ ', label: 'Réviser' },
-]
+/** The pages of the site, at the top of the menu, without those the admin switched off. */
+export function siteMenuLinks({ careers }: PageSwitches): readonly MenuLink[] {
+  return [
+    { route: '/', prompt: '~/', label: 'Cours' },
+    { route: PATHS_ROUTE, prompt: '~/', label: 'Parcours' },
+    ...(careers ? [{ route: CAREERS_ROUTE, prompt: '~/', label: 'Métiers' }] : []),
+    { route: PROJECT_MAP_ROUTE, prompt: '~/', label: 'Projet industriel' },
+    { route: SEARCH_ROUTE, prompt: '$ ', label: 'Recherche' },
+    { route: REVIEW_ROUTE, prompt: '$ ', label: 'Réviser' },
+  ]
+}
+
+export const SITE_LINKS = siteMenuLinks(SITE_SETTINGS)
 
 /** What is about the site, at the bottom of the menu. */
 export const ABOUT_LINKS: readonly MenuLink[] = [

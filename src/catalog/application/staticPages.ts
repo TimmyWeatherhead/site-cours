@@ -11,7 +11,7 @@
  * (404.html, served with the status 404) are listed too, so every page gets
  * its own metadata. Each page says what it shows, so its metadata can be
  * written from the catalog. Paths use `/` and are relative to the root of
- * the built site.
+ * the built site. A page the admin switched off (config/site.json) has no file.
  */
 import {
   CAREERS_ROUTE,
@@ -25,6 +25,7 @@ import {
   subjectAddress,
 } from './contentPaths.ts'
 import type { CatalogDocument } from './contentDocuments.ts'
+import { DEFAULT_SITE_CONFIG, type PageSwitches } from '../../config/siteConfig.ts'
 
 /** The page built by Vite, copied to every other page. */
 export const HOME_FILE = 'index.html'
@@ -45,7 +46,11 @@ export type StaticPage =
       readonly file: string
     }
 
-export function staticPages(catalog: CatalogDocument): StaticPage[] {
+export function staticPages(
+  catalog: CatalogDocument,
+  { careers }: PageSwitches = DEFAULT_SITE_CONFIG,
+): StaticPage[] {
+  const careersPage: StaticPage = { kind: 'careers', file: pageFile(CAREERS_ROUTE) }
   const courses = catalog.subjects.flatMap((subject) =>
     subject.chapters.flatMap((chapter) =>
       chapter.courses.map((course): StaticPage => ({
@@ -66,7 +71,7 @@ export function staticPages(catalog: CatalogDocument): StaticPage[] {
     ...courses,
     ...subjects,
     { kind: 'paths', file: pageFile(PATHS_ROUTE) },
-    { kind: 'careers', file: pageFile(CAREERS_ROUTE) },
+    ...(careers ? [careersPage] : []),
     { kind: 'project-map', file: pageFile(PROJECT_MAP_ROUTE) },
     { kind: 'search', file: pageFile(SEARCH_ROUTE) },
     { kind: 'review', file: pageFile(REVIEW_ROUTE) },

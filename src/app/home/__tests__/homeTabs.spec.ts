@@ -1,22 +1,22 @@
 import { describe, expect, it } from 'vitest'
-import { HOME_TABS, subjectsWithPath, tabOfRoute } from '../homeTabs.ts'
+import { SITE_SETTINGS } from '../../../config/application/siteSettings.ts'
+import { HOME_TABS, homeTabs, subjectsWithPath } from '../homeTabs.ts'
 
-describe('HOME_TABS', () => {
+describe('homeTabs', () => {
   it('lists Cours, Parcours and Métiers, each with its address', () => {
-    expect(HOME_TABS.map((tab) => [tab.label, tab.route])).toEqual([
+    expect(homeTabs({ careers: true }).map((tab) => [tab.label, tab.route])).toEqual([
       ['Cours', '/'],
       ['Parcours', '/parcours'],
       ['Métiers', '/metiers'],
     ])
   })
-})
 
-describe('tabOfRoute', () => {
-  it('names the tab of the page, the courses for every other page', () => {
-    expect(tabOfRoute('paths').label).toBe('Parcours')
-    expect(tabOfRoute('careers').label).toBe('Métiers')
-    expect(tabOfRoute('course').label).toBe('Cours')
-    expect(tabOfRoute(undefined).label).toBe('Cours')
+  it('leaves Métiers out when the admin switched the page off', () => {
+    expect(homeTabs({ careers: false }).map((tab) => tab.label)).toEqual(['Cours', 'Parcours'])
+  })
+
+  it('follows the setting of the site (config/site.json)', () => {
+    expect(HOME_TABS).toEqual(homeTabs(SITE_SETTINGS))
   })
 })
 

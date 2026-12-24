@@ -1,3 +1,4 @@
+import { HOME_TABS } from '../../../app/home/homeTabs.ts'
 import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { useProgressStorage } from '../../../app/progress/useReadingProgress.ts'
@@ -79,11 +80,11 @@ function mountPage(
 }
 
 describe('HomePage', () => {
-  it('shows the tabs Cours, Parcours and Métiers, the current one marked', async () => {
+  it('shows the tabs of the home page, the current one marked', async () => {
     const page = mountPage(() => Promise.resolve(catalog))
     await flushPromises()
     const tabs = page.findAll('.home-tab')
-    expect(tabs.map((tab) => tab.text())).toEqual(['~/Cours', '~/Parcours', '~/Métiers'])
+    expect(tabs.map((tab) => tab.text())).toEqual(HOME_TABS.map((tab) => `~/${tab.label}`))
     expect(page.find('[aria-current="page"]').text()).toBe('~/Cours')
   })
 

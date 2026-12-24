@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { SITE_SETTINGS } from '../../config/application/siteSettings.ts'
 import router from '../index.ts'
 
 describe('router', () => {
@@ -20,6 +21,11 @@ describe('router', () => {
 })
 
 describe('router, unknown addresses', () => {
+  it('has the « Métiers » page only when the admin publishes it (config/site.json)', () => {
+    const expected = SITE_SETTINGS.careers ? 'careers' : 'not-found'
+    expect(router.resolve('/metiers').name).toBe(expected)
+  })
+
   it('sends any other address to the page not found, with the address asked', () => {
     const route = router.resolve('/nulle/part')
     expect(route.name).toBe('not-found')

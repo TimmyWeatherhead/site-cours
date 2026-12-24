@@ -1111,7 +1111,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/app/header/__tests__/HeaderTabName.spec.ts` (4)
+### `src/app/header/__tests__/HeaderTabName.spec.ts` (5)
 
 **Vérifie** : —
 
@@ -1119,9 +1119,10 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 <details><summary>Les tests</summary>
 
-- lays the three tab names in the same cell, so changing tab never moves the header
+- lays the tab names in the same cell, so changing tab never moves the header
+- says ~/Indus on the page « Projet industriel », and leads to it
 - names the courses tab on any other page
-- shows ~/C:, ~/P: or ~/M: when the words would cover the site name, and says the whole name
+- shows the initial (~/C:, ~/P:) when the words would cover the site name, and says the whole name
 - keeps the words, without another label, when they fit
 
 </details>
@@ -1172,6 +1173,22 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
+### `src/app/header/domain/__tests__/headerTabs.spec.ts` (5)
+
+**Vérifie** : Le nom que l'en-tête donne à chaque page : les onglets de l'accueil et ~/Indus pour « Projet industriel ».
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- names the tabs of the home page, then the page « Projet industriel »
+- names the tab of the page, the courses for every other page
+- says ~/Indus on « Projet industriel », ~/I: when the room is short
+- names Métiers only while the admin publishes the page
+- gives each name its own initial, so that ~/I: is never mistaken for another tab
+
+</details>
+
 ### `src/app/header/domain/__tests__/tabNameFit.spec.ts` (10)
 
 **Vérifie** : —
@@ -1193,16 +1210,17 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/app/home/__tests__/homeTabs.spec.ts` (3)
+### `src/app/home/__tests__/homeTabs.spec.ts` (4)
 
-**Vérifie** : Les onglets de l'accueil ~/Cours, ~/Parcours, ~/Métiers et le nom affiché dans l'en-tête.
+**Vérifie** : Les onglets de l'accueil ~/Cours, ~/Parcours, ~/Métiers, ce dernier retiré par config/site.json.
 
 **Simule** : aucune : fonction pure, données écrites dans le test.
 
 <details><summary>Les tests</summary>
 
 - lists Cours, Parcours and Métiers, each with its address
-- names the tab of the page, the courses for every other page
+- leaves Métiers out when the admin switched the page off
+- follows the setting of the site (config/site.json)
 - keeps the subjects with a path page or with courses, not those with tips only
 
 </details>
@@ -2079,7 +2097,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/application/__tests__/staticPages.spec.ts` (6)
+### `src/catalog/application/__tests__/staticPages.spec.ts` (7)
 
 **Vérifie** : Les pages pré-générées (une par cours, par matière, recherche).
 
@@ -2092,6 +2110,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - gives the search page, opened by a shared search address
 - says which course or subject each page shows
 - gives the home page and the page shown for an unknown address
+- gives no « Métiers » page when the admin switched it off
 - gives only the pages of the site itself for an empty catalog
 
 </details>
@@ -2510,7 +2529,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 <details><summary>Les tests</summary>
 
-- shows the tabs Cours, Parcours and Métiers, the current one marked
+- shows the tabs of the home page, the current one marked
 - lists the path pages of each subject, then its courses in order, in the Parcours tab
 - lists subjects, chapters and courses in the order of the catalog
 - shows each course as a card with its summary under the title
@@ -3714,7 +3733,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 ## Réglages globaux du site
 
-### `src/config/__tests__/siteConfig.spec.ts` (13)
+### `src/config/__tests__/siteConfig.spec.ts` (14)
 
 **Vérifie** : Le fichier des réglages globaux config/site.json (maintenance, impression, vitesses de lecture, identité et dépôts GitHub, « Nouveautés ») : valeurs lues, erreurs signalées, liens construits.
 
@@ -3727,6 +3746,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - refuses a setting of the wrong type rather than guess
 - reads the reading aloud switch, reading aloud allowed by default
 - reads the printing switch, printing allowed by default
+- reads the careers switch, the « Métiers » page published by default
 - names an unknown setting, a typing mistake for instance
 - reads the paces of reading by school year and the time to think
 - refuses a pace that is not a number of words, or a margin out of bounds
@@ -4031,7 +4051,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 ## Adresses et navigation
 
-### `src/router/__tests__/router.spec.ts` (4)
+### `src/router/__tests__/router.spec.ts` (5)
 
 **Vérifie** : Les adresses du site (/, /cours/…, /matiere/…).
 
@@ -4042,6 +4062,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - shows the home page at the root of the site
 - gives the whole path after /cours/ to the course page as its id
 - gives the subject of /matiere/<subject> to the list of its courses
+- has the « Métiers » page only when the admin publishes it (config/site.json)
 - sends any other address to the page not found, with the address asked
 
 </details>
@@ -4060,7 +4081,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/navigation/domain/__tests__/menuSections.spec.ts` (3)
+### `src/navigation/domain/__tests__/menuSections.spec.ts` (4)
 
 **Vérifie** : Le menu mène à chaque page du site, dans un ordre continu : site, favoris, tips, matières, à propos.
 
@@ -4069,6 +4090,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 <details><summary>Les tests</summary>
 
 - reach every page of the site that needs no value
+- leave Métiers out when the admin switched the page off
 - come in one continuous order: site, favorites, tips, subjects, about
 - give each section and each link a French name
 

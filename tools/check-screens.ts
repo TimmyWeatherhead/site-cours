@@ -33,6 +33,7 @@ import {
   SEARCH_ROUTE,
   SUBJECT_ROUTE,
 } from '../src/catalog/application/contentPaths.ts'
+import { readSiteConfig, SITE_CONFIG_FILE } from '../src/config/siteConfig.ts'
 import { CATALOG_FILE, CONTENT_FOLDER } from '../src/catalog/application/contentDocuments.ts'
 import type { CatalogDocument } from '../src/catalog/application/contentDocuments.ts'
 import { findSidewaysOverflow, type SidewaysOverflow } from '../src/app/layout/sidewaysOverflow.ts'
@@ -76,6 +77,7 @@ const PROBLEMS: Record<ScreenLayoutProblem, string> = {
 const config = JSON.parse(
   await readFile(new URL('screens.json', import.meta.url), 'utf8'),
 ) as ScreensConfig
+const { config: siteConfig } = readSiteConfig(await readFile(SITE_CONFIG_FILE, 'utf8'))
 const base = new URL(process.argv[2] ?? 'http://localhost:4173/site-cours/')
 const shardText = process.argv[3]
 const shard: Shard = shardText ? parseShard(shardText) : { part: 1, count: 1 }
@@ -94,7 +96,7 @@ const allRoutes = [
   REVIEW_ROUTE,
   LEGAL_ROUTE,
   PATHS_ROUTE,
-  CAREERS_ROUTE,
+  ...(siteConfig.careers ? [CAREERS_ROUTE] : []),
   PROJECT_MAP_ROUTE,
   MISSING_PAGE,
   ...subjects,

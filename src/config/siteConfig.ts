@@ -40,17 +40,23 @@ export interface SiteConfig {
   readonly printing: boolean
   /** false: no reading aloud on the site (no « $ écouter », no play button, no voice credited). */
   readonly readingAloud: boolean
+  /** false: no « Métiers » page (no tab, no link in the menu, address not found). */
+  readonly careers: boolean
   /** Paces of reading by school year and time to think (reading levels). */
   readonly reading: ReadingSettings
   readonly identity: SiteIdentity
   readonly updates: UpdateSettings
 }
 
+/** The pages the admin can switch off for the whole site. */
+export type PageSwitches = Pick<SiteConfig, 'careers'>
+
 export const SITE_CONFIG_FILE = 'config/site.json'
 export const DEFAULT_SITE_CONFIG: SiteConfig = {
   maintenance: false,
   printing: true,
   readingAloud: true,
+  careers: true,
   reading: { reflectionMargin: 0, defaultWordsPerMinute: 200, wordsPerMinute: {} },
   identity: {
     siteName: 'Timmy Weatherhead',
@@ -93,18 +99,22 @@ export function parseSiteConfig(raw: unknown): SiteConfigReading {
   const problems: string[] = []
   unknownKeys(
     raw,
-    ['maintenance', 'printing', 'readingAloud', 'reading', 'identity', 'updates'],
+    ['maintenance', 'printing', 'readingAloud', 'careers', 'reading', 'identity', 'updates'],
     '',
     problems,
   )
   const maintenance = readSwitch(raw, 'maintenance', problems)
   const printing = readSwitch(raw, 'printing', problems)
   const readingAloud = readSwitch(raw, 'readingAloud', problems)
+  const careers = readSwitch(raw, 'careers', problems)
   const reading = readReading(raw.reading, problems)
   const identity = readIdentity(raw.identity, problems)
   const updates = readUpdates(raw.updates, problems)
   if (problems.length > 0) return { config: DEFAULT_SITE_CONFIG, problems }
-  return { config: { maintenance, printing, readingAloud, reading, identity, updates }, problems }
+  return {
+    config: { maintenance, printing, readingAloud, careers, reading, identity, updates },
+    problems,
+  }
 }
 
 /** The links of the footer and the contact, all on GitHub. */
@@ -182,7 +192,7 @@ function readGroup(
 /** A true/false setting, its default value when missing. */
 function readSwitch(
   raw: Fields,
-  key: 'maintenance' | 'printing' | 'readingAloud',
+  key: 'maintenance' | 'printing' | 'readingAloud' | 'careers',
   problems: string[],
 ): boolean {
   const value = raw[key] ?? DEFAULT_SITE_CONFIG[key]
