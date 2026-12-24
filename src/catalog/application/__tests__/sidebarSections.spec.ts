@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { CourseSummaryDocument, SubjectDocument } from '../contentDocuments.ts'
-import { chapterBranch, subjectBranch } from '../../../navigation/domain/menuFolding.ts'
-import { currentMenuBranch, lessonsByGrade, subjectLessons, tipSheets } from '../sidebarSections.ts'
+import { chapterPlace, MENU_TOP, subjectPlace } from '../../../navigation/domain/menuPlace.ts'
+import { menuLevel, menuPlaceOfPage, tipSheets } from '../sidebarSections.ts'
 
 const course = (id: string, title: string): CourseSummaryDocument => ({
   id,
@@ -65,26 +65,6 @@ const informatique: SubjectDocument = {
   ],
 }
 
-describe('subjectLessons', () => {
-  it('lists every course of the subject, chapter after chapter, in their order', () => {
-    expect(subjectLessons(maths).map((lesson) => lesson.id)).toEqual([
-      'mathematiques/fil-1/proportions',
-      'mathematiques/fil-1/affine',
-      'mathematiques/fil-2/vecteurs',
-    ])
-  })
-
-  it('leaves out the path pages and the tip sheets, which are not courses', () => {
-    const ids = subjectLessons(maths).map((lesson) => lesson.id)
-    expect(ids).not.toContain('mathematiques/parcours/guide')
-    expect(ids).not.toContain('mathematiques/tips/3eme')
-  })
-
-  it('names the chapter of each course', () => {
-    expect(subjectLessons(maths)[2]).toMatchObject({ title: 'Vecteurs', chapter: 'Fil 2' })
-  })
-})
-
 describe('tipSheets', () => {
   it('gathers the tip sheets of every subject that has some, in subject order', () => {
     expect(tipSheets([maths, informatique])).toEqual([
@@ -108,58 +88,53 @@ describe('tipSheets', () => {
   })
 })
 
-describe('lessonsByGrade', () => {
-  const grades = [
-    { id: '3eme', name: '3ème', rank: 0 },
-    { id: 'seconde', name: 'Seconde', rank: 1 },
-    { id: 'bac-1', name: 'BAC+1', rank: 2 },
-  ]
-  const rankOf = (ranks: Record<string, number | null>) => (id: string) => ranks[id] ?? null
+describe('menuLevel', () => {
+  const subjects = [maths, informatique]
 
-  it('sorts the courses of the subject by school year, earliest first', () => {
-    const groups = lessonsByGrade(
-      maths,
-      grades,
-      rankOf({
-        'mathematiques/fil-1/proportions': 2,
-        'mathematiques/fil-1/affine': 0,
-        'mathematiques/fil-2/vecteurs': 0,
-      }),
-    )
-    expect(groups.map((group) => group.name)).toEqual(['3ème', 'BAC+1'])
-    expect(groups[0]!.lessons.map((lesson) => lesson.title)).toEqual([
-      'Fonctions affines',
-      'Vecteurs',
-    ])
+  it('is the list of the subjects at the top', () => {
+    expect(menuLevel(subjects, MENU_TOP)).toEqual({ kind: 'subjects' })
   })
 
-  it('leaves out the school years without a course of the subject', () => {
-    const groups = lessonsByGrade(maths, grades, rankOf({}))
-    expect(groups.map((group) => group.id)).not.toContain('seconde')
+  it('is the chapters of a subject, then the courses of a chapter with the chapter after it', () => {
+    expect(menuLevel(subjects, subjectPlace('mathematiques'))).toEqual({
+      kind: 'chapters',
+      subject: maths,
+    })
+    expect(menuLevel(subjects, chapterPlace('mathematiques', 'fil-1'))).toEqual({
+      kind: 'courses',
+      subject: maths,
+      chapter: maths.chapters[1],
+      next: maths.chapters[2],
+    })
   })
 
-  it('puts the courses without a school year last, under « Autres cours »', () => {
-    const groups = lessonsByGrade(maths, grades, rankOf({ 'mathematiques/fil-1/proportions': 1 }))
-    expect(groups.map((group) => group.name)).toEqual(['Seconde', 'Autres cours'])
-    expect(groups[1]!.lessons).toHaveLength(2)
+  it('has no chapter after the last one', () => {
+    expect(menuLevel(subjects, chapterPlace('mathematiques', 'tips'))).toMatchObject({
+      next: undefined,
+    })
+  })
+
+  it('goes up one level when the catalog no longer has the place', () => {
+    expect(menuLevel(subjects, chapterPlace('mathematiques', 'fil-9')).kind).toBe('chapters')
+    expect(menuLevel(subjects, chapterPlace('chimie', 'fil-1')).kind).toBe('subjects')
   })
 })
 
-describe('currentMenuBranch', () => {
+describe('menuPlaceOfPage', () => {
   it('is the chapter of the course being read', () => {
-    expect(currentMenuBranch([maths, informatique], '/cours/mathematiques/fil-2/vecteurs')).toEqual(
-      chapterBranch('mathematiques', 'fil-2'),
+    expect(menuPlaceOfPage([maths, informatique], '/cours/mathematiques/fil-2/vecteurs')).toEqual(
+      chapterPlace('mathematiques', 'fil-2'),
     )
   })
 
   it('is the subject on the page of a subject', () => {
-    expect(currentMenuBranch([maths], '/matiere/mathematiques')).toEqual(
-      subjectBranch('mathematiques'),
+    expect(menuPlaceOfPage([maths], '/matiere/mathematiques')).toEqual(
+      subjectPlace('mathematiques'),
     )
   })
 
   it('is none on a page outside the subjects or for an unknown course', () => {
-    expect(currentMenuBranch([maths], '/recherche')).toBeUndefined()
-    expect(currentMenuBranch([maths], '/cours/mathematiques/fil-9/inconnu')).toBeUndefined()
+    expect(menuPlaceOfPage([maths], '/recherche')).toBeUndefined()
+    expect(menuPlaceOfPage([maths], '/cours/mathematiques/fil-9/inconnu')).toBeUndefined()
   })
 })

@@ -1963,20 +1963,24 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/application/__tests__/sidebarSections.spec.ts` (6)
+### `src/catalog/application/__tests__/sidebarSections.spec.ts` (10)
 
-**Vérifie** : « Tous les cours » d'une matière (sans parcours ni tips) et les fiches Tips de toutes les matières, pour le menu.
+**Vérifie** : Ce que montre le menu : le niveau à un endroit du catalogue, l'endroit de la page lue, les fiches tips.
 
 **Simule** : catalogue de cours fabriqué pour le test.
 
 <details><summary>Les tests</summary>
 
-- lists every course of the subject, chapter after chapter, in their order
-- leaves out the path pages and the tip sheets, which are not courses
-- names the chapter of each course
 - gathers the tip sheets of every subject that has some, in subject order
 - is empty when no subject has tip sheets
 - counts every sheet
+- is the list of the subjects at the top
+- is the chapters of a subject, then the courses of a chapter with the chapter after it
+- has no chapter after the last one
+- goes up one level when the catalog no longer has the place
+- is the chapter of the course being read
+- is the subject on the page of a subject
+- is none on a page outside the subjects or for an unknown course
 
 </details>
 
@@ -2381,32 +2385,31 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 ## Pages et composants affichés
 
-### `src/catalog/ui/__tests__/CatalogSidebar.spec.ts` (18)
+### `src/catalog/ui/__tests__/CatalogSidebar.spec.ts` (17)
 
-**Vérifie** : Le menu de gauche, lu d'un seul tenant : pages du site, Tips, matières repliables avec « Tous les cours », pastilles, cours en cours de lecture, « À propos ».
+**Vérifie** : Le menu de gauche, un niveau à la fois : matières, chapitres, cours ; filtre, tips, favoris, reprise au dernier endroit choisi.
 
 **Simule** : routeur en mémoire ; composant monté dans jsdom (@vue/test-utils) ; lit les vrais fichiers sources ou CSS ; catalogue de cours fabriqué pour le test.
 
 <details><summary>Les tests</summary>
 
-- lists the subjects, their chapters and their courses, in the catalog order
 - leads first to the pages of the site, the current one marked
-- leads from a subject to the list of its courses, marked while shown
-- marks the course being read
-- shows how many courses each subject and chapter holds
-- unfolds only the subject of the course being read
-- folds and unfolds a subject and a chapter at a click
-- unfolds the only subject when nothing is being read
-- filters the courses as the visitor types, unfolding what matches
+- shows only the subjects at first, with their number of courses
+- goes down one level at a time: subject, chapter, courses
+- goes back to the subjects, the focus on the one it leaves
+- opens on the chapter of the course being read, this course marked
+- opens on the chapters of a subject on its page, its name marked
+- lists the other chapters under the name of the current one
+- leads to the next chapter, none after the last
+- opens again on the last place chosen, unless a course is being read
+- shows a title up to its « : », the whole one in the tooltip and for screen readers
+- filters the courses of every subject as the visitor types
 - says when the catalog cannot be loaded, and tries again on demand
 - asks to reload when the site was updated
 - ends with what is about the site
-- opens each subject on « Tous les cours », folded, that lists its courses
 - shows the tip sheets of every subject together, folded until opened
-- unfolds the tip sheets when one is being read
 - leaves out the tip sheets when there are none
-- writes the chapters in the code font and shows the open course as a pill
-- marks each course read, started or not opened yet, in words for screen readers
+- marks each course read or started, in words for screen readers
 
 </details>
 
@@ -4081,18 +4084,60 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/navigation/domain/__tests__/menuSections.spec.ts` (4)
+### `src/navigation/domain/__tests__/menuPlace.spec.ts` (3)
 
-**Vérifie** : Le menu mène à chaque page du site, dans un ordre continu : site, favoris, tips, matières, à propos.
+**Vérifie** : L'endroit où se trouve le visiteur dans le menu et sa sauvegarde entre deux visites.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- is the list of the subjects, a subject, or a chapter of a subject
+- comes back as it was saved
+- goes back to the top when nothing readable was saved, or in the older format
+
+</details>
+
+### `src/navigation/infrastructure/__tests__/browserMenuPlaceStore.spec.ts` (2)
+
+**Vérifie** : Le dernier endroit choisi dans le menu, gardé dans le navigateur.
+
+**Simule** : le stockage du navigateur.
+
+<details><summary>Les tests</summary>
+
+- keeps the last place chosen under its own key
+- reads nothing and saves nothing when the browser refuses its storage
+
+</details>
+
+### `src/catalog/domain/__tests__/menuTitles.spec.ts` (5)
+
+**Vérifie** : Les titres courts du menu, coupés avant leur « : ».
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- cuts a title before its « : » and keeps the rest
+- reads the « : » after a non-breaking space too, not the one of an hour or a ratio
+- keeps whole two titles of a list that would read the same
+- leave out « Fil » before the number
+- announce the next chapter as a « Fil » only when it is one
+
+</details>
+
+### `src/navigation/domain/__tests__/menuSections.spec.ts` (3)
+
+**Vérifie** : Les liens du menu : avec l'en-tête, ils mènent à toutes les pages du site.
 
 **Simule** : lit les routes du vrai routeur.
 
 <details><summary>Les tests</summary>
 
-- reach every page of the site that needs no value
+- reach, with those of the header, every page of the site that needs no value
+- do not repeat the pages of the header
 - leave Métiers out when the admin switched the page off
-- come in one continuous order: site, favorites, tips, subjects, about
-- give each section and each link a French name
 
 </details>
 

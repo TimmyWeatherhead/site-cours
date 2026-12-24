@@ -1,41 +1,29 @@
 <script setup lang="ts">
 /**
- * Side bar of the site (V01): every subject, chapter and course of the
- * catalog, in its order, with the course being read marked. Each subject and
- * chapter folds, shows how many courses it holds, and only the subject being
- * read starts unfolded. A filter at the top keeps the courses that match.
- * The favorite courses, if any, come first. A subject leads to the list of its courses. Beside the page on wide
- * screens, in a drawer opened by the cube on small ones (App.vue).
+ * Side bar of the site (V01), one level at a time (chosen by Timmy on
+ * 2026-12-24): the subjects, then the chapters of a subject, then the
+ * courses of a chapter, with the course being read marked. It opens on the
+ * level of the page being read; « ‹ Toutes les matières » leads back up,
+ * and the name of the chapter opens the list of the others. A filter above
+ * the subjects finds a course by its words. The favorite courses, if any,
+ * come first. Beside the page on wide screens, in a drawer opened by the
+ * cube on small ones (App.vue).
  */
-import { courseState, type CourseState } from '../../app/progress/readingProgress.ts'
-import { useReadingProgress } from '../../app/progress/useReadingProgress.ts'
-import { computed, nextTick, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
+import FavoriteList from '../../favorites/ui/FavoriteList.vue'
+import { chapterPlace, MENU_TOP, subjectPlace } from '../../navigation/domain/menuPlace.ts'
+import { ABOUT_LINKS, SITE_LINKS } from '../../navigation/domain/menuSections.ts'
+import { revealInMenu } from '../../navigation/ui/revealInMenu.ts'
+import { useMenuPlace } from '../../navigation/ui/useMenuPlace.ts'
 import { browseCatalog, type BrowseCatalogResult } from '../application/browseCatalog.ts'
-import { COURSE_ROUTE, SUBJECT_ROUTE } from '../application/contentPaths.ts'
+import { SUBJECT_ROUTE } from '../application/contentPaths.ts'
 import { countCourses, filterSubjects } from '../application/filterCatalog.ts'
+import { menuLevel, menuPlaceOfPage } from '../application/sidebarSections.ts'
+import { menuChapterName, nextChapterWords } from '../domain/menuTitles.ts'
 import { useContentRepository } from './contentRepository.ts'
 import LoadError from './LoadError.vue'
-import { ABOUT_LINKS, SITE_LINKS, sectionLabel } from '../../navigation/domain/menuSections.ts'
-import FavoriteList from '../../favorites/ui/FavoriteList.vue'
-import {
-  currentMenuBranch,
-  lessonsByGrade,
-  subjectLessons,
-  type GradeLessons,
-} from '../application/sidebarSections.ts'
-import type { SubjectDocument } from '../application/contentDocuments.ts'
-import {
-  allCoursesBranch,
-  chapterBranch,
-  gradeBranch,
-  subjectBranch,
-  type MenuBranch,
-} from '../../navigation/domain/menuFolding.ts'
-import { revealInMenu } from '../../navigation/ui/revealInMenu.ts'
-import { useMenuFolding } from '../../navigation/ui/useMenuFolding.ts'
-import type { ReadingGuideDocument } from '../../reading/application/readingGuide.ts'
-import { useReadingGuideSource } from '../../reading/ui/readingGuideSource.ts'
+import SidebarCourses from './SidebarCourses.vue'
 import SidebarTips from './SidebarTips.vue'
 
 type SidebarState = BrowseCatalogResult | { status: 'loading' } | { status: 'error' }
@@ -51,27 +39,29 @@ function load() {
 }
 load()
 
-const filter = ref('')
-const filtering = computed(() => filter.value.trim() !== '')
 const subjects = computed(() =>
-  state.value.status === 'found' ? filterSubjects(state.value.catalog.subjects, filter.value) : [],
+  state.value.status === 'found' ? state.value.catalog.subjects : [],
 )
 
-/**
- * Folding (asked by Timmy on 2026-12-16, navigation/domain/menuFolding.ts):
- * the menu unfolds on the page being read and on the last branch the visitor
- * unfolded, one level at a time. With a single subject, it is unfolded at first.
- */
+const filter = ref('')
+const filtering = computed(() => filter.value.trim() !== '')
+const matching = computed(() =>
+  filtering.value ? filterSubjects(subjects.value, filter.value) : [],
+)
+
 const route = useRoute()
-const folding = useMenuFolding()
+const { place, follow, goTo } = useMenuPlace()
+const level = computed(() => menuLevel(subjects.value, place.value))
+/** Whether the other chapters are listed under the name of the current one. */
+const choosing = ref(false)
+
 const nav = ref<HTMLElement | null>(null)
 watch(
   [() => route.path, () => state.value.status],
   async () => {
     if (state.value.status !== 'found') return
-    const all = state.value.catalog.subjects
-    if (all.length === 1) folding.reveal(subjectBranch(all[0]!.id))
-    folding.reveal(currentMenuBranch(all, route.path))
+    follow(menuPlaceOfPage(subjects.value, route.path))
+    choosing.value = false
     // The course being read comes into view inside the menu.
     await nextTick()
     revealInMenu(nav.value?.querySelector('.courses [aria-current="page"]'))
@@ -79,47 +69,36 @@ watch(
   { immediate: true },
 )
 
-function isOpen(branch: MenuBranch): boolean {
-  return filtering.value || folding.isOpen(branch)
+/** The button just pressed leaves the menu with its level: the focus goes to the new one. */
+async function focusOn(selector: string) {
+  await nextTick()
+  nav.value?.querySelector<HTMLElement>(selector)?.focus()
 }
-
-/** School years of the courses (reading guide), to sort « Tous les cours » by year. */
-const guide = shallowRef<ReadingGuideDocument | null>(null)
-useReadingGuideSource()
-  ?.loadReadingGuide()
-  .then(
-    (loaded) => (guide.value = loaded),
-    () => (guide.value = null),
-  )
-function gradeGroups(subject: SubjectDocument): readonly GradeLessons[] {
-  const courses = guide.value?.courses ?? {}
-  return lessonsByGrade(subject, guide.value?.grades ?? [], (id) => courses[id]?.gradeRank ?? null)
+function openSubject(subjectId: string) {
+  goTo(subjectPlace(subjectId))
+  void focusOn('.back')
 }
-
-/** Reading progress of each course (point 3): read, started, or not opened yet. */
-const progress = useReadingProgress().progress
-const READING_MARKS: Record<CourseState, string> = { read: '✓', started: '◐', new: '○' }
-const READING_NAMES: Record<CourseState, string> = {
-  read: ' (lu)',
-  started: ' (commencé)',
-  new: '',
+function openChapter(subjectId: string, chapterId: string) {
+  goTo(chapterPlace(subjectId, chapterId))
+  choosing.value = false
+  void focusOn('.chapter-choice')
+}
+function backToSubjects(subjectId: string) {
+  goTo(MENU_TOP)
+  choosing.value = false
+  void focusOn(`[data-subject="${CSS.escape(subjectId)}"]`)
 }
 </script>
 
 <template>
   <nav ref="nav" aria-label="Catalogue" class="catalog-sidebar">
-    <!-- Every page of the site, top to bottom: site, favorites, tips, subjects, about. -->
-    <p class="section-heading" aria-hidden="true">
-      <span class="hash">#</span> {{ sectionLabel('site') }}
-    </p>
-    <ul class="home-links" aria-label="Pages du site">
+    <ul class="site-links" aria-label="Pages du site">
       <li v-for="link in SITE_LINKS" :key="link.route">
         <RouterLink
           :to="link.route"
           :aria-current="route.path === link.route ? 'page' : undefined"
-          class="home-link"
-          ><span class="home-link-prompt" aria-hidden="true">{{ link.prompt }}</span
-          >{{ link.label }}</RouterLink
+          class="site-link"
+          ><span class="prompt" aria-hidden="true">~/</span>{{ link.label }}</RouterLink
         >
       </li>
     </ul>
@@ -127,118 +106,117 @@ const READING_NAMES: Record<CourseState, string> = {
     <p v-if="state.status === 'loading'" class="muted">Chargement du catalogue…</p>
 
     <template v-else-if="state.status === 'found'">
-      <input
-        v-model="filter"
-        type="search"
-        class="filter"
-        aria-label="Filtrer les cours"
-        placeholder="Filtrer les cours…"
-        autocomplete="off"
-      />
+      <template v-if="level.kind === 'subjects'">
+        <input
+          v-model="filter"
+          type="search"
+          class="filter"
+          aria-label="Filtrer les cours"
+          placeholder="Filtrer les cours…"
+          autocomplete="off"
+        />
 
-      <FavoriteList v-if="!filtering" :catalog="state.catalog" variant="sidebar" />
-      <SidebarTips v-if="!filtering" :subjects="state.catalog.subjects" />
-
-      <p v-if="!filtering" class="section-heading" aria-hidden="true">
-        <span class="hash">#</span> {{ sectionLabel('subjects') }}
-      </p>
-      <ul class="subjects" aria-label="Matières">
-        <li v-for="subject in subjects" :key="subject.id" class="subject">
-          <div class="row">
-            <button
-              type="button"
-              class="subject-toggle"
-              :aria-expanded="isOpen(subjectBranch(subject.id))"
-              :aria-label="`${subject.name} : déplier ou replier`"
-              :disabled="filtering"
-              @click="folding.toggle(subjectBranch(subject.id))"
-            >
-              <span class="chevron" aria-hidden="true"></span>
-            </button>
-            <RouterLink :to="`${SUBJECT_ROUTE}/${subject.id}`" class="subject-name">{{
+        <template v-if="filtering">
+          <section v-for="subject in matching" :key="subject.id" class="match">
+            <RouterLink :to="`${SUBJECT_ROUTE}/${subject.id}`" class="subject-title">{{
               subject.name
             }}</RouterLink>
-            <span class="count">{{ countCourses(subject) }}<span class="unit"> cours</span></span>
-          </div>
-          <ul class="chapters" :hidden="!isOpen(subjectBranch(subject.id))">
-            <li v-if="!filtering" class="all-courses">
+            <template v-for="chapter in subject.chapters" :key="chapter.id">
+              <p class="match-chapter">{{ menuChapterName(chapter.name) }}</p>
+              <SidebarCourses :courses="chapter.courses" />
+            </template>
+          </section>
+          <p v-if="matching.length === 0" class="no-match muted" role="status">
+            Aucun cours ne correspond à « {{ filter.trim() }} ».
+          </p>
+        </template>
+
+        <template v-else>
+          <FavoriteList :catalog="state.catalog" variant="sidebar" />
+          <p class="section-heading" aria-hidden="true"><span class="hash">#</span> matières</p>
+          <ul class="entries subjects" aria-label="Matières">
+            <li v-for="subject in subjects" :key="subject.id">
               <button
                 type="button"
-                class="all-courses-toggle"
-                :aria-expanded="isOpen(allCoursesBranch(subject.id))"
-                @click="folding.toggle(allCoursesBranch(subject.id))"
+                class="entry"
+                :data-subject="subject.id"
+                :title="subject.name"
+                @click="openSubject(subject.id)"
               >
                 <span class="chevron" aria-hidden="true"></span>
-                <span class="all-courses-name">Tous les cours</span>
+                <span class="entry-name">{{ subject.name }}</span>
                 <span class="count"
-                  >{{ subjectLessons(subject).length }}<span class="unit"> cours</span></span
+                  >{{ countCourses(subject) }}<span class="visually-hidden"> cours</span></span
                 >
               </button>
-              <!-- Sorted by school year, each year folded on its own (one level at a time). -->
-              <ul class="grades" :hidden="!isOpen(allCoursesBranch(subject.id))">
-                <li v-for="grade in gradeGroups(subject)" :key="grade.id" class="grade">
-                  <button
-                    type="button"
-                    class="grade-toggle"
-                    :aria-expanded="isOpen(gradeBranch(subject.id, grade.id))"
-                    @click="folding.toggle(gradeBranch(subject.id, grade.id))"
-                  >
-                    <span class="chevron" aria-hidden="true"></span>
-                    <span class="grade-name">{{ grade.name }}</span>
-                    <span class="count"
-                      >{{ grade.lessons.length }}<span class="unit"> cours</span></span
-                    >
-                  </button>
-                  <ul class="all-courses-list" :hidden="!isOpen(gradeBranch(subject.id, grade.id))">
-                    <li v-for="lesson in grade.lessons" :key="lesson.id">
-                      <RouterLink :to="`${COURSE_ROUTE}/${lesson.id}`"
-                        >{{ lesson.title
-                        }}<span class="lesson-chapter"
-                          ><span class="visually-hidden">, </span>{{ lesson.chapter }}</span
-                        ></RouterLink
-                      >
-                    </li>
-                  </ul>
-                </li>
-              </ul>
-            </li>
-            <li v-for="chapter in subject.chapters" :key="chapter.id" class="chapter">
-              <button
-                type="button"
-                class="chapter-toggle"
-                :aria-expanded="isOpen(chapterBranch(subject.id, chapter.id))"
-                :disabled="filtering"
-                @click="folding.toggle(chapterBranch(subject.id, chapter.id))"
-              >
-                <span class="chevron" aria-hidden="true"></span>
-                <span class="chapter-name">{{ chapter.name }}</span>
-                <span class="count"
-                  >{{ chapter.courses.length }}<span class="unit"> cours</span></span
-                >
-              </button>
-              <ul class="courses" :hidden="!isOpen(chapterBranch(subject.id, chapter.id))">
-                <li v-for="course in chapter.courses" :key="course.id">
-                  <RouterLink :to="`${COURSE_ROUTE}/${course.id}`"
-                    ><span
-                      class="reading-mark"
-                      :class="`reading-${courseState(progress, course.id)}`"
-                      aria-hidden="true"
-                      >{{ READING_MARKS[courseState(progress, course.id)] }}</span
-                    >{{ course.title
-                    }}<span class="visually-hidden">{{
-                      READING_NAMES[courseState(progress, course.id)]
-                    }}</span></RouterLink
-                  >
-                </li>
-              </ul>
             </li>
           </ul>
-        </li>
-      </ul>
+        </template>
+      </template>
 
-      <p v-if="filtering && subjects.length === 0" class="no-match muted" role="status">
-        Aucun cours ne correspond à « {{ filter.trim() }} ».
-      </p>
+      <template v-else>
+        <button type="button" class="back" @click="backToSubjects(level.subject.id)">
+          <span aria-hidden="true">‹</span> Toutes les matières
+        </button>
+        <RouterLink
+          :to="`${SUBJECT_ROUTE}/${level.subject.id}`"
+          :aria-current="route.path === `${SUBJECT_ROUTE}/${level.subject.id}` ? 'page' : undefined"
+          class="subject-title"
+          >{{ level.subject.name }}</RouterLink
+        >
+
+        <button
+          v-if="level.kind === 'courses'"
+          type="button"
+          class="chapter-choice"
+          :aria-expanded="choosing"
+          :title="level.chapter.name"
+          @click="choosing = !choosing"
+        >
+          <span class="entry-name">{{ menuChapterName(level.chapter.name) }}</span>
+          <span class="chevron" aria-hidden="true"></span>
+        </button>
+
+        <ul
+          v-if="level.kind === 'chapters' || choosing"
+          class="entries chapters"
+          :aria-label="`Chapitres, ${level.subject.name}`"
+        >
+          <li v-for="chapter in level.subject.chapters" :key="chapter.id">
+            <button
+              type="button"
+              class="entry"
+              :aria-current="
+                level.kind === 'courses' && chapter.id === level.chapter.id ? 'true' : undefined
+              "
+              :title="chapter.name"
+              @click="openChapter(level.subject.id, chapter.id)"
+            >
+              <span class="chevron" aria-hidden="true"></span>
+              <span class="entry-name">{{ menuChapterName(chapter.name) }}</span>
+              <span class="count"
+                >{{ chapter.courses.length }}<span class="visually-hidden"> cours</span></span
+              >
+            </button>
+          </li>
+        </ul>
+
+        <template v-else-if="level.kind === 'courses'">
+          <SidebarCourses
+            :courses="level.chapter.courses"
+            :aria-label="`Cours, ${level.chapter.name}`"
+          />
+          <button
+            v-if="level.next"
+            type="button"
+            class="next-chapter"
+            :title="level.next.name"
+            @click="openChapter(level.subject.id, level.next.id)"
+          >
+            {{ nextChapterWords(level.next.name) }} : {{ menuChapterName(level.next.name) }}
+          </button>
+        </template>
+      </template>
     </template>
 
     <LoadError
@@ -249,105 +227,57 @@ const READING_NAMES: Record<CourseState, string> = {
 
     <LoadError v-else kind="network" message="Le catalogue n'a pas pu être chargé." @retry="load" />
 
-    <p class="section-heading about-heading" aria-hidden="true">
-      <span class="hash">#</span> {{ sectionLabel('about') }}
-    </p>
-    <ul class="home-links about-links" aria-label="À propos">
-      <li v-for="link in ABOUT_LINKS" :key="link.route">
-        <RouterLink
-          :to="link.route"
-          :aria-current="route.path === link.route ? 'page' : undefined"
-          class="home-link"
-          ><span class="home-link-prompt" aria-hidden="true">{{ link.prompt }}</span
-          >{{ link.label }}</RouterLink
-        >
-      </li>
-    </ul>
+    <div class="menu-end">
+      <SidebarTips v-if="!filtering" :subjects="subjects" />
+      <ul class="about-links" aria-label="À propos">
+        <li v-for="link in ABOUT_LINKS" :key="link.route">
+          <RouterLink
+            :to="link.route"
+            :aria-current="route.path === link.route ? 'page' : undefined"
+            class="site-link"
+            >{{ link.label }}</RouterLink
+          >
+        </li>
+      </ul>
+    </div>
   </nav>
 </template>
 
 <style scoped>
-.reading-mark {
-  display: inline-block;
-  width: 1.1rem;
-  margin-right: 0.3rem;
-  /* Hangs in the margin: a title on two lines stays aligned under its first word. */
-  margin-left: -1.4rem;
-  font-family: var(--font-code);
-  font-size: 0.8rem;
+.catalog-sidebar {
+  padding-top: 0.75rem;
 }
 
-.reading-read {
-  color: var(--color-green);
-}
-
-.reading-started {
-  color: var(--color-yellow);
-}
-
-.reading-new {
-  color: var(--color-muted);
-  opacity: 0.6;
-}
-
-.catalog-sidebar ul {
-  list-style: none;
+.catalog-sidebar > ul,
+.menu-end > ul {
   margin: 0;
   padding: 0;
+  list-style: none;
 }
 
-/* Short heading of each part of the menu, in the code font. */
-.section-heading {
-  margin: 1.25rem 0 0.4rem;
-  color: var(--color-muted);
-  font-family: var(--font-code);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.section-heading:first-child {
-  margin-top: 0;
-}
-
-.hash {
-  color: var(--color-violet);
-}
-
-.about-heading {
-  margin-top: 1.75rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--color-border);
-}
-
-.catalog-sidebar .home-links.about-links {
-  border-bottom: none;
-}
-
-/* The pages of the site, on a line or two above the filter. */
-.catalog-sidebar .home-links {
+/* The pages of the site, on one line. */
+.catalog-sidebar .site-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 0.75rem;
+  gap: 0.25rem 0.7rem;
   margin-bottom: 0.75rem;
-  padding-bottom: 0.625rem;
+  padding-bottom: 0.6rem;
   border-bottom: 1px solid var(--color-border);
 }
 
-.home-link {
-  font-family: var(--font-code);
-  font-size: 0.85rem;
-  letter-spacing: 0;
+.site-link {
   color: var(--color-text);
+  font-family: var(--font-code);
+  font-size: 0.8rem;
   text-decoration: none;
 }
 
-.home-link-prompt {
+.prompt {
   color: var(--color-accent);
 }
 
-.home-link:hover,
-.home-link[aria-current='page'] {
+.site-link:hover,
+.site-link[aria-current='page'] {
   color: var(--color-accent);
   text-decoration: underline;
   text-decoration-color: var(--color-violet);
@@ -357,8 +287,7 @@ const READING_NAMES: Record<CourseState, string> = {
 .filter {
   box-sizing: border-box;
   width: 100%;
-  margin-top: 1rem;
-  padding: 0.45rem 0.75rem;
+  padding: 0.4rem 0.75rem;
   border: 1px solid var(--color-border);
   border-radius: 0.6rem;
   background: var(--color-surface);
@@ -367,220 +296,187 @@ const READING_NAMES: Record<CourseState, string> = {
   font-size: 0.9rem;
 }
 
+.section-heading {
+  margin: 0.9rem 0 0.3rem;
+  color: var(--color-muted);
+  font-family: var(--font-code);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hash {
+  color: var(--color-violet);
+}
+
+.entries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry,
+.back,
+.chapter-choice,
+.next-chapter {
+  border: none;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.entry {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  width: 100%;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.5rem;
+  font-size: 0.92rem;
+  line-height: 1.3;
+}
+
+.subjects .entry {
+  font-weight: 650;
+}
+
+.entry[aria-current='true'] {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.entry:hover,
+.back:hover,
+.chapter-choice:hover,
+.next-chapter:hover,
+.subject-title:hover {
+  color: var(--color-accent);
+}
+
+.entry:focus-visible,
+.back:focus-visible,
+.chapter-choice:focus-visible,
+.next-chapter:focus-visible,
 .filter:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
 }
 
-.row {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  margin-top: 1rem;
-}
-
-.subject-toggle,
-.chapter-toggle,
-.all-courses-toggle,
-.grade-toggle {
-  display: inline-flex;
-  align-items: center;
-  border: none;
-  background: none;
-  color: var(--color-muted);
-  font: inherit;
-  cursor: pointer;
-}
-
-.subject-toggle {
-  justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 0.4rem;
-}
-
-.subject-toggle:disabled,
-.chapter-toggle:disabled {
-  cursor: default;
-}
-
-.subject-toggle:hover:not(:disabled),
-.chapter-toggle:hover:not(:disabled),
-.all-courses-toggle:hover,
-.grade-toggle:hover {
-  color: var(--color-accent);
-}
-
-.subject-toggle:focus-visible,
-.chapter-toggle:focus-visible,
-.all-courses-toggle:focus-visible,
-.grade-toggle:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 1px;
-}
-
-/* A small chevron that points right when folded, down when unfolded. */
-.chevron {
-  width: 0.45rem;
-  height: 0.45rem;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(-45deg);
-  transition: transform 0.15s ease;
-}
-
-[aria-expanded='true'] > .chevron {
-  transform: rotate(45deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .chevron {
-    transition: none;
-  }
-}
-
-.subject-name {
-  flex: 1;
-  padding: 0.2rem 0.4rem;
-  border-radius: 0.5rem;
-  color: var(--color-text);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.subject-name:hover {
-  color: var(--color-accent);
-}
-
-.subject-name[aria-current='page'] {
-  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
-  color: var(--color-accent);
-}
-
-/* The number of courses, as a small pill in the code font; « cours » is for screen readers. */
-.count {
-  flex: none;
-  min-width: 1.5rem;
-  padding: 0.05rem 0.4rem;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  color: var(--color-muted);
-  font-family: var(--font-code);
-  font-size: 0.75rem;
-  text-align: center;
-}
-
-.unit {
-  position: absolute;
-  width: 1px;
-  height: 1px;
+/* One line for each entry: a name still too long ends with « … ». */
+.entry-name,
+.next-chapter {
   overflow: hidden;
-  clip-path: inset(50%);
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.chapters {
-  margin-inline-start: 0.875rem;
-  padding-inline-start: 0.5rem;
-  border-inline-start: 1px solid var(--color-border);
-}
-
-.chapter-toggle,
-.all-courses-toggle {
-  gap: 0.5rem;
-  width: 100%;
-  margin-top: 0.75rem;
-  padding: 0.15rem 0.4rem;
-  border-radius: 0.4rem;
-  text-align: start;
-}
-
-.chapter-toggle .chevron,
-.all-courses-toggle .chevron,
-.grade-toggle .chevron {
-  width: 0.35rem;
-  height: 0.35rem;
-}
-
-.chapter-name,
-.all-courses-name {
+.entry-name {
   flex: 1;
+  min-width: 0;
+}
+
+.count {
+  position: relative;
+  flex: none;
   color: var(--color-muted);
   font-family: var(--font-code);
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+  font-weight: 400;
 }
 
-.courses a {
+/* A small chevron: right for a level to open, down or up for the list of the chapters. */
+.chevron {
+  flex: none;
+  width: 0.35rem;
+  height: 0.35rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  color: var(--color-muted);
+  transform: rotate(-45deg);
+}
+
+.chapter-choice .chevron {
+  transform: translateY(-0.1rem) rotate(45deg);
+}
+
+.chapter-choice[aria-expanded='true'] .chevron {
+  transform: translateY(0.1rem) rotate(-135deg);
+}
+
+.back {
   display: block;
-  margin-top: 0.125rem;
-  padding: 0.3rem 0.6rem 0.3rem 2rem;
-  border-radius: 0.5rem;
+  padding: 0.3rem 0;
+  color: var(--color-accent);
+  font-family: var(--font-code);
+  font-size: 0.82rem;
+}
+
+.subject-title {
+  display: block;
+  margin: 0.25rem 0 0.5rem;
   color: var(--color-text);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
   text-decoration: none;
 }
 
-.courses a:hover {
+.subject-title[aria-current='page'] {
   color: var(--color-accent);
 }
 
-.courses a[aria-current='page'] {
-  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
-  color: var(--color-accent);
+.chapter-choice {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.6rem;
+  font-size: 0.92rem;
   font-weight: 600;
+}
+
+.next-chapter {
+  display: block;
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.6rem 0.5rem 0.35rem;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-accent);
+  font-size: 0.9rem;
+}
+
+.match {
+  margin-top: 0.9rem;
+}
+
+.match-chapter {
+  margin: 0.4rem 0 0.1rem;
+  color: var(--color-muted);
+  font-family: var(--font-code);
+  font-size: 0.75rem;
+}
+
+.menu-end {
+  margin-top: 0.75rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.about-links {
+  padding: 0.35rem 0.5rem;
+}
+
+.about-links .site-link {
+  color: var(--color-muted);
 }
 
 .muted {
   color: var(--color-muted);
-}
-
-.all-courses-name {
-  color: var(--color-accent);
-}
-
-.all-courses-list a {
-  display: block;
-  margin-top: 0.125rem;
-  padding: 0.3rem 0.6rem 0.3rem 1.4rem;
-  border-radius: 0.5rem;
-  color: var(--color-text);
-  text-decoration: none;
-}
-
-.all-courses-list a:hover,
-.all-courses-list a[aria-current='page'] {
-  color: var(--color-accent);
-}
-
-.grades {
-  margin-inline-start: 0.6rem;
-  padding-inline-start: 0.5rem;
-  border-inline-start: 1px solid var(--color-border);
-}
-
-.grade-toggle {
-  gap: 0.5rem;
-  width: 100%;
-  margin-top: 0.5rem;
-  padding: 0.15rem 0.4rem;
-  border-radius: 0.4rem;
-  text-align: start;
-}
-
-.grade-name {
-  flex: 1;
-  color: var(--color-violet);
-  font-family: var(--font-code);
-  font-size: 0.78rem;
-  letter-spacing: 0.04em;
-}
-
-.lesson-chapter {
-  display: block;
-  color: var(--color-muted);
-  font-family: var(--font-code);
-  font-size: 0.72rem;
 }
 
 .no-match {
