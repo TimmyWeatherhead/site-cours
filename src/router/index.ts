@@ -3,6 +3,7 @@ import {
   CAREERS_ROUTE,
   COURSE_ROUTE,
   PATHS_ROUTE,
+  PROJECT_MAP_ROUTE,
   LEGAL_ROUTE,
   REVIEW_ROUTE,
   SEARCH_ROUTE,
@@ -15,11 +16,13 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   // A new page starts at the top; a section (#anchor) is reached by the course page once loaded;
   // going back returns to the saved position once the page has loaded enough text to reach it.
-  scrollBehavior: async (to, _from, savedPosition) => {
+  scrollBehavior: async (to, from, savedPosition) => {
     if (savedPosition) {
       await waitUntilReachable(savedPosition.top)
       return savedPosition
     }
+    // A choice kept in the address of the same page leaves the visitor where they are.
+    if (to.meta.keepsScroll && to.name === from.name) return false
     return to.hash === '' ? { top: 0 } : false
   },
   routes: [
@@ -34,6 +37,12 @@ const router = createRouter({
       path: CAREERS_ROUTE,
       name: 'careers',
       component: () => import('../careers/ui/CareersPage.vue'),
+    },
+    {
+      path: PROJECT_MAP_ROUTE,
+      name: 'project-map',
+      component: () => import('../projectMap/ui/ProjectMapPage.vue'),
+      meta: { keepsScroll: true },
     },
     {
       path: `${SUBJECT_ROUTE}/:subject`,

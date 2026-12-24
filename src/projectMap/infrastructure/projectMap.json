@@ -1,0 +1,3318 @@
+{
+  "groups": [
+    {
+      "id": "owner",
+      "name": "Maîtrise d’ouvrage",
+      "role": "exprime le besoin, paie, accepte"
+    },
+    {
+      "id": "lead",
+      "name": "Maîtrise d’œuvre interne",
+      "role": "traduit le besoin et pilote"
+    },
+    {
+      "id": "support",
+      "name": "Métiers associés",
+      "role": "apportent leurs exigences et leurs accords"
+    },
+    {
+      "id": "external",
+      "name": "Entreprises extérieures",
+      "role": "conçoivent, fabriquent, contrôlent"
+    }
+  ],
+  "actors": [
+    {
+      "id": "client",
+      "group": "owner",
+      "name": "Client, production",
+      "shortName": "Client"
+    },
+    {
+      "id": "sponsor",
+      "group": "owner",
+      "name": "Direction, budget",
+      "shortName": "Direction"
+    },
+    {
+      "id": "lead",
+      "group": "lead",
+      "name": "Chef de projet",
+      "shortName": "Chef projet"
+    },
+    {
+      "id": "design",
+      "group": "lead",
+      "name": "Bureau d’étude",
+      "shortName": "Bureau ét."
+    },
+    {
+      "id": "purchasing",
+      "group": "support",
+      "name": "Achats",
+      "shortName": "Achats"
+    },
+    {
+      "id": "hse",
+      "group": "support",
+      "name": "HSE",
+      "shortName": "HSE"
+    },
+    {
+      "id": "maintenance",
+      "group": "support",
+      "name": "Maintenance",
+      "shortName": "Mainten."
+    },
+    {
+      "id": "quality",
+      "group": "support",
+      "name": "Qualité, métrologie",
+      "shortName": "Qualité"
+    },
+    {
+      "id": "facilities",
+      "group": "support",
+      "name": "Bâtiment, énergies",
+      "shortName": "Bâtiment"
+    },
+    {
+      "id": "it",
+      "group": "support",
+      "name": "Informatique, cybersécurité",
+      "shortName": "Informat."
+    },
+    {
+      "id": "logistics",
+      "group": "support",
+      "name": "Logistique, transport",
+      "shortName": "Logist."
+    },
+    {
+      "id": "finance",
+      "group": "support",
+      "name": "Finance, comptabilité",
+      "shortName": "Finance"
+    },
+    {
+      "id": "staff",
+      "group": "support",
+      "name": "Représentants du personnel",
+      "shortName": "CSE"
+    },
+    {
+      "id": "supplier",
+      "group": "external",
+      "name": "Fournisseur",
+      "shortName": "Fourniss."
+    },
+    {
+      "id": "inspection",
+      "group": "external",
+      "name": "Organisme de contrôle",
+      "shortName": "Contrôle"
+    }
+  ],
+  "phases": [
+    {
+      "id": "need",
+      "name": "Besoin",
+      "gate": {
+        "name": "Accord d’étude",
+        "question": "Le problème est réel, il va durer, et l’étudier vaut la peine.",
+        "decider": "sponsor",
+        "evidence": [
+          "need-statement",
+          "site-survey",
+          "business-case",
+          "damage-report",
+          "existing-diagnosis",
+          "failure-analysis",
+          "capacity-study",
+          "make-or-buy",
+          "gain-baseline",
+          "compliance-audit",
+          "end-of-life-decision"
+        ]
+      }
+    },
+    {
+      "id": "specification",
+      "name": "Spécification",
+      "gate": {
+        "name": "Cahier des charges validé",
+        "question": "Un fournisseur peut répondre sans deviner, et chaque exigence a un essai.",
+        "decider": "sponsor",
+        "evidence": [
+          "functional-specification",
+          "contract-specification",
+          "traceability",
+          "risk-register",
+          "raci",
+          "staff-opinion",
+          "product-file",
+          "interface-specification",
+          "marking-rules",
+          "measurement-need",
+          "ergonomic-study",
+          "compliance-plan",
+          "flow-plan",
+          "utilities-balance",
+          "energy-balance",
+          "environmental-file",
+          "ground-study",
+          "pollution-survey",
+          "relocation-plan",
+          "shutdown-scope",
+          "protection-study",
+          "cyber-risk",
+          "trial-protocol"
+        ]
+      }
+    },
+    {
+      "id": "purchase",
+      "name": "Consultation et achat",
+      "gate": {
+        "name": "Commande",
+        "question": "L’offre respecte tous les impératifs, et le budget couvre aussi les travaux annexes.",
+        "decider": "sponsor",
+        "evidence": [
+          "offer-analysis",
+          "investment-file",
+          "expense-file",
+          "purchase-order",
+          "order-acknowledgement",
+          "rental-contract"
+        ]
+      }
+    },
+    {
+      "id": "design",
+      "name": "Conception",
+      "gate": {
+        "name": "Conception figée",
+        "question": "On peut fabriquer : les plans tiennent les exigences, les risques sont traités.",
+        "decider": "lead",
+        "evidence": [
+          "kickoff-minutes",
+          "machine-risk-assessment",
+          "design-calculations",
+          "equipment-fmea",
+          "detailed-design",
+          "design-decision",
+          "modification-file"
+        ]
+      },
+      "variant": {
+        "without": "run",
+        "name": "Méthode de dépose",
+        "gateName": "Méthode figée",
+        "question": "On sait comment démonter, lever et évacuer, et qui fait quoi."
+      }
+    },
+    {
+      "id": "factory",
+      "name": "Fabrication et essais usine",
+      "gate": {
+        "name": "Départ autorisé",
+        "question": "Les essais en usine sont bons et le site est prêt à recevoir.",
+        "decider": "lead",
+        "evidence": [
+          "fat-report",
+          "site-works-request",
+          "production-stop",
+          "lifting-plan",
+          "shipping-approval"
+        ]
+      },
+      "variant": {
+        "without": "factory",
+        "name": "Préparation du chantier",
+        "gateName": "Site prêt",
+        "question": "La zone est libre, les travaux sont préparés et les risques du chantier sont connus."
+      }
+    },
+    {
+      "id": "site",
+      "name": "Installation sur site",
+      "gate": {
+        "name": "Moyen installé",
+        "question": "Le chantier est fini, la zone est propre et sûre, la conformité est sur place.",
+        "decider": "lead",
+        "evidence": [
+          "prevention-plan",
+          "lockout",
+          "delivery-note",
+          "site-log",
+          "conformity",
+          "pre-dismantling",
+          "safety-coordination"
+        ]
+      },
+      "variant": {
+        "without": "run",
+        "name": "Dépose sur site",
+        "gateName": "Moyen déposé",
+        "question": "Le moyen est sorti de la zone, les énergies sont isolées et les déchets sont suivis."
+      }
+    },
+    {
+      "id": "commissioning",
+      "name": "Mise en service",
+      "gate": {
+        "name": "Production autorisée",
+        "question": "Le moyen tient le besoin et les opérateurs sont formés. Aucune réserve bloquante.",
+        "decider": "client",
+        "evidence": [
+          "conformity",
+          "inspection-report",
+          "technical-file",
+          "training",
+          "workstation-risks",
+          "work-instruction",
+          "maintenance-plan",
+          "sat-report",
+          "open-points",
+          "commissioning-approval",
+          "integration-tests",
+          "network-tests",
+          "as-built",
+          "protection-certificate",
+          "calibration",
+          "measurement-study",
+          "process-qualification",
+          "trial-report"
+        ]
+      },
+      "variant": {
+        "without": "run",
+        "name": "Fin des travaux",
+        "gateName": "Travaux acceptés",
+        "question": "La zone est rendue propre, et chaque réserve a une date."
+      }
+    },
+    {
+      "id": "closure",
+      "name": "Après la mise en service",
+      "gate": {
+        "name": "Fin de garantie",
+        "question": "Les réserves sont levées et la performance a tenu dans la durée.",
+        "decider": "client",
+        "evidence": [
+          "reserve-closure",
+          "capability-study",
+          "final-acceptance",
+          "warranty-log",
+          "project-review",
+          "gain-report",
+          "sale-file",
+          "destruction-proof",
+          "rental-return",
+          "asset-disposal"
+        ]
+      },
+      "variant": {
+        "without": "run",
+        "name": "Clôture",
+        "gateName": "Moyen sorti",
+        "question": "Le moyen a quitté les comptes et les déchets sont prouvés."
+      }
+    }
+  ],
+  "documents": [
+    {
+      "id": "need-statement",
+      "phase": "need",
+      "title": "Expression du besoin",
+      "purpose": "Dire ce qui doit changer dans l’atelier, pour qui, et pourquoi, sans choisir la solution : acheter, modifier, déplacer ou arrêter.",
+      "author": "client",
+      "approver": "client",
+      "contributors": [],
+      "recipients": ["lead"],
+      "inputs": [],
+      "assistant": "prepare",
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/reception-demande-moyen",
+        "conception-industrielle/fil-1-analyse-besoin/besoin-bete-a-cornes"
+      ]
+    },
+    {
+      "id": "site-survey",
+      "phase": "need",
+      "title": "Relevé de l’existant",
+      "purpose": "Mesurer sur place : cotes, sol, énergies, ambiance, machines voisines.",
+      "author": "lead",
+      "approver": "lead",
+      "contributors": ["client", "maintenance", "hse", "facilities", "it"],
+      "recipients": ["design"],
+      "inputs": ["need-statement"],
+      "assistant": "prepare",
+      "courses": [
+        "conception-industrielle/fil-1-analyse-besoin/milieu-exterieur-pieuvre",
+        "conception-industrielle/fil-3-acquisition-et-integration/reception-demande-moyen"
+      ]
+    },
+    {
+      "id": "damage-report",
+      "phase": "need",
+      "title": "Constat de sinistre",
+      "purpose": "Dire ce qui est détruit, ce qui reste sûr, et ce que l’assurance doit voir avant tout démontage.",
+      "author": "client",
+      "approver": "sponsor",
+      "contributors": ["hse", "maintenance", "facilities", "finance"],
+      "recipients": ["lead"],
+      "inputs": ["need-statement"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["urgent"]
+      },
+      "courses": []
+    },
+    {
+      "id": "existing-diagnosis",
+      "phase": "need",
+      "title": "Diagnostic de l’équipement existant",
+      "purpose": "État réel, plans à jour ou non, pièces introuvables, réglages : ce que l’on garde et ce que l’on change.",
+      "author": "maintenance",
+      "approver": "lead",
+      "contributors": ["client", "quality"],
+      "recipients": ["design"],
+      "inputs": ["need-statement", "site-survey"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["existing"]
+      },
+      "courses": ["mathematiques/fil-4-statistiques/fiabilite"]
+    },
+    {
+      "id": "failure-analysis",
+      "phase": "need",
+      "title": "Analyse des pannes",
+      "purpose": "Classer les pannes par temps perdu et remonter à la cause, avant d’acheter quoi que ce soit.",
+      "author": "maintenance",
+      "approver": "client",
+      "contributors": ["quality"],
+      "recipients": ["lead"],
+      "inputs": ["site-survey"],
+      "assistant": "draft",
+      "when": {
+        "all": ["reliability"]
+      },
+      "courses": [
+        "mathematiques/fil-4-statistiques/fiabilite",
+        "management-de-projet/fil-3-qualite-lean/lean-six-sigma"
+      ]
+    },
+    {
+      "id": "capacity-study",
+      "phase": "need",
+      "title": "Étude de capacité",
+      "purpose": "Cadence réelle, goulot, équipes : prouver qu’il faut un moyen de plus, et combien.",
+      "author": "lead",
+      "approver": "client",
+      "contributors": ["design", "logistics"],
+      "recipients": [],
+      "inputs": ["need-statement", "site-survey"],
+      "assistant": "draft",
+      "when": {
+        "all": ["capacity"]
+      },
+      "courses": ["mathematiques/fil-6-graphes-reseaux/files-attente-dimensionnement"]
+    },
+    {
+      "id": "make-or-buy",
+      "phase": "need",
+      "title": "Comparaison faire ou acheter",
+      "purpose": "Comparer le coût complet en interne et chez le sous-traitant, avec le risque et le savoir-faire.",
+      "author": "purchasing",
+      "approver": "sponsor",
+      "contributors": ["lead", "finance", "client"],
+      "recipients": [],
+      "inputs": ["need-statement"],
+      "assistant": "draft",
+      "when": {
+        "all": ["makebuy"]
+      },
+      "courses": [
+        "management-de-projet/fil-1-predictif/contrats-achats",
+        "management-de-projet/fil-4-pilotage/portefeuille"
+      ]
+    },
+    {
+      "id": "gain-baseline",
+      "phase": "need",
+      "title": "Mesure de départ",
+      "purpose": "Mesurer rebuts, temps, pannes ou énergie avant le projet. Sans ce point zéro, aucun gain ne se prouve.",
+      "author": "client",
+      "approver": "lead",
+      "contributors": ["quality", "maintenance"],
+      "recipients": ["finance"],
+      "inputs": ["site-survey"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["gain"]
+      },
+      "courses": [
+        "management-de-projet/fil-3-qualite-lean/lean-six-sigma",
+        "management-de-projet/fil-3-qualite-lean/kaizen"
+      ]
+    },
+    {
+      "id": "compliance-audit",
+      "phase": "need",
+      "title": "Audit de conformité",
+      "purpose": "Liste des écarts de l’équipement, avec leur gravité et le texte concerné.",
+      "author": "inspection",
+      "approver": "hse",
+      "contributors": [],
+      "recipients": ["lead", "maintenance"],
+      "inputs": ["site-survey"],
+      "assistant": "check",
+      "when": {
+        "all": ["compliance"]
+      },
+      "courses": []
+    },
+    {
+      "id": "end-of-life-decision",
+      "phase": "need",
+      "title": "Décision d’arrêt du moyen",
+      "purpose": "Garder, vendre, donner pour pièces ou détruire : coût, risque et valeur de chaque choix.",
+      "author": "lead",
+      "approver": "sponsor",
+      "contributors": ["client", "maintenance", "finance"],
+      "recipients": ["hse"],
+      "inputs": ["need-statement", "site-survey"],
+      "assistant": "draft",
+      "when": {
+        "all": ["endoflife"]
+      },
+      "courses": []
+    },
+    {
+      "id": "business-case",
+      "phase": "need",
+      "title": "Note de cadrage",
+      "purpose": "Décider d’étudier ou non : utilité, ordre de prix, délai, risques.",
+      "author": "lead",
+      "approver": "sponsor",
+      "contributors": ["client", "design"],
+      "recipients": ["purchasing"],
+      "inputs": [
+        "need-statement",
+        "site-survey",
+        "damage-report",
+        "existing-diagnosis",
+        "failure-analysis",
+        "capacity-study",
+        "make-or-buy",
+        "gain-baseline",
+        "compliance-audit",
+        "end-of-life-decision"
+      ],
+      "assistant": "draft",
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/reception-demande-moyen",
+        "management-de-projet/fil-4-pilotage/portefeuille",
+        "mathematiques/fil-6-graphes-reseaux/files-attente-dimensionnement",
+        "management-de-projet/fil-4-pilotage/rentabilite-investissement"
+      ]
+    },
+    {
+      "id": "functional-analysis",
+      "phase": "specification",
+      "title": "Analyse fonctionnelle du besoin",
+      "purpose": "Bête à cornes, cycle de vie, pieuvre, fonctions hiérarchisées.",
+      "author": "lead",
+      "approver": "client",
+      "contributors": ["design", "maintenance", "hse", "quality"],
+      "recipients": [],
+      "inputs": ["need-statement", "site-survey", "business-case"],
+      "assistant": "draft",
+      "courses": [
+        "conception-industrielle/fil-1-analyse-besoin/besoin-bete-a-cornes",
+        "conception-industrielle/fil-1-analyse-besoin/milieu-exterieur-pieuvre",
+        "conception-industrielle/fil-1-analyse-besoin/fonctions-de-service"
+      ]
+    },
+    {
+      "id": "raci",
+      "phase": "specification",
+      "title": "Parties prenantes et RACI",
+      "purpose": "Un seul approbateur par document, connu dès le départ.",
+      "author": "lead",
+      "approver": "sponsor",
+      "contributors": [],
+      "recipients": [
+        "client",
+        "design",
+        "purchasing",
+        "hse",
+        "maintenance",
+        "quality",
+        "facilities",
+        "it",
+        "logistics",
+        "finance"
+      ],
+      "inputs": ["business-case"],
+      "assistant": "draft",
+      "courses": ["management-de-projet/fil-1-predictif/parties-prenantes"]
+    },
+    {
+      "id": "management-plan",
+      "phase": "specification",
+      "title": "Plan de management et planning",
+      "purpose": "Méthode, jalons, charge de travail, chemin critique, tolérances.",
+      "author": "lead",
+      "approver": "sponsor",
+      "contributors": [],
+      "recipients": ["client", "design", "purchasing"],
+      "inputs": ["business-case", "raci"],
+      "assistant": "draft",
+      "courses": [
+        "management-de-projet/fil-1-predictif/cycle-de-vie",
+        "management-de-projet/fil-1-predictif/waterfall-chemin-critique",
+        "management-de-projet/fil-4-pilotage/estimation"
+      ]
+    },
+    {
+      "id": "risk-register",
+      "phase": "specification",
+      "title": "Registre des risques projet",
+      "purpose": "Risques cotés, parades, réserve financière.",
+      "author": "lead",
+      "approver": "sponsor",
+      "contributors": ["design", "hse", "purchasing", "maintenance"],
+      "recipients": ["client"],
+      "inputs": ["business-case", "functional-analysis"],
+      "assistant": "draft",
+      "courses": ["management-de-projet/fil-4-pilotage/risques"]
+    },
+    {
+      "id": "hse-requirements",
+      "phase": "specification",
+      "title": "Exigences HSE du poste",
+      "purpose": "Ce que le futur poste doit garantir : bruit, ergonomie, produits, circulation.",
+      "author": "hse",
+      "approver": "hse",
+      "contributors": ["client", "maintenance"],
+      "recipients": ["lead"],
+      "inputs": ["site-survey", "functional-analysis"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["run"]
+      },
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/securite-machine-marquage-ce",
+        "conception-industrielle/fil-1-analyse-besoin/criteres-niveaux-flexibilite",
+        "conception-industrielle/fil-1-analyse-besoin/milieu-exterieur-pieuvre"
+      ]
+    },
+    {
+      "id": "operations-requirements",
+      "phase": "specification",
+      "title": "Exigences maintenance et qualité",
+      "purpose": "Accès, pièces de rechange, disponibilité, étalonnage, suivi en GMAO.",
+      "author": "maintenance",
+      "approver": "maintenance",
+      "contributors": ["quality", "facilities"],
+      "recipients": ["lead"],
+      "inputs": ["site-survey", "functional-analysis"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["run"]
+      },
+      "courses": [
+        "mathematiques/fil-4-statistiques/fiabilite",
+        "conception-industrielle/fil-1-analyse-besoin/criteres-niveaux-flexibilite"
+      ]
+    },
+    {
+      "id": "it-requirements",
+      "phase": "specification",
+      "title": "Exigences informatiques",
+      "purpose": "Réseau, comptes, sauvegarde et cybersécurité, avant de choisir un automate.",
+      "author": "it",
+      "approver": "it",
+      "contributors": [],
+      "recipients": ["lead"],
+      "inputs": ["site-survey", "functional-analysis"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["network"]
+      },
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/cybersecurite-machine-connectee",
+        "informatique/analyse-du-besoin/diagramme-cas-utilisation-scenario"
+      ]
+    },
+    {
+      "id": "staff-opinion",
+      "phase": "specification",
+      "title": "Avis du CSE",
+      "purpose": "Consulter les représentants du personnel avant la décision, si le projet change nettement les conditions de travail.",
+      "author": "staff",
+      "approver": "staff",
+      "contributors": ["hse"],
+      "recipients": ["sponsor", "lead"],
+      "inputs": ["functional-analysis", "hse-requirements"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["workchange"]
+      },
+      "deadline": "avant la décision",
+      "courses": ["conception-industrielle/fil-3-acquisition-et-integration/prevention-chantier"]
+    },
+    {
+      "id": "product-file",
+      "phase": "specification",
+      "title": "Dossier produit et gamme",
+      "purpose": "Plans, matières, tolérances et étapes de fabrication de la nouvelle référence, à un indice figé.",
+      "author": "design",
+      "approver": "quality",
+      "contributors": ["client"],
+      "recipients": ["supplier"],
+      "inputs": ["functional-analysis"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["product"]
+      },
+      "courses": ["conception-industrielle/fil-1-analyse-besoin/criteres-niveaux-flexibilite"]
+    },
+    {
+      "id": "interface-specification",
+      "phase": "specification",
+      "title": "Spécification des échanges de données",
+      "purpose": "Quelle donnée, de quel appareil, vers quel logiciel, à quel rythme, et que faire si le réseau tombe.",
+      "author": "it",
+      "approver": "lead",
+      "contributors": ["client", "maintenance", "quality"],
+      "recipients": ["supplier"],
+      "inputs": ["functional-analysis", "it-requirements"],
+      "assistant": "draft",
+      "when": {
+        "all": ["data"]
+      },
+      "courses": [
+        "informatique/analyse-du-besoin/diagramme-cas-utilisation-scenario",
+        "physique/fil-5-electricite-signaux/capteurs-mesure",
+        "conception-industrielle/fil-3-acquisition-et-integration/cybersecurite-machine-connectee"
+      ]
+    },
+    {
+      "id": "marking-rules",
+      "phase": "specification",
+      "title": "Règles de marquage et de lecture",
+      "purpose": "Contenu du code, emplacement, qualité de lecture, et sort d’une pièce illisible.",
+      "author": "quality",
+      "approver": "client",
+      "contributors": ["it", "logistics"],
+      "recipients": ["supplier"],
+      "inputs": ["functional-analysis"],
+      "assistant": "draft",
+      "when": {
+        "all": ["marking"]
+      },
+      "courses": ["conception-industrielle/fil-1-analyse-besoin/criteres-niveaux-flexibilite"]
+    },
+    {
+      "id": "measurement-need",
+      "phase": "specification",
+      "title": "Exigences de mesure",
+      "purpose": "Chaque grandeur avec sa tolérance, son incertitude permise et la cadence de contrôle.",
+      "author": "quality",
+      "approver": "quality",
+      "contributors": ["design"],
+      "recipients": ["lead", "supplier"],
+      "inputs": ["functional-analysis"],
+      "assistant": "draft",
+      "when": {
+        "all": ["measurement"]
+      },
+      "courses": [
+        "mathematiques/fil-7-dimensionnel/decision-conformite-capabilite-mesure",
+        "mathematiques/fil-7-dimensionnel/mmt-incertitude-mesure"
+      ]
+    },
+    {
+      "id": "ergonomic-study",
+      "phase": "specification",
+      "title": "Étude ergonomique du poste",
+      "purpose": "Masses, gestes, postures et fréquences mesurés au poste, avec les personnes qui y travaillent.",
+      "author": "hse",
+      "approver": "client",
+      "contributors": ["staff", "maintenance"],
+      "recipients": ["lead"],
+      "inputs": ["site-survey", "functional-analysis"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["ergonomics"]
+      },
+      "courses": []
+    },
+    {
+      "id": "compliance-plan",
+      "phase": "specification",
+      "title": "Plan de mise en conformité",
+      "purpose": "Pour chaque écart : la mesure, la date, et la protection provisoire en attendant.",
+      "author": "hse",
+      "approver": "client",
+      "contributors": ["lead", "maintenance"],
+      "recipients": ["supplier"],
+      "inputs": ["compliance-audit"],
+      "assistant": "draft",
+      "when": {
+        "all": ["compliance"]
+      },
+      "courses": []
+    },
+    {
+      "id": "flow-plan",
+      "phase": "specification",
+      "title": "Plan des flux et de circulation",
+      "purpose": "Trajets, croisements, priorités entre piétons, chariots et véhicules autonomes.",
+      "author": "logistics",
+      "approver": "lead",
+      "contributors": ["client", "hse", "facilities"],
+      "recipients": ["supplier"],
+      "inputs": ["site-survey", "functional-analysis"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["flow"]
+      },
+      "courses": [
+        "conception-industrielle/fil-2-analyse-technique/diagramme-de-blocs",
+        "mathematiques/fil-6-graphes-reseaux/files-attente-dimensionnement"
+      ]
+    },
+    {
+      "id": "utilities-balance",
+      "phase": "specification",
+      "title": "Bilan des réseaux",
+      "purpose": "Puissance, débit et pression disponibles, besoin futur et marge.",
+      "author": "facilities",
+      "approver": "facilities",
+      "contributors": ["maintenance"],
+      "recipients": ["lead", "design", "supplier"],
+      "inputs": ["site-survey", "functional-analysis"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["utilities"]
+      },
+      "courses": [
+        "physique/fil-7-fluides/debit-continuite",
+        "physique/fil-8-mecanique-fluides/pertes-de-charge-fluides-reels",
+        "physique/fil-3-energie-puissance/energetique-bilans-puissance"
+      ]
+    },
+    {
+      "id": "energy-balance",
+      "phase": "specification",
+      "title": "Bilan énergétique",
+      "purpose": "Où part l’énergie aujourd’hui, ce que le projet économise, dans quelles conditions.",
+      "author": "facilities",
+      "approver": "lead",
+      "contributors": ["maintenance", "finance"],
+      "recipients": [],
+      "inputs": ["site-survey", "functional-analysis"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["energy"]
+      },
+      "courses": ["physique/fil-3-energie-puissance/energetique-bilans-puissance"]
+    },
+    {
+      "id": "environmental-file",
+      "phase": "specification",
+      "title": "Dossier environnement (ICPE)",
+      "purpose": "Vérifier si le projet change le dossier de l’installation classée, et prévenir le préfet avant si c’est le cas.",
+      "author": "hse",
+      "approver": "sponsor",
+      "contributors": ["facilities", "lead"],
+      "recipients": [],
+      "inputs": ["business-case"],
+      "assistant": "prepare",
+      "when": {
+        "any": ["energy", "endoflife", "utilities", "civil"]
+      },
+      "courses": []
+    },
+    {
+      "id": "ground-study",
+      "phase": "specification",
+      "title": "Étude de sol et de structure",
+      "purpose": "Ce que le sol et la charpente supportent, avant de dessiner la dalle ou la fosse.",
+      "author": "supplier",
+      "approver": "facilities",
+      "contributors": [],
+      "recipients": ["lead", "design"],
+      "inputs": ["site-survey"],
+      "assistant": "check",
+      "when": {
+        "all": ["civil"]
+      },
+      "courses": ["physique/fil-4-matiere-contrainte/pression-appuis"]
+    },
+    {
+      "id": "pollution-survey",
+      "phase": "specification",
+      "title": "Repérage amiante et polluants",
+      "purpose": "Repérage avant travaux, à la charge de celui qui commande : bâtiment ancien, mais aussi équipement ancien.",
+      "author": "inspection",
+      "approver": "hse",
+      "contributors": [],
+      "recipients": ["lead", "facilities", "supplier"],
+      "inputs": ["site-survey"],
+      "assistant": "check",
+      "when": {
+        "any": ["endoflife", "civil", "utilities", "existing", "move"]
+      },
+      "courses": []
+    },
+    {
+      "id": "relocation-plan",
+      "phase": "specification",
+      "title": "Plan de transfert",
+      "purpose": "Ordre des déplacements, stock tampon, point de non-retour et plan si le redémarrage échoue.",
+      "author": "lead",
+      "approver": "client",
+      "contributors": ["logistics", "maintenance", "quality"],
+      "recipients": ["supplier"],
+      "inputs": ["site-survey", "business-case"],
+      "assistant": "draft",
+      "when": {
+        "all": ["move"]
+      },
+      "courses": [
+        "management-de-projet/fil-1-predictif/waterfall-chemin-critique",
+        "management-de-projet/fil-4-pilotage/risques"
+      ]
+    },
+    {
+      "id": "shutdown-scope",
+      "phase": "specification",
+      "title": "Liste des travaux de l’arrêt",
+      "purpose": "Figer à une date tous les travaux qui exigent l’arrêt. Un ajout tardif passe par une décision.",
+      "author": "maintenance",
+      "approver": "client",
+      "contributors": ["lead", "hse"],
+      "recipients": ["supplier"],
+      "inputs": ["site-survey", "business-case"],
+      "assistant": "draft",
+      "when": {
+        "all": ["shutdown"]
+      },
+      "courses": ["management-de-projet/fil-1-predictif/waterfall-chemin-critique"]
+    },
+    {
+      "id": "protection-study",
+      "phase": "specification",
+      "title": "Étude incendie et sûreté",
+      "purpose": "Ce qu’il faut protéger, contre quoi, avec l’avis de l’assureur sur le référentiel à suivre.",
+      "author": "hse",
+      "approver": "sponsor",
+      "contributors": ["facilities", "lead"],
+      "recipients": ["supplier"],
+      "inputs": ["site-survey", "business-case"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["protection"]
+      },
+      "courses": []
+    },
+    {
+      "id": "cyber-risk",
+      "phase": "specification",
+      "title": "Analyse des risques cyber",
+      "purpose": "Inventaire des automates et des accès, zones à séparer, accès à distance des fournisseurs.",
+      "author": "it",
+      "approver": "sponsor",
+      "contributors": ["maintenance", "lead"],
+      "recipients": [],
+      "inputs": ["it-requirements", "site-survey"],
+      "assistant": "draft",
+      "when": {
+        "any": ["cyber", "data"]
+      },
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/cybersecurite-machine-connectee",
+        "management-de-projet/fil-4-pilotage/risques"
+      ]
+    },
+    {
+      "id": "trial-protocol",
+      "phase": "specification",
+      "title": "Protocole de preuve",
+      "purpose": "La question à trancher, la mesure, le seuil de réussite et la date d’arrêt, fixés avant l’essai.",
+      "author": "lead",
+      "approver": "sponsor",
+      "contributors": ["design", "quality", "client"],
+      "recipients": [],
+      "inputs": ["functional-analysis"],
+      "assistant": "draft",
+      "when": {
+        "all": ["trial"]
+      },
+      "courses": [
+        "management-de-projet/fil-2-agilite/mvp-poc",
+        "management-de-projet/fil-1-predictif/stage-gate"
+      ]
+    },
+    {
+      "id": "layout",
+      "phase": "specification",
+      "title": "Plan d’implantation et interfaces",
+      "purpose": "Où va la machine, et qui fournit quoi à chaque raccordement.",
+      "author": "design",
+      "approver": "lead",
+      "contributors": ["facilities", "maintenance"],
+      "recipients": ["supplier"],
+      "inputs": [
+        "site-survey",
+        "functional-analysis",
+        "flow-plan",
+        "utilities-balance",
+        "ground-study"
+      ],
+      "assistant": "prepare",
+      "when": {
+        "all": ["run"]
+      },
+      "courses": [
+        "conception-industrielle/fil-2-analyse-technique/diagramme-de-blocs",
+        "physique/fil-4-matiere-contrainte/pression-appuis"
+      ]
+    },
+    {
+      "id": "functional-specification",
+      "phase": "specification",
+      "title": "Spécification fonctionnelle",
+      "purpose": "Chaque fonction avec critère, niveau, limite, flexibilité et essai.",
+      "author": "lead",
+      "approver": "client",
+      "contributors": ["design"],
+      "recipients": ["purchasing", "supplier"],
+      "inputs": [
+        "functional-analysis",
+        "hse-requirements",
+        "operations-requirements",
+        "it-requirements",
+        "product-file",
+        "interface-specification",
+        "marking-rules",
+        "measurement-need",
+        "ergonomic-study",
+        "compliance-plan",
+        "flow-plan",
+        "utilities-balance",
+        "energy-balance",
+        "ground-study",
+        "protection-study",
+        "cyber-risk",
+        "trial-protocol"
+      ],
+      "assistant": "draft",
+      "courses": [
+        "conception-industrielle/fil-1-analyse-besoin/cahier-des-charges-fonctionnel",
+        "conception-industrielle/fil-1-analyse-besoin/criteres-niveaux-flexibilite",
+        "conception-industrielle/fil-3-acquisition-et-integration/exigences-consultation-fournisseurs"
+      ]
+    },
+    {
+      "id": "robot-annex",
+      "phase": "specification",
+      "title": "Annexe robotisation",
+      "purpose": "Exigences propres à une cellule robotisée.",
+      "author": "design",
+      "approver": "lead",
+      "contributors": ["hse", "facilities"],
+      "recipients": ["supplier"],
+      "inputs": ["functional-specification"],
+      "assistant": "draft",
+      "when": {
+        "all": ["robot"]
+      },
+      "courses": [
+        "conception-industrielle/fil-2-analyse-technique/sadt-idef0",
+        "conception-industrielle/fil-2-analyse-technique/diagramme-de-blocs"
+      ]
+    },
+    {
+      "id": "applicable-standards",
+      "phase": "specification",
+      "title": "Annexes applicables",
+      "purpose": "Pour chaque norme ou règle du site : applicable, en partie, ou exclue avec la raison.",
+      "author": "lead",
+      "approver": "lead",
+      "contributors": ["hse", "quality", "facilities", "it"],
+      "recipients": ["purchasing"],
+      "inputs": ["functional-specification"],
+      "assistant": "draft",
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/exigences-consultation-fournisseurs"
+      ]
+    },
+    {
+      "id": "contract-specification",
+      "phase": "specification",
+      "title": "Cahier des charges contractuel",
+      "purpose": "Le cadre : site, jalons, paiements, garanties, annexes applicables.",
+      "author": "lead",
+      "approver": "sponsor",
+      "contributors": ["design", "purchasing", "hse", "facilities", "it"],
+      "recipients": ["client", "supplier"],
+      "inputs": [
+        "functional-specification",
+        "layout",
+        "management-plan",
+        "robot-annex",
+        "applicable-standards",
+        "staff-opinion",
+        "environmental-file",
+        "pollution-survey",
+        "relocation-plan",
+        "shutdown-scope",
+        "compliance-plan",
+        "end-of-life-decision"
+      ],
+      "assistant": "draft",
+      "courses": [
+        "conception-industrielle/fil-1-analyse-besoin/cahier-des-charges-fonctionnel",
+        "management-de-projet/fil-1-predictif/contrats-achats"
+      ]
+    },
+    {
+      "id": "traceability",
+      "phase": "specification",
+      "title": "Matrice de traçabilité",
+      "purpose": "Relier chaque exigence à son origine et à l’essai qui la prouvera.",
+      "author": "lead",
+      "approver": "lead",
+      "contributors": ["design", "quality"],
+      "recipients": [],
+      "inputs": ["functional-specification", "contract-specification"],
+      "assistant": "draft",
+      "courses": [
+        "management-de-projet/fil-1-predictif/cycle-en-v",
+        "conception-industrielle/fil-1-analyse-besoin/cahier-des-charges-fonctionnel"
+      ]
+    },
+    {
+      "id": "purchasing-strategy",
+      "phase": "specification",
+      "title": "Stratégie d’achat",
+      "purpose": "Type de contrat, fournisseurs à consulter, seuils.",
+      "author": "purchasing",
+      "approver": "purchasing",
+      "contributors": ["lead"],
+      "recipients": [],
+      "inputs": ["business-case", "contract-specification"],
+      "assistant": "draft",
+      "courses": [
+        "management-de-projet/fil-1-predictif/negociation-cout-complet",
+        "management-de-projet/fil-1-predictif/contrats-achats"
+      ]
+    },
+    {
+      "id": "nda",
+      "phase": "purchase",
+      "title": "Accord de confidentialité",
+      "purpose": "Signé avant d’envoyer le premier plan à un candidat.",
+      "author": "purchasing",
+      "approver": "purchasing",
+      "contributors": ["lead"],
+      "recipients": ["supplier"],
+      "inputs": ["purchasing-strategy"],
+      "assistant": "prepare",
+      "courses": ["management-de-projet/fil-1-predictif/negociation-cout-complet"]
+    },
+    {
+      "id": "scoring-grid",
+      "phase": "purchase",
+      "title": "Grille de dépouillement",
+      "purpose": "Critères et poids figés avant d’ouvrir la première offre.",
+      "author": "lead",
+      "approver": "purchasing",
+      "contributors": ["design", "client"],
+      "recipients": [],
+      "inputs": ["functional-specification", "contract-specification"],
+      "assistant": "draft",
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/exigences-consultation-fournisseurs"
+      ]
+    },
+    {
+      "id": "consultation-pack",
+      "phase": "purchase",
+      "title": "Dossier de consultation",
+      "purpose": "Le même dossier, la même version, pour tous les candidats.",
+      "author": "purchasing",
+      "approver": "purchasing",
+      "contributors": ["lead"],
+      "recipients": ["supplier"],
+      "inputs": [
+        "contract-specification",
+        "functional-specification",
+        "layout",
+        "purchasing-strategy",
+        "nda",
+        "applicable-standards"
+      ],
+      "assistant": "draft",
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/exigences-consultation-fournisseurs"
+      ]
+    },
+    {
+      "id": "clarifications",
+      "phase": "purchase",
+      "title": "Questions, réponses, visite",
+      "purpose": "Répondre la même chose à tous les candidats, par écrit.",
+      "author": "purchasing",
+      "approver": "purchasing",
+      "contributors": ["lead", "design"],
+      "recipients": ["supplier"],
+      "inputs": ["consultation-pack"],
+      "assistant": "prepare",
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/exigences-consultation-fournisseurs"
+      ]
+    },
+    {
+      "id": "offer",
+      "phase": "purchase",
+      "title": "Offre technique et prix",
+      "purpose": "Réponse exigence par exigence, prix décomposé.",
+      "author": "supplier",
+      "approver": "supplier",
+      "contributors": [],
+      "recipients": ["purchasing", "lead", "design"],
+      "inputs": ["consultation-pack", "clarifications"],
+      "assistant": "check",
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/exigences-consultation-fournisseurs"
+      ]
+    },
+    {
+      "id": "offer-analysis",
+      "phase": "purchase",
+      "title": "Rapport d’analyse des offres",
+      "purpose": "Écarter les offres non conformes, puis classer les autres.",
+      "author": "lead",
+      "approver": "sponsor",
+      "contributors": ["purchasing", "design", "client", "hse"],
+      "recipients": [],
+      "inputs": ["scoring-grid", "offer", "risk-register"],
+      "assistant": "draft",
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/exigences-consultation-fournisseurs",
+        "management-de-projet/fil-1-predictif/contrats-achats",
+        "management-de-projet/fil-1-predictif/negociation-cout-complet"
+      ]
+    },
+    {
+      "id": "investment-file",
+      "phase": "purchase",
+      "title": "Dossier de budget (CAPEX)",
+      "purpose": "Coût complet, y compris les travaux annexes, et demande de budget.",
+      "author": "lead",
+      "approver": "sponsor",
+      "contributors": ["purchasing", "facilities", "finance"],
+      "recipients": [],
+      "inputs": ["business-case", "offer-analysis"],
+      "assistant": "draft",
+      "when": {
+        "all": ["capex"]
+      },
+      "courses": [
+        "management-de-projet/fil-4-pilotage/rentabilite-investissement",
+        "management-de-projet/fil-4-pilotage/estimation",
+        "management-de-projet/fil-4-pilotage/portefeuille"
+      ]
+    },
+    {
+      "id": "expense-file",
+      "phase": "purchase",
+      "title": "Dossier de budget (OPEX)",
+      "purpose": "Une dépense, pas un investissement : loyers, travaux d’entretien, ou bien dépose et élimination, moins le prix de vente s’il y en a un.",
+      "author": "lead",
+      "approver": "sponsor",
+      "contributors": ["purchasing", "facilities", "finance"],
+      "recipients": [],
+      "inputs": ["business-case", "end-of-life-decision", "offer-analysis"],
+      "assistant": "draft",
+      "when": {
+        "any": ["opex", "replace"]
+      },
+      "courses": ["management-de-projet/fil-4-pilotage/estimation"]
+    },
+    {
+      "id": "purchase-order",
+      "phase": "purchase",
+      "title": "Commande",
+      "purpose": "Rend le cahier des charges et l’offre retenue contractuels.",
+      "author": "purchasing",
+      "approver": "purchasing",
+      "contributors": ["lead"],
+      "recipients": ["supplier", "client"],
+      "inputs": ["contract-specification", "offer-analysis", "investment-file", "expense-file"],
+      "assistant": "prepare",
+      "courses": ["management-de-projet/fil-1-predictif/contrats-achats"]
+    },
+    {
+      "id": "rental-contract",
+      "phase": "purchase",
+      "title": "Contrat de location et état des lieux",
+      "purpose": "Durée, entretien, panne, assurance, retour : photos et relevés à l’arrivée.",
+      "author": "purchasing",
+      "approver": "sponsor",
+      "contributors": ["lead", "client", "maintenance"],
+      "recipients": ["supplier"],
+      "inputs": ["contract-specification", "purchase-order"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["rental"]
+      },
+      "courses": []
+    },
+    {
+      "id": "rejection-letter",
+      "phase": "purchase",
+      "title": "Réponse aux candidats écartés",
+      "purpose": "Fermer la consultation proprement, sans révéler les autres offres.",
+      "author": "purchasing",
+      "approver": "purchasing",
+      "contributors": [],
+      "recipients": ["supplier"],
+      "inputs": ["offer-analysis"],
+      "assistant": "draft",
+      "courses": ["management-de-projet/fil-1-predictif/negociation-cout-complet"]
+    },
+    {
+      "id": "order-acknowledgement",
+      "phase": "purchase",
+      "title": "Accusé de commande",
+      "purpose": "Le fournisseur accepte la commande, sans condition nouvelle.",
+      "author": "supplier",
+      "approver": "purchasing",
+      "contributors": [],
+      "recipients": ["lead"],
+      "inputs": ["purchase-order"],
+      "assistant": "check",
+      "courses": ["management-de-projet/fil-1-predictif/contrats-achats"]
+    },
+    {
+      "id": "kickoff-minutes",
+      "phase": "design",
+      "title": "Compte rendu de lancement",
+      "purpose": "Lever les inconnues, confirmer dates et interlocuteurs.",
+      "author": "lead",
+      "approver": "lead",
+      "contributors": ["supplier", "design", "client"],
+      "recipients": [
+        "purchasing",
+        "hse",
+        "maintenance",
+        "quality",
+        "facilities",
+        "it",
+        "logistics"
+      ],
+      "inputs": ["purchase-order", "management-plan", "order-acknowledgement"],
+      "assistant": "prepare",
+      "courses": [
+        "management-de-projet/fil-1-predictif/parties-prenantes",
+        "management-de-projet/fil-1-predictif/cycle-de-vie"
+      ]
+    },
+    {
+      "id": "supplier-plan",
+      "phase": "design",
+      "title": "Planning et plan qualité fournisseur",
+      "purpose": "Comment et quand le fournisseur tiendra ses engagements.",
+      "author": "supplier",
+      "approver": "lead",
+      "contributors": [],
+      "recipients": ["purchasing", "quality"],
+      "inputs": ["purchase-order", "kickoff-minutes"],
+      "assistant": "check",
+      "courses": ["management-de-projet/fil-1-predictif/waterfall-chemin-critique"]
+    },
+    {
+      "id": "progress-report",
+      "phase": "design",
+      "title": "Point d’avancement",
+      "purpose": "Ce qui est fait, ce qui glisse, ce qui bloque.",
+      "author": "supplier",
+      "approver": "lead",
+      "contributors": [],
+      "recipients": ["design", "purchasing"],
+      "inputs": ["supplier-plan"],
+      "assistant": "check",
+      "when": {
+        "sizes": ["medium", "large"]
+      },
+      "courses": ["management-de-projet/fil-4-pilotage/evm"]
+    },
+    {
+      "id": "machine-risk-assessment",
+      "phase": "design",
+      "title": "Analyse des risques machine",
+      "purpose": "Le fabricant évalue les risques de sa machine (NF EN ISO 12100).",
+      "author": "supplier",
+      "approver": "supplier",
+      "contributors": [],
+      "recipients": ["lead", "design", "hse"],
+      "inputs": ["functional-specification", "kickoff-minutes"],
+      "assistant": "check",
+      "when": {
+        "any": ["machine", "existing"]
+      },
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/securite-machine-marquage-ce"
+      ]
+    },
+    {
+      "id": "design-calculations",
+      "phase": "design",
+      "title": "Notes de calcul",
+      "purpose": "Prouver que la structure, les ancrages et la dalle tiennent.",
+      "author": "supplier",
+      "approver": "design",
+      "contributors": [],
+      "recipients": ["lead", "facilities"],
+      "inputs": ["layout", "kickoff-minutes"],
+      "assistant": "check",
+      "when": {
+        "sizes": ["medium", "large"],
+        "all": ["run"]
+      },
+      "courses": [
+        "physique/fil-1-forces-equilibre/statique-solide-liaisons",
+        "resistance-des-materiaux/fil-2-flexion/contraintes-flexion",
+        "resistance-des-materiaux/fil-1-bases/cisaillement",
+        "resistance-des-materiaux/fil-4-stabilite-energie/flambement"
+      ]
+    },
+    {
+      "id": "preliminary-design",
+      "phase": "design",
+      "title": "Avant-projet",
+      "purpose": "Valider l’architecture avant de dessiner le détail.",
+      "author": "supplier",
+      "approver": "lead",
+      "contributors": [],
+      "recipients": ["design", "hse", "maintenance"],
+      "inputs": ["functional-specification", "kickoff-minutes"],
+      "assistant": "check",
+      "when": {
+        "sizes": ["large"],
+        "all": ["run"]
+      },
+      "courses": [
+        "conception-industrielle/fil-2-analyse-technique/diagramme-de-blocs",
+        "management-de-projet/fil-1-predictif/cycle-en-v"
+      ]
+    },
+    {
+      "id": "equipment-fmea",
+      "phase": "design",
+      "title": "AMDEC du moyen",
+      "purpose": "Chercher les pannes possibles tant que les plans peuvent changer.",
+      "author": "lead",
+      "approver": "lead",
+      "contributors": ["supplier", "design", "maintenance", "hse"],
+      "recipients": [],
+      "inputs": ["functional-specification", "preliminary-design"],
+      "assistant": "draft",
+      "when": {
+        "sizes": ["medium", "large"],
+        "any": ["machine", "existing"]
+      },
+      "courses": [
+        "conception-industrielle/fil-2-analyse-technique/vers-amdec",
+        "conception-industrielle/fil-3-acquisition-et-integration/amdec-moyen-neuf-chantier-reception"
+      ]
+    },
+    {
+      "id": "modification-file",
+      "phase": "design",
+      "title": "Dossier de modification de machine",
+      "purpose": "Ce qui change et les nouveaux risques. Une modification substantielle fait de toi le fabricant : à trancher ici.",
+      "author": "lead",
+      "approver": "hse",
+      "contributors": ["design", "maintenance", "supplier"],
+      "recipients": ["client"],
+      "inputs": ["existing-diagnosis", "compliance-plan", "machine-risk-assessment"],
+      "assistant": "prepare",
+      "when": {
+        "any": ["existing", "compliance"]
+      },
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/securite-machine-marquage-ce",
+        "conception-industrielle/fil-2-analyse-technique/vers-amdec"
+      ]
+    },
+    {
+      "id": "detailed-design",
+      "phase": "design",
+      "title": "Dossier de conception",
+      "purpose": "Plans, schémas et calculs figés avant fabrication.",
+      "author": "supplier",
+      "approver": "lead",
+      "contributors": [],
+      "recipients": ["design", "hse", "maintenance", "facilities", "it"],
+      "inputs": [
+        "kickoff-minutes",
+        "preliminary-design",
+        "machine-risk-assessment",
+        "equipment-fmea",
+        "design-calculations",
+        "modification-file"
+      ],
+      "assistant": "check",
+      "when": {
+        "sizes": ["medium", "large"],
+        "all": ["run"]
+      },
+      "courses": [
+        "management-de-projet/fil-1-predictif/cycle-en-v",
+        "conception-industrielle/fil-2-analyse-technique/diagramme-de-blocs"
+      ]
+    },
+    {
+      "id": "design-decision",
+      "phase": "design",
+      "title": "Décision de figer la conception",
+      "purpose": "Autoriser la fabrication, avec les écarts acceptés.",
+      "author": "lead",
+      "approver": "lead",
+      "contributors": ["design", "supplier", "hse", "maintenance"],
+      "recipients": ["client", "purchasing"],
+      "inputs": ["detailed-design"],
+      "assistant": "prepare",
+      "when": {
+        "sizes": ["medium", "large"],
+        "all": ["run"]
+      },
+      "courses": ["management-de-projet/fil-1-predictif/stage-gate"]
+    },
+    {
+      "id": "amendment",
+      "phase": "design",
+      "title": "Avenant, si le besoin change",
+      "purpose": "Tracer tout changement de périmètre, de prix ou de date.",
+      "author": "purchasing",
+      "approver": "sponsor",
+      "contributors": ["lead", "client"],
+      "recipients": ["supplier"],
+      "inputs": ["purchase-order", "design-decision"],
+      "assistant": "draft",
+      "courses": [
+        "management-de-projet/fil-1-predictif/contrats-achats",
+        "management-de-projet/fil-1-predictif/prince2"
+      ]
+    },
+    {
+      "id": "site-works-request",
+      "phase": "design",
+      "title": "Demandes de travaux et réseaux",
+      "purpose": "Sol, énergies et réseau prêts avant l’arrivée du moyen.",
+      "author": "lead",
+      "approver": "facilities",
+      "contributors": ["design", "it"],
+      "recipients": ["maintenance"],
+      "inputs": ["layout", "detailed-design"],
+      "assistant": "draft",
+      "when": {
+        "all": ["run"]
+      },
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/amdec-moyen-neuf-chantier-reception",
+        "conception-industrielle/fil-2-analyse-technique/diagramme-de-blocs"
+      ]
+    },
+    {
+      "id": "dashboard",
+      "phase": "design",
+      "title": "Tableau de bord",
+      "purpose": "Avancement, coûts, risques et livrables, jusqu’à la clôture.",
+      "author": "lead",
+      "approver": "sponsor",
+      "contributors": [],
+      "recipients": ["client", "purchasing"],
+      "inputs": [
+        "management-plan",
+        "risk-register",
+        "purchase-order",
+        "supplier-plan",
+        "progress-report"
+      ],
+      "assistant": "draft",
+      "when": {
+        "sizes": ["medium", "large"]
+      },
+      "courses": [
+        "management-de-projet/fil-4-pilotage/evm",
+        "management-de-projet/fil-4-pilotage/risques"
+      ]
+    },
+    {
+      "id": "test-protocol",
+      "phase": "factory",
+      "title": "Protocole d’essais",
+      "purpose": "Pour chaque exigence : l’essai, la mesure, la valeur attendue.",
+      "author": "lead",
+      "approver": "client",
+      "contributors": ["supplier", "quality", "design"],
+      "recipients": ["hse"],
+      "inputs": ["functional-specification", "design-decision", "traceability"],
+      "assistant": "draft",
+      "when": {
+        "all": ["run"]
+      },
+      "courses": [
+        "management-de-projet/fil-1-predictif/cycle-en-v",
+        "conception-industrielle/fil-3-acquisition-et-integration/amdec-moyen-neuf-chantier-reception"
+      ]
+    },
+    {
+      "id": "deviation",
+      "phase": "factory",
+      "title": "Demande de dérogation",
+      "purpose": "Un écart à une exigence est accepté ou refusé par écrit, avant l’essai.",
+      "author": "supplier",
+      "approver": "lead",
+      "contributors": ["design", "quality"],
+      "recipients": ["client"],
+      "inputs": ["functional-specification", "detailed-design"],
+      "assistant": "check",
+      "when": {
+        "sizes": ["medium", "large"],
+        "all": ["run"]
+      },
+      "courses": ["conception-industrielle/fil-1-analyse-besoin/criteres-niveaux-flexibilite"]
+    },
+    {
+      "id": "spare-parts",
+      "phase": "factory",
+      "title": "Liste des pièces de rechange",
+      "purpose": "Commander les pièces critiques avant la première panne.",
+      "author": "supplier",
+      "approver": "maintenance",
+      "contributors": [],
+      "recipients": ["purchasing"],
+      "inputs": ["operations-requirements", "detailed-design"],
+      "assistant": "check",
+      "when": {
+        "any": ["machine", "existing"]
+      },
+      "courses": [
+        "mathematiques/fil-4-statistiques/fiabilite",
+        "mathematiques/fil-6-graphes-reseaux/gestion-stocks-wilson",
+        "conception-industrielle/fil-3-acquisition-et-integration/maintenance-moyen-neuf"
+      ]
+    },
+    {
+      "id": "fat-report",
+      "phase": "factory",
+      "title": "PV d’essais en usine (FAT)",
+      "purpose": "Trouver les défauts chez le fournisseur, avant le transport.",
+      "author": "lead",
+      "approver": "lead",
+      "contributors": ["supplier", "quality", "client"],
+      "recipients": ["purchasing"],
+      "inputs": ["test-protocol", "detailed-design", "deviation"],
+      "assistant": "prepare",
+      "when": {
+        "sizes": ["medium", "large"],
+        "all": ["factory"]
+      },
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/amdec-moyen-neuf-chantier-reception",
+        "management-de-projet/fil-1-predictif/cycle-en-v"
+      ]
+    },
+    {
+      "id": "production-stop",
+      "phase": "factory",
+      "title": "Créneau d’arrêt de production",
+      "purpose": "Dates où la zone est libérée, et plan si le chantier déborde.",
+      "author": "client",
+      "approver": "client",
+      "contributors": ["lead"],
+      "recipients": ["maintenance", "logistics", "supplier"],
+      "inputs": ["kickoff-minutes"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["onsite"]
+      },
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/amdec-moyen-neuf-chantier-reception",
+        "management-de-projet/fil-1-predictif/waterfall-chemin-critique"
+      ]
+    },
+    {
+      "id": "lifting-plan",
+      "phase": "factory",
+      "title": "Plan de transport et de levage",
+      "purpose": "Trajet, engins, masse, zone interdite pendant la manœuvre.",
+      "author": "logistics",
+      "approver": "hse",
+      "contributors": ["lead", "supplier", "facilities"],
+      "recipients": [],
+      "inputs": ["layout", "purchase-order"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["heavy"]
+      },
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/amdec-moyen-neuf-chantier-reception",
+        "physique/fil-1-forces-equilibre/statique-solide-liaisons"
+      ]
+    },
+    {
+      "id": "shipping-approval",
+      "phase": "factory",
+      "title": "Accord d’expédition",
+      "purpose": "Le moyen part si les essais sont bons et si le site est prêt.",
+      "author": "lead",
+      "approver": "lead",
+      "contributors": [],
+      "recipients": ["supplier", "purchasing", "client", "logistics"],
+      "inputs": ["fat-report", "site-works-request", "lifting-plan", "production-stop"],
+      "assistant": "prepare",
+      "when": {
+        "sizes": ["medium", "large"],
+        "all": ["factory"]
+      },
+      "courses": [
+        "management-de-projet/fil-1-predictif/stage-gate",
+        "conception-industrielle/fil-3-acquisition-et-integration/amdec-moyen-neuf-chantier-reception"
+      ]
+    },
+    {
+      "id": "access-request",
+      "phase": "site",
+      "title": "Demandes d’accès au site",
+      "purpose": "Personnes, véhicules et engins autorisés à entrer.",
+      "author": "lead",
+      "approver": "facilities",
+      "contributors": ["supplier"],
+      "recipients": ["hse"],
+      "inputs": ["purchase-order", "production-stop"],
+      "assistant": "draft",
+      "when": {
+        "all": ["onsite"]
+      },
+      "deadline": "avant le chantier",
+      "courses": ["conception-industrielle/fil-3-acquisition-et-integration/prevention-chantier"]
+    },
+    {
+      "id": "worker-credentials",
+      "phase": "site",
+      "title": "Habilitations des intervenants",
+      "purpose": "Électricité, conduite d’engins, hauteur : chaque titre est valide.",
+      "author": "supplier",
+      "approver": "hse",
+      "contributors": [],
+      "recipients": ["lead", "facilities"],
+      "inputs": ["access-request"],
+      "assistant": "check",
+      "when": {
+        "all": ["onsite"]
+      },
+      "courses": ["conception-industrielle/fil-3-acquisition-et-integration/prevention-chantier"]
+    },
+    {
+      "id": "safety-coordination",
+      "phase": "site",
+      "title": "Plan général de coordination (SPS)",
+      "purpose": "Bâtiment ou génie civil à plusieurs entreprises : le coordonnateur SPS, choisi par le client du chantier, organise la sécurité.",
+      "author": "inspection",
+      "approver": "sponsor",
+      "contributors": ["lead"],
+      "recipients": ["supplier", "hse"],
+      "inputs": ["contract-specification", "purchase-order"],
+      "assistant": "check",
+      "when": {
+        "all": ["civil"]
+      },
+      "courses": []
+    },
+    {
+      "id": "installation-risks",
+      "phase": "site",
+      "title": "Risques d’installation",
+      "purpose": "Modes opératoires, levage, travail en hauteur.",
+      "author": "supplier",
+      "approver": "supplier",
+      "contributors": [],
+      "recipients": ["lead", "hse"],
+      "inputs": ["layout", "purchase-order", "pollution-survey", "safety-coordination"],
+      "assistant": "check",
+      "when": {
+        "all": ["onsite"]
+      },
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/prevention-chantier",
+        "conception-industrielle/fil-3-acquisition-et-integration/amdec-moyen-neuf-chantier-reception"
+      ]
+    },
+    {
+      "id": "prevention-plan",
+      "phase": "site",
+      "title": "Plan de prévention",
+      "purpose": "Mesures communes, après une visite faite ensemble.",
+      "author": "hse",
+      "approver": "hse",
+      "contributors": ["lead", "supplier", "maintenance", "client"],
+      "recipients": [],
+      "inputs": [
+        "installation-risks",
+        "access-request",
+        "hse-requirements",
+        "worker-credentials",
+        "lifting-plan"
+      ],
+      "assistant": "prepare",
+      "when": {
+        "all": ["onsite"]
+      },
+      "deadline": "avant le chantier",
+      "courses": ["conception-industrielle/fil-3-acquisition-et-integration/prevention-chantier"]
+    },
+    {
+      "id": "lockout",
+      "phase": "site",
+      "title": "Attestation de consignation",
+      "purpose": "Prouver que les énergies sont coupées et verrouillées.",
+      "author": "maintenance",
+      "approver": "maintenance",
+      "contributors": ["facilities"],
+      "recipients": ["supplier", "lead", "hse"],
+      "inputs": ["prevention-plan"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["onsite"]
+      },
+      "deadline": "avant l’intervention",
+      "courses": ["conception-industrielle/fil-3-acquisition-et-integration/prevention-chantier"]
+    },
+    {
+      "id": "pre-dismantling",
+      "phase": "site",
+      "title": "État des lieux avant démontage",
+      "purpose": "Photos, repères, réglages, programmes et pièces témoins mesurées, tant que la machine tourne encore.",
+      "author": "maintenance",
+      "approver": "lead",
+      "contributors": ["supplier", "quality", "client"],
+      "recipients": ["logistics"],
+      "inputs": ["relocation-plan", "prevention-plan"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["move"]
+      },
+      "courses": []
+    },
+    {
+      "id": "fire-permit",
+      "phase": "site",
+      "title": "Permis de feu",
+      "purpose": "Encadrer soudage, meulage et découpe.",
+      "author": "hse",
+      "approver": "hse",
+      "contributors": ["lead"],
+      "recipients": ["supplier"],
+      "inputs": ["prevention-plan"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["hotwork"]
+      },
+      "deadline": "avant les travaux",
+      "courses": ["conception-industrielle/fil-3-acquisition-et-integration/prevention-chantier"]
+    },
+    {
+      "id": "delivery-note",
+      "phase": "site",
+      "title": "Bon de livraison et constat",
+      "purpose": "Ce qui est arrivé, dans quel état.",
+      "author": "supplier",
+      "approver": "lead",
+      "contributors": [],
+      "recipients": ["purchasing", "logistics"],
+      "inputs": ["purchase-order", "shipping-approval"],
+      "assistant": "check",
+      "when": {
+        "any": ["factory", "machine", "move", "rental"]
+      },
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/amdec-moyen-neuf-chantier-reception"
+      ]
+    },
+    {
+      "id": "waste-tracking",
+      "phase": "site",
+      "title": "Suivi des déchets",
+      "purpose": "Tri, enlèvement et bordereaux pour les déchets dangereux.",
+      "author": "logistics",
+      "approver": "hse",
+      "contributors": ["supplier"],
+      "recipients": ["lead"],
+      "inputs": ["prevention-plan"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["onsite"]
+      },
+      "courses": ["conception-industrielle/fil-3-acquisition-et-integration/prevention-chantier"]
+    },
+    {
+      "id": "site-log",
+      "phase": "site",
+      "title": "Suivi et fin de chantier",
+      "purpose": "Coactivité, écarts, déchets, remise en état.",
+      "author": "lead",
+      "approver": "lead",
+      "contributors": ["supplier", "hse", "maintenance"],
+      "recipients": ["client"],
+      "inputs": ["prevention-plan", "delivery-note", "waste-tracking", "pre-dismantling"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["onsite"]
+      },
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/amdec-moyen-neuf-chantier-reception"
+      ]
+    },
+    {
+      "id": "conformity",
+      "phase": "site",
+      "title": "Déclaration UE/CE et notice",
+      "purpose": "Le fabricant déclare la machine conforme et explique son usage.",
+      "author": "supplier",
+      "approver": "supplier",
+      "contributors": [],
+      "recipients": ["lead", "hse", "maintenance"],
+      "inputs": ["machine-risk-assessment", "detailed-design"],
+      "assistant": "check",
+      "when": {
+        "all": ["machine"]
+      },
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/securite-machine-marquage-ce"
+      ]
+    },
+    {
+      "id": "inspection-report",
+      "phase": "commissioning",
+      "title": "Rapport de vérification initiale",
+      "purpose": "Contrôle obligatoire avant usage, pour le levage par exemple.",
+      "author": "inspection",
+      "approver": "hse",
+      "contributors": ["supplier"],
+      "recipients": ["lead", "maintenance"],
+      "inputs": ["contract-specification", "delivery-note", "conformity"],
+      "assistant": "check",
+      "when": {
+        "all": ["lifting"]
+      },
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/securite-machine-marquage-ce"
+      ]
+    },
+    {
+      "id": "integration-tests",
+      "phase": "commissioning",
+      "title": "Essais d’échange de données",
+      "purpose": "Chaque donnée arrive juste, à l’heure, et le poste sait travailler sans réseau.",
+      "author": "it",
+      "approver": "lead",
+      "contributors": ["supplier", "client"],
+      "recipients": ["maintenance"],
+      "inputs": ["interface-specification", "purchase-order"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["data"]
+      },
+      "courses": ["management-de-projet/fil-1-predictif/cycle-en-v"]
+    },
+    {
+      "id": "network-tests",
+      "phase": "commissioning",
+      "title": "PV d’épreuve des réseaux",
+      "purpose": "Étanchéité, pression, isolement électrique : mesuré avant la mise en service.",
+      "author": "supplier",
+      "approver": "facilities",
+      "contributors": [],
+      "recipients": ["lead", "hse"],
+      "inputs": ["utilities-balance", "purchase-order"],
+      "assistant": "check",
+      "when": {
+        "all": ["utilities"]
+      },
+      "courses": []
+    },
+    {
+      "id": "as-built",
+      "phase": "commissioning",
+      "title": "Dossier des ouvrages exécutés",
+      "purpose": "Les plans de ce qui a vraiment été construit, pas ceux du départ.",
+      "author": "supplier",
+      "approver": "facilities",
+      "contributors": [],
+      "recipients": ["lead", "maintenance", "design"],
+      "inputs": ["purchase-order", "site-log"],
+      "assistant": "check",
+      "when": {
+        "any": ["civil", "utilities"]
+      },
+      "courses": []
+    },
+    {
+      "id": "protection-certificate",
+      "phase": "commissioning",
+      "title": "Attestation de l’installateur",
+      "purpose": "L’installation suit le référentiel demandé : à envoyer à l’assureur.",
+      "author": "supplier",
+      "approver": "hse",
+      "contributors": [],
+      "recipients": ["lead", "sponsor", "facilities"],
+      "inputs": ["protection-study", "purchase-order"],
+      "assistant": "check",
+      "when": {
+        "all": ["protection"]
+      },
+      "courses": []
+    },
+    {
+      "id": "calibration",
+      "phase": "commissioning",
+      "title": "Certificat d’étalonnage",
+      "purpose": "Incertitude et raccordement aux étalons, avant la première décision sur une pièce.",
+      "author": "supplier",
+      "approver": "quality",
+      "contributors": [],
+      "recipients": ["lead"],
+      "inputs": ["measurement-need", "purchase-order"],
+      "assistant": "check",
+      "when": {
+        "all": ["measurement"]
+      },
+      "courses": ["mathematiques/fil-7-dimensionnel/decision-conformite-capabilite-mesure"]
+    },
+    {
+      "id": "program-backup",
+      "phase": "commissioning",
+      "title": "Sauvegarde des programmes",
+      "purpose": "Automate, robot et réglages : une copie datée, déjà relue une fois.",
+      "author": "supplier",
+      "approver": "maintenance",
+      "contributors": [],
+      "recipients": ["it", "lead"],
+      "inputs": ["detailed-design", "purchase-order"],
+      "assistant": "check",
+      "when": {
+        "any": ["machine", "existing", "move", "data", "cyber"]
+      },
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/cybersecurite-machine-connectee"
+      ]
+    },
+    {
+      "id": "technical-file",
+      "phase": "commissioning",
+      "title": "Dossier technique livré",
+      "purpose": "Plans à jour, schémas, programmes, pièces de rechange.",
+      "author": "supplier",
+      "approver": "maintenance",
+      "contributors": [],
+      "recipients": ["lead", "quality", "design"],
+      "inputs": ["purchase-order", "detailed-design", "program-backup", "spare-parts"],
+      "assistant": "check",
+      "when": {
+        "all": ["run"]
+      },
+      "courses": ["conception-industrielle/fil-3-acquisition-et-integration/maintenance-moyen-neuf"]
+    },
+    {
+      "id": "maintenance-plan",
+      "phase": "commissioning",
+      "title": "Plan de maintenance préventive",
+      "purpose": "Opérations, fréquences et consignation propres au nouveau moyen.",
+      "author": "maintenance",
+      "approver": "maintenance",
+      "contributors": ["supplier"],
+      "recipients": ["client", "lead"],
+      "inputs": ["technical-file", "spare-parts", "operations-requirements"],
+      "assistant": "draft",
+      "when": {
+        "all": ["run"]
+      },
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/maintenance-moyen-neuf",
+        "mathematiques/fil-4-statistiques/fiabilite"
+      ]
+    },
+    {
+      "id": "training",
+      "phase": "commissioning",
+      "title": "Attestations de formation",
+      "purpose": "Opérateurs et maintenance formés avant la production.",
+      "author": "supplier",
+      "approver": "client",
+      "contributors": ["maintenance"],
+      "recipients": ["lead", "hse"],
+      "inputs": ["technical-file", "conformity"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["run"]
+      },
+      "courses": ["conception-industrielle/fil-3-acquisition-et-integration/maintenance-moyen-neuf"]
+    },
+    {
+      "id": "workstation-risks",
+      "phase": "commissioning",
+      "title": "Document unique, fiche de poste",
+      "purpose": "Mettre à jour l’évaluation des risques du poste réel.",
+      "author": "hse",
+      "approver": "client",
+      "contributors": ["maintenance"],
+      "recipients": ["lead", "staff"],
+      "inputs": ["hse-requirements", "conformity"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["run"]
+      },
+      "courses": ["conception-industrielle/fil-3-acquisition-et-integration/prevention-chantier"]
+    },
+    {
+      "id": "work-instruction",
+      "phase": "commissioning",
+      "title": "Mode opératoire",
+      "purpose": "La bonne façon de produire, de régler et de s’arrêter, vue depuis le poste.",
+      "author": "client",
+      "approver": "client",
+      "contributors": ["design", "quality", "hse"],
+      "recipients": ["maintenance"],
+      "inputs": ["conformity", "workstation-risks"],
+      "assistant": "draft",
+      "when": {
+        "all": ["run"]
+      },
+      "courses": ["management-de-projet/fil-3-qualite-lean/kaizen"]
+    },
+    {
+      "id": "sat-report",
+      "phase": "commissioning",
+      "title": "PV d’essais sur site (SAT)",
+      "purpose": "Prouver que le moyen tient le besoin, dans l’atelier réel.",
+      "author": "lead",
+      "approver": "client",
+      "contributors": ["supplier", "quality", "maintenance"],
+      "recipients": ["purchasing", "sponsor"],
+      "inputs": [
+        "test-protocol",
+        "fat-report",
+        "delivery-note",
+        "site-log",
+        "integration-tests",
+        "network-tests",
+        "as-built",
+        "protection-certificate",
+        "calibration",
+        "pre-dismantling"
+      ],
+      "assistant": "prepare",
+      "when": {
+        "all": ["run"]
+      },
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/amdec-moyen-neuf-chantier-reception",
+        "management-de-projet/fil-1-predictif/cycle-en-v",
+        "mathematiques/fil-7-dimensionnel/decision-conformite-capabilite-mesure"
+      ]
+    },
+    {
+      "id": "measurement-study",
+      "phase": "commissioning",
+      "title": "Aptitude du moyen de mesure (R&R)",
+      "purpose": "Plusieurs personnes, plusieurs fois, les mêmes pièces : le moyen voit-il vraiment un écart ?",
+      "author": "quality",
+      "approver": "quality",
+      "contributors": ["client"],
+      "recipients": ["lead"],
+      "inputs": ["calibration", "sat-report"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["measurement"]
+      },
+      "courses": [
+        "mathematiques/fil-7-dimensionnel/decision-conformite-capabilite-mesure",
+        "mathematiques/fil-7-dimensionnel/mmt-incertitude-mesure"
+      ]
+    },
+    {
+      "id": "process-qualification",
+      "phase": "commissioning",
+      "title": "Qualification du premier article",
+      "purpose": "La première pièce de série est mesurée en entier, puis la gamme est figée.",
+      "author": "quality",
+      "approver": "client",
+      "contributors": ["design", "supplier"],
+      "recipients": ["lead"],
+      "inputs": ["product-file", "sat-report"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["product"]
+      },
+      "courses": ["mathematiques/fil-4-statistiques/msp-capabilite"]
+    },
+    {
+      "id": "trial-report",
+      "phase": "commissioning",
+      "title": "Bilan de l’essai : continuer ou arrêter",
+      "purpose": "Le résultat face au seuil fixé avant. Arrêter ici est aussi un bon résultat.",
+      "author": "lead",
+      "approver": "sponsor",
+      "contributors": ["design", "quality", "client"],
+      "recipients": [],
+      "inputs": ["trial-protocol", "sat-report"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["trial"]
+      },
+      "courses": [
+        "management-de-projet/fil-1-predictif/stage-gate",
+        "management-de-projet/fil-2-agilite/mvp-poc"
+      ]
+    },
+    {
+      "id": "capability-study",
+      "phase": "commissioning",
+      "title": "Étude de capabilité",
+      "purpose": "Mesurer des pièces réelles : le moyen tient-il la tolérance dans la durée ?",
+      "author": "quality",
+      "approver": "quality",
+      "contributors": ["client", "supplier"],
+      "recipients": ["lead"],
+      "inputs": ["test-protocol", "sat-report"],
+      "assistant": "prepare",
+      "when": {
+        "sizes": ["medium", "large"],
+        "all": ["run"],
+        "any": ["machine", "existing", "move"]
+      },
+      "courses": [
+        "mathematiques/fil-4-statistiques/msp-capabilite",
+        "mathematiques/fil-7-dimensionnel/decision-conformite-capabilite-mesure"
+      ]
+    },
+    {
+      "id": "open-points",
+      "phase": "commissioning",
+      "title": "Registre des réserves",
+      "purpose": "Chaque défaut avec un responsable, une date et l’essai qui le ferme.",
+      "author": "lead",
+      "approver": "client",
+      "contributors": ["quality", "maintenance"],
+      "recipients": ["supplier", "purchasing"],
+      "inputs": ["sat-report", "inspection-report", "site-log"],
+      "assistant": "prepare",
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/amdec-moyen-neuf-chantier-reception"
+      ]
+    },
+    {
+      "id": "commissioning-approval",
+      "phase": "commissioning",
+      "title": "Autorisation de produire",
+      "purpose": "Vérifier que toutes les preuves sont là, puis signer.",
+      "author": "lead",
+      "approver": "client",
+      "contributors": ["hse", "maintenance", "quality"],
+      "recipients": ["sponsor"],
+      "inputs": [
+        "conformity",
+        "inspection-report",
+        "technical-file",
+        "training",
+        "workstation-risks",
+        "sat-report",
+        "open-points",
+        "work-instruction",
+        "maintenance-plan",
+        "program-backup",
+        "measurement-study",
+        "process-qualification",
+        "trial-report",
+        "modification-file"
+      ],
+      "assistant": "draft",
+      "when": {
+        "all": ["run"]
+      },
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/amdec-moyen-neuf-chantier-reception",
+        "management-de-projet/fil-1-predictif/stage-gate"
+      ]
+    },
+    {
+      "id": "invoice",
+      "phase": "commissioning",
+      "title": "Factures aux jalons",
+      "purpose": "Payer un résultat accepté, du lancement à la fin de garantie.",
+      "author": "supplier",
+      "approver": "lead",
+      "contributors": [],
+      "recipients": ["purchasing", "finance"],
+      "inputs": ["purchase-order", "sat-report"],
+      "assistant": "check",
+      "courses": ["management-de-projet/fil-1-predictif/contrats-achats"]
+    },
+    {
+      "id": "asset-record",
+      "phase": "closure",
+      "title": "Fiche GMAO et immobilisation",
+      "purpose": "Le moyen existe pour la maintenance et pour la comptabilité.",
+      "author": "maintenance",
+      "approver": "maintenance",
+      "contributors": ["lead"],
+      "recipients": ["sponsor", "finance"],
+      "inputs": ["technical-file", "commissioning-approval", "maintenance-plan"],
+      "assistant": "draft",
+      "when": {
+        "all": ["run"]
+      },
+      "courses": ["conception-industrielle/fil-3-acquisition-et-integration/maintenance-moyen-neuf"]
+    },
+    {
+      "id": "asset-disposal",
+      "phase": "closure",
+      "title": "Sortie de l’ancien moyen",
+      "purpose": "Sortir l’ancien équipement des comptes, du plancher et de la GMAO.",
+      "author": "finance",
+      "approver": "sponsor",
+      "contributors": ["lead", "maintenance"],
+      "recipients": [],
+      "inputs": ["commissioning-approval", "end-of-life-decision", "site-log"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["replace"]
+      },
+      "courses": ["management-de-projet/fil-4-pilotage/rentabilite-investissement"]
+    },
+    {
+      "id": "sale-file",
+      "phase": "closure",
+      "title": "Acte de cession",
+      "purpose": "Vendu pour servir : le vendeur remet un certificat de conformité. Vendu pour la casse : l’acte l’écrit.",
+      "author": "purchasing",
+      "approver": "sponsor",
+      "contributors": ["finance", "hse", "lead"],
+      "recipients": [],
+      "inputs": ["end-of-life-decision"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["resale"]
+      },
+      "courses": []
+    },
+    {
+      "id": "destruction-proof",
+      "phase": "closure",
+      "title": "Preuves d’élimination",
+      "purpose": "Bordereaux de déchets revenus signés, jusqu’au centre de traitement.",
+      "author": "supplier",
+      "approver": "hse",
+      "contributors": [],
+      "recipients": ["lead", "finance"],
+      "inputs": ["waste-tracking", "purchase-order"],
+      "assistant": "check",
+      "when": {
+        "all": ["scrapping"]
+      },
+      "courses": []
+    },
+    {
+      "id": "reserve-closure",
+      "phase": "closure",
+      "title": "PV de levée des réserves",
+      "purpose": "Chaque réserve se ferme avec l’essai prévu, pas avec une promesse.",
+      "author": "lead",
+      "approver": "client",
+      "contributors": ["quality", "supplier"],
+      "recipients": ["purchasing"],
+      "inputs": ["open-points"],
+      "assistant": "prepare",
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/amdec-moyen-neuf-chantier-reception"
+      ]
+    },
+    {
+      "id": "final-acceptance",
+      "phase": "closure",
+      "title": "PV d’acceptation finale",
+      "purpose": "Réserves levées, performance tenue dans la durée.",
+      "author": "lead",
+      "approver": "client",
+      "contributors": ["supplier", "quality"],
+      "recipients": ["purchasing", "sponsor"],
+      "inputs": ["open-points", "commissioning-approval", "capability-study", "reserve-closure"],
+      "assistant": "prepare",
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/amdec-moyen-neuf-chantier-reception",
+        "mathematiques/fil-4-statistiques/msp-capabilite"
+      ]
+    },
+    {
+      "id": "gain-report",
+      "phase": "closure",
+      "title": "Preuve du gain",
+      "purpose": "La même mesure qu’au départ, trois à six mois après, et l’écart avec la promesse.",
+      "author": "lead",
+      "approver": "sponsor",
+      "contributors": ["client", "finance"],
+      "recipients": [],
+      "inputs": ["gain-baseline", "final-acceptance"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["gain"]
+      },
+      "courses": ["management-de-projet/fil-3-qualite-lean/lean-six-sigma"]
+    },
+    {
+      "id": "rental-return",
+      "phase": "closure",
+      "title": "État des lieux de retour",
+      "purpose": "Comparer au constat d’arrivée, puis fermer le contrat.",
+      "author": "lead",
+      "approver": "purchasing",
+      "contributors": ["maintenance", "supplier"],
+      "recipients": ["finance"],
+      "inputs": ["rental-contract"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["rental"]
+      },
+      "courses": []
+    },
+    {
+      "id": "project-review",
+      "phase": "closure",
+      "title": "Bilan et clôture",
+      "purpose": "Écarts de coût et de délai, leçons pour le projet suivant.",
+      "author": "lead",
+      "approver": "sponsor",
+      "contributors": ["client", "purchasing", "design"],
+      "recipients": ["maintenance", "hse"],
+      "inputs": [
+        "final-acceptance",
+        "gain-report",
+        "sale-file",
+        "destruction-proof",
+        "rental-return",
+        "trial-report"
+      ],
+      "assistant": "draft",
+      "courses": [
+        "management-de-projet/fil-1-predictif/cycle-de-vie",
+        "management-de-projet/fil-3-qualite-lean/kaizen"
+      ]
+    },
+    {
+      "id": "warranty-log",
+      "phase": "closure",
+      "title": "Suivi de garantie",
+      "purpose": "Pannes, interventions et disponibilité, jusqu’à la fin de la garantie.",
+      "author": "maintenance",
+      "approver": "lead",
+      "contributors": ["client"],
+      "recipients": ["supplier", "purchasing"],
+      "inputs": ["sat-report", "technical-file"],
+      "assistant": "prepare",
+      "when": {
+        "all": ["run"]
+      },
+      "courses": ["mathematiques/fil-4-statistiques/fiabilite"]
+    }
+  ],
+  "traits": [
+    {
+      "id": "run",
+      "name": "Moyen mis en service"
+    },
+    {
+      "id": "factory",
+      "name": "Essais en usine"
+    },
+    {
+      "id": "replace",
+      "name": "Ancien moyen à sortir"
+    },
+    {
+      "id": "capex",
+      "name": "Investissement (CAPEX)"
+    },
+    {
+      "id": "opex",
+      "name": "Dépense (OPEX)"
+    },
+    {
+      "id": "machine",
+      "name": "Machine neuve"
+    },
+    {
+      "id": "onsite",
+      "name": "Chantier sur site"
+    },
+    {
+      "id": "hotwork",
+      "name": "Points chauds"
+    },
+    {
+      "id": "heavy",
+      "name": "Levage lourd"
+    },
+    {
+      "id": "lifting",
+      "name": "Vérification initiale"
+    },
+    {
+      "id": "network",
+      "name": "Réseau informatique"
+    },
+    {
+      "id": "workchange",
+      "name": "Travail modifié"
+    },
+    {
+      "id": "robot",
+      "name": "Robot"
+    },
+    {
+      "id": "existing",
+      "name": "Équipement existant modifié"
+    },
+    {
+      "id": "product",
+      "name": "Nouvelle référence"
+    },
+    {
+      "id": "capacity",
+      "name": "Capacité à augmenter"
+    },
+    {
+      "id": "makebuy",
+      "name": "Faire ou acheter"
+    },
+    {
+      "id": "gain",
+      "name": "Gain à prouver"
+    },
+    {
+      "id": "reliability",
+      "name": "Pannes à réduire"
+    },
+    {
+      "id": "measurement",
+      "name": "Moyen de mesure"
+    },
+    {
+      "id": "marking",
+      "name": "Marquage et lecture"
+    },
+    {
+      "id": "data",
+      "name": "Échange de données"
+    },
+    {
+      "id": "cyber",
+      "name": "Cybersécurité"
+    },
+    {
+      "id": "compliance",
+      "name": "Mise en conformité"
+    },
+    {
+      "id": "ergonomics",
+      "name": "Ergonomie"
+    },
+    {
+      "id": "energy",
+      "name": "Énergie, environnement"
+    },
+    {
+      "id": "flow",
+      "name": "Flux et circulation"
+    },
+    {
+      "id": "move",
+      "name": "Démontage et transfert"
+    },
+    {
+      "id": "utilities",
+      "name": "Réseaux et fluides"
+    },
+    {
+      "id": "civil",
+      "name": "Génie civil"
+    },
+    {
+      "id": "protection",
+      "name": "Incendie, sûreté"
+    },
+    {
+      "id": "shutdown",
+      "name": "Grand arrêt"
+    },
+    {
+      "id": "trial",
+      "name": "Essai avant décision"
+    },
+    {
+      "id": "urgent",
+      "name": "Après un sinistre"
+    },
+    {
+      "id": "rental",
+      "name": "Location"
+    },
+    {
+      "id": "endoflife",
+      "name": "Fin de vie"
+    },
+    {
+      "id": "scrapping",
+      "name": "Mise au rebut"
+    },
+    {
+      "id": "resale",
+      "name": "Revente"
+    }
+  ],
+  "courses": [
+    {
+      "id": "conception-industrielle/fil-3-acquisition-et-integration/reception-demande-moyen",
+      "why": "Transformer un courriel en une demande que l’on peut étudier."
+    },
+    {
+      "id": "conception-industrielle/fil-1-analyse-besoin/besoin-bete-a-cornes",
+      "why": "Énoncer le besoin avant de chercher la machine."
+    },
+    {
+      "id": "conception-industrielle/fil-1-analyse-besoin/milieu-exterieur-pieuvre",
+      "why": "Trouver tout ce que le moyen va toucher dans l’atelier."
+    },
+    {
+      "id": "conception-industrielle/fil-1-analyse-besoin/fonctions-de-service",
+      "why": "Écrire et classer les fonctions, sans solution."
+    },
+    {
+      "id": "conception-industrielle/fil-1-analyse-besoin/criteres-niveaux-flexibilite",
+      "why": "Donner un critère, un niveau et une limite à chaque exigence."
+    },
+    {
+      "id": "conception-industrielle/fil-1-analyse-besoin/cahier-des-charges-fonctionnel",
+      "why": "Bâtir le cahier des charges et le relier aux essais."
+    },
+    {
+      "id": "conception-industrielle/fil-3-acquisition-et-integration/exigences-consultation-fournisseurs",
+      "why": "Consulter plusieurs fournisseurs et comparer leurs offres."
+    },
+    {
+      "id": "conception-industrielle/fil-2-analyse-technique/diagramme-de-blocs",
+      "why": "Voir chaque interface à spécifier."
+    },
+    {
+      "id": "conception-industrielle/fil-2-analyse-technique/sadt-idef0",
+      "why": "Décrire ce que la cellule fait, étape par étape."
+    },
+    {
+      "id": "conception-industrielle/fil-2-analyse-technique/vers-amdec",
+      "why": "Passer des fonctions aux pannes possibles."
+    },
+    {
+      "id": "conception-industrielle/fil-3-acquisition-et-integration/amdec-moyen-neuf-chantier-reception",
+      "why": "Préparer la livraison, le levage, les raccordements, les essais et les réserves."
+    },
+    {
+      "id": "management-de-projet/fil-1-predictif/cycle-de-vie",
+      "why": "Savoir ce que chaque phase doit décider."
+    },
+    {
+      "id": "management-de-projet/fil-1-predictif/parties-prenantes",
+      "why": "Un seul approbateur par document, et le RACI."
+    },
+    {
+      "id": "management-de-projet/fil-1-predictif/waterfall-chemin-critique",
+      "why": "Trouver les tâches qui fixent la date de fin."
+    },
+    {
+      "id": "management-de-projet/fil-1-predictif/cycle-en-v",
+      "why": "Relier chaque exigence à l’essai qui la prouve."
+    },
+    {
+      "id": "management-de-projet/fil-1-predictif/stage-gate",
+      "why": "Décider à un jalon : continuer, compléter ou arrêter."
+    },
+    {
+      "id": "management-de-projet/fil-1-predictif/prince2",
+      "why": "Fixer les limites au-delà desquelles on prévient le comité."
+    },
+    {
+      "id": "management-de-projet/fil-1-predictif/contrats-achats",
+      "why": "Choisir le contrat, les paiements et les pénalités."
+    },
+    {
+      "id": "management-de-projet/fil-4-pilotage/estimation",
+      "why": "Chiffrer avec trois valeurs, puis promettre."
+    },
+    {
+      "id": "management-de-projet/fil-4-pilotage/risques",
+      "why": "Donner un prix aux risques et calculer la réserve."
+    },
+    {
+      "id": "management-de-projet/fil-4-pilotage/evm",
+      "why": "Lire l’avancement, le coût et le délai ensemble."
+    },
+    {
+      "id": "management-de-projet/fil-4-pilotage/portefeuille",
+      "why": "Choisir entre plusieurs projets."
+    },
+    {
+      "id": "management-de-projet/fil-3-qualite-lean/kaizen",
+      "why": "Écrire un standard de travail et le faire progresser."
+    },
+    {
+      "id": "mathematiques/fil-6-graphes-reseaux/files-attente-dimensionnement",
+      "why": "Vérifier qu’il faut vraiment un poste de plus."
+    },
+    {
+      "id": "mathematiques/fil-6-graphes-reseaux/gestion-stocks-wilson",
+      "why": "Choisir la quantité de pièces à garder."
+    },
+    {
+      "id": "mathematiques/fil-4-statistiques/fiabilite",
+      "why": "MTBF, pannes et maintenance préventive."
+    },
+    {
+      "id": "mathematiques/fil-4-statistiques/msp-capabilite",
+      "why": "Cp, Cpk et cartes de contrôle."
+    },
+    {
+      "id": "mathematiques/fil-7-dimensionnel/decision-conformite-capabilite-mesure",
+      "why": "Accepter ou refuser avec l’incertitude de mesure."
+    },
+    {
+      "id": "physique/fil-1-forces-equilibre/statique-solide-liaisons",
+      "why": "Trouver les efforts dans les appuis et les élingues."
+    },
+    {
+      "id": "physique/fil-4-matiere-contrainte/pression-appuis",
+      "why": "Passer du poids à la pression sur la dalle."
+    },
+    {
+      "id": "resistance-des-materiaux/fil-2-flexion/contraintes-flexion",
+      "why": "Relire un calcul de poutre ou de potence."
+    },
+    {
+      "id": "resistance-des-materiaux/fil-1-bases/cisaillement",
+      "why": "Relire un calcul de boulon."
+    },
+    {
+      "id": "resistance-des-materiaux/fil-4-stabilite-energie/flambement",
+      "why": "Relire un calcul de poteau comprimé."
+    },
+    {
+      "id": "informatique/analyse-du-besoin/diagramme-cas-utilisation-scenario",
+      "why": "Décrire qui utilise le logiciel, et pour quoi faire."
+    },
+    {
+      "id": "management-de-projet/fil-2-agilite/mvp-poc",
+      "why": "Essayer petit avant d’investir."
+    },
+    {
+      "id": "management-de-projet/fil-3-qualite-lean/lean-six-sigma",
+      "why": "Mesurer, trouver la cause, prouver le gain."
+    },
+    {
+      "id": "mathematiques/fil-7-dimensionnel/mmt-incertitude-mesure",
+      "why": "Connaître l’incertitude d’une machine à mesurer."
+    },
+    {
+      "id": "physique/fil-5-electricite-signaux/capteurs-mesure",
+      "why": "Choisir et lire un capteur."
+    },
+    {
+      "id": "physique/fil-3-energie-puissance/energetique-bilans-puissance",
+      "why": "Dresser un bilan de puissance."
+    },
+    {
+      "id": "physique/fil-7-fluides/debit-continuite",
+      "why": "Relier débit, vitesse et section d’un tuyau."
+    },
+    {
+      "id": "physique/fil-8-mecanique-fluides/pertes-de-charge-fluides-reels",
+      "why": "Dimensionner un réseau sans manquer de pression."
+    },
+    {
+      "id": "management-de-projet/fil-1-predictif/negociation-cout-complet",
+      "why": "Protéger, négocier et comparer le coût complet des offres."
+    },
+    {
+      "id": "management-de-projet/fil-4-pilotage/rentabilite-investissement",
+      "why": "Justifier le budget, puis sortir l’ancien moyen des comptes."
+    },
+    {
+      "id": "conception-industrielle/fil-3-acquisition-et-integration/securite-machine-marquage-ce",
+      "why": "Relire l’analyse des risques, la déclaration de conformité et la notice."
+    },
+    {
+      "id": "conception-industrielle/fil-3-acquisition-et-integration/prevention-chantier",
+      "why": "Préparer le plan de prévention, la consignation et le permis de feu."
+    },
+    {
+      "id": "conception-industrielle/fil-3-acquisition-et-integration/maintenance-moyen-neuf",
+      "why": "Demander le dossier technique, créer la fiche GMAO, former."
+    },
+    {
+      "id": "conception-industrielle/fil-3-acquisition-et-integration/cybersecurite-machine-connectee",
+      "why": "Séparer les réseaux, gérer les comptes, sauvegarder les programmes."
+    }
+  ],
+  "mainThread": [
+    "need-statement",
+    "functional-analysis",
+    "functional-specification",
+    "contract-specification",
+    "consultation-pack",
+    "offer",
+    "offer-analysis",
+    "purchase-order",
+    "kickoff-minutes",
+    "detailed-design",
+    "fat-report",
+    "sat-report",
+    "commissioning-approval"
+  ],
+  "general": {
+    "name": "Projet courant",
+    "scope": "Acheter une machine neuve, l’installer et sortir l’ancienne.",
+    "traits": [
+      "run",
+      "factory",
+      "replace",
+      "capex",
+      "machine",
+      "onsite",
+      "hotwork",
+      "heavy",
+      "lifting",
+      "network",
+      "workchange",
+      "robot"
+    ],
+    "decisive": []
+  },
+  "domains": [
+    {
+      "id": "growth",
+      "name": "Industrialisation et produits",
+      "aim": "Croissance",
+      "types": [
+        {
+          "id": "new-product",
+          "name": "Lancement de nouveau produit (NPI)",
+          "scope": "Ligne complète, machine spéciale, moules, gabarits.",
+          "watch": "Le produit change encore pendant que la machine se construit. Fige un indice de plan pour la commande, et passe chaque changement par un avenant.",
+          "traits": [
+            "capex",
+            "run",
+            "factory",
+            "machine",
+            "onsite",
+            "heavy",
+            "lifting",
+            "network",
+            "workchange",
+            "product"
+          ],
+          "decisive": ["product-file", "test-protocol", "process-qualification", "capability-study"]
+        },
+        {
+          "id": "line-change",
+          "name": "Adaptation de ligne",
+          "scope": "Équipement existant modifié pour une nouvelle référence.",
+          "watch": "Les anciennes références doivent encore passer après la modification. Essaie-les aussi à la réception.",
+          "traits": ["capex", "run", "existing", "onsite", "product", "network"],
+          "decisive": [
+            "existing-diagnosis",
+            "product-file",
+            "modification-file",
+            "process-qualification"
+          ]
+        },
+        {
+          "id": "ramp-up",
+          "name": "Augmentation de capacité",
+          "scope": "Postes dupliqués ou ajoutés.",
+          "watch": "Un poste de plus hors du goulot ne fait rien gagner. Prouve d’abord où est le goulot.",
+          "traits": [
+            "capex",
+            "run",
+            "factory",
+            "machine",
+            "onsite",
+            "heavy",
+            "lifting",
+            "network",
+            "capacity"
+          ],
+          "decisive": ["capacity-study", "layout", "capability-study"]
+        },
+        {
+          "id": "insourcing",
+          "name": "Réinternalisation (Make or Buy)",
+          "scope": "Étape sous-traitée ramenée en interne.",
+          "watch": "Le savoir-faire est chez le sous-traitant. Garde-le en parallèle jusqu’à la qualification interne.",
+          "traits": [
+            "capex",
+            "run",
+            "factory",
+            "machine",
+            "onsite",
+            "heavy",
+            "lifting",
+            "network",
+            "workchange",
+            "makebuy",
+            "capacity",
+            "product"
+          ],
+          "decisive": ["make-or-buy", "process-qualification", "training", "work-instruction"]
+        }
+      ]
+    },
+    {
+      "id": "performance",
+      "name": "Performance et productivité",
+      "aim": "Compétitivité",
+      "types": [
+        {
+          "id": "automation",
+          "name": "Automatisation et robotisation",
+          "scope": "Robots, cobots, îlots automatisés.",
+          "watch": "L’îlot complet est une machine. Le contrat doit nommer l’intégrateur qui en déclare la conformité.",
+          "traits": [
+            "capex",
+            "run",
+            "factory",
+            "machine",
+            "onsite",
+            "heavy",
+            "network",
+            "workchange",
+            "robot",
+            "gain"
+          ],
+          "decisive": [
+            "gain-baseline",
+            "robot-annex",
+            "machine-risk-assessment",
+            "staff-opinion",
+            "gain-report"
+          ]
+        },
+        {
+          "id": "retrofit",
+          "name": "Rétrofit et modernisation",
+          "scope": "Automates ou mécanique obsolètes remplacés.",
+          "watch": "Changer la commande de sécurité peut être une modification substantielle : l’entreprise qui la fait devient alors fabricant.",
+          "traits": ["capex", "run", "existing", "onsite", "factory", "network"],
+          "decisive": ["existing-diagnosis", "modification-file", "program-backup", "fat-report"]
+        },
+        {
+          "id": "cost-saving",
+          "name": "Optimisation des coûts",
+          "scope": "Rebuts, matière, temps de changement de série (SMED).",
+          "watch": "Sans mesure de départ, le gain se discute au lieu de se prouver.",
+          "traits": ["capex", "run", "existing", "onsite", "gain"],
+          "decisive": ["gain-baseline", "business-case", "work-instruction", "gain-report"]
+        }
+      ]
+    },
+    {
+      "id": "quality",
+      "name": "Qualité et laboratoire",
+      "aim": "Conformité produit",
+      "types": [
+        {
+          "id": "metrology",
+          "name": "Moyens de contrôle et métrologie",
+          "scope": "Bancs d’essais, MMT, contrôle par caméra.",
+          "watch": "Le moyen doit être plus fin que la tolérance à contrôler, dans l’atelier réel : température, vibrations, poussière.",
+          "traits": ["run", "factory", "machine", "onsite", "network", "measurement", "capex"],
+          "decisive": ["measurement-need", "calibration", "measurement-study"]
+        },
+        {
+          "id": "traceability-system",
+          "name": "Traçabilité",
+          "scope": "Laser, micro-percussion, lecteurs, RFID.",
+          "watch": "Le code doit se lire à la fin du procédé, après lavage, peinture ou traitement, pas seulement juste après le marquage.",
+          "traits": ["run", "factory", "machine", "onsite", "network", "data", "marking", "capex"],
+          "decisive": ["marking-rules", "interface-specification", "integration-tests"]
+        }
+      ]
+    },
+    {
+      "id": "digital",
+      "name": "Digitalisation et industrie 4.0",
+      "aim": "Donnée",
+      "types": [
+        {
+          "id": "iot",
+          "name": "Connectivité machines (IoT)",
+          "scope": "Capteurs, TRS, énergie, maintenance prédictive.",
+          "watch": "Décide d’abord qui agira sur la donnée, et quand. Une courbe que personne ne regarde ne rapporte rien.",
+          "traits": ["capex", "run", "existing", "onsite", "network", "data", "gain"],
+          "decisive": ["interface-specification", "cyber-risk", "gain-baseline"]
+        },
+        {
+          "id": "integration",
+          "name": "Interfaçage informatique",
+          "scope": "MES, ERP, supervision SCADA.",
+          "watch": "Prévois comment l’atelier travaille quand le réseau ou le logiciel tombe.",
+          "traits": ["run", "onsite", "network", "data", "workchange", "capex"],
+          "decisive": ["interface-specification", "cyber-risk", "integration-tests", "training"]
+        }
+      ]
+    },
+    {
+      "id": "hse",
+      "name": "Sécurité, ergonomie, environnement",
+      "aim": "HSE et RSE",
+      "types": [
+        {
+          "id": "compliance",
+          "name": "Mise en conformité réglementaire",
+          "scope": "Carters, barrières immatérielles, après un audit ou une norme.",
+          "watch": "Le danger existe déjà : pose une protection provisoire tout de suite, sans attendre la fin du projet.",
+          "traits": ["capex", "run", "existing", "onsite", "compliance"],
+          "decisive": [
+            "compliance-audit",
+            "compliance-plan",
+            "modification-file",
+            "workstation-risks"
+          ]
+        },
+        {
+          "id": "ergonomics",
+          "name": "Ergonomie au poste",
+          "scope": "Manipulateurs, palans, tables élévatrices, exosquelettes.",
+          "watch": "Une aide plus lente que le geste sera laissée de côté. Fais-la essayer par les opérateurs avant la commande.",
+          "traits": [
+            "run",
+            "factory",
+            "machine",
+            "onsite",
+            "lifting",
+            "workchange",
+            "ergonomics",
+            "capex"
+          ],
+          "decisive": ["ergonomic-study", "staff-opinion", "inspection-report", "work-instruction"]
+        },
+        {
+          "id": "decarbonation",
+          "name": "Décarbonation et énergie",
+          "scope": "Équipements énergivores, chaleur, fumées, eaux.",
+          "watch": "Demande les aides avant de signer la commande, et vérifie si le dossier de l’installation classée change.",
+          "traits": [
+            "capex",
+            "run",
+            "factory",
+            "machine",
+            "onsite",
+            "heavy",
+            "network",
+            "utilities",
+            "energy",
+            "gain",
+            "replace",
+            "hotwork"
+          ],
+          "decisive": ["energy-balance", "environmental-file", "gain-baseline", "gain-report"]
+        }
+      ]
+    },
+    {
+      "id": "layout",
+      "name": "Implantation et flux logistiques",
+      "aim": "Layout",
+      "types": [
+        {
+          "id": "relayout",
+          "name": "Réimplantation d’atelier",
+          "scope": "Machines déplacées en interne.",
+          "watch": "Mesure des pièces témoins avant le démontage. Sans elles, impossible de prouver que la machine est revenue à son niveau.",
+          "traits": ["run", "onsite", "heavy", "lifting", "move", "flow", "workchange", "capex"],
+          "decisive": ["flow-plan", "relocation-plan", "pre-dismantling", "production-stop"]
+        },
+        {
+          "id": "intralogistics",
+          "name": "Logistique interne (AGV, convoyeurs)",
+          "scope": "Convoyeurs, transtockeurs, AGV et AMR.",
+          "watch": "Le risque est au croisement avec les piétons et les chariots. Le sol, le Wi-Fi et les portes font partie du projet.",
+          "traits": [
+            "capex",
+            "run",
+            "factory",
+            "machine",
+            "onsite",
+            "heavy",
+            "lifting",
+            "network",
+            "workchange",
+            "flow",
+            "data"
+          ],
+          "decisive": ["flow-plan", "staff-opinion", "machine-risk-assessment", "integration-tests"]
+        },
+        {
+          "id": "transfer",
+          "name": "Transfert industriel",
+          "scope": "Ligne complète depuis ou vers une autre usine.",
+          "watch": "Le stock tampon doit couvrir le démontage, le transport, le remontage et la requalification, avec une marge.",
+          "traits": [
+            "run",
+            "onsite",
+            "heavy",
+            "lifting",
+            "network",
+            "move",
+            "product",
+            "utilities",
+            "capex"
+          ],
+          "decisive": [
+            "relocation-plan",
+            "pre-dismantling",
+            "process-qualification",
+            "capability-study"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "infrastructure",
+      "name": "Infrastructures et utilités",
+      "aim": "Bâtiment",
+      "types": [
+        {
+          "id": "networks",
+          "name": "Réseaux et fluides",
+          "scope": "Air comprimé, électricité, eau glacée, aspiration.",
+          "watch": "La coupure touche tout l’atelier, pas seulement la zone des travaux. Repère tous ceux qui en dépendent.",
+          "traits": ["run", "onsite", "hotwork", "heavy", "utilities", "capex"],
+          "decisive": ["utilities-balance", "lockout", "network-tests", "as-built"]
+        },
+        {
+          "id": "civil-works",
+          "name": "Génie civil et aménagement",
+          "scope": "Dalles, fosses, salles blanches, cabines acoustiques.",
+          "watch": "Le béton a besoin de temps avant de porter la machine : ce séchage est souvent sur le chemin critique.",
+          "traits": ["run", "onsite", "hotwork", "heavy", "civil", "utilities", "capex"],
+          "decisive": ["ground-study", "pollution-survey", "safety-coordination", "as-built"]
+        }
+      ]
+    },
+    {
+      "id": "lifecycle",
+      "name": "Cycle de vie et désinvestissement",
+      "aim": "Maintien et fin de vie",
+      "types": [
+        {
+          "id": "renewal",
+          "name": "Renouvellement de parc",
+          "scope": "Machine critique remplacée à l’identique.",
+          "watch": "La même référence dix ans plus tard n’est plus la même machine : raccords, encombrement et textes ont changé.",
+          "traits": [
+            "capex",
+            "run",
+            "factory",
+            "machine",
+            "onsite",
+            "heavy",
+            "lifting",
+            "network",
+            "replace"
+          ],
+          "decisive": ["operations-requirements", "conformity", "asset-disposal"]
+        },
+        {
+          "id": "refurbishment",
+          "name": "Reconditionnement",
+          "scope": "Remise à neuf, en interne ou chez un prestataire.",
+          "watch": "L’état réel se découvre au démontage. Prévois un prix pour les surprises, et une date où l’on peut encore renoncer.",
+          "traits": ["capex", "run", "existing", "onsite", "factory", "heavy", "lifting", "move"],
+          "decisive": ["existing-diagnosis", "pre-dismantling", "fat-report", "capability-study"]
+        },
+        {
+          "id": "scrap",
+          "name": "Désinvestissement sans revente",
+          "scope": "Dépollution, démontage et mise au rebut.",
+          "watch": "Le besoin n’est pas « jeter la machine » : c’est libérer la place ou supprimer un risque. Le projet se ferme quand les bordereaux de déchets sont revenus signés, pas quand le camion part.",
+          "traits": ["onsite", "hotwork", "heavy", "endoflife", "scrapping", "replace", "opex"],
+          "decisive": [
+            "need-statement",
+            "end-of-life-decision",
+            "pollution-survey",
+            "destruction-proof"
+          ]
+        },
+        {
+          "id": "divestment",
+          "name": "Désinvestissement avec revente",
+          "scope": "Démontage et cession à un acheteur.",
+          "watch": "Le besoin n’est pas « jeter la machine » : c’est libérer la place et récupérer de la valeur. Vendre une machine pour qu’elle serve encore engage le vendeur : elle doit être conforme, certificat à l’appui.",
+          "traits": ["onsite", "hotwork", "heavy", "endoflife", "resale", "replace", "opex"],
+          "decisive": ["need-statement", "end-of-life-decision", "pollution-survey", "sale-file"]
+        }
+      ]
+    },
+    {
+      "id": "reliability",
+      "name": "Maintien et fiabilité",
+      "aim": "Disponibilité",
+      "types": [
+        {
+          "id": "shutdown",
+          "name": "Grand arrêt technique",
+          "scope": "Tous les travaux qui exigent l’usine à l’arrêt.",
+          "watch": "La liste des travaux se fige à une date. Chaque ajout après coûte plus cher et menace le redémarrage.",
+          "traits": [
+            "run",
+            "existing",
+            "onsite",
+            "hotwork",
+            "heavy",
+            "lifting",
+            "shutdown",
+            "opex"
+          ],
+          "decisive": ["shutdown-scope", "production-stop", "prevention-plan", "lockout"]
+        },
+        {
+          "id": "reliability-plan",
+          "name": "Fiabilisation d’un moyen critique",
+          "scope": "Pannes répétées, moyen de secours, pièces critiques.",
+          "watch": "Traite les trois pannes qui coûtent le plus de temps, pas les trois plus fréquentes.",
+          "traits": ["capex", "run", "existing", "onsite", "reliability", "gain"],
+          "decisive": ["failure-analysis", "spare-parts", "maintenance-plan", "gain-report"]
+        }
+      ]
+    },
+    {
+      "id": "protection",
+      "name": "Protection du site",
+      "aim": "Incendie, sûreté, cyber",
+      "types": [
+        {
+          "id": "fire",
+          "name": "Protection incendie",
+          "scope": "Détection, sprinklers, désenfumage, coupe-feu.",
+          "watch": "Fais valider le référentiel par l’assureur avant de consulter. Pendant les travaux, le site est moins protégé.",
+          "traits": ["run", "onsite", "hotwork", "utilities", "protection", "capex"],
+          "decisive": ["protection-study", "network-tests", "protection-certificate"]
+        },
+        {
+          "id": "access-control",
+          "name": "Sûreté et contrôle d’accès",
+          "scope": "Badges, caméras, clôtures, zones réservées.",
+          "watch": "Badges et caméras traitent des données de personnes : information des salariés et règles du RGPD avant la pose.",
+          "traits": ["run", "onsite", "network", "workchange", "protection", "cyber", "capex"],
+          "decisive": ["protection-study", "cyber-risk", "staff-opinion"]
+        },
+        {
+          "id": "ot-security",
+          "name": "Cybersécurité industrielle",
+          "scope": "Séparer les réseaux, protéger les automates.",
+          "watch": "Une mise à jour qui arrête un automate coûte autant qu’une attaque. Essaie hors production, avec un retour arrière.",
+          "traits": ["run", "onsite", "network", "cyber", "capex"],
+          "decisive": ["cyber-risk", "it-requirements", "program-backup"]
+        }
+      ]
+    },
+    {
+      "id": "innovation",
+      "name": "Innovation et essais",
+      "aim": "Apprendre avant d’investir",
+      "types": [
+        {
+          "id": "proof",
+          "name": "Preuve de concept",
+          "scope": "Essai court d’une technique nouvelle, souvent en location.",
+          "watch": "Écris le seuil de réussite avant l’essai. Après, tout résultat paraît encourageant.",
+          "traits": ["run", "onsite", "trial", "rental", "opex"],
+          "decisive": ["trial-protocol", "trial-report", "rental-contract"]
+        },
+        {
+          "id": "pilot-line",
+          "name": "Ligne pilote ou démonstrateur",
+          "scope": "Petite série pour régler le procédé.",
+          "watch": "Même provisoire, un pilote utilisé par des salariés doit être sûr et conforme.",
+          "traits": [
+            "capex",
+            "run",
+            "factory",
+            "machine",
+            "onsite",
+            "heavy",
+            "network",
+            "trial",
+            "product"
+          ],
+          "decisive": ["trial-protocol", "product-file", "trial-report", "process-qualification"]
+        }
+      ]
+    },
+    {
+      "id": "continuity",
+      "name": "Urgence et continuité",
+      "aim": "Repartir vite",
+      "types": [
+        {
+          "id": "after-damage",
+          "name": "Remise en service après sinistre",
+          "scope": "Incendie, inondation, casse majeure.",
+          "watch": "Ne démonte rien avant le constat avec l’assureur. L’urgence raccourcit les délais, jamais la sécurité.",
+          "traits": [
+            "capex",
+            "run",
+            "factory",
+            "machine",
+            "onsite",
+            "heavy",
+            "hotwork",
+            "lifting",
+            "network",
+            "urgent",
+            "replace",
+            "utilities"
+          ],
+          "decisive": ["damage-report", "investment-file", "inspection-report"]
+        },
+        {
+          "id": "temporary",
+          "name": "Moyen provisoire ou location",
+          "scope": "Couvrir une panne, un pic ou un chantier.",
+          "watch": "Fixe la date de retour dès le départ. Le provisoire qui dure coûte plus cher qu’un achat.",
+          "traits": ["run", "onsite", "heavy", "lifting", "capacity", "rental", "opex"],
+          "decisive": ["capacity-study", "rental-contract", "inspection-report", "rental-return"]
+        }
+      ]
+    }
+  ]
+}

@@ -92,6 +92,7 @@ describe('staticPages', () => {
       { kind: 'home', file: 'index.html' },
       { kind: 'paths', file: 'parcours.html' },
       { kind: 'careers', file: 'metiers.html' },
+      { kind: 'project-map', file: 'projet-industriel.html' },
       { kind: 'search', file: 'recherche.html' },
       { kind: 'review', file: 'reviser.html' },
       { kind: 'legal', file: 'mentions-legales.html' },

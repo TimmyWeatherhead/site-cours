@@ -43,10 +43,13 @@ const LEGAL_TITLE = 'Mentions légales'
 const REVIEW_TITLE = 'Réviser'
 const PATHS_TITLE = 'Parcours'
 const CAREERS_TITLE = 'Métiers'
+const PROJECT_MAP_TITLE = 'Projet industriel'
 const PATHS_DESCRIPTION =
   'Les parcours de chaque matière : par où commencer et dans quel ordre lire.'
 const CAREERS_DESCRIPTION =
   'Les cours utiles à un métier, selon le secteur, la fonction et le poste choisis.'
+const PROJECT_MAP_DESCRIPTION =
+  'Les documents d’un projet industriel, du besoin à la fin de la garantie : lesquels, qui les écrit et dans quel ordre.'
 
 export function pageMetadata(
   page: StaticPage,
@@ -103,6 +106,14 @@ export function pageMetadata(
       return {
         ...titled(CAREERS_TITLE),
         description: CAREERS_DESCRIPTION,
+        path,
+        type: 'website',
+        indexed: true,
+      }
+    case 'project-map':
+      return {
+        ...titled(PROJECT_MAP_TITLE),
+        description: PROJECT_MAP_DESCRIPTION,
         path,
         type: 'website',
         indexed: true,

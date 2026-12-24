@@ -9,6 +9,7 @@ import {
   CAREERS_ROUTE,
   LEGAL_ROUTE,
   PATHS_ROUTE,
+  PROJECT_MAP_ROUTE,
   REVIEW_ROUTE,
   SEARCH_ROUTE,
 } from '../../catalog/application/contentPaths.ts'
@@ -41,6 +42,7 @@ export const SITE_LINKS: readonly MenuLink[] = [
   { route: '/', prompt: '~/', label: 'Cours' },
   { route: PATHS_ROUTE, prompt: '~/', label: 'Parcours' },
   { route: CAREERS_ROUTE, prompt: '~/', label: 'Métiers' },
+  { route: PROJECT_MAP_ROUTE, prompt: '~/', label: 'Projet industriel' },
   { route: SEARCH_ROUTE, prompt: '$ ', label: 'Recherche' },
   { route: REVIEW_ROUTE, prompt: '$ ', label: 'Réviser' },
 ]
