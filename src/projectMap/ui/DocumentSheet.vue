@@ -1,15 +1,15 @@
 <script setup lang="ts">
 /**
  * One document of the project: what it is for, who takes part, what it is
- * written from and the courses that help. A sheet that rises from the bottom
- * on a phone, a window in the middle on a wide screen.
+ * written from, the courses that help and the instruction for an AI assistant.
  */
-import { computed, nextTick, onMounted, useTemplateRef, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { COURSE_ROUTE } from '../../catalog/application/contentPaths.ts'
 import type { DocumentSheet } from '../application/projectView.ts'
-import type { Actor } from '../domain/documentMap.ts'
+import type { Actor, AssistantTask } from '../domain/documentMap.ts'
 import { groupColour } from './groupColours.ts'
+import SheetFrame from './SheetFrame.vue'
 
 const props = defineProps<{
   sheet: DocumentSheet
@@ -18,29 +18,15 @@ const props = defineProps<{
   /** Titles of the published courses, by id. */
   courseTitles: ReadonlyMap<string, string>
   done: boolean
+  docked: boolean
+  /** The instruction to give an AI assistant for this document. */
+  brief: string
 }>()
 const emit = defineEmits<{ close: []; open: [id: string]; toggle: [] }>()
 
-const dialog = useTemplateRef<HTMLDialogElement>('dialog')
-const title = useTemplateRef<HTMLHeadingElement>('title')
-
-onMounted(() => {
-  dialog.value?.showModal()
-  title.value?.focus()
-})
-// Another document in the same sheet is read from its top.
-watch(
-  () => props.sheet.line.document.id,
-  async () => {
-    await nextTick()
-    dialog.value?.scrollTo?.({ top: 0 })
-    title.value?.focus()
-  },
-)
-
 const file = computed(() => props.sheet.line.document)
 const names = (ids: readonly string[]) =>
-  ids.map((id) => props.actors.get(id)?.name ?? id).join(' ; ')
+  ids.map((id) => props.actors.get(id)?.name ?? id).join('\u00A0; ')
 const people = computed(() =>
   [
     { role: 'Écrit par', names: names([file.value.author]) },
@@ -62,156 +48,114 @@ const courses = computed(() =>
   }),
 )
 
-function closeFromBackdrop(event: MouseEvent) {
-  if (event.target === dialog.value) emit('close')
+const ASSISTANT: Readonly<Record<AssistantTask, string>> = {
+  draft: 'Une IA peut écrire la première version. Tu relis et tu signes.',
+  prepare: 'Une IA peut préparer la trame et les questions. Les faits viennent du terrain.',
+  check: 'Une IA peut le comparer aux exigences et lister les écarts.',
+}
+const copyState = ref<'idle' | 'copied' | 'failed'>('idle')
+watch(
+  () => props.brief,
+  () => (copyState.value = 'idle'),
+)
+async function copyBrief() {
+  try {
+    await navigator.clipboard.writeText(props.brief)
+    copyState.value = 'copied'
+  } catch {
+    copyState.value = 'failed'
+  }
 }
 </script>
 
 <template>
-  <dialog
-    ref="dialog"
-    class="document-sheet"
-    aria-labelledby="document-sheet-title"
-    :style="{ '--group-colour': groupColour(actors.get(file.author)?.group) }"
-    @cancel.prevent="emit('close')"
-    @click="closeFromBackdrop"
+  <SheetFrame
+    :subject="file.id"
+    :title="file.title"
+    :place="`Document ${sheet.line.number} · ${phase}`"
+    :colour="groupColour(actors.get(file.author)?.group)"
+    :docked="docked"
+    @close="emit('close')"
   >
-    <div class="sheet-body">
-      <header class="sheet-head">
-        <p class="sheet-place">Document {{ sheet.line.number }} · {{ phase }}</p>
-        <button type="button" class="close" aria-label="Fermer" @click="emit('close')">✕</button>
-      </header>
-      <h2 id="document-sheet-title" ref="title" tabindex="-1">{{ file.title }}</h2>
-      <p v-if="sheet.line.decisive" class="decisive">★ Document décisif pour ce projet</p>
-      <p class="purpose">{{ file.purpose }}</p>
-      <p v-if="file.deadline" class="deadline">À avoir {{ file.deadline }}.</p>
-
-      <label class="done">
-        <input type="checkbox" :checked="done" @change="emit('toggle')" />
-        Ce document est fait
-      </label>
-
-      <dl class="people">
-        <div v-for="line in people" :key="line.role">
-          <dt>{{ line.role }}</dt>
-          <dd>{{ line.names }}</dd>
-        </div>
-      </dl>
-
-      <section v-if="courses.length > 0" aria-labelledby="sheet-courses">
-        <h3 id="sheet-courses">Les cours pour l’écrire</h3>
-        <ul class="links">
-          <li v-for="course in courses" :key="course.id">
-            <RouterLink :to="`${COURSE_ROUTE}/${course.id}`">{{ course.name }}</RouterLink>
-          </li>
-        </ul>
-      </section>
-
-      <section v-for="group in links" :key="group.id" :aria-labelledby="`sheet-${group.id}`">
-        <h3 :id="`sheet-${group.id}`">{{ group.heading }}</h3>
-        <ul class="links">
-          <li v-for="line in group.lines" :key="line.document.id">
-            <button type="button" @click="emit('open', line.document.id)">
-              <span class="number">{{ line.number }}</span> {{ line.document.title }}
-            </button>
-          </li>
-        </ul>
-      </section>
-    </div>
-
-    <nav class="sheet-nav" aria-label="Documents voisins">
+    <template #nav>
       <button
         type="button"
+        class="step"
+        aria-label="Document précédent"
         :disabled="!sheet.previous"
         @click="sheet.previous && emit('open', sheet.previous.document.id)"
       >
-        ← Précédent
+        ←
       </button>
       <button
         type="button"
+        class="step"
+        aria-label="Document suivant"
         :disabled="!sheet.next"
         @click="sheet.next && emit('open', sheet.next.document.id)"
       >
-        Suivant →
+        →
       </button>
-    </nav>
-  </dialog>
+    </template>
+    <div class="columns" :class="{ 'side-by-side': docked }">
+      <div>
+        <p v-if="sheet.line.decisive" class="decisive">★ Document décisif pour ce projet</p>
+        <p class="purpose">{{ file.purpose }}</p>
+        <p v-if="file.deadline" class="deadline">À avoir {{ file.deadline }}.</p>
+
+        <label class="done">
+          <input type="checkbox" :checked="done" @change="emit('toggle')" />
+          Ce document est fait
+        </label>
+
+        <dl class="people">
+          <div v-for="line in people" :key="line.role">
+            <dt>{{ line.role }}</dt>
+            <dd>{{ line.names }}</dd>
+          </div>
+        </dl>
+      </div>
+      <div>
+        <section v-if="courses.length > 0" aria-labelledby="sheet-courses">
+          <h3 id="sheet-courses">Les cours pour l’écrire</h3>
+          <ul class="links">
+            <li v-for="course in courses" :key="course.id">
+              <RouterLink :to="`${COURSE_ROUTE}/${course.id}`">{{ course.name }}</RouterLink>
+            </li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="sheet-assistant">
+          <h3 id="sheet-assistant">Avec une IA</h3>
+          <p class="assistant">{{ ASSISTANT[file.assistant] }}</p>
+          <button type="button" class="copy" @click="copyBrief">
+            Copier la consigne pour l’IA
+          </button>
+          <p class="copy-state" aria-live="polite">
+            <template v-if="copyState === 'copied'">Consigne copiée.</template>
+            <template v-else-if="copyState === 'failed'"
+              >La copie a été refusée par le navigateur.</template
+            >
+          </p>
+        </section>
+      </div>
+      <div>
+        <section v-for="group in links" :key="group.id" :aria-labelledby="`sheet-${group.id}`">
+          <h3 :id="`sheet-${group.id}`">{{ group.heading }}</h3>
+          <ul class="links">
+            <li v-for="line in group.lines" :key="line.document.id">
+              <button type="button" @click="emit('open', line.document.id)">
+                <span class="number">{{ line.number }}</span> {{ line.document.title }}
+              </button>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </SheetFrame>
 </template>
 
 <style scoped>
-.document-sheet {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 100%;
-  max-height: 88dvh;
-  margin: auto 0 0;
-  padding: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border: 1px solid var(--color-border);
-  border-top: 4px solid var(--group-colour);
-  border-radius: 1rem 1rem 0 0;
-  background: var(--color-surface);
-  color: var(--color-text);
-  animation: rise 0.25s ease-out;
-}
-
-.document-sheet::backdrop {
-  background: rgb(0 0 0 / 0.55);
-}
-
-@keyframes rise {
-  from {
-    transform: translateY(2rem);
-    opacity: 0;
-  }
-}
-
-.sheet-body {
-  padding: 0.5rem 1rem 1rem;
-}
-
-.sheet-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.sheet-place {
-  margin: 0;
-  color: var(--color-muted);
-  font-family: var(--font-code);
-  font-size: 0.8rem;
-}
-
-.close {
-  flex: none;
-  width: 2.75rem;
-  height: 2.75rem;
-  margin-right: -0.6rem;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--color-muted);
-  font-size: 1.1rem;
-  cursor: pointer;
-}
-
-.close:hover {
-  color: var(--color-text);
-}
-
-h2 {
-  margin: 0;
-  font-size: 1.3rem;
-  line-height: 1.3;
-}
-
-h2:focus {
-  outline: none;
-}
-
 h3 {
   margin: 1.25rem 0 0.35rem;
   font-size: 1rem;
@@ -307,50 +251,55 @@ h3 {
   font-size: 0.85rem;
 }
 
-.sheet-nav {
-  position: sticky;
-  bottom: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  border-top: 1px solid var(--color-border);
-  background: var(--color-surface);
-  padding-bottom: env(safe-area-inset-bottom);
+.assistant,
+.copy-state {
+  margin: 0;
 }
 
-.sheet-nav button {
-  min-height: 3rem;
+.copy-state {
+  color: var(--color-green);
+  font-size: 0.9rem;
+}
+
+.copy {
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
+  padding: 0.4rem 1rem;
   border: 0;
+  border-radius: 0.5rem;
+  background: var(--color-accent);
+  color: var(--color-background);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.step {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
   background: transparent;
   color: var(--color-text);
   font: inherit;
   cursor: pointer;
 }
 
-.sheet-nav button + button {
-  border-left: 1px solid var(--color-border);
-}
-
-.sheet-nav button:disabled {
-  color: var(--color-muted);
-  opacity: 0.5;
+.step:disabled {
+  opacity: 0.4;
   cursor: default;
 }
 
-@media (min-width: 40rem) {
-  .document-sheet {
-    width: min(38rem, 100% - 2rem);
-    margin: auto;
-    border-radius: 1rem;
-  }
-
-  .sheet-body {
-    padding: 0.75rem 1.5rem 1.25rem;
-  }
+/* Under the map the sheet is wide and low: its parts stand side by side. */
+.side-by-side {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0 2.25rem;
+  font-size: 0.95rem;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .document-sheet {
-    animation: none;
-  }
+.side-by-side > div > section:first-child h3 {
+  margin-top: 0.4rem;
 }
 </style>

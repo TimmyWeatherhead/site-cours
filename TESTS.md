@@ -3431,7 +3431,46 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 ## Projet industriel (carte des documents)
 
-### `src/projectMap/application/__tests__/projectView.spec.ts` (5)
+### `src/projectMap/application/__tests__/draftingBrief.spec.ts` (2)
+
+**Vérifie** : La consigne à copier pour une IA : document, personnes, documents d'entrée, méthode et règles.
+
+**Simule** : aucune : fonction pure, petite carte écrite pour les tests.
+
+<details><summary>Les tests</summary>
+
+- gives the document, its people, its method and its rules
+- names only the documents of this project, and what to watch for
+
+</details>
+
+### `src/projectMap/application/__tests__/projectComparison.spec.ts` (2)
+
+**Vérifie** : Ce qu'un type de projet ajoute à la carte générale et ce qu'il en retire.
+
+**Simule** : aucune : fonction pure, petite carte écrite pour les tests.
+
+<details><summary>Les tests</summary>
+
+- says what a kind of project adds to the general map and takes away
+- compares every kind, domain by domain
+
+</details>
+
+### `src/projectMap/application/__tests__/projectCourses.spec.ts` (2)
+
+**Vérifie** : Les cours publiés, à la première phase où chacun sert, avec les documents de ce projet.
+
+**Simule** : aucune : fonction pure, petite carte écrite pour les tests.
+
+<details><summary>Les tests</summary>
+
+- puts a published course at the first phase where it helps
+- counts only the documents of this project
+
+</details>
+
+### `src/projectMap/application/__tests__/projectView.spec.ts` (8)
 
 **Vérifie** : La carte vue par le visiteur : documents de son type de projet, numéros, filtres, fiche d'un document, tableau « qui écrit quoi ».
 
@@ -3439,15 +3478,18 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 <details><summary>Les tests</summary>
 
-- shows the general map without a type, numbered in order
+- shows the general map without a type, numbered as on the whole map
 - adapts the documents and the words of the phases to the kind of project
+- takes the traits chosen one by one before those of the kind of project
 - filters by actor, decisive document and words, and keeps the numbers
 - links a document to the ones of this project only
-- puts each document shown in the row of its author, and drops empty rows
+- puts each document in the row of its author, and its number where it is approved
+- shows as a helper only an actor with few documents of their own
+- leaves out the teams and the actors with nothing shown
 
 </details>
 
-### `src/projectMap/domain/__tests__/documentMap.spec.ts` (7)
+### `src/projectMap/domain/__tests__/documentMap.spec.ts` (8)
 
 **Vérifie** : Les règles de la carte : quand un document est utile, rôle de chacun, mots des phases ; une carte fausse est refusée.
 
@@ -3457,8 +3499,9 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 - needs a document without condition in every project
 - needs a conditional document only with all its traits, one of its choices and its size
-- gives the role of an actor, the author first
+- gives every role of an actor, the author first
 - finds a project type by its id, and nothing for an unknown one
+- finds the domain of a project type
 - changes the words of a phase when the project lacks the trait
 - refuses a map that breaks a rule
 - refuses a decision that waits for a document written later
@@ -3508,20 +3551,26 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/projectMap/ui/__tests__/ProjectMapPage.spec.ts` (8)
+### `src/projectMap/ui/__tests__/ProjectMapPage.spec.ts` (14)
 
-**Vérifie** : La page Projet industriel : phases à déplier, type gardé dans l'adresse, coches, recherche, fiche d'un document, accessibilité (axe).
+**Vérifie** : La page Projet industriel : carte, listes par métier et par phase, type gardé dans l'adresse, coches, recherche, fiches d'un document et d'un jalon, accessibilité (axe).
 
 **Simule** : faux `matchMedia` et `showModal` ; carte, catalogue et stockage en mémoire ; routeur en mémoire ; composant monté dans jsdom (@vue/test-utils).
 
 <details><summary>Les tests</summary>
 
+- shows every actor first, folded, with what they write and approve
 - opens the first phase and folds the others
 - writes the kind of project in the address and shows its documents
 - ticks a document, keeps it, and asks before clearing
 - finds a document in a folded phase, and says when nothing fits
 - opens a document with its published courses only; « back » closes it
 - opens the document of a shared address, and closes it on the same page
+- draws the map: documents by actor and phase, bright only where the filters look
+- shows the exchanges of a document on the map, and closes it on a second click
+- opens a gate with its question and its evidence
+- adds one thing to the project from the filters
+- copies the instruction for an AI
 - offers to try again when the map cannot be loaded
 - has no accessibility fault, sheet open or closed
 
@@ -3537,6 +3586,22 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 - reads back the choices it wrote
 - leaves out what it does not know
+
+</details>
+
+### `src/projectMap/ui/__tests__/wires.spec.ts` (5)
+
+**Vérifie** : Le tracé des traits entre deux documents de la carte.
+
+**Simule** : aucune : fonction pure.
+
+<details><summary>Les tests</summary>
+
+- leaves by the right and arrives on the left of a later document
+- goes straight down to the document just below
+- goes round by the left when the document is further down the same column
+- sets apart the lines that arrive side by side
+- keeps finite numbers when the two documents are level
 
 </details>
 

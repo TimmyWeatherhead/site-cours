@@ -7,8 +7,8 @@ export const smallProjectMap: DocumentMap = {
     { id: 'lead', name: 'Maîtrise d’œuvre', role: 'pilote' },
   ],
   actors: [
-    { id: 'client', group: 'owner', name: 'Client' },
-    { id: 'lead', group: 'lead', name: 'Chef de projet' },
+    { id: 'client', group: 'owner', name: 'Client', shortName: 'Client' },
+    { id: 'lead', group: 'lead', name: 'Chef de projet', shortName: 'Chef' },
   ],
   phases: [
     {
@@ -49,6 +49,7 @@ export const smallProjectMap: DocumentMap = {
       contributors: [],
       recipients: ['lead'],
       inputs: [],
+      assistant: 'draft',
       courses: ['conception/besoin/bete-a-cornes', 'conception/besoin/retire'],
     },
     {
@@ -61,6 +62,7 @@ export const smallProjectMap: DocumentMap = {
       contributors: [],
       recipients: [],
       inputs: ['need-statement'],
+      assistant: 'check',
       courses: [],
       when: { all: ['scrapping'] },
     },
@@ -74,6 +76,7 @@ export const smallProjectMap: DocumentMap = {
       contributors: [],
       recipients: [],
       inputs: ['need-statement', 'disposal-proof'],
+      assistant: 'prepare',
       courses: [],
       when: { all: ['run'] },
     },
@@ -81,6 +84,11 @@ export const smallProjectMap: DocumentMap = {
   traits: [
     { id: 'run', name: 'Moyen mis en service' },
     { id: 'scrapping', name: 'Mise au rebut' },
+  ],
+  mainThread: ['need-statement', 'test-report'],
+  courses: [
+    { id: 'conception/besoin/bete-a-cornes', why: 'Poser le besoin.' },
+    { id: 'conception/besoin/retire', why: 'Cours retiré du site.' },
   ],
   general: {
     name: 'Projet courant',
@@ -92,6 +100,7 @@ export const smallProjectMap: DocumentMap = {
     {
       id: 'lifecycle',
       name: 'Cycle de vie',
+      aim: 'finir proprement',
       types: [
         {
           id: 'scrap',

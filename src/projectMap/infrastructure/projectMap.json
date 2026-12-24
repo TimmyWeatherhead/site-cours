@@ -25,77 +25,92 @@
     {
       "id": "client",
       "group": "owner",
-      "name": "Client, production"
+      "name": "Client, production",
+      "shortName": "Client"
     },
     {
       "id": "sponsor",
       "group": "owner",
-      "name": "Direction, budget"
+      "name": "Direction, budget",
+      "shortName": "Direction"
     },
     {
       "id": "lead",
       "group": "lead",
-      "name": "Chef de projet"
+      "name": "Chef de projet",
+      "shortName": "Chef projet"
     },
     {
       "id": "design",
       "group": "lead",
-      "name": "Bureau d’étude"
+      "name": "Bureau d’étude",
+      "shortName": "Bureau ét."
     },
     {
       "id": "purchasing",
       "group": "support",
-      "name": "Achats"
+      "name": "Achats",
+      "shortName": "Achats"
     },
     {
       "id": "hse",
       "group": "support",
-      "name": "HSE"
+      "name": "HSE",
+      "shortName": "HSE"
     },
     {
       "id": "maintenance",
       "group": "support",
-      "name": "Maintenance"
+      "name": "Maintenance",
+      "shortName": "Mainten."
     },
     {
       "id": "quality",
       "group": "support",
-      "name": "Qualité, métrologie"
+      "name": "Qualité, métrologie",
+      "shortName": "Qualité"
     },
     {
       "id": "facilities",
       "group": "support",
-      "name": "Bâtiment, énergies"
+      "name": "Bâtiment, énergies",
+      "shortName": "Bâtiment"
     },
     {
       "id": "it",
       "group": "support",
-      "name": "Informatique, cybersécurité"
+      "name": "Informatique, cybersécurité",
+      "shortName": "Informat."
     },
     {
       "id": "logistics",
       "group": "support",
-      "name": "Logistique, transport"
+      "name": "Logistique, transport",
+      "shortName": "Logist."
     },
     {
       "id": "finance",
       "group": "support",
-      "name": "Finance, comptabilité"
+      "name": "Finance, comptabilité",
+      "shortName": "Finance"
     },
     {
       "id": "staff",
       "group": "support",
-      "name": "Représentants du personnel"
+      "name": "Représentants du personnel",
+      "shortName": "CSE"
     },
     {
       "id": "supplier",
       "group": "external",
-      "name": "Fournisseur"
+      "name": "Fournisseur",
+      "shortName": "Fourniss."
     },
     {
       "id": "inspection",
       "group": "external",
-      "name": "Organisme de contrôle"
+      "name": "Organisme de contrôle",
+      "shortName": "Contrôle"
     }
   ],
   "phases": [
@@ -316,6 +331,7 @@
       "contributors": [],
       "recipients": ["lead"],
       "inputs": [],
+      "assistant": "prepare",
       "courses": [
         "conception-industrielle/fil-3-acquisition-et-integration/reception-demande-moyen",
         "conception-industrielle/fil-1-analyse-besoin/besoin-bete-a-cornes"
@@ -331,6 +347,7 @@
       "contributors": ["client", "maintenance", "hse", "facilities", "it"],
       "recipients": ["design"],
       "inputs": ["need-statement"],
+      "assistant": "prepare",
       "courses": [
         "conception-industrielle/fil-1-analyse-besoin/milieu-exterieur-pieuvre",
         "conception-industrielle/fil-3-acquisition-et-integration/reception-demande-moyen"
@@ -346,6 +363,7 @@
       "contributors": ["hse", "maintenance", "facilities", "finance"],
       "recipients": ["lead"],
       "inputs": ["need-statement"],
+      "assistant": "prepare",
       "when": {
         "all": ["urgent"]
       },
@@ -361,6 +379,7 @@
       "contributors": ["client", "quality"],
       "recipients": ["design"],
       "inputs": ["need-statement", "site-survey"],
+      "assistant": "prepare",
       "when": {
         "all": ["existing"]
       },
@@ -376,6 +395,7 @@
       "contributors": ["quality"],
       "recipients": ["lead"],
       "inputs": ["site-survey"],
+      "assistant": "draft",
       "when": {
         "all": ["reliability"]
       },
@@ -394,6 +414,7 @@
       "contributors": ["design", "logistics"],
       "recipients": [],
       "inputs": ["need-statement", "site-survey"],
+      "assistant": "draft",
       "when": {
         "all": ["capacity"]
       },
@@ -409,6 +430,7 @@
       "contributors": ["lead", "finance", "client"],
       "recipients": [],
       "inputs": ["need-statement"],
+      "assistant": "draft",
       "when": {
         "all": ["makebuy"]
       },
@@ -427,6 +449,7 @@
       "contributors": ["quality", "maintenance"],
       "recipients": ["finance"],
       "inputs": ["site-survey"],
+      "assistant": "prepare",
       "when": {
         "all": ["gain"]
       },
@@ -445,6 +468,7 @@
       "contributors": [],
       "recipients": ["lead", "maintenance"],
       "inputs": ["site-survey"],
+      "assistant": "check",
       "when": {
         "all": ["compliance"]
       },
@@ -460,6 +484,7 @@
       "contributors": ["client", "maintenance", "finance"],
       "recipients": ["hse"],
       "inputs": ["need-statement", "site-survey"],
+      "assistant": "draft",
       "when": {
         "all": ["endoflife"]
       },
@@ -486,6 +511,7 @@
         "compliance-audit",
         "end-of-life-decision"
       ],
+      "assistant": "draft",
       "courses": [
         "conception-industrielle/fil-3-acquisition-et-integration/reception-demande-moyen",
         "management-de-projet/fil-4-pilotage/portefeuille",
@@ -503,6 +529,7 @@
       "contributors": ["design", "maintenance", "hse", "quality"],
       "recipients": [],
       "inputs": ["need-statement", "site-survey", "business-case"],
+      "assistant": "draft",
       "courses": [
         "conception-industrielle/fil-1-analyse-besoin/besoin-bete-a-cornes",
         "conception-industrielle/fil-1-analyse-besoin/milieu-exterieur-pieuvre",
@@ -530,6 +557,7 @@
         "finance"
       ],
       "inputs": ["business-case"],
+      "assistant": "draft",
       "courses": ["management-de-projet/fil-1-predictif/parties-prenantes"]
     },
     {
@@ -542,6 +570,7 @@
       "contributors": [],
       "recipients": ["client", "design", "purchasing"],
       "inputs": ["business-case", "raci"],
+      "assistant": "draft",
       "courses": [
         "management-de-projet/fil-1-predictif/cycle-de-vie",
         "management-de-projet/fil-1-predictif/waterfall-chemin-critique",
@@ -558,6 +587,7 @@
       "contributors": ["design", "hse", "purchasing", "maintenance"],
       "recipients": ["client"],
       "inputs": ["business-case", "functional-analysis"],
+      "assistant": "draft",
       "courses": ["management-de-projet/fil-4-pilotage/risques"]
     },
     {
@@ -570,6 +600,7 @@
       "contributors": ["client", "maintenance"],
       "recipients": ["lead"],
       "inputs": ["site-survey", "functional-analysis"],
+      "assistant": "prepare",
       "when": {
         "all": ["run"]
       },
@@ -589,6 +620,7 @@
       "contributors": ["quality", "facilities"],
       "recipients": ["lead"],
       "inputs": ["site-survey", "functional-analysis"],
+      "assistant": "prepare",
       "when": {
         "all": ["run"]
       },
@@ -607,6 +639,7 @@
       "contributors": [],
       "recipients": ["lead"],
       "inputs": ["site-survey", "functional-analysis"],
+      "assistant": "prepare",
       "when": {
         "all": ["network"]
       },
@@ -625,6 +658,7 @@
       "contributors": ["hse"],
       "recipients": ["sponsor", "lead"],
       "inputs": ["functional-analysis", "hse-requirements"],
+      "assistant": "prepare",
       "when": {
         "all": ["workchange"]
       },
@@ -641,6 +675,7 @@
       "contributors": ["client"],
       "recipients": ["supplier"],
       "inputs": ["functional-analysis"],
+      "assistant": "prepare",
       "when": {
         "all": ["product"]
       },
@@ -656,6 +691,7 @@
       "contributors": ["client", "maintenance", "quality"],
       "recipients": ["supplier"],
       "inputs": ["functional-analysis", "it-requirements"],
+      "assistant": "draft",
       "when": {
         "all": ["data"]
       },
@@ -675,6 +711,7 @@
       "contributors": ["it", "logistics"],
       "recipients": ["supplier"],
       "inputs": ["functional-analysis"],
+      "assistant": "draft",
       "when": {
         "all": ["marking"]
       },
@@ -690,6 +727,7 @@
       "contributors": ["design"],
       "recipients": ["lead", "supplier"],
       "inputs": ["functional-analysis"],
+      "assistant": "draft",
       "when": {
         "all": ["measurement"]
       },
@@ -708,6 +746,7 @@
       "contributors": ["staff", "maintenance"],
       "recipients": ["lead"],
       "inputs": ["site-survey", "functional-analysis"],
+      "assistant": "prepare",
       "when": {
         "all": ["ergonomics"]
       },
@@ -723,6 +762,7 @@
       "contributors": ["lead", "maintenance"],
       "recipients": ["supplier"],
       "inputs": ["compliance-audit"],
+      "assistant": "draft",
       "when": {
         "all": ["compliance"]
       },
@@ -738,6 +778,7 @@
       "contributors": ["client", "hse", "facilities"],
       "recipients": ["supplier"],
       "inputs": ["site-survey", "functional-analysis"],
+      "assistant": "prepare",
       "when": {
         "all": ["flow"]
       },
@@ -756,6 +797,7 @@
       "contributors": ["maintenance"],
       "recipients": ["lead", "design", "supplier"],
       "inputs": ["site-survey", "functional-analysis"],
+      "assistant": "prepare",
       "when": {
         "all": ["utilities"]
       },
@@ -775,6 +817,7 @@
       "contributors": ["maintenance", "finance"],
       "recipients": [],
       "inputs": ["site-survey", "functional-analysis"],
+      "assistant": "prepare",
       "when": {
         "all": ["energy"]
       },
@@ -790,6 +833,7 @@
       "contributors": ["facilities", "lead"],
       "recipients": [],
       "inputs": ["business-case"],
+      "assistant": "prepare",
       "when": {
         "any": ["energy", "endoflife", "utilities", "civil"]
       },
@@ -805,6 +849,7 @@
       "contributors": [],
       "recipients": ["lead", "design"],
       "inputs": ["site-survey"],
+      "assistant": "check",
       "when": {
         "all": ["civil"]
       },
@@ -820,6 +865,7 @@
       "contributors": [],
       "recipients": ["lead", "facilities", "supplier"],
       "inputs": ["site-survey"],
+      "assistant": "check",
       "when": {
         "any": ["endoflife", "civil", "utilities", "existing", "move"]
       },
@@ -835,6 +881,7 @@
       "contributors": ["logistics", "maintenance", "quality"],
       "recipients": ["supplier"],
       "inputs": ["site-survey", "business-case"],
+      "assistant": "draft",
       "when": {
         "all": ["move"]
       },
@@ -853,6 +900,7 @@
       "contributors": ["lead", "hse"],
       "recipients": ["supplier"],
       "inputs": ["site-survey", "business-case"],
+      "assistant": "draft",
       "when": {
         "all": ["shutdown"]
       },
@@ -868,6 +916,7 @@
       "contributors": ["facilities", "lead"],
       "recipients": ["supplier"],
       "inputs": ["site-survey", "business-case"],
+      "assistant": "prepare",
       "when": {
         "all": ["protection"]
       },
@@ -883,6 +932,7 @@
       "contributors": ["maintenance", "lead"],
       "recipients": [],
       "inputs": ["it-requirements", "site-survey"],
+      "assistant": "draft",
       "when": {
         "any": ["cyber", "data"]
       },
@@ -901,6 +951,7 @@
       "contributors": ["design", "quality", "client"],
       "recipients": [],
       "inputs": ["functional-analysis"],
+      "assistant": "draft",
       "when": {
         "all": ["trial"]
       },
@@ -925,6 +976,7 @@
         "utilities-balance",
         "ground-study"
       ],
+      "assistant": "prepare",
       "when": {
         "all": ["run"]
       },
@@ -961,6 +1013,7 @@
         "cyber-risk",
         "trial-protocol"
       ],
+      "assistant": "draft",
       "courses": [
         "conception-industrielle/fil-1-analyse-besoin/cahier-des-charges-fonctionnel",
         "conception-industrielle/fil-1-analyse-besoin/criteres-niveaux-flexibilite",
@@ -977,6 +1030,7 @@
       "contributors": ["hse", "facilities"],
       "recipients": ["supplier"],
       "inputs": ["functional-specification"],
+      "assistant": "draft",
       "when": {
         "all": ["robot"]
       },
@@ -995,6 +1049,7 @@
       "contributors": ["hse", "quality", "facilities", "it"],
       "recipients": ["purchasing"],
       "inputs": ["functional-specification"],
+      "assistant": "draft",
       "courses": [
         "conception-industrielle/fil-3-acquisition-et-integration/exigences-consultation-fournisseurs"
       ]
@@ -1022,6 +1077,7 @@
         "compliance-plan",
         "end-of-life-decision"
       ],
+      "assistant": "draft",
       "courses": [
         "conception-industrielle/fil-1-analyse-besoin/cahier-des-charges-fonctionnel",
         "management-de-projet/fil-1-predictif/contrats-achats"
@@ -1037,6 +1093,7 @@
       "contributors": ["design", "quality"],
       "recipients": [],
       "inputs": ["functional-specification", "contract-specification"],
+      "assistant": "draft",
       "courses": [
         "management-de-projet/fil-1-predictif/cycle-en-v",
         "conception-industrielle/fil-1-analyse-besoin/cahier-des-charges-fonctionnel"
@@ -1052,6 +1109,7 @@
       "contributors": ["lead"],
       "recipients": [],
       "inputs": ["business-case", "contract-specification"],
+      "assistant": "draft",
       "courses": [
         "management-de-projet/fil-1-predictif/negociation-cout-complet",
         "management-de-projet/fil-1-predictif/contrats-achats"
@@ -1067,6 +1125,7 @@
       "contributors": ["lead"],
       "recipients": ["supplier"],
       "inputs": ["purchasing-strategy"],
+      "assistant": "prepare",
       "courses": ["management-de-projet/fil-1-predictif/negociation-cout-complet"]
     },
     {
@@ -1079,6 +1138,7 @@
       "contributors": ["design", "client"],
       "recipients": [],
       "inputs": ["functional-specification", "contract-specification"],
+      "assistant": "draft",
       "courses": [
         "conception-industrielle/fil-3-acquisition-et-integration/exigences-consultation-fournisseurs"
       ]
@@ -1100,6 +1160,7 @@
         "nda",
         "applicable-standards"
       ],
+      "assistant": "draft",
       "courses": [
         "conception-industrielle/fil-3-acquisition-et-integration/exigences-consultation-fournisseurs"
       ]
@@ -1114,6 +1175,7 @@
       "contributors": ["lead", "design"],
       "recipients": ["supplier"],
       "inputs": ["consultation-pack"],
+      "assistant": "prepare",
       "courses": [
         "conception-industrielle/fil-3-acquisition-et-integration/exigences-consultation-fournisseurs"
       ]
@@ -1128,6 +1190,7 @@
       "contributors": [],
       "recipients": ["purchasing", "lead", "design"],
       "inputs": ["consultation-pack", "clarifications"],
+      "assistant": "check",
       "courses": [
         "conception-industrielle/fil-3-acquisition-et-integration/exigences-consultation-fournisseurs"
       ]
@@ -1142,6 +1205,7 @@
       "contributors": ["purchasing", "design", "client", "hse"],
       "recipients": [],
       "inputs": ["scoring-grid", "offer", "risk-register"],
+      "assistant": "draft",
       "courses": [
         "conception-industrielle/fil-3-acquisition-et-integration/exigences-consultation-fournisseurs",
         "management-de-projet/fil-1-predictif/contrats-achats",
@@ -1158,6 +1222,7 @@
       "contributors": ["purchasing", "facilities", "finance"],
       "recipients": [],
       "inputs": ["business-case", "offer-analysis"],
+      "assistant": "draft",
       "when": {
         "all": ["capex"]
       },
@@ -1177,6 +1242,7 @@
       "contributors": ["purchasing", "facilities", "finance"],
       "recipients": [],
       "inputs": ["business-case", "end-of-life-decision", "offer-analysis"],
+      "assistant": "draft",
       "when": {
         "any": ["opex", "replace"]
       },
@@ -1192,6 +1258,7 @@
       "contributors": ["lead"],
       "recipients": ["supplier", "client"],
       "inputs": ["contract-specification", "offer-analysis", "investment-file", "expense-file"],
+      "assistant": "prepare",
       "courses": ["management-de-projet/fil-1-predictif/contrats-achats"]
     },
     {
@@ -1204,6 +1271,7 @@
       "contributors": ["lead", "client", "maintenance"],
       "recipients": ["supplier"],
       "inputs": ["contract-specification", "purchase-order"],
+      "assistant": "prepare",
       "when": {
         "all": ["rental"]
       },
@@ -1219,6 +1287,7 @@
       "contributors": [],
       "recipients": ["supplier"],
       "inputs": ["offer-analysis"],
+      "assistant": "draft",
       "courses": ["management-de-projet/fil-1-predictif/negociation-cout-complet"]
     },
     {
@@ -1231,6 +1300,7 @@
       "contributors": [],
       "recipients": ["lead"],
       "inputs": ["purchase-order"],
+      "assistant": "check",
       "courses": ["management-de-projet/fil-1-predictif/contrats-achats"]
     },
     {
@@ -1251,6 +1321,7 @@
         "logistics"
       ],
       "inputs": ["purchase-order", "management-plan", "order-acknowledgement"],
+      "assistant": "prepare",
       "courses": [
         "management-de-projet/fil-1-predictif/parties-prenantes",
         "management-de-projet/fil-1-predictif/cycle-de-vie"
@@ -1266,6 +1337,7 @@
       "contributors": [],
       "recipients": ["purchasing", "quality"],
       "inputs": ["purchase-order", "kickoff-minutes"],
+      "assistant": "check",
       "courses": ["management-de-projet/fil-1-predictif/waterfall-chemin-critique"]
     },
     {
@@ -1278,6 +1350,7 @@
       "contributors": [],
       "recipients": ["design", "purchasing"],
       "inputs": ["supplier-plan"],
+      "assistant": "check",
       "when": {
         "sizes": ["medium", "large"]
       },
@@ -1293,6 +1366,7 @@
       "contributors": [],
       "recipients": ["lead", "design", "hse"],
       "inputs": ["functional-specification", "kickoff-minutes"],
+      "assistant": "check",
       "when": {
         "any": ["machine", "existing"]
       },
@@ -1310,6 +1384,7 @@
       "contributors": [],
       "recipients": ["lead", "facilities"],
       "inputs": ["layout", "kickoff-minutes"],
+      "assistant": "check",
       "when": {
         "sizes": ["medium", "large"],
         "all": ["run"]
@@ -1331,6 +1406,7 @@
       "contributors": [],
       "recipients": ["design", "hse", "maintenance"],
       "inputs": ["functional-specification", "kickoff-minutes"],
+      "assistant": "check",
       "when": {
         "sizes": ["large"],
         "all": ["run"]
@@ -1350,6 +1426,7 @@
       "contributors": ["supplier", "design", "maintenance", "hse"],
       "recipients": [],
       "inputs": ["functional-specification", "preliminary-design"],
+      "assistant": "draft",
       "when": {
         "sizes": ["medium", "large"],
         "any": ["machine", "existing"]
@@ -1369,6 +1446,7 @@
       "contributors": ["design", "maintenance", "supplier"],
       "recipients": ["client"],
       "inputs": ["existing-diagnosis", "compliance-plan", "machine-risk-assessment"],
+      "assistant": "prepare",
       "when": {
         "any": ["existing", "compliance"]
       },
@@ -1394,6 +1472,7 @@
         "design-calculations",
         "modification-file"
       ],
+      "assistant": "check",
       "when": {
         "sizes": ["medium", "large"],
         "all": ["run"]
@@ -1413,6 +1492,7 @@
       "contributors": ["design", "supplier", "hse", "maintenance"],
       "recipients": ["client", "purchasing"],
       "inputs": ["detailed-design"],
+      "assistant": "prepare",
       "when": {
         "sizes": ["medium", "large"],
         "all": ["run"]
@@ -1429,6 +1509,7 @@
       "contributors": ["lead", "client"],
       "recipients": ["supplier"],
       "inputs": ["purchase-order", "design-decision"],
+      "assistant": "draft",
       "courses": [
         "management-de-projet/fil-1-predictif/contrats-achats",
         "management-de-projet/fil-1-predictif/prince2"
@@ -1444,6 +1525,7 @@
       "contributors": ["design", "it"],
       "recipients": ["maintenance"],
       "inputs": ["layout", "detailed-design"],
+      "assistant": "draft",
       "when": {
         "all": ["run"]
       },
@@ -1468,6 +1550,7 @@
         "supplier-plan",
         "progress-report"
       ],
+      "assistant": "draft",
       "when": {
         "sizes": ["medium", "large"]
       },
@@ -1486,6 +1569,7 @@
       "contributors": ["supplier", "quality", "design"],
       "recipients": ["hse"],
       "inputs": ["functional-specification", "design-decision", "traceability"],
+      "assistant": "draft",
       "when": {
         "all": ["run"]
       },
@@ -1504,6 +1588,7 @@
       "contributors": ["design", "quality"],
       "recipients": ["client"],
       "inputs": ["functional-specification", "detailed-design"],
+      "assistant": "check",
       "when": {
         "sizes": ["medium", "large"],
         "all": ["run"]
@@ -1520,6 +1605,7 @@
       "contributors": [],
       "recipients": ["purchasing"],
       "inputs": ["operations-requirements", "detailed-design"],
+      "assistant": "check",
       "when": {
         "any": ["machine", "existing"]
       },
@@ -1539,6 +1625,7 @@
       "contributors": ["supplier", "quality", "client"],
       "recipients": ["purchasing"],
       "inputs": ["test-protocol", "detailed-design", "deviation"],
+      "assistant": "prepare",
       "when": {
         "sizes": ["medium", "large"],
         "all": ["factory"]
@@ -1558,6 +1645,7 @@
       "contributors": ["lead"],
       "recipients": ["maintenance", "logistics", "supplier"],
       "inputs": ["kickoff-minutes"],
+      "assistant": "prepare",
       "when": {
         "all": ["onsite"]
       },
@@ -1576,6 +1664,7 @@
       "contributors": ["lead", "supplier", "facilities"],
       "recipients": [],
       "inputs": ["layout", "purchase-order"],
+      "assistant": "prepare",
       "when": {
         "all": ["heavy"]
       },
@@ -1594,6 +1683,7 @@
       "contributors": [],
       "recipients": ["supplier", "purchasing", "client", "logistics"],
       "inputs": ["fat-report", "site-works-request", "lifting-plan", "production-stop"],
+      "assistant": "prepare",
       "when": {
         "sizes": ["medium", "large"],
         "all": ["factory"]
@@ -1613,6 +1703,7 @@
       "contributors": ["supplier"],
       "recipients": ["hse"],
       "inputs": ["purchase-order", "production-stop"],
+      "assistant": "draft",
       "when": {
         "all": ["onsite"]
       },
@@ -1629,6 +1720,7 @@
       "contributors": [],
       "recipients": ["lead", "facilities"],
       "inputs": ["access-request"],
+      "assistant": "check",
       "when": {
         "all": ["onsite"]
       },
@@ -1644,6 +1736,7 @@
       "contributors": ["lead"],
       "recipients": ["supplier", "hse"],
       "inputs": ["contract-specification", "purchase-order"],
+      "assistant": "check",
       "when": {
         "all": ["civil"]
       },
@@ -1659,6 +1752,7 @@
       "contributors": [],
       "recipients": ["lead", "hse"],
       "inputs": ["layout", "purchase-order", "pollution-survey", "safety-coordination"],
+      "assistant": "check",
       "when": {
         "all": ["onsite"]
       },
@@ -1683,6 +1777,7 @@
         "worker-credentials",
         "lifting-plan"
       ],
+      "assistant": "prepare",
       "when": {
         "all": ["onsite"]
       },
@@ -1699,6 +1794,7 @@
       "contributors": ["facilities"],
       "recipients": ["supplier", "lead", "hse"],
       "inputs": ["prevention-plan"],
+      "assistant": "prepare",
       "when": {
         "all": ["onsite"]
       },
@@ -1715,6 +1811,7 @@
       "contributors": ["supplier", "quality", "client"],
       "recipients": ["logistics"],
       "inputs": ["relocation-plan", "prevention-plan"],
+      "assistant": "prepare",
       "when": {
         "all": ["move"]
       },
@@ -1730,6 +1827,7 @@
       "contributors": ["lead"],
       "recipients": ["supplier"],
       "inputs": ["prevention-plan"],
+      "assistant": "prepare",
       "when": {
         "all": ["hotwork"]
       },
@@ -1746,6 +1844,7 @@
       "contributors": [],
       "recipients": ["purchasing", "logistics"],
       "inputs": ["purchase-order", "shipping-approval"],
+      "assistant": "check",
       "when": {
         "any": ["factory", "machine", "move", "rental"]
       },
@@ -1763,6 +1862,7 @@
       "contributors": ["supplier"],
       "recipients": ["lead"],
       "inputs": ["prevention-plan"],
+      "assistant": "prepare",
       "when": {
         "all": ["onsite"]
       },
@@ -1778,6 +1878,7 @@
       "contributors": ["supplier", "hse", "maintenance"],
       "recipients": ["client"],
       "inputs": ["prevention-plan", "delivery-note", "waste-tracking", "pre-dismantling"],
+      "assistant": "prepare",
       "when": {
         "all": ["onsite"]
       },
@@ -1795,6 +1896,7 @@
       "contributors": [],
       "recipients": ["lead", "hse", "maintenance"],
       "inputs": ["machine-risk-assessment", "detailed-design"],
+      "assistant": "check",
       "when": {
         "all": ["machine"]
       },
@@ -1812,6 +1914,7 @@
       "contributors": ["supplier"],
       "recipients": ["lead", "maintenance"],
       "inputs": ["contract-specification", "delivery-note", "conformity"],
+      "assistant": "check",
       "when": {
         "all": ["lifting"]
       },
@@ -1829,6 +1932,7 @@
       "contributors": ["supplier", "client"],
       "recipients": ["maintenance"],
       "inputs": ["interface-specification", "purchase-order"],
+      "assistant": "prepare",
       "when": {
         "all": ["data"]
       },
@@ -1844,6 +1948,7 @@
       "contributors": [],
       "recipients": ["lead", "hse"],
       "inputs": ["utilities-balance", "purchase-order"],
+      "assistant": "check",
       "when": {
         "all": ["utilities"]
       },
@@ -1859,6 +1964,7 @@
       "contributors": [],
       "recipients": ["lead", "maintenance", "design"],
       "inputs": ["purchase-order", "site-log"],
+      "assistant": "check",
       "when": {
         "any": ["civil", "utilities"]
       },
@@ -1874,6 +1980,7 @@
       "contributors": [],
       "recipients": ["lead", "sponsor", "facilities"],
       "inputs": ["protection-study", "purchase-order"],
+      "assistant": "check",
       "when": {
         "all": ["protection"]
       },
@@ -1889,6 +1996,7 @@
       "contributors": [],
       "recipients": ["lead"],
       "inputs": ["measurement-need", "purchase-order"],
+      "assistant": "check",
       "when": {
         "all": ["measurement"]
       },
@@ -1904,6 +2012,7 @@
       "contributors": [],
       "recipients": ["it", "lead"],
       "inputs": ["detailed-design", "purchase-order"],
+      "assistant": "check",
       "when": {
         "any": ["machine", "existing", "move", "data", "cyber"]
       },
@@ -1921,6 +2030,7 @@
       "contributors": [],
       "recipients": ["lead", "quality", "design"],
       "inputs": ["purchase-order", "detailed-design", "program-backup", "spare-parts"],
+      "assistant": "check",
       "when": {
         "all": ["run"]
       },
@@ -1936,6 +2046,7 @@
       "contributors": ["supplier"],
       "recipients": ["client", "lead"],
       "inputs": ["technical-file", "spare-parts", "operations-requirements"],
+      "assistant": "draft",
       "when": {
         "all": ["run"]
       },
@@ -1954,6 +2065,7 @@
       "contributors": ["maintenance"],
       "recipients": ["lead", "hse"],
       "inputs": ["technical-file", "conformity"],
+      "assistant": "prepare",
       "when": {
         "all": ["run"]
       },
@@ -1969,6 +2081,7 @@
       "contributors": ["maintenance"],
       "recipients": ["lead", "staff"],
       "inputs": ["hse-requirements", "conformity"],
+      "assistant": "prepare",
       "when": {
         "all": ["run"]
       },
@@ -1984,6 +2097,7 @@
       "contributors": ["design", "quality", "hse"],
       "recipients": ["maintenance"],
       "inputs": ["conformity", "workstation-risks"],
+      "assistant": "draft",
       "when": {
         "all": ["run"]
       },
@@ -2010,6 +2124,7 @@
         "calibration",
         "pre-dismantling"
       ],
+      "assistant": "prepare",
       "when": {
         "all": ["run"]
       },
@@ -2029,6 +2144,7 @@
       "contributors": ["client"],
       "recipients": ["lead"],
       "inputs": ["calibration", "sat-report"],
+      "assistant": "prepare",
       "when": {
         "all": ["measurement"]
       },
@@ -2047,6 +2163,7 @@
       "contributors": ["design", "supplier"],
       "recipients": ["lead"],
       "inputs": ["product-file", "sat-report"],
+      "assistant": "prepare",
       "when": {
         "all": ["product"]
       },
@@ -2062,6 +2179,7 @@
       "contributors": ["design", "quality", "client"],
       "recipients": [],
       "inputs": ["trial-protocol", "sat-report"],
+      "assistant": "prepare",
       "when": {
         "all": ["trial"]
       },
@@ -2080,6 +2198,7 @@
       "contributors": ["client", "supplier"],
       "recipients": ["lead"],
       "inputs": ["test-protocol", "sat-report"],
+      "assistant": "prepare",
       "when": {
         "sizes": ["medium", "large"],
         "all": ["run"],
@@ -2100,6 +2219,7 @@
       "contributors": ["quality", "maintenance"],
       "recipients": ["supplier", "purchasing"],
       "inputs": ["sat-report", "inspection-report", "site-log"],
+      "assistant": "prepare",
       "courses": [
         "conception-industrielle/fil-3-acquisition-et-integration/amdec-moyen-neuf-chantier-reception"
       ]
@@ -2129,6 +2249,7 @@
         "trial-report",
         "modification-file"
       ],
+      "assistant": "draft",
       "when": {
         "all": ["run"]
       },
@@ -2147,6 +2268,7 @@
       "contributors": [],
       "recipients": ["purchasing", "finance"],
       "inputs": ["purchase-order", "sat-report"],
+      "assistant": "check",
       "courses": ["management-de-projet/fil-1-predictif/contrats-achats"]
     },
     {
@@ -2159,6 +2281,7 @@
       "contributors": ["lead"],
       "recipients": ["sponsor", "finance"],
       "inputs": ["technical-file", "commissioning-approval", "maintenance-plan"],
+      "assistant": "draft",
       "when": {
         "all": ["run"]
       },
@@ -2174,6 +2297,7 @@
       "contributors": ["lead", "maintenance"],
       "recipients": [],
       "inputs": ["commissioning-approval", "end-of-life-decision", "site-log"],
+      "assistant": "prepare",
       "when": {
         "all": ["replace"]
       },
@@ -2189,6 +2313,7 @@
       "contributors": ["finance", "hse", "lead"],
       "recipients": [],
       "inputs": ["end-of-life-decision"],
+      "assistant": "prepare",
       "when": {
         "all": ["resale"]
       },
@@ -2204,6 +2329,7 @@
       "contributors": [],
       "recipients": ["lead", "finance"],
       "inputs": ["waste-tracking", "purchase-order"],
+      "assistant": "check",
       "when": {
         "all": ["scrapping"]
       },
@@ -2219,6 +2345,7 @@
       "contributors": ["quality", "supplier"],
       "recipients": ["purchasing"],
       "inputs": ["open-points"],
+      "assistant": "prepare",
       "courses": [
         "conception-industrielle/fil-3-acquisition-et-integration/amdec-moyen-neuf-chantier-reception"
       ]
@@ -2233,6 +2360,7 @@
       "contributors": ["supplier", "quality"],
       "recipients": ["purchasing", "sponsor"],
       "inputs": ["open-points", "commissioning-approval", "capability-study", "reserve-closure"],
+      "assistant": "prepare",
       "courses": [
         "conception-industrielle/fil-3-acquisition-et-integration/amdec-moyen-neuf-chantier-reception",
         "mathematiques/fil-4-statistiques/msp-capabilite"
@@ -2248,6 +2376,7 @@
       "contributors": ["client", "finance"],
       "recipients": [],
       "inputs": ["gain-baseline", "final-acceptance"],
+      "assistant": "prepare",
       "when": {
         "all": ["gain"]
       },
@@ -2263,6 +2392,7 @@
       "contributors": ["maintenance", "supplier"],
       "recipients": ["finance"],
       "inputs": ["rental-contract"],
+      "assistant": "prepare",
       "when": {
         "all": ["rental"]
       },
@@ -2285,6 +2415,7 @@
         "rental-return",
         "trial-report"
       ],
+      "assistant": "draft",
       "courses": [
         "management-de-projet/fil-1-predictif/cycle-de-vie",
         "management-de-projet/fil-3-qualite-lean/kaizen"
@@ -2300,6 +2431,7 @@
       "contributors": ["client"],
       "recipients": ["supplier", "purchasing"],
       "inputs": ["sat-report", "technical-file"],
+      "assistant": "prepare",
       "when": {
         "all": ["run"]
       },
@@ -2460,6 +2592,211 @@
       "name": "Revente"
     }
   ],
+  "courses": [
+    {
+      "id": "conception-industrielle/fil-3-acquisition-et-integration/reception-demande-moyen",
+      "why": "Transformer un courriel en une demande que l’on peut étudier."
+    },
+    {
+      "id": "conception-industrielle/fil-1-analyse-besoin/besoin-bete-a-cornes",
+      "why": "Énoncer le besoin avant de chercher la machine."
+    },
+    {
+      "id": "conception-industrielle/fil-1-analyse-besoin/milieu-exterieur-pieuvre",
+      "why": "Trouver tout ce que le moyen va toucher dans l’atelier."
+    },
+    {
+      "id": "conception-industrielle/fil-1-analyse-besoin/fonctions-de-service",
+      "why": "Écrire et classer les fonctions, sans solution."
+    },
+    {
+      "id": "conception-industrielle/fil-1-analyse-besoin/criteres-niveaux-flexibilite",
+      "why": "Donner un critère, un niveau et une limite à chaque exigence."
+    },
+    {
+      "id": "conception-industrielle/fil-1-analyse-besoin/cahier-des-charges-fonctionnel",
+      "why": "Bâtir le cahier des charges et le relier aux essais."
+    },
+    {
+      "id": "conception-industrielle/fil-3-acquisition-et-integration/exigences-consultation-fournisseurs",
+      "why": "Consulter plusieurs fournisseurs et comparer leurs offres."
+    },
+    {
+      "id": "conception-industrielle/fil-2-analyse-technique/diagramme-de-blocs",
+      "why": "Voir chaque interface à spécifier."
+    },
+    {
+      "id": "conception-industrielle/fil-2-analyse-technique/sadt-idef0",
+      "why": "Décrire ce que la cellule fait, étape par étape."
+    },
+    {
+      "id": "conception-industrielle/fil-2-analyse-technique/vers-amdec",
+      "why": "Passer des fonctions aux pannes possibles."
+    },
+    {
+      "id": "conception-industrielle/fil-3-acquisition-et-integration/amdec-moyen-neuf-chantier-reception",
+      "why": "Préparer la livraison, le levage, les raccordements, les essais et les réserves."
+    },
+    {
+      "id": "management-de-projet/fil-1-predictif/cycle-de-vie",
+      "why": "Savoir ce que chaque phase doit décider."
+    },
+    {
+      "id": "management-de-projet/fil-1-predictif/parties-prenantes",
+      "why": "Un seul approbateur par document, et le RACI."
+    },
+    {
+      "id": "management-de-projet/fil-1-predictif/waterfall-chemin-critique",
+      "why": "Trouver les tâches qui fixent la date de fin."
+    },
+    {
+      "id": "management-de-projet/fil-1-predictif/cycle-en-v",
+      "why": "Relier chaque exigence à l’essai qui la prouve."
+    },
+    {
+      "id": "management-de-projet/fil-1-predictif/stage-gate",
+      "why": "Décider à un jalon : continuer, compléter ou arrêter."
+    },
+    {
+      "id": "management-de-projet/fil-1-predictif/prince2",
+      "why": "Fixer les limites au-delà desquelles on prévient le comité."
+    },
+    {
+      "id": "management-de-projet/fil-1-predictif/contrats-achats",
+      "why": "Choisir le contrat, les paiements et les pénalités."
+    },
+    {
+      "id": "management-de-projet/fil-4-pilotage/estimation",
+      "why": "Chiffrer avec trois valeurs, puis promettre."
+    },
+    {
+      "id": "management-de-projet/fil-4-pilotage/risques",
+      "why": "Donner un prix aux risques et calculer la réserve."
+    },
+    {
+      "id": "management-de-projet/fil-4-pilotage/evm",
+      "why": "Lire l’avancement, le coût et le délai ensemble."
+    },
+    {
+      "id": "management-de-projet/fil-4-pilotage/portefeuille",
+      "why": "Choisir entre plusieurs projets."
+    },
+    {
+      "id": "management-de-projet/fil-3-qualite-lean/kaizen",
+      "why": "Écrire un standard de travail et le faire progresser."
+    },
+    {
+      "id": "mathematiques/fil-6-graphes-reseaux/files-attente-dimensionnement",
+      "why": "Vérifier qu’il faut vraiment un poste de plus."
+    },
+    {
+      "id": "mathematiques/fil-6-graphes-reseaux/gestion-stocks-wilson",
+      "why": "Choisir la quantité de pièces à garder."
+    },
+    {
+      "id": "mathematiques/fil-4-statistiques/fiabilite",
+      "why": "MTBF, pannes et maintenance préventive."
+    },
+    {
+      "id": "mathematiques/fil-4-statistiques/msp-capabilite",
+      "why": "Cp, Cpk et cartes de contrôle."
+    },
+    {
+      "id": "mathematiques/fil-7-dimensionnel/decision-conformite-capabilite-mesure",
+      "why": "Accepter ou refuser avec l’incertitude de mesure."
+    },
+    {
+      "id": "physique/fil-1-forces-equilibre/statique-solide-liaisons",
+      "why": "Trouver les efforts dans les appuis et les élingues."
+    },
+    {
+      "id": "physique/fil-4-matiere-contrainte/pression-appuis",
+      "why": "Passer du poids à la pression sur la dalle."
+    },
+    {
+      "id": "resistance-des-materiaux/fil-2-flexion/contraintes-flexion",
+      "why": "Relire un calcul de poutre ou de potence."
+    },
+    {
+      "id": "resistance-des-materiaux/fil-1-bases/cisaillement",
+      "why": "Relire un calcul de boulon."
+    },
+    {
+      "id": "resistance-des-materiaux/fil-4-stabilite-energie/flambement",
+      "why": "Relire un calcul de poteau comprimé."
+    },
+    {
+      "id": "informatique/analyse-du-besoin/diagramme-cas-utilisation-scenario",
+      "why": "Décrire qui utilise le logiciel, et pour quoi faire."
+    },
+    {
+      "id": "management-de-projet/fil-2-agilite/mvp-poc",
+      "why": "Essayer petit avant d’investir."
+    },
+    {
+      "id": "management-de-projet/fil-3-qualite-lean/lean-six-sigma",
+      "why": "Mesurer, trouver la cause, prouver le gain."
+    },
+    {
+      "id": "mathematiques/fil-7-dimensionnel/mmt-incertitude-mesure",
+      "why": "Connaître l’incertitude d’une machine à mesurer."
+    },
+    {
+      "id": "physique/fil-5-electricite-signaux/capteurs-mesure",
+      "why": "Choisir et lire un capteur."
+    },
+    {
+      "id": "physique/fil-3-energie-puissance/energetique-bilans-puissance",
+      "why": "Dresser un bilan de puissance."
+    },
+    {
+      "id": "physique/fil-7-fluides/debit-continuite",
+      "why": "Relier débit, vitesse et section d’un tuyau."
+    },
+    {
+      "id": "physique/fil-8-mecanique-fluides/pertes-de-charge-fluides-reels",
+      "why": "Dimensionner un réseau sans manquer de pression."
+    },
+    {
+      "id": "management-de-projet/fil-1-predictif/negociation-cout-complet",
+      "why": "Protéger, négocier et comparer le coût complet des offres."
+    },
+    {
+      "id": "management-de-projet/fil-4-pilotage/rentabilite-investissement",
+      "why": "Justifier le budget, puis sortir l’ancien moyen des comptes."
+    },
+    {
+      "id": "conception-industrielle/fil-3-acquisition-et-integration/securite-machine-marquage-ce",
+      "why": "Relire l’analyse des risques, la déclaration de conformité et la notice."
+    },
+    {
+      "id": "conception-industrielle/fil-3-acquisition-et-integration/prevention-chantier",
+      "why": "Préparer le plan de prévention, la consignation et le permis de feu."
+    },
+    {
+      "id": "conception-industrielle/fil-3-acquisition-et-integration/maintenance-moyen-neuf",
+      "why": "Demander le dossier technique, créer la fiche GMAO, former."
+    },
+    {
+      "id": "conception-industrielle/fil-3-acquisition-et-integration/cybersecurite-machine-connectee",
+      "why": "Séparer les réseaux, gérer les comptes, sauvegarder les programmes."
+    }
+  ],
+  "mainThread": [
+    "need-statement",
+    "functional-analysis",
+    "functional-specification",
+    "contract-specification",
+    "consultation-pack",
+    "offer",
+    "offer-analysis",
+    "purchase-order",
+    "kickoff-minutes",
+    "detailed-design",
+    "fat-report",
+    "sat-report",
+    "commissioning-approval"
+  ],
   "general": {
     "name": "Projet courant",
     "scope": "Acheter une machine neuve, l’installer et sortir l’ancienne.",
@@ -2477,26 +2814,13 @@
       "workchange",
       "robot"
     ],
-    "decisive": [
-      "need-statement",
-      "functional-analysis",
-      "functional-specification",
-      "contract-specification",
-      "consultation-pack",
-      "offer",
-      "offer-analysis",
-      "purchase-order",
-      "kickoff-minutes",
-      "detailed-design",
-      "fat-report",
-      "sat-report",
-      "commissioning-approval"
-    ]
+    "decisive": []
   },
   "domains": [
     {
       "id": "growth",
       "name": "Industrialisation et produits",
+      "aim": "Croissance",
       "types": [
         {
           "id": "new-product",
@@ -2574,6 +2898,7 @@
     {
       "id": "performance",
       "name": "Performance et productivité",
+      "aim": "Compétitivité",
       "types": [
         {
           "id": "automation",
@@ -2621,6 +2946,7 @@
     {
       "id": "quality",
       "name": "Qualité et laboratoire",
+      "aim": "Conformité produit",
       "types": [
         {
           "id": "metrology",
@@ -2643,6 +2969,7 @@
     {
       "id": "digital",
       "name": "Digitalisation et industrie 4.0",
+      "aim": "Donnée",
       "types": [
         {
           "id": "iot",
@@ -2665,6 +2992,7 @@
     {
       "id": "hse",
       "name": "Sécurité, ergonomie, environnement",
+      "aim": "HSE et RSE",
       "types": [
         {
           "id": "compliance",
@@ -2722,6 +3050,7 @@
     {
       "id": "layout",
       "name": "Implantation et flux logistiques",
+      "aim": "Layout",
       "types": [
         {
           "id": "relayout",
@@ -2779,6 +3108,7 @@
     {
       "id": "infrastructure",
       "name": "Infrastructures et utilités",
+      "aim": "Bâtiment",
       "types": [
         {
           "id": "networks",
@@ -2801,6 +3131,7 @@
     {
       "id": "lifecycle",
       "name": "Cycle de vie et désinvestissement",
+      "aim": "Maintien et fin de vie",
       "types": [
         {
           "id": "renewal",
@@ -2854,6 +3185,7 @@
     {
       "id": "reliability",
       "name": "Maintien et fiabilité",
+      "aim": "Disponibilité",
       "types": [
         {
           "id": "shutdown",
@@ -2885,6 +3217,7 @@
     {
       "id": "protection",
       "name": "Protection du site",
+      "aim": "Incendie, sûreté, cyber",
       "types": [
         {
           "id": "fire",
@@ -2915,6 +3248,7 @@
     {
       "id": "innovation",
       "name": "Innovation et essais",
+      "aim": "Apprendre avant d’investir",
       "types": [
         {
           "id": "proof",
@@ -2947,6 +3281,7 @@
     {
       "id": "continuity",
       "name": "Urgence et continuité",
+      "aim": "Repartir vite",
       "types": [
         {
           "id": "after-damage",

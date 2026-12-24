@@ -7,7 +7,9 @@ import {
   isNeeded,
   phaseWording,
   projectType,
-  roleOf,
+  rolesOf,
+  type Actor,
+  type ActorGroup,
   type DocumentMap,
   type DocumentRole,
   type ProjectDocument,
@@ -19,6 +21,8 @@ import {
 export interface ProjectChoices {
   readonly type?: string
   readonly size?: ProjectSize
+  /** Traits chosen one by one, in place of those of the kind of project. */
+  readonly traits?: readonly string[]
   /** Only the documents this actor takes part in. */
   readonly actor?: string
   readonly decisiveOnly?: boolean
@@ -27,11 +31,11 @@ export interface ProjectChoices {
 
 export interface DocumentLine {
   readonly document: ProjectDocument
-  /** Rank on the map of this project: filters hide lines, they never renumber them. */
+  /** Rank on the whole map: a document keeps its number in every kind of project. */
   readonly number: number
   readonly decisive: boolean
-  /** Role of the chosen actor. */
-  readonly role?: DocumentRole
+  /** What the chosen actor does with it. */
+  readonly roles: readonly DocumentRole[]
 }
 
 export interface PhaseView {
@@ -53,6 +57,7 @@ export interface PhaseView {
 export interface ProjectView {
   readonly scope: ProjectScope
   readonly type?: ProjectType
+  readonly traits: readonly string[]
   readonly phases: readonly PhaseView[]
   /** Every document of this project, filters aside. */
   readonly lines: readonly DocumentLine[]
@@ -62,31 +67,29 @@ export interface ProjectView {
 export function projectView(map: DocumentMap, choices: ProjectChoices): ProjectView {
   const type = projectType(map, choices.type)
   const scope = type ?? map.general
-  const need = { traits: scope.traits, ...(choices.size ? { size: choices.size } : {}) }
+  const traits = choices.traits ?? scope.traits
+  const need = { traits, ...(choices.size ? { size: choices.size } : {}) }
   const lines = map.documents
-    .filter((document) => isNeeded(document, need))
-    .map((document, index): DocumentLine => {
-      const role = choices.actor === undefined ? undefined : roleOf(document, choices.actor)
-      return {
-        document,
-        number: index + 1,
-        decisive: scope.decisive.includes(document.id),
-        ...(role ? { role } : {}),
-      }
-    })
+    .map((document, index): DocumentLine => ({
+      document,
+      number: index + 1,
+      decisive: scope.decisive.includes(document.id),
+      roles: choices.actor === undefined ? [] : rolesOf(document, choices.actor),
+    }))
+    .filter((line) => isNeeded(line.document, need))
   const lineOf = new Map(lines.map((line) => [line.document.id, line]))
   const words = foldText(choices.words ?? '')
     .split(/\s+/)
     .filter(Boolean)
   const isShown = (line: DocumentLine): boolean =>
-    (choices.actor === undefined || line.role !== undefined) &&
+    (choices.actor === undefined || line.roles.length > 0) &&
     (!choices.decisiveOnly || line.decisive) &&
     words.every((word) =>
       foldText(`${line.document.title} ${line.document.purpose}`).includes(word),
     )
 
   const phases = map.phases.map((phase, index): PhaseView => {
-    const { name, gateName, question } = phaseWording(phase, scope.traits)
+    const { name, gateName, question } = phaseWording(phase, traits)
     const all = lines.filter((line) => line.document.phase === phase.id)
     return {
       id: phase.id,
@@ -104,6 +107,7 @@ export function projectView(map: DocumentMap, choices: ProjectChoices): ProjectV
   })
   return {
     scope,
+    traits,
     ...(type ? { type } : {}),
     phases,
     lines,
@@ -136,22 +140,55 @@ export function documentSheet(view: ProjectView, id: string): DocumentSheet | un
   }
 }
 
-export interface ActorRow {
-  readonly actor: DocumentMap['actors'][number]
-  /** Documents the actor writes, one cell per phase of the view. */
-  readonly cells: readonly (readonly DocumentLine[])[]
+/** What an actor does in one phase. */
+export interface ActorCell {
+  readonly writes: readonly DocumentLine[]
+  /** Documents of someone else that the actor approves. */
+  readonly approves: readonly DocumentLine[]
+  /** Documents of someone else that the actor helps to write. */
+  readonly helps: readonly DocumentLine[]
 }
 
-/** Who writes what, phase by phase; an actor who writes nothing shown has no row. */
-export function actorRows(map: DocumentMap, view: ProjectView): ActorRow[] {
-  return map.actors
-    .map((actor) => ({
-      actor,
-      cells: view.phases.map((phase) =>
-        phase.shown.filter((line) => line.document.author === actor.id),
-      ),
-    }))
-    .filter((row) => row.cells.some((cell) => cell.length > 0))
+/** An actor who writes more than this is not also shown as a helper: their row is full. */
+const FEW_DOCUMENTS = 2
+
+export interface ActorRow {
+  readonly actor: Actor
+  /** One cell per phase of the view. */
+  readonly cells: readonly ActorCell[]
+}
+
+export interface ActorGroupRows {
+  readonly group: ActorGroup
+  readonly rows: readonly ActorRow[]
+}
+
+/** Who writes and approves what, team by team; an actor with nothing shown has no row. */
+export function actorGroups(map: DocumentMap, view: ProjectView): ActorGroupRows[] {
+  const lines = view.phases.flatMap((phase) => phase.shown)
+  const rows = map.actors
+    .map((actor): ActorRow => {
+      const written = lines.filter((line) => line.document.author === actor.id).length
+      return {
+        actor,
+        cells: view.phases.map(({ shown }) => ({
+          writes: shown.filter((line) => line.document.author === actor.id),
+          approves: shown.filter(
+            ({ document }) => document.approver === actor.id && document.author !== actor.id,
+          ),
+          helps:
+            written > FEW_DOCUMENTS
+              ? []
+              : shown.filter((line) => line.document.contributors.includes(actor.id)),
+        })),
+      }
+    })
+    .filter((row) =>
+      row.cells.some((cell) => cell.writes.length + cell.approves.length + cell.helps.length > 0),
+    )
+  return map.groups
+    .map((group) => ({ group, rows: rows.filter((row) => row.actor.group === group.id) }))
+    .filter((group) => group.rows.length > 0)
 }
 
 /** Lower case, without accents, with straight apostrophes. */

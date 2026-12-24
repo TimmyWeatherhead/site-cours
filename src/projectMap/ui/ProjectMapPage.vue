@@ -1,23 +1,25 @@
 <script setup lang="ts">
 /**
- * « Projet industriel »: every document of an industrial project, from the
- * need to the end of the warranty. Written for a phone first: the visitor
- * says which project they have, then opens the phases one after the other
- * and ticks what is done. A wide screen adds the table « qui écrit quoi ».
+ * « Projet industriel »: who writes what, from the need to production. The
+ * visitor says which project they have; the map, the gates and the parts
+ * below follow. A phone opens on the list by actor, a wide screen on the map;
+ * both have the two, and the list by phase.
  */
-import { computed, inject, onMounted, ref, shallowRef } from 'vue'
+import { computed, inject, onMounted, ref, shallowRef, useTemplateRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ErrorNotice from '../../app/errors/ErrorNotice.vue'
-import { setPageTitle } from '../../catalog/ui/pageTitle.ts'
 import { useContentRepository } from '../../catalog/ui/contentRepository.ts'
+import { setPageTitle } from '../../catalog/ui/pageTitle.ts'
+import { draftingBrief } from '../application/draftingBrief.ts'
+import { coursesByPhase } from '../application/projectCourses.ts'
 import {
-  actorRows,
+  actorGroups,
   documentSheet,
   projectView,
   type DocumentLine,
-  type PhaseView,
+  type ProjectChoices,
 } from '../application/projectView.ts'
-import type { DocumentMap, DocumentRole, ProjectSize } from '../domain/documentMap.ts'
+import type { DocumentMap, ProjectSize } from '../domain/documentMap.ts'
 import {
   clearDone,
   documentsDone,
@@ -25,26 +27,34 @@ import {
   GENERAL_PROJECT,
   toggleDone,
 } from '../domain/projectProgress.ts'
-import ActorTable from './ActorTable.vue'
+import AssistantSection from './AssistantSection.vue'
+import CourseSection from './CourseSection.vue'
+import DocumentFolds from './DocumentFolds.vue'
 import DocumentSheet from './DocumentSheet.vue'
-import { groupColour } from './groupColours.ts'
+import ExchangeTable from './ExchangeTable.vue'
+import GateSheet from './GateSheet.vue'
+import MapLegend from './MapLegend.vue'
+import ProjectPicker from './ProjectPicker.vue'
+import RulesSection from './RulesSection.vue'
+import SwimlaneMap from './SwimlaneMap.vue'
+import TypeComparison from './TypeComparison.vue'
 import { addressOfChoices, choicesFromAddress, type ProjectAddress } from './projectAddress.ts'
 import { projectMapSourceKey, projectProgressStoreKey } from './projectMapDependencies.ts'
 
 const PAGE_TITLE = 'Projet industriel'
-/** From this width the table fits, and is shown first. */
+/** From this width the map is comfortable, and the parts below are open. */
 const WIDE_SCREEN = '(min-width: 64rem)'
 const SIZES: readonly { readonly id: ProjectSize; readonly name: string }[] = [
   { id: 'small', name: 'Petit : l’essentiel' },
   { id: 'medium', name: 'Moyen' },
   { id: 'large', name: 'Grand' },
 ]
-const ROLES: Readonly<Record<DocumentRole, string>> = {
-  author: 'écrit',
-  approver: 'valide',
-  contributor: 'aide',
-  recipient: 'reçoit',
-}
+type Layout = 'map' | 'actor' | 'phase'
+const LAYOUTS: readonly { readonly id: Layout; readonly name: string }[] = [
+  { id: 'map', name: 'Carte' },
+  { id: 'actor', name: 'Par métier' },
+  { id: 'phase', name: 'Par phase' },
+]
 
 const source = inject(projectMapSourceKey)
 const store = inject(projectProgressStoreKey, undefined)
@@ -56,10 +66,12 @@ const map = shallowRef<DocumentMap>()
 const failed = ref(false)
 const courseTitles = shallowRef<ReadonlyMap<string, string>>(new Map())
 const words = ref('')
-const wideAtStart = window.matchMedia?.(WIDE_SCREEN).matches === true
-const layout = ref<'list' | 'table'>(wideAtStart ? 'table' : 'list')
+const wide = window.matchMedia?.(WIDE_SCREEN).matches === true
+const layout = ref<Layout>(wide ? 'map' : 'actor')
+const overview = ref(false)
 const progress = shallowRef(store?.load() ?? EMPTY_PROJECT_PROGRESS)
 const askingToClear = ref(false)
+const picker = useTemplateRef<HTMLElement>('picker')
 
 setPageTitle(PAGE_TITLE)
 onMounted(() => {
@@ -72,7 +84,6 @@ async function load() {
   try {
     if (!source) throw new Error('No project map provided')
     map.value = await source.loadProjectMap()
-    openFirstPhase()
   } catch {
     failed.value = true
   }
@@ -100,14 +111,33 @@ const choices = computed<ProjectAddress>(() =>
 const view = computed(
   () => map.value && projectView(map.value, { ...choices.value, words: words.value }),
 )
-const rows = computed(() => (map.value && view.value ? actorRows(map.value, view.value) : []))
+/** The map keeps every document, and dims the ones the filters leave out. */
+const wholeView = computed(() => {
+  if (!map.value) return undefined
+  const { type, size, traits } = choices.value
+  const project: ProjectChoices = {
+    ...(type ? { type } : {}),
+    ...(size ? { size } : {}),
+    ...(traits ? { traits } : {}),
+  }
+  return projectView(map.value, project)
+})
 const actors = computed(() => new Map(map.value?.actors.map((actor) => [actor.id, actor])))
 const actorName = (id: string) => actors.value.get(id)?.name ?? id
-const colourOf = (line: DocumentLine) => groupColour(actors.value.get(line.document.author)?.group)
+const courses = computed(() =>
+  map.value && wholeView.value
+    ? coursesByPhase(map.value, wholeView.value, (id) => courseTitles.value.has(id))
+    : [],
+)
 
 const filterCount = computed(
   () =>
-    [choices.value.actor, choices.value.size, choices.value.decisiveOnly].filter(Boolean).length,
+    [
+      choices.value.actor,
+      choices.value.size,
+      choices.value.decisiveOnly,
+      choices.value.traits,
+    ].filter(Boolean).length,
 )
 const filtering = computed(
   () =>
@@ -116,18 +146,34 @@ const filtering = computed(
     words.value.trim() !== '',
 )
 
-function choose(change: Partial<Record<keyof ProjectAddress, string | boolean | undefined>>) {
+type Change = {
+  readonly [Key in keyof ProjectAddress]?: ProjectAddress[Key] | '' | undefined
+}
+function choose(change: Change) {
   const next = { ...choices.value, ...change } as ProjectAddress
   return router.replace({ query: addressOfChoices(next) })
 }
-async function chooseType(type: string) {
+function chooseType(type: string | undefined) {
   askingToClear.value = false
-  await choose({ type })
-  openFirstPhase()
+  return choose({ type, traits: undefined, document: undefined, gate: undefined })
+}
+async function chooseComparedType(type: string) {
+  await chooseType(type)
+  picker.value?.scrollIntoView?.()
+}
+function toggleTrait(id: string) {
+  const traits = new Set(view.value?.traits)
+  if (!traits.delete(id)) traits.add(id)
+  void choose({ traits: [...traits] })
 }
 function clearFilters() {
   words.value = ''
-  void choose({ actor: undefined, size: undefined, decisiveOnly: undefined })
+  void choose({
+    actor: undefined,
+    size: undefined,
+    decisiveOnly: undefined,
+    traits: undefined,
+  })
 }
 
 // --- what is done
@@ -147,57 +193,59 @@ function clearTicks() {
   askingToClear.value = false
 }
 
-// --- phases, folded so that a phone shows them all at a glance
-const openPhases = ref<ReadonlySet<string>>(new Set())
-const allOpen = computed(
-  () => view.value?.phases.every((phase) => openPhases.value.has(phase.id)) === true,
-)
-const isOpen = (phase: PhaseView) => filtering.value || openPhases.value.has(phase.id)
-
-/** The first phase that still has something to do. */
-function openFirstPhase() {
-  const phases = view.value?.phases ?? []
-  const current = phases.find((phase) => countDone(phase.all) < phase.all.length) ?? phases[0]
-  openPhases.value = new Set(current ? [current.id] : [])
-}
-function togglePhase(id: string) {
-  const next = new Set(openPhases.value)
-  if (!next.delete(id)) next.add(id)
-  openPhases.value = next
-}
-function toggleAll() {
-  openPhases.value = new Set(allOpen.value ? [] : view.value?.phases.map((phase) => phase.id))
-}
-
-// --- the sheet of a document; « back » closes the one opened from this page
+// --- the sheet of a document or of a gate; « back » closes the one opened from this page
 let openedHere = false
 const sheet = computed(() =>
   view.value && choices.value.document
     ? documentSheet(view.value, choices.value.document)
     : undefined,
 )
-const sheetPhase = computed(
-  () => view.value?.phases.find((phase) => phase.id === sheet.value?.line.document.phase)?.name,
+const phaseOf = (id: string | undefined) => view.value?.phases.find((phase) => phase.id === id)
+const gate = computed(() => (sheet.value ? undefined : phaseOf(choices.value.gate)))
+const brief = computed(() =>
+  map.value && view.value && sheet.value
+    ? draftingBrief(map.value, view.value, sheet.value, courseTitles.value)
+    : '',
 )
-function openDocument(id: string) {
-  const query = addressOfChoices({ ...choices.value, document: id })
-  if (sheet.value) return router.replace({ query })
+const docked = computed(() => wide && layout.value === 'map')
+
+function openSheet(change: Pick<ProjectAddress, 'document' | 'gate'>) {
+  const others = { ...choices.value }
+  delete others.document
+  delete others.gate
+  const query = addressOfChoices({ ...others, ...change })
+  if (sheet.value || gate.value) return router.replace({ query })
   openedHere = true
   return router.push({ query })
 }
-function closeDocument() {
+const openDocument = (id: string) => openSheet({ document: id })
+/** On the map, a second click on what is open closes it. */
+const pickDocument = (id: string) =>
+  id === choices.value.document ? closeSheet() : openDocument(id)
+const pickGate = (id: string) => (gate.value?.id === id ? closeSheet() : openSheet({ gate: id }))
+function closeSheet() {
   if (openedHere) router.back()
-  else void choose({ document: undefined })
+  else void choose({ document: undefined, gate: undefined })
   openedHere = false
 }
+
+/** What stays bright on the map: the exchanges of the open sheet, or what the filters keep. */
+const related = computed<ReadonlySet<string> | undefined>(() => {
+  const ids = (lines: readonly DocumentLine[]) => new Set(lines.map((line) => line.document.id))
+  if (sheet.value) return ids([sheet.value.line, ...sheet.value.inputs, ...sheet.value.uses])
+  if (gate.value) return ids(gate.value.gate.evidence)
+  if (filtering.value) return ids(view.value?.phases.flatMap((phase) => phase.shown) ?? [])
+  return undefined
+})
 </script>
 
 <template>
   <main class="project-page">
     <p class="command" aria-hidden="true"><span class="prompt">$ cd</span> ~/projet-industriel</p>
-    <h1 class="aurora-title">Projet industriel</h1>
+    <h1 class="aurora-title">Qui écrit quoi, du besoin à la mise en service</h1>
     <p class="intro">
-      Du besoin à la fin de la garantie : quels documents il faut, qui les écrit et dans quel ordre.
+      Tous les documents d'un projet industriel : qui les écrit, qui les valide, dans quel ordre.
+      Touche un document pour voir ses échanges.
     </p>
 
     <ErrorNotice
@@ -207,27 +255,14 @@ function closeDocument() {
       message="La carte n'a pas pu être chargée. Vérifie ta connexion puis réessaie."
       @retry="load"
     />
-    <p v-else-if="!map || !view" aria-live="polite">Chargement de la carte…</p>
+    <p v-else-if="!map || !view || !wholeView" aria-live="polite">Chargement de la carte…</p>
 
     <template v-else>
-      <label class="field type-field">
-        <span class="field-name">Quel est ton projet ?</span>
-        <select
-          :value="choices.type ?? ''"
-          @change="chooseType(($event.target as HTMLSelectElement).value)"
-        >
-          <option value="">{{ map.general.name }}</option>
-          <optgroup v-for="domain in map.domains" :key="domain.id" :label="domain.name">
-            <option v-for="type in domain.types" :key="type.id" :value="type.id">
-              {{ type.name }}
-            </option>
-          </optgroup>
-        </select>
-      </label>
+      <div ref="picker" class="picker-place">
+        <ProjectPicker :map="map" :view="wholeView" @choose="chooseType" @open="openDocument" />
+      </div>
 
-      <section class="project-card" aria-label="Ton projet">
-        <p class="scope">{{ view.scope.scope }}</p>
-        <p v-if="view.type" class="watch"><strong>À surveiller.</strong> {{ view.type.watch }}</p>
+      <section class="progress-card" aria-label="Ton avancement">
         <div class="done-line">
           <span aria-live="polite"
             ><strong>{{ totalDone }}</strong> fait{{ totalDone > 1 ? 's' : '' }} sur
@@ -287,7 +322,9 @@ function closeDocument() {
               <select
                 name="size"
                 :value="choices.size ?? ''"
-                @change="choose({ size: ($event.target as HTMLSelectElement).value })"
+                @change="
+                  choose({ size: ($event.target as HTMLSelectElement).value as ProjectSize | '' })
+                "
               >
                 <option value="">Toutes</option>
                 <option v-for="size in SIZES" :key="size.id" :value="size.id">
@@ -297,6 +334,7 @@ function closeDocument() {
             </label>
             <label class="check">
               <input
+                name="decisive"
                 type="checkbox"
                 :checked="choices.decisiveOnly === true"
                 @change="choose({ decisiveOnly: ($event.target as HTMLInputElement).checked })"
@@ -304,31 +342,36 @@ function closeDocument() {
               <span><span class="star">★</span> Les documents décisifs seulement</span>
             </label>
           </div>
+          <fieldset class="traits">
+            <legend>Ce que le projet comporte</legend>
+            <label v-for="trait in map.traits" :key="trait.id" class="check">
+              <input
+                type="checkbox"
+                :checked="view.traits.includes(trait.id)"
+                @change="toggleTrait(trait.id)"
+              />
+              <span>{{ trait.name }}</span>
+            </label>
+          </fieldset>
         </details>
       </div>
 
-      <details class="legend" :open="wideAtStart">
-        <summary>Comprendre les couleurs et les signes</summary>
-        <ul>
-          <li v-for="group in map.groups" :key="group.id">
-            <span class="swatch" :style="{ background: groupColour(group.id) }"></span>
-            <span
-              ><strong>{{ group.name }}</strong> {{ group.role }}</span
-            >
-          </li>
-          <li>
-            <span class="star sign">★</span>
-            <span><strong>Document décisif</strong> s’il est raté, le projet l’est aussi</span>
-          </li>
-          <li>
-            <span class="gate-sign sign">◆</span>
-            <span><strong>Décision</strong> la question à trancher pour passer à la suite</span>
-          </li>
-        </ul>
-        <p class="hint">La couleur est celle de l’équipe qui écrit le document.</p>
-      </details>
-
       <div class="results">
+        <div class="layouts" role="group" aria-label="Présentation">
+          <button
+            v-for="item in LAYOUTS"
+            :key="item.id"
+            type="button"
+            :aria-pressed="layout === item.id"
+            @click="layout = item.id"
+          >
+            {{ item.name }}
+          </button>
+        </div>
+        <label v-if="layout === 'map'" class="check">
+          <input v-model="overview" type="checkbox" />
+          <span>Vue d'ensemble</span>
+        </label>
         <p class="result-count" aria-live="polite">
           <template v-if="filtering">
             {{ view.shownCount }} document{{ view.shownCount > 1 ? 's' : '' }} trouvé{{
@@ -344,118 +387,94 @@ function closeDocument() {
         >
           Effacer les filtres
         </button>
-        <button v-if="!filtering" type="button" class="link fold" @click="toggleAll">
-          {{ allOpen ? 'Tout replier' : 'Tout déplier' }}
-        </button>
-        <div class="layouts" role="group" aria-label="Présentation">
-          <button type="button" :aria-pressed="layout === 'table'" @click="layout = 'table'">
-            Qui écrit quoi
-          </button>
-          <button type="button" :aria-pressed="layout === 'list'" @click="layout = 'list'">
-            Liste
-          </button>
-        </div>
       </div>
 
-      <ol class="phases" :class="{ 'phone-only': layout === 'table' }">
-        <li
-          v-for="phase in view.phases"
-          v-show="!filtering || phase.shown.length > 0"
-          :key="phase.id"
-          class="phase"
-          :class="{ complete: countDone(phase.all) === phase.all.length }"
-        >
-          <h2>
-            <button
-              type="button"
-              :aria-expanded="isOpen(phase)"
-              :aria-controls="`phase-${phase.id}`"
-              :disabled="filtering"
-              @click="togglePhase(phase.id)"
-            >
-              <span class="phase-number">{{ phase.number }}</span>
-              <span class="phase-name">{{ phase.name }}</span>
-              <span class="phase-count"
-                >{{ countDone(phase.all) }}/{{ phase.all.length
-                }}<span class="sr-only"> faits</span></span
-              >
-              <span class="chevron" aria-hidden="true">⌄</span>
-            </button>
-          </h2>
-          <div v-show="isOpen(phase)" :id="`phase-${phase.id}`" class="phase-body">
-            <ul class="documents">
-              <li
-                v-for="line in phase.shown"
-                :key="line.document.id"
-                class="document"
-                :class="{ done: done.has(line.document.id) }"
-                :style="{ '--group-colour': colourOf(line) }"
-              >
-                <label class="tick">
-                  <input
-                    type="checkbox"
-                    :checked="done.has(line.document.id)"
-                    :aria-label="`${line.document.title} : fait`"
-                    @change="tick(line.document.id)"
-                  />
-                </label>
-                <button type="button" class="open" @click="openDocument(line.document.id)">
-                  <span class="document-title"
-                    ><span class="number">{{ line.number }}</span> {{ line.document.title
-                    }}<template v-if="line.decisive"
-                      >{{ '\u00A0' }}<span class="star" aria-hidden="true">★</span
-                      ><span class="sr-only">décisif</span></template
-                    ></span
-                  >
-                  <span class="who">
-                    <template v-if="line.role && choices.actor"
-                      >{{ actorName(choices.actor) }} : {{ ROLES[line.role] }}</template
-                    >
-                    <template v-else>{{ actorName(line.document.author) }}</template>
-                  </span>
-                </button>
-              </li>
-            </ul>
-            <div v-if="!filtering" class="gate">
-              <p class="gate-name"><span class="gate-sign">◆</span> {{ phase.gate.name }}</p>
-              <p>{{ phase.gate.question }}</p>
-              <p class="who">
-                Décide : {{ actorName(phase.gate.decider)
-                }}<template v-if="phase.gate.evidence.length > 0">
-                  · {{ countDone(phase.gate.evidence) }} preuve{{
-                    countDone(phase.gate.evidence) > 1 ? 's' : ''
-                  }}
-                  sur {{ phase.gate.evidence.length }}</template
-                >
-              </p>
-            </div>
-          </div>
-        </li>
-      </ol>
-
-      <ActorTable
-        v-if="view.shownCount > 0"
-        class="wide-only"
-        :class="{ hidden: layout === 'list' }"
-        :view="view"
-        :rows="rows"
-        :done="done"
-        @open="openDocument"
-      />
       <p v-if="view.shownCount === 0" class="nothing">
         Aucun document ne correspond. Essaie un autre mot ou efface les filtres.
       </p>
+      <template v-if="layout === 'map'">
+        <p v-if="!wide" class="hint">Fais glisser la carte vers la gauche pour voir la suite.</p>
+        <SwimlaneMap
+          :view="wholeView"
+          :groups="actorGroups(map, wholeView)"
+          :actors="actors"
+          :main-thread="map.mainThread"
+          :done="done"
+          :overview="overview"
+          :related="related"
+          v-bind="{
+            ...(sheet ? { selected: sheet.line.document.id } : {}),
+            ...(gate ? { gate: gate.id } : {}),
+            ...(choices.actor ? { actor: choices.actor } : {}),
+          }"
+          @open="pickDocument"
+          @gate="pickGate"
+          @actor="choose({ actor: choices.actor === $event ? undefined : $event })"
+        />
+        <MapLegend :groups="map.groups" />
+      </template>
+      <DocumentFolds
+        v-else-if="view.shownCount > 0"
+        :layout="layout"
+        :view="view"
+        :actor-rows="actorGroups(map, view)"
+        :actors="actors"
+        :done="done"
+        :filtering="filtering"
+        v-bind="choices.actor ? { actor: choices.actor } : {}"
+        @open="openDocument"
+        @toggle="tick"
+      />
+
+      <details class="part" :open="wide">
+        <summary><h2>Ce que l'IA peut faire, phase par phase</h2></summary>
+        <AssistantSection :view="wholeView" />
+      </details>
+      <details class="part" :open="wide">
+        <summary><h2>Tous les échanges, document par document</h2></summary>
+        <ExchangeTable :view="wholeView" :actors="map.actors" @open="openDocument" />
+      </details>
+      <details v-if="courses.length > 0" class="part" :open="wide">
+        <summary><h2>Les cours, au moment où ils servent</h2></summary>
+        <CourseSection
+          :phases="courses"
+          :view="wholeView"
+          :course-titles="courseTitles"
+          @open="openDocument"
+        />
+      </details>
+      <details class="part" :open="wide">
+        <summary><h2>Tous les types de projet, comparés</h2></summary>
+        <TypeComparison :map="map" @choose="chooseComparedType" />
+      </details>
+      <details class="part" :open="wide">
+        <summary><h2>Les règles à connaître</h2></summary>
+        <RulesSection />
+      </details>
 
       <DocumentSheet
         v-if="sheet"
+        :key="`document-${docked}`"
         :sheet="sheet"
         :actors="actors"
-        :phase="sheetPhase ?? ''"
+        :phase="phaseOf(sheet.line.document.phase)?.name ?? ''"
         :course-titles="courseTitles"
         :done="done.has(sheet.line.document.id)"
-        @close="closeDocument"
+        :docked="docked"
+        :brief="brief"
+        @close="closeSheet"
         @open="openDocument"
         @toggle="tick(sheet.line.document.id)"
+      />
+      <GateSheet
+        v-else-if="gate"
+        :key="`gate-${docked}`"
+        :phase="gate"
+        :decider="actorName(gate.gate.decider)"
+        :done="done"
+        :docked="docked"
+        @close="closeSheet"
+        @open="openDocument"
       />
     </template>
   </main>
@@ -477,8 +496,7 @@ function closeDocument() {
   font-size: 0.85rem;
 }
 
-.prompt,
-.phase-number {
+.prompt {
   color: var(--color-green);
 }
 
@@ -510,26 +528,6 @@ input[type='search'] {
   color: var(--color-text);
   font: inherit;
   font-size: max(1rem, 16px);
-}
-
-.project-card {
-  margin: 0.75rem 0 1rem;
-  padding: 0.9rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
-  background: var(--color-surface);
-}
-
-.project-card p {
-  margin: 0;
-}
-
-.project-card .watch {
-  margin-top: 0.5rem;
-}
-
-.watch strong {
-  color: var(--color-orange);
 }
 
 .done-line {
@@ -575,10 +573,6 @@ progress::-moz-progress-bar {
   font-size: 0.85rem;
 }
 
-.project-card .hint {
-  margin-top: 0.5rem;
-}
-
 .link {
   min-height: 2.75rem;
   padding: 0;
@@ -616,8 +610,7 @@ summary {
   cursor: pointer;
 }
 
-.check input,
-.tick input {
+.check input {
   flex: none;
   width: 1.3rem;
   height: 1.3rem;
@@ -627,42 +620,6 @@ summary {
 
 .star {
   color: var(--color-yellow);
-}
-
-.gate-sign {
-  color: var(--color-pink);
-}
-
-.legend ul {
-  display: grid;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 0.92rem;
-}
-
-.legend li {
-  display: flex;
-  align-items: baseline;
-  gap: 0.6rem;
-}
-
-.legend strong {
-  display: block;
-}
-
-.swatch {
-  flex: none;
-  width: 0.9rem;
-  height: 0.9rem;
-  border-radius: 0.2rem;
-}
-
-.sign {
-  flex: none;
-  width: 0.9rem;
-  text-align: center;
 }
 
 .results {
@@ -677,191 +634,95 @@ summary {
   margin: 0;
 }
 
-.phases {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.phase {
-  margin-bottom: 0.6rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
-}
-
-.phase h2 {
-  margin: 0;
-  font-size: 1.05rem;
-  line-height: 1.35;
-}
-
-.phase h2 button {
+.layouts {
   display: flex;
-  align-items: center;
-  gap: 0.65rem;
   width: 100%;
-  min-height: 3.25rem;
-  padding: 0.5rem 0.9rem;
-  border: 0;
-  border-radius: 0.75rem;
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-  font-weight: 650;
-  text-align: left;
-  cursor: pointer;
+  margin: 0 0 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  overflow: hidden;
 }
 
-.phase h2 button:disabled {
-  cursor: default;
-}
-
-.phase h2 button:disabled .chevron {
-  visibility: hidden;
-}
-
-.phase-number,
-.phase-count {
-  font-family: var(--font-code);
-}
-
-.phase-name {
-  flex: 1;
-}
-
-.phase-count {
-  color: var(--color-muted);
-  font-size: 0.85rem;
-  font-weight: 400;
-}
-
-.phase.complete .phase-count {
-  color: var(--color-green);
-}
-
-.chevron {
-  transition: transform 0.2s;
-}
-
-[aria-expanded='true'] .chevron {
-  transform: rotate(180deg);
-}
-
-.documents {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.document {
-  display: flex;
-  border-top: 1px solid var(--color-border);
-  border-left: 4px solid var(--group-colour);
-}
-
-.tick {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 3rem;
-  cursor: pointer;
-}
-
-.open {
-  flex: 1;
-  min-width: 0;
-  min-height: 3.25rem;
-  padding: 0.5rem 0.75rem 0.5rem 0;
+.layouts button {
+  flex: 1 0 auto;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.75rem;
+  white-space: nowrap;
   border: 0;
   background: transparent;
-  color: var(--color-text);
+  color: var(--color-muted);
   font: inherit;
-  line-height: 1.4;
-  text-align: left;
   cursor: pointer;
 }
 
-.open:hover .document-title {
-  color: var(--color-accent);
+.layouts button[aria-pressed='true'] {
+  background: linear-gradient(90deg, var(--color-glow-accent), var(--color-glow-violet));
+  color: var(--color-text);
+  font-weight: 600;
 }
 
-.document-title,
-.who {
-  display: block;
+.picker-place {
+  scroll-margin-top: 5rem;
 }
 
-.number {
-  color: var(--color-muted);
-  font-family: var(--font-code);
-  font-size: 0.85rem;
+.progress-card {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-surface);
 }
 
-.who {
-  color: var(--color-muted);
-  font-size: 0.87rem;
+.progress-card .hint {
+  margin: 0.4rem 0;
 }
 
-.document.done .document-title {
-  color: var(--color-muted);
-  text-decoration: line-through;
+.results {
+  margin-top: 0.75rem;
 }
 
-.gate {
-  padding: 0.75rem 0.9rem;
+.traits {
+  display: grid;
+  min-width: 0;
+  gap: 0 1.25rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border: 0;
+  font-size: 0.95rem;
+}
+
+.traits legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.part {
+  margin-top: 0.75rem;
   border-top: 1px solid var(--color-border);
-  border-radius: 0 0 0.75rem 0.75rem;
-  background: var(--color-glow-violet);
 }
 
-.gate p {
-  margin: 0;
-}
-
-.gate-name {
-  font-weight: 650;
-}
-
-.gate .who {
-  margin-top: 0.25rem;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
-.layouts,
-.wide-only,
-.hidden {
-  display: none;
+.part h2 {
+  display: inline;
+  color: var(--color-text);
+  font-size: 1.2rem;
 }
 
 @media (min-width: 40rem) {
-  .filter-fields {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .legend ul {
+  .filter-fields,
+  .traits {
     grid-template-columns: 1fr 1fr;
   }
 }
 
 @media (min-width: 64rem) {
-  .legend ul {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  .type-field {
-    max-width: 36rem;
+  .project-page {
+    max-width: 96rem;
+    padding-inline: 1.5rem;
   }
 
   .tools {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 24rem minmax(0, 1fr);
     align-items: start;
     gap: 0 1.5rem;
   }
@@ -870,47 +731,22 @@ summary {
     margin-top: 1.9rem;
   }
 
+  .traits {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .layouts {
-    display: inline-flex;
-    margin: 0.5rem 0;
-    border: 1px solid var(--color-border);
-    border-radius: 999px;
-    overflow: hidden;
+    width: auto;
+    margin-bottom: 0.5rem;
   }
 
-  .layouts button {
-    padding: 0.45rem 1rem;
-    border: 0;
-    background: transparent;
-    color: var(--color-muted);
-    font: inherit;
-    cursor: pointer;
+  .part {
+    margin-top: 1.75rem;
+    padding-top: 0.75rem;
   }
 
-  .layouts button[aria-pressed='true'] {
-    background: linear-gradient(90deg, var(--color-glow-accent), var(--color-glow-violet));
-    color: var(--color-text);
-    font-weight: 600;
-  }
-
-  .wide-only:not(.hidden) {
-    display: block;
-  }
-
-  .phone-only,
-  .results:has([aria-pressed='true']:first-child) .fold {
-    display: none;
-  }
-
-  .documents {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .chevron {
-    transition: none;
+  .part h2 {
+    font-size: 1.5rem;
   }
 }
 </style>

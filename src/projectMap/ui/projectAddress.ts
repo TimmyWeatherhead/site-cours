@@ -13,7 +13,9 @@ export const PROJECT_ADDRESS_KEYS = {
   size: 'taille',
   actor: 'acteur',
   decisiveOnly: 'decisifs',
+  traits: 'avec',
   document: 'document',
+  gate: 'jalon',
 } as const
 
 const SIZE_WORDS: Readonly<Record<ProjectSize, string>> = {
@@ -22,9 +24,12 @@ const SIZE_WORDS: Readonly<Record<ProjectSize, string>> = {
   large: 'grand',
 }
 const YES = 'oui'
+const TRAIT_SEPARATOR = '.'
 
 export interface ProjectAddress extends Omit<ProjectChoices, 'words'> {
   readonly document?: string
+  /** Phase whose gate is open. */
+  readonly gate?: string
 }
 
 /** The known choices of the address; a wrong one is left out. */
@@ -40,13 +45,18 @@ export function choicesFromAddress(query: LocationQuery, map: DocumentMap): Proj
   const known = (items: readonly { readonly id: string }[], key: string) =>
     items.find((item) => item.id === value(key))?.id
   const actor = known(map.actors, PROJECT_ADDRESS_KEYS.actor)
+  const gate = known(map.phases, PROJECT_ADDRESS_KEYS.gate)
+  const wanted = value(PROJECT_ADDRESS_KEYS.traits)?.split(TRAIT_SEPARATOR)
+  const traits = map.traits.map((trait) => trait.id).filter((id) => wanted?.includes(id))
   const document = known(map.documents, PROJECT_ADDRESS_KEYS.document)
   return {
     ...(type ? { type } : {}),
     ...(size ? { size } : {}),
     ...(actor ? { actor } : {}),
     ...(value(PROJECT_ADDRESS_KEYS.decisiveOnly) === YES ? { decisiveOnly: true } : {}),
+    ...(wanted ? { traits } : {}),
     ...(document ? { document } : {}),
+    ...(gate ? { gate } : {}),
   }
 }
 
@@ -56,6 +66,10 @@ export function addressOfChoices(choices: ProjectAddress): Record<string, string
     ...(choices.size ? { [PROJECT_ADDRESS_KEYS.size]: SIZE_WORDS[choices.size] } : {}),
     ...(choices.actor ? { [PROJECT_ADDRESS_KEYS.actor]: choices.actor } : {}),
     ...(choices.decisiveOnly ? { [PROJECT_ADDRESS_KEYS.decisiveOnly]: YES } : {}),
+    ...(choices.traits
+      ? { [PROJECT_ADDRESS_KEYS.traits]: choices.traits.join(TRAIT_SEPARATOR) }
+      : {}),
     ...(choices.document ? { [PROJECT_ADDRESS_KEYS.document]: choices.document } : {}),
+    ...(choices.gate ? { [PROJECT_ADDRESS_KEYS.gate]: choices.gate } : {}),
   }
 }

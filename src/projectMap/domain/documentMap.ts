@@ -6,6 +6,13 @@
 
 export type ProjectSize = 'small' | 'medium' | 'large'
 
+/**
+ * What an AI assistant can do for a document: write a first version, prepare
+ * the outline of what only the workshop can tell, or check what another
+ * company wrote.
+ */
+export type AssistantTask = 'draft' | 'prepare' | 'check'
+
 export interface ActorGroup {
   readonly id: string
   readonly name: string
@@ -16,6 +23,8 @@ export interface Actor {
   readonly id: string
   readonly group: string
   readonly name: string
+  /** For the narrow columns of the exchanges table. */
+  readonly shortName: string
 }
 
 /** When a document is needed; without a condition, it always is. */
@@ -38,6 +47,7 @@ export interface ProjectDocument {
   readonly recipients: readonly string[]
   /** Documents it is written from. */
   readonly inputs: readonly string[]
+  readonly assistant: AssistantTask
   /** Courses that help to write it, most useful first. */
   readonly courses: readonly string[]
   readonly when?: DocumentCondition
@@ -89,7 +99,15 @@ export interface ProjectType extends ProjectScope {
 export interface ProjectDomain {
   readonly id: string
   readonly name: string
+  /** What the company looks for with these projects. */
+  readonly aim: string
   readonly types: readonly ProjectType[]
+}
+
+/** A course of the site, and what it brings to a project. */
+export interface HelpfulCourse {
+  readonly id: string
+  readonly why: string
 }
 
 export interface DocumentMap {
@@ -101,6 +119,9 @@ export interface DocumentMap {
   readonly traits: readonly Trait[]
   readonly general: ProjectScope
   readonly domains: readonly ProjectDomain[]
+  /** The documents that lead from the need to production, each written from the one before. */
+  readonly mainThread: readonly string[]
+  readonly courses: readonly HelpfulCourse[]
 }
 
 /** The project of the visitor; without a size, every size is shown. */
@@ -121,12 +142,22 @@ export function isNeeded(document: ProjectDocument, need: ProjectNeed): boolean 
 }
 
 /** What an actor does with a document; the author first, as an author may also approve. */
-export function roleOf(document: ProjectDocument, actor: string): DocumentRole | undefined {
-  if (document.author === actor) return 'author'
-  if (document.approver === actor) return 'approver'
-  if (document.contributors.includes(actor)) return 'contributor'
-  if (document.recipients.includes(actor)) return 'recipient'
-  return undefined
+export function rolesOf(document: ProjectDocument, actor: string): DocumentRole[] {
+  const actorsOf: Readonly<Record<DocumentRole, readonly string[]>> = {
+    author: [document.author],
+    approver: [document.approver],
+    contributor: document.contributors,
+    recipient: document.recipients,
+  }
+  return (Object.keys(actorsOf) as DocumentRole[]).filter((role) => actorsOf[role].includes(actor))
+}
+
+/** The domain of a project type. */
+export function projectDomain(
+  map: DocumentMap,
+  type: string | undefined,
+): ProjectDomain | undefined {
+  return map.domains.find((domain) => domain.types.some((candidate) => candidate.id === type))
 }
 
 export function projectType(map: DocumentMap, id: string | undefined): ProjectType | undefined {
@@ -150,6 +181,7 @@ export function checkedDocumentMap(map: DocumentMap): DocumentMap {
   const phases = uniqueIds('phase', map.phases)
   const traits = uniqueIds('trait', map.traits)
   uniqueIds('document', map.documents)
+  const courses = uniqueIds('course', map.courses)
   uniqueIds('project type', [
     ...map.domains,
     ...map.domains.flatMap((domain): readonly { id: string }[] => domain.types),
@@ -164,6 +196,7 @@ export function checkedDocumentMap(map: DocumentMap): DocumentMap {
     for (const actor of [document.author, ...others]) known('actor', actors, actor, id)
     for (const trait of [...(when?.all ?? []), ...(when?.any ?? [])])
       known('trait', traits, trait, id)
+    for (const course of document.courses) known('course', courses, course, id)
     for (const input of document.inputs) {
       if (known('earlier document', phaseOf, input, id) > phase) {
         throw new InvalidDocumentMap(`${id}: ${input} comes from a later phase`)
@@ -182,6 +215,13 @@ export function checkedDocumentMap(map: DocumentMap): DocumentMap {
   }
 
   const byId = new Map(map.documents.map((document) => [document.id, document]))
+  for (const [index, id] of map.mainThread.entries()) {
+    known('document', phaseOf, id, 'main thread')
+    const before = map.mainThread[index - 1]
+    if (before !== undefined && !byId.get(id)?.inputs.includes(before)) {
+      throw new InvalidDocumentMap(`main thread: ${id} is not written from ${before}`)
+    }
+  }
   for (const scope of [map.general, ...map.domains.flatMap((domain) => domain.types)]) {
     for (const trait of scope.traits) known('trait', traits, trait, scope.name)
     for (const id of scope.decisive) {

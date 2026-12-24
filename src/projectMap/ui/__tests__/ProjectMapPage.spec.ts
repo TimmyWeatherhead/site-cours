@@ -45,7 +45,14 @@ async function mountPage(
   return { page, router, saved: () => saved }
 }
 
-const titles = (page: Awaited<ReturnType<typeof mountPage>>['page']) =>
+type Page = Awaited<ReturnType<typeof mountPage>>['page']
+const showLayout = async (page: Page, name: string) => {
+  const button = page.findAll('.layouts button').find((item) => item.text() === name)
+  await button?.trigger('click')
+}
+const showPhases = (page: Page) => showLayout(page, 'Par phase')
+const showMap = (page: Page) => showLayout(page, 'Carte')
+const titles = (page: Page) =>
   page.findAll('.document .document-title').map((title) => title.text())
 
 describe('ProjectMapPage', () => {
@@ -61,8 +68,21 @@ describe('ProjectMapPage', () => {
     vi.unstubAllGlobals()
   })
 
+  it('shows every actor first, folded, with what they write and approve', async () => {
+    const { page } = await mountPage()
+    const actors = page.findAll('.actor h3 button')
+    expect(actors.map((actor) => actor.attributes('aria-expanded'))).toEqual(['false', 'false'])
+    await actors[0]?.trigger('click')
+    expect(actors[0]?.attributes('aria-expanded')).toBe('true')
+    const client = page.get('.fold-item.actor')
+    expect(client.findAll('.part').map((part) => part.text())).toEqual(['Écrit', 'Valide'])
+    await page.get('.all').trigger('click')
+    expect(actors[1]?.attributes('aria-expanded')).toBe('true')
+  })
+
   it('opens the first phase and folds the others', async () => {
     const { page } = await mountPage()
+    await showPhases(page)
     const phases = page.findAll('.phase h2 button')
     expect(phases.map((phase) => phase.attributes('aria-expanded'))).toEqual(['true', 'false'])
     await phases[1]?.trigger('click')
@@ -71,7 +91,8 @@ describe('ProjectMapPage', () => {
 
   it('writes the kind of project in the address and shows its documents', async () => {
     const { page, router } = await mountPage()
-    await page.get('.type-field select').setValue('scrap')
+    await page.get('.domain').trigger('click')
+    await page.get('.types button').trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.query).toEqual({ type: 'scrap' })
     expect(page.text()).toContain('Attends les bordereaux.')
@@ -91,6 +112,7 @@ describe('ProjectMapPage', () => {
 
   it('finds a document in a folded phase, and says when nothing fits', async () => {
     const { page } = await mountPage()
+    await showPhases(page)
     await page.get('input[type="search"]').setValue('essais')
     expect(titles(page)).toHaveLength(1)
     expect(page.get('.result-count').text()).toBe('1 document trouvé')
@@ -120,6 +142,67 @@ describe('ProjectMapPage', () => {
     expect(router.currentRoute.value.query).toEqual({ type: 'scrap' })
   })
 
+  it('draws the map: documents by actor and phase, bright only where the filters look', async () => {
+    const { page, router } = await mountPage()
+    await showMap(page)
+    const documents = () => page.findAll('.swimlanes .document')
+    expect(documents().map((item) => item.attributes('data-document'))).toEqual([
+      'need-statement',
+      'test-report',
+    ])
+    expect(page.findAll('.wire.thread')).toHaveLength(1)
+    await page.get('input[type="search"]').setValue('essais')
+    expect(documents().map((item) => item.classes('dim'))).toEqual([true, false])
+    await page.get('input[type="search"]').setValue('')
+    await page.get('.actor button').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ acteur: 'client' })
+  })
+
+  it('shows the exchanges of a document on the map, and closes it on a second click', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }))
+    const { page } = await mountPage()
+    const report = page.get('[data-document="test-report"]')
+    await report.trigger('click')
+    await flushPromises()
+    expect(page.get('dialog').classes()).toContain('docked')
+    expect(page.findAll('.wire.input')).toHaveLength(1)
+    expect(page.findAll('.badge').map((badge) => badge.text())).toEqual(['valide', 'rédige'])
+    await report.trigger('click')
+    await flushPromises()
+    expect(page.find('dialog').exists()).toBe(false)
+  })
+
+  it('opens a gate with its question and its evidence', async () => {
+    const { page, router } = await mountPage()
+    await showMap(page)
+    await page.get('.gates button').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ jalon: 'need' })
+    expect(page.get('dialog').text()).toContain('Le problème est réel ?')
+    await page.get('dialog .document-links button').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ document: 'need-statement' })
+  })
+
+  it('adds one thing to the project from the filters', async () => {
+    const { page, router } = await mountPage()
+    await page.findAll('.traits input')[1]?.setValue(true)
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ avec: 'run.scrapping' })
+    expect(page.get('.done-line').text()).toContain('sur 3 documents')
+  })
+
+  it('copies the instruction for an AI', async () => {
+    const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue()
+    vi.stubGlobal('navigator', { clipboard: { writeText } })
+    const { page } = await mountPage('/projet-industriel?document=need-statement')
+    await page.get('dialog .copy').trigger('click')
+    await flushPromises()
+    expect(writeText.mock.calls[0]?.[0]).toContain('Document : Expression du besoin')
+    expect(page.get('.copy-state').text()).toBe('Consigne copiée.')
+  })
+
   it('offers to try again when the map cannot be loaded', async () => {
     const load = vi
       .fn<() => Promise<typeof smallProjectMap>>()
@@ -129,6 +212,7 @@ describe('ProjectMapPage', () => {
     expect(page.text()).toContain('Chargement impossible')
     await page.get('button').trigger('click')
     await flushPromises()
+    await showPhases(page)
     expect(titles(page)).toHaveLength(2)
   })
 
@@ -139,6 +223,11 @@ describe('ProjectMapPage', () => {
         await axe.run(page.element, { rules: { 'color-contrast': { enabled: false } } })
       ).violations.map((violation) => violation.id)
     expect(await faults()).toEqual([])
+    await showPhases(page)
+    expect(await faults()).toEqual([])
+    await showMap(page)
+    expect(await faults()).toEqual([])
+    await showPhases(page)
     await page.get('.document .open').trigger('click')
     await flushPromises()
     expect(await faults()).toEqual([])

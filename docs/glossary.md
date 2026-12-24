@@ -91,6 +91,9 @@ Deux acteurs seulement (cas d'utilisation validés le 1er décembre 2026).
 | Décision            | Gate              | Question à trancher pour passer à la phase suivante, avec celui qui décide et les documents qui le prouvent |
 | Document décisif    | Decisive document | Document marqué ★ : s'il est raté, le projet l'est aussi                                                    |
 | Document fait       | Document done     | Case cochée par le visiteur, gardée dans son navigateur, à part pour chaque type de projet                  |
+| Fil principal       | Main thread       | Les documents qui mènent du besoin à la mise en service, chacun écrit à partir du précédent                 |
+| Tâche de l'IA       | Assistant task    | Ce qu'une IA peut faire d'un document : le rédiger, en préparer la trame ou le contrôler                    |
+| Consigne pour l'IA  | Drafting brief    | Texte à copier pour demander un document à une IA                                                           |
 
 ## Nouveautés de l'appli installée
 

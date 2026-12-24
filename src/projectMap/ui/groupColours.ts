@@ -2,7 +2,7 @@
 const GROUP_COLOURS: Readonly<Record<string, string>> = {
   owner: 'var(--color-accent)',
   lead: 'var(--color-violet)',
-  support: 'var(--color-green)',
+  support: 'var(--color-cyan)',
   external: 'var(--color-orange)',
 }
 const OTHER_GROUP = 'var(--color-muted)'

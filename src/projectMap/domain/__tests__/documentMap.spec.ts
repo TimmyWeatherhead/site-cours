@@ -6,7 +6,8 @@ import {
   isNeeded,
   phaseWording,
   projectType,
-  roleOf,
+  projectDomain,
+  rolesOf,
   type DocumentMap,
   type ProjectDocument,
 } from '../documentMap.ts'
@@ -37,16 +38,21 @@ describe('document map', () => {
     expect(isNeeded(document, { traits: ['a', 'b'] })).toBe(false)
   })
 
-  it('gives the role of an actor, the author first', () => {
+  it('gives every role of an actor, the author first', () => {
     const document = { ...need, author: 'client', approver: 'client', recipients: ['lead'] }
-    expect(roleOf(document, 'client')).toBe('author')
-    expect(roleOf(document, 'lead')).toBe('recipient')
-    expect(roleOf(document, 'supplier')).toBeUndefined()
+    expect(rolesOf(document, 'client')).toEqual(['author', 'approver'])
+    expect(rolesOf(document, 'lead')).toEqual(['recipient'])
+    expect(rolesOf(document, 'supplier')).toEqual([])
   })
 
   it('finds a project type by its id, and nothing for an unknown one', () => {
     expect(projectType(smallProjectMap, 'scrap')?.name).toBe('Mise au rebut')
     expect(projectType(smallProjectMap, 'unknown')).toBeUndefined()
+  })
+
+  it('finds the domain of a project type', () => {
+    expect(projectDomain(smallProjectMap, 'scrap')?.id).toBe('lifecycle')
+    expect(projectDomain(smallProjectMap, undefined)).toBeUndefined()
   })
 
   it('changes the words of a phase when the project lacks the trait', () => {
@@ -62,6 +68,9 @@ describe('document map', () => {
       withNeed({ inputs: ['test-report'] }),
       withNeed({ when: { all: ['unknown'] } }),
       withNeed({ id: 'test-report' }),
+      { ...smallProjectMap, courses: [] },
+      { ...smallProjectMap, mainThread: ['unknown'] },
+      { ...smallProjectMap, mainThread: ['test-report', 'need-statement'] },
       {
         ...smallProjectMap,
         general: { ...smallProjectMap.general, decisive: ['disposal-proof'] },
