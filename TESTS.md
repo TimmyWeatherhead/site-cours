@@ -1173,22 +1173,6 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/app/header/domain/__tests__/headerTabs.spec.ts` (5)
-
-**Vérifie** : Le nom que l'en-tête donne à chaque page : les onglets de l'accueil et ~/Indus pour « Projet industriel ».
-
-**Simule** : aucune : fonction pure, données écrites dans le test.
-
-<details><summary>Les tests</summary>
-
-- names the tabs of the home page, then the page « Projet industriel »
-- names the tab of the page, the courses for every other page
-- says ~/Indus on « Projet industriel », ~/I: when the room is short
-- names Métiers only while the admin publishes the page
-- gives each name its own initial, so that ~/I: is never mistaken for another tab
-
-</details>
-
 ### `src/app/header/domain/__tests__/tabNameFit.spec.ts` (10)
 
 **Vérifie** : —
@@ -1210,17 +1194,21 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/app/home/__tests__/homeTabs.spec.ts` (4)
+### `src/app/home/__tests__/homeTabs.spec.ts` (8)
 
-**Vérifie** : Les onglets de l'accueil ~/Cours, ~/Parcours, ~/Métiers, ce dernier retiré par config/site.json.
+**Vérifie** : Les onglets de l'accueil ~/Cours, ~/Parcours, ~/Métiers et ~/Indus, leur nom dans l'en-tête ; ~/Métiers retiré par config/site.json.
 
 **Simule** : aucune : fonction pure, données écrites dans le test.
 
 <details><summary>Les tests</summary>
 
-- lists Cours, Parcours and Métiers, each with its address
+- lists Cours, Parcours, Métiers and Indus, each with its address
 - leaves Métiers out when the admin switched the page off
 - follows the setting of the site (config/site.json)
+- names the tab of the page, the courses for every other page
+- says ~/Indus on « Projet industriel », ~/I: when the room is short
+- names Métiers only while the admin publishes the page
+- gives each tab its own initial, so that ~/I: is never mistaken for another
 - keeps the subjects with a path page or with courses, not those with tips only
 
 </details>
@@ -3573,7 +3561,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/projectMap/ui/__tests__/ProjectMapPage.spec.ts` (16)
+### `src/projectMap/ui/__tests__/ProjectMapPage.spec.ts` (17)
 
 **Vérifie** : La page Projet industriel : carte adaptée à la largeur, listes par métier et par phase, type gardé dans l'adresse, coches, recherche, fiches d'un document et d'un jalon, accessibilité (axe).
 
@@ -3581,6 +3569,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 <details><summary>Les tests</summary>
 
+- is a tab of the home page, the current one marked
 - lists every actor, folded, with what they write and approve
 - opens the first phase and folds the others
 - writes the kind of project in the address and shows its documents

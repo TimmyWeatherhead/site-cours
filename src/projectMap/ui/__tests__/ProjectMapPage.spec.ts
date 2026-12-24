@@ -69,6 +69,12 @@ describe('ProjectMapPage', () => {
     vi.restoreAllMocks()
   })
 
+  it('is a tab of the home page, the current one marked', async () => {
+    const { page } = await mountPage()
+    expect(page.find('.home-tab[aria-current="page"]').text()).toBe('~/Indus')
+    page.unmount()
+  })
+
   it('lists every actor, folded, with what they write and approve', async () => {
     const { page } = await mountPage()
     await showActors(page)

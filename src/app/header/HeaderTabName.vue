@@ -11,7 +11,7 @@
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { HEADER_TABS, tabOfRoute } from './domain/headerTabs.ts'
+import { HOME_TABS, tabOfRoute } from '../home/homeTabs.ts'
 import {
   TAB_NAME_MIN_SCALE,
   fittedFontSize,
@@ -74,7 +74,7 @@ watch(current, () => void nextTick(fit))
     :aria-label="form === 'initial' ? current.label : undefined"
     ><span ref="names" class="tab-names"
       ><span
-        v-for="tab in HEADER_TABS"
+        v-for="tab in HOME_TABS"
         :key="tab.id"
         class="tab-name"
         :class="{ current: tab.id === current.id }"
