@@ -420,7 +420,10 @@
       "when": {
         "all": ["capacity"]
       },
-      "courses": ["mathematiques/fil-6-graphes-reseaux/files-attente-dimensionnement"]
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/calculer-capacite-ligne",
+        "mathematiques/fil-6-graphes-reseaux/files-attente-dimensionnement"
+      ]
     },
     {
       "id": "make-or-buy",
@@ -796,6 +799,7 @@
         "all": ["flow"]
       },
       "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/implanter-un-atelier",
         "conception-industrielle/fil-2-analyse-technique/diagramme-de-blocs",
         "mathematiques/fil-6-graphes-reseaux/files-attente-dimensionnement"
       ]
@@ -907,6 +911,7 @@
       },
       "courses": [
         "conception-industrielle/fil-3-acquisition-et-integration/demonter-louer-deplacer-moyen",
+        "conception-industrielle/fil-3-acquisition-et-integration/implanter-un-atelier",
         "management-de-projet/fil-1-predictif/waterfall-chemin-critique",
         "management-de-projet/fil-4-pilotage/risques"
       ]
@@ -1004,6 +1009,7 @@
         "all": ["run"]
       },
       "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/implanter-un-atelier",
         "conception-industrielle/fil-2-analyse-technique/diagramme-de-blocs",
         "physique/fil-4-matiere-contrainte/pression-appuis"
       ]
@@ -1040,7 +1046,8 @@
       "courses": [
         "conception-industrielle/fil-1-analyse-besoin/cahier-des-charges-fonctionnel",
         "conception-industrielle/fil-1-analyse-besoin/criteres-niveaux-flexibilite",
-        "conception-industrielle/fil-3-acquisition-et-integration/exigences-consultation-fournisseurs"
+        "conception-industrielle/fil-3-acquisition-et-integration/exigences-consultation-fournisseurs",
+        "conception-industrielle/fil-3-acquisition-et-integration/automatismes-grafcet-modes-marche"
       ]
     },
     {
@@ -1058,6 +1065,7 @@
         "all": ["robot"]
       },
       "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/fiabilite-commandes-securite",
         "conception-industrielle/fil-2-analyse-technique/sadt-idef0",
         "conception-industrielle/fil-2-analyse-technique/diagramme-de-blocs"
       ]
@@ -1420,7 +1428,8 @@
         "any": ["machine", "existing"]
       },
       "courses": [
-        "conception-industrielle/fil-3-acquisition-et-integration/securite-machine-marquage-ce"
+        "conception-industrielle/fil-3-acquisition-et-integration/securite-machine-marquage-ce",
+        "conception-industrielle/fil-3-acquisition-et-integration/fiabilite-commandes-securite"
       ]
     },
     {
@@ -1502,6 +1511,7 @@
       "courses": [
         "conception-industrielle/fil-3-acquisition-et-integration/securite-machine-marquage-ce",
         "conception-industrielle/fil-3-acquisition-et-integration/mise-en-conformite-machine-en-service",
+        "conception-industrielle/fil-3-acquisition-et-integration/fiabilite-commandes-securite",
         "conception-industrielle/fil-2-analyse-technique/vers-amdec"
       ]
     },
@@ -1529,7 +1539,8 @@
       },
       "courses": [
         "management-de-projet/fil-1-predictif/cycle-en-v",
-        "conception-industrielle/fil-2-analyse-technique/diagramme-de-blocs"
+        "conception-industrielle/fil-2-analyse-technique/diagramme-de-blocs",
+        "conception-industrielle/fil-3-acquisition-et-integration/automatismes-grafcet-modes-marche"
       ]
     },
     {
@@ -1626,7 +1637,8 @@
       },
       "courses": [
         "management-de-projet/fil-1-predictif/cycle-en-v",
-        "conception-industrielle/fil-3-acquisition-et-integration/amdec-moyen-neuf-chantier-reception"
+        "conception-industrielle/fil-3-acquisition-et-integration/amdec-moyen-neuf-chantier-reception",
+        "conception-industrielle/fil-3-acquisition-et-integration/qualifier-moyen-production"
       ]
     },
     {
@@ -2065,7 +2077,8 @@
         "any": ["machine", "existing", "move", "data", "cyber"]
       },
       "courses": [
-        "conception-industrielle/fil-3-acquisition-et-integration/cybersecurite-machine-connectee"
+        "conception-industrielle/fil-3-acquisition-et-integration/cybersecurite-machine-connectee",
+        "conception-industrielle/fil-3-acquisition-et-integration/automatismes-grafcet-modes-marche"
       ]
     },
     {
@@ -2218,7 +2231,10 @@
       "when": {
         "all": ["product"]
       },
-      "courses": ["mathematiques/fil-4-statistiques/msp-capabilite"]
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/qualifier-moyen-production",
+        "mathematiques/fil-4-statistiques/msp-capabilite"
+      ]
     },
     {
       "id": "trial-report",
@@ -2257,6 +2273,7 @@
       },
       "courses": [
         "mathematiques/fil-4-statistiques/msp-capabilite",
+        "conception-industrielle/fil-3-acquisition-et-integration/qualifier-moyen-production",
         "mathematiques/fil-7-dimensionnel/decision-conformite-capabilite-mesure"
       ]
     },
@@ -2860,6 +2877,26 @@
     {
       "id": "conception-industrielle/fil-3-acquisition-et-integration/ergonomie-poste-travail",
       "why": "Mesurer masses, gestes et postures avant de choisir une aide."
+    },
+    {
+      "id": "conception-industrielle/fil-3-acquisition-et-integration/calculer-capacite-ligne",
+      "why": "Trouver le goulot, calculer le TRS et compter les machines."
+    },
+    {
+      "id": "conception-industrielle/fil-3-acquisition-et-integration/implanter-un-atelier",
+      "why": "Compter les trajets, garder les passages et comparer trois plans."
+    },
+    {
+      "id": "conception-industrielle/fil-3-acquisition-et-integration/automatismes-grafcet-modes-marche",
+      "why": "Décrire le cycle, prévoir les arrêts et demander les programmes."
+    },
+    {
+      "id": "conception-industrielle/fil-3-acquisition-et-integration/fiabilite-commandes-securite",
+      "why": "Fixer le niveau de fiabilité d’un arrêt, puis relire le calcul."
+    },
+    {
+      "id": "conception-industrielle/fil-3-acquisition-et-integration/qualifier-moyen-production",
+      "why": "Prouver, avec assez de pièces, que la machine produit bon dans la durée."
     }
   ],
   "mainThread": [
