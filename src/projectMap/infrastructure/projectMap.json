@@ -166,7 +166,8 @@
           "shutdown-scope",
           "protection-study",
           "cyber-risk",
-          "trial-protocol"
+          "trial-protocol",
+          "safety-coordination"
         ]
       }
     },
@@ -246,8 +247,7 @@
           "delivery-note",
           "site-log",
           "conformity",
-          "pre-dismantling",
-          "safety-coordination"
+          "pre-dismantling"
         ]
       },
       "variant": {
@@ -661,7 +661,7 @@
       "id": "staff-opinion",
       "phase": "specification",
       "title": "Avis du CSE",
-      "purpose": "Consulter les représentants du personnel avant la décision, si le projet change nettement les conditions de travail.",
+      "purpose": "À partir de 50 salariés : consulter le CSE avant une nouvelle technologie ou un changement important du travail.",
       "author": "staff",
       "approver": "staff",
       "contributors": ["hse"],
@@ -877,7 +877,7 @@
       "id": "pollution-survey",
       "phase": "specification",
       "title": "Repérage amiante et polluants",
-      "purpose": "Repérage avant travaux, à la charge de celui qui commande : bâtiment ancien, mais aussi équipement ancien.",
+      "purpose": "Repérage avant travaux, à la charge de celui qui commande : bâtiment ou équipement d’avant 1997.",
       "author": "inspection",
       "approver": "hse",
       "contributors": [],
@@ -885,7 +885,7 @@
       "inputs": ["site-survey"],
       "assistant": "check",
       "when": {
-        "any": ["endoflife", "civil", "utilities", "existing", "move"]
+        "any": ["endoflife", "civil", "utilities", "existing", "move", "replace"]
       },
       "courses": [
         "conception-industrielle/fil-3-acquisition-et-integration/batiment-reseaux-protection-site"
@@ -1078,6 +1078,25 @@
       ]
     },
     {
+      "id": "safety-coordination",
+      "phase": "specification",
+      "title": "Plan général de coordination (SPS)",
+      "purpose": "Bâtiment ou génie civil à plusieurs entreprises : un coordonnateur SPS, choisi dès l’avant-projet, écrit le plan joint à la consultation.",
+      "author": "inspection",
+      "approver": "sponsor",
+      "contributors": ["lead"],
+      "recipients": ["supplier", "hse"],
+      "inputs": ["site-survey", "business-case"],
+      "assistant": "check",
+      "when": {
+        "all": ["civil"]
+      },
+      "courses": [
+        "conception-industrielle/fil-3-acquisition-et-integration/batiment-reseaux-protection-site",
+        "conception-industrielle/fil-3-acquisition-et-integration/prevention-chantier"
+      ]
+    },
+    {
       "id": "contract-specification",
       "phase": "specification",
       "title": "Cahier des charges contractuel",
@@ -1181,7 +1200,8 @@
         "layout",
         "purchasing-strategy",
         "nda",
-        "applicable-standards"
+        "applicable-standards",
+        "safety-coordination"
       ],
       "assistant": "draft",
       "courses": [
@@ -1759,25 +1779,6 @@
       "courses": ["conception-industrielle/fil-3-acquisition-et-integration/prevention-chantier"]
     },
     {
-      "id": "safety-coordination",
-      "phase": "site",
-      "title": "Plan général de coordination (SPS)",
-      "purpose": "Bâtiment ou génie civil à plusieurs entreprises : le coordonnateur SPS, choisi par le client du chantier, organise la sécurité.",
-      "author": "inspection",
-      "approver": "sponsor",
-      "contributors": ["lead"],
-      "recipients": ["supplier", "hse"],
-      "inputs": ["contract-specification", "purchase-order"],
-      "assistant": "check",
-      "when": {
-        "all": ["civil"]
-      },
-      "courses": [
-        "conception-industrielle/fil-3-acquisition-et-integration/batiment-reseaux-protection-site",
-        "conception-industrielle/fil-3-acquisition-et-integration/prevention-chantier"
-      ]
-    },
-    {
       "id": "installation-risks",
       "phase": "site",
       "title": "Risques d’installation",
@@ -1931,7 +1932,7 @@
       "id": "conformity",
       "phase": "site",
       "title": "Déclaration UE/CE et notice",
-      "purpose": "Le fabricant déclare la machine conforme et explique son usage.",
+      "purpose": "Machine neuve ou modification substantielle : déclaration et notice. Machine louée ou d’occasion : certificat de conformité.",
       "author": "supplier",
       "approver": "supplier",
       "contributors": [],
@@ -1939,7 +1940,7 @@
       "inputs": ["machine-risk-assessment", "detailed-design"],
       "assistant": "check",
       "when": {
-        "all": ["machine"]
+        "any": ["machine", "existing", "rental"]
       },
       "courses": [
         "conception-industrielle/fil-3-acquisition-et-integration/securite-machine-marquage-ce"
@@ -2941,6 +2942,7 @@
           "traits": [
             "capex",
             "run",
+            "workchange",
             "factory",
             "machine",
             "onsite",
@@ -3009,7 +3011,7 @@
           "name": "Rétrofit et modernisation",
           "scope": "Automates ou mécanique obsolètes remplacés.",
           "watch": "Changer la commande de sécurité peut être une modification substantielle : l’entreprise qui la fait devient alors fabricant.",
-          "traits": ["capex", "run", "existing", "onsite", "factory", "network"],
+          "traits": ["capex", "run", "workchange", "existing", "onsite", "factory", "network"],
           "decisive": ["existing-diagnosis", "modification-file", "program-backup", "fat-report"]
         },
         {
@@ -3055,7 +3057,7 @@
           "name": "Connectivité machines (IoT)",
           "scope": "Capteurs, TRS, énergie, maintenance prédictive.",
           "watch": "Décide d’abord qui agira sur la donnée, et quand. Une courbe que personne ne regarde ne rapporte rien.",
-          "traits": ["capex", "run", "existing", "onsite", "network", "data", "gain"],
+          "traits": ["capex", "run", "workchange", "existing", "onsite", "network", "data", "gain"],
           "decisive": ["interface-specification", "cyber-risk", "gain-baseline"]
         },
         {
@@ -3166,6 +3168,7 @@
           "watch": "Le stock tampon doit couvrir le démontage, le transport, le remontage et la requalification, avec une marge.",
           "traits": [
             "run",
+            "workchange",
             "onsite",
             "heavy",
             "lifting",
@@ -3235,7 +3238,17 @@
           "name": "Reconditionnement",
           "scope": "Remise à neuf, en interne ou chez un prestataire.",
           "watch": "L’état réel se découvre au démontage. Prévois un prix pour les surprises, et une date où l’on peut encore renoncer.",
-          "traits": ["capex", "run", "existing", "onsite", "factory", "heavy", "lifting", "move"],
+          "traits": [
+            "capex",
+            "run",
+            "workchange",
+            "existing",
+            "onsite",
+            "factory",
+            "heavy",
+            "lifting",
+            "move"
+          ],
           "decisive": ["existing-diagnosis", "pre-dismantling", "fat-report", "capability-study"]
         },
         {
