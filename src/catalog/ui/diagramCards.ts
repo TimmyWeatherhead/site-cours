@@ -79,7 +79,8 @@ export function addDiagramCards(root: ParentNode): void {
 /**
  * Each drawing of a course (an image of the course itself, not a Mermaid diagram)
  * gets the same « Agrandir » button, at its top right: a detailed drawing shrunk to
- * a phone's width is then read at full size. Calling it again adds nothing.
+ * a phone's width is then read at full size. A tap on the drawing itself does the
+ * same. Calling it again adds nothing.
  */
 export function addImageEnlargers(root: ParentNode): void {
   const drawings = [...root.querySelectorAll<HTMLImageElement>('img')].filter(
@@ -91,7 +92,9 @@ export function addImageEnlargers(root: ParentNode): void {
     card.className = 'course-image'
     image.replaceWith(card)
     const enlarge = button('diagram-enlarge', '⤢', ENLARGE, `Agrandir le dessin ${number}`)
-    enlarge.addEventListener('click', () => showLarge([image], `Dessin ${number}`))
+    const open = (): void => showDrawing(image, `Dessin ${number}`)
+    enlarge.addEventListener('click', open)
+    image.addEventListener('click', open)
     card.append(enlarge, image)
   }
 }
@@ -140,7 +143,7 @@ function showLarge(
   images: HTMLImageElement[],
   name: number | string,
   layer: SVGSVGElement | null = null,
-): void {
+): HTMLDialogElement {
   const dialog = document.createElement('dialog')
   dialog.className = 'diagram-dialog'
   dialog.setAttribute('aria-label', typeof name === 'number' ? `Schéma ${name}` : name)
@@ -173,4 +176,16 @@ function showLarge(
   dialog.addEventListener('close', () => dialog.remove())
   document.body.append(dialog)
   dialog.showModal?.()
+  return dialog
+}
+
+/**
+ * A drawing over the whole page. On an upright phone it fills the screen, and a
+ * drawing wider than it is tall lies along the height (base.css): the phone is
+ * turned to read it, and nothing has to be scrolled sideways.
+ */
+function showDrawing(image: HTMLImageElement, name: string): void {
+  const dialog = showLarge([image], name)
+  dialog.classList.add('drawing-dialog')
+  dialog.classList.toggle('drawing-dialog--wide', image.naturalWidth > image.naturalHeight)
 }

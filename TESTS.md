@@ -2680,7 +2680,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/ui/__tests__/diagramCards.spec.ts` (5)
+### `src/catalog/ui/__tests__/diagramCards.spec.ts` (6)
 
 **Vérifie** : Les cartes des schémas Mermaid : « Agrandir », « Code ».
 
@@ -2693,6 +2693,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - shows the diagram large in a dialog, gone once closed
 - shows the source when the image is missing
 - adds « Agrandir » to the drawings of a course, not to diagrams or links
+- opens a drawing with a tap on it, laid along the height when it is wide
 
 </details>
 

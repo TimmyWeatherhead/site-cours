@@ -86,4 +86,28 @@ describe('diagram cards', () => {
     dialog.remove()
     root.remove()
   })
+
+  it('opens a drawing with a tap on it, laid along the height when it is wide', () => {
+    const root = document.createElement('article')
+    root.innerHTML =
+      '<p><img src="large.svg" alt="Large"></p><p><img src="haut.svg" alt="Haut"></p>'
+    document.body.append(root)
+    const [wide, tall] = [...root.querySelectorAll('img')]
+    const size = (image: HTMLImageElement, width: number, height: number): void => {
+      Object.defineProperty(image, 'naturalWidth', { value: width })
+      Object.defineProperty(image, 'naturalHeight', { value: height })
+    }
+    size(wide!, 820, 360)
+    size(tall!, 300, 500)
+    addImageEnlargers(root)
+    wide!.click()
+    let dialog = document.querySelector('dialog.drawing-dialog')!
+    expect(dialog.classList).toContain('drawing-dialog--wide')
+    dialog.remove()
+    tall!.click()
+    dialog = document.querySelector('dialog.drawing-dialog')!
+    expect(dialog.classList).not.toContain('drawing-dialog--wide')
+    dialog.remove()
+    root.remove()
+  })
 })
