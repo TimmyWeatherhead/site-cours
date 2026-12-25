@@ -881,7 +881,7 @@
       "id": "pollution-survey",
       "phase": "specification",
       "title": "Repérage amiante et polluants",
-      "purpose": "Repérage avant travaux, à la charge de celui qui commande : bâtiment ou équipement d’avant 1997.",
+      "purpose": "Avant de percer ou de démonter dans un bâtiment ou un équipement d’avant 1997 : repérage à la charge de celui qui commande.",
       "author": "inspection",
       "approver": "hse",
       "contributors": [],
@@ -889,7 +889,7 @@
       "inputs": ["site-survey"],
       "assistant": "check",
       "when": {
-        "any": ["endoflife", "civil", "utilities", "existing", "move", "replace"]
+        "all": ["onsite"]
       },
       "courses": [
         "conception-industrielle/fil-3-acquisition-et-integration/batiment-reseaux-protection-site"
@@ -1089,7 +1089,7 @@
       "id": "safety-coordination",
       "phase": "specification",
       "title": "Plan général de coordination (SPS)",
-      "purpose": "Bâtiment ou génie civil à plusieurs entreprises : un coordonnateur SPS, choisi dès l’avant-projet, écrit le plan joint à la consultation.",
+      "purpose": "S’impose pour des travaux de bâtiment ou de génie civil à plusieurs entreprises : un coordonnateur SPS, choisi dès l’avant-projet, écrit le plan joint à la consultation.",
       "author": "inspection",
       "approver": "sponsor",
       "contributors": ["lead"],
@@ -1097,7 +1097,7 @@
       "inputs": ["site-survey", "business-case"],
       "assistant": "check",
       "when": {
-        "all": ["civil"]
+        "any": ["civil", "utilities"]
       },
       "courses": [
         "conception-industrielle/fil-3-acquisition-et-integration/batiment-reseaux-protection-site",
