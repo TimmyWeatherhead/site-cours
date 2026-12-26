@@ -28,7 +28,10 @@ const courses = computed(() => [
       <ul>
         <li v-for="[id, title] in courses" :key="id">{{ title }}</li>
       </ul>
-      <p>Cherche, regarde la solution, puis note-toi : le bilan te dira quoi relire.</p>
+      <p>
+        Cherche sur une feuille ou dans la page, compare avec la solution, puis note-toi : le bilan
+        te dira quoi relire.
+      </p>
       <p v-if="replaces" class="training-meta">
         Ta séance en cours sera remplacée. Les notes déjà données sont gardées.
       </p>

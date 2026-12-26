@@ -38,6 +38,7 @@ import {
   keepPublished,
   SESSION_SIZE,
   startSession,
+  writeDraft,
   type Outcome,
   type TrainingSession,
 } from '../../exercises/domain/trainingSession.ts'
@@ -224,6 +225,10 @@ function answer(outcome: Outcome) {
   keep(answerExercise(shown.value, outcome))
   void showStep()
 }
+/** Kept at each word, so it is still there after reading the course. */
+function write(draft: string) {
+  if (shown.value) keep(writeDraft(shown.value, draft))
+}
 function close() {
   const checked = tested.value
   keep(undefined)
@@ -279,6 +284,8 @@ watch(askedCourseId, load, { immediate: true })
       <ExerciseCard
         :key="`${shown.outcomes.length} ${current.id}`"
         :exercise="current"
+        :draft="shown.draft ?? ''"
+        @write="write"
         @answer="answer"
       />
     </template>
@@ -317,7 +324,10 @@ watch(askedCourseId, load, { immediate: true })
     />
 
     <form v-else class="training-choice" @submit.prevent="draw">
-      <p>Des exercices tirés des cours, un par un. Cherche, regarde la solution, puis note-toi.</p>
+      <p>
+        Des exercices tirés des cours, un par un. Cherche sur une feuille ou dans la page, compare
+        avec la solution, puis note-toi.
+      </p>
       <div class="choices">
         <label
           >Classe

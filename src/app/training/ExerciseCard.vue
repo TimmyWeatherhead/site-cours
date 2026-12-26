@@ -1,10 +1,11 @@
 <script setup lang="ts">
 /**
  * One exercise of a session (use cases E2 and E3): its statement alone, then
- * its solution once asked, and the visitor's own mark. The text is the one of
+ * its solution once asked, and the visitor's own mark. The visitor may write
+ * an answer: nothing corrects it, it stays above the solution to compare. The text is the one of
  * the course, with the same tools (formulas, drawings, Python).
  */
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { COURSE_ROUTE } from '../../catalog/application/contentPaths.ts'
 import { useContentRepository } from '../../catalog/ui/contentRepository.ts'
@@ -17,8 +18,9 @@ import type { PublishedExercise } from '../../exercises/application/exerciseInde
 import { readExercise } from '../../exercises/domain/exerciseText.ts'
 import type { Outcome } from '../../exercises/domain/trainingSession.ts'
 
-const props = defineProps<{ exercise: PublishedExercise }>()
-const emit = defineEmits<{ answer: [outcome: Outcome] }>()
+const props = defineProps<{ exercise: PublishedExercise; draft: string }>()
+const emit = defineEmits<{ answer: [outcome: Outcome]; write: [draft: string] }>()
+const written = computed({ get: () => props.draft, set: (draft) => emit('write', draft) })
 
 const SITE_BASE = import.meta.env.BASE_URL
 const repository = useContentRepository()
@@ -104,7 +106,23 @@ function followCourseLink(event: MouseEvent) {
       <div ref="text" class="course-content" @click="followCourseLink">
         <!-- eslint-disable-next-line vue/no-v-html -->
         <div v-html="state.statement"></div>
-        <template v-if="solutionShown">
+        <div v-if="!solutionShown" class="my-answer">
+          <label for="my-answer">Cherche sur une feuille ou écris ta réponse ici</label>
+          <textarea
+            id="my-answer"
+            v-model="written"
+            rows="3"
+            aria-describedby="my-answer-hint"
+          ></textarea>
+          <p id="my-answer-hint" class="hint">
+            Facultatif et non corrigé : tu compares avec la solution, puis tu te notes.
+          </p>
+        </div>
+        <template v-else>
+          <template v-if="draft.trim() !== ''">
+            <h3>Ma réponse</h3>
+            <p class="written">{{ draft }}</p>
+          </template>
           <h3 ref="solutionTitle" class="solution-title" tabindex="-1">Solution</h3>
           <!-- eslint-disable-next-line vue/no-v-html -->
           <div v-html="state.solution"></div>
@@ -162,6 +180,51 @@ function followCourseLink(event: MouseEvent) {
 .exercise h2:focus,
 .solution-title:focus {
   outline: none;
+}
+
+.my-answer {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 1.5rem;
+}
+
+.my-answer label {
+  font-weight: 600;
+}
+
+.my-answer textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 6rem;
+  max-height: 24rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.6rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  resize: vertical;
+  field-sizing: content;
+}
+
+.my-answer textarea:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.my-answer .hint {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.written {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.6rem;
+  background: var(--color-surface);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .solution-title {

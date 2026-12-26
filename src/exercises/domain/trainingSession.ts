@@ -15,6 +15,8 @@ export interface TrainingSession {
   readonly outcomes: readonly Outcome[]
   /** Course whose bases the session checks (basesTest.ts); none for an ordinary session. */
   readonly basesFor?: string
+  /** What the visitor writes for the current exercise, to compare with the solution. */
+  readonly draft?: string
 }
 
 /**
@@ -43,9 +45,19 @@ export function currentExercise(session: TrainingSession): string | undefined {
   return session.exerciseIds[session.outcomes.length]
 }
 
+/** The next exercise starts without what was written for this one. */
 export function answerExercise(session: TrainingSession, outcome: Outcome): TrainingSession {
   if (currentExercise(session) === undefined) return session
-  return { ...session, outcomes: [...session.outcomes, outcome] }
+  return { ...withoutDraft(session), outcomes: [...session.outcomes, outcome] }
+}
+
+export function writeDraft(session: TrainingSession, draft: string): TrainingSession {
+  if (currentExercise(session) === undefined) return session
+  return draft === '' ? withoutDraft(session) : { ...session, draft }
+}
+
+function withoutDraft({ draft: _draft, ...session }: TrainingSession): TrainingSession {
+  return session
 }
 
 /** Ids of the exercises of the session that had this outcome. */
@@ -59,8 +71,9 @@ export function keepPublished(
   isPublished: (exerciseId: string) => boolean,
 ): TrainingSession {
   const kept = session.exerciseIds.map(isPublished)
+  const sameExercise = kept[session.outcomes.length] === true
   return {
-    ...session,
+    ...(sameExercise ? session : withoutDraft(session)),
     exerciseIds: session.exerciseIds.filter((_, index) => kept[index]),
     outcomes: session.outcomes.filter((_, index) => kept[index]),
   }

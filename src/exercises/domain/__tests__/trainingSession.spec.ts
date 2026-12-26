@@ -7,6 +7,7 @@ import {
   exercisesWith,
   keepPublished,
   startSession,
+  writeDraft,
 } from '../trainingSession.ts'
 
 const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g']
@@ -42,6 +43,22 @@ describe('training session', () => {
       exerciseIds: ['b', 'c'],
       outcomes: ['passed'],
     })
+  })
+})
+
+describe('what the visitor writes', () => {
+  it('stays with its exercise, and is forgotten at the next one', () => {
+    const session = writeDraft(startSession(['a', 'b']), 'x = 3')
+    expect(session.draft).toBe('x = 3')
+    expect(keepPublished(session, () => true).draft).toBe('x = 3')
+    expect(keepPublished(session, (id) => id !== 'a')).not.toHaveProperty('draft')
+    expect(writeDraft(session, '')).not.toHaveProperty('draft')
+    expect(answerExercise(session, 'passed')).not.toHaveProperty('draft')
+  })
+
+  it('is not kept once the session is over', () => {
+    const over = answerExercise(startSession(['a']), 'passed')
+    expect(writeDraft(over, 'x = 3')).toBe(over)
   })
 })
 

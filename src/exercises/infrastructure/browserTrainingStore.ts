@@ -89,7 +89,7 @@ function parseReminder(value: unknown): Reminder | undefined {
 
 function parseSession({ value }: Record<string, unknown>): TrainingSession | undefined {
   if (!isRecord(value)) return undefined
-  const { exerciseIds, outcomes, basesFor } = value
+  const { exerciseIds, outcomes, basesFor, draft } = value
   if (!Array.isArray(exerciseIds) || !Array.isArray(outcomes)) return undefined
   if (!exerciseIds.every((id) => typeof id === 'string')) return undefined
   if (!outcomes.every((outcome) => OUTCOMES.includes(outcome))) return undefined
@@ -98,6 +98,7 @@ function parseSession({ value }: Record<string, unknown>): TrainingSession | und
     exerciseIds,
     outcomes: outcomes as Outcome[],
     ...(typeof basesFor === 'string' && { basesFor }),
+    ...(typeof draft === 'string' && { draft }),
   }
 }
 

@@ -179,6 +179,27 @@ describe("« S'entraîner »", () => {
     expect(Object.keys(newStore().loadMarks())).toHaveLength(1)
   })
 
+  it('E2: keeps what the visitor writes beside the solution, then forgets it', async () => {
+    newStore().saveSession({
+      exerciseIds: ['maths/c/derivees#ex-1', 'maths/c/derivees#ex-2'],
+      outcomes: [],
+    })
+    const before = await open(TrainingPage)
+    await before.page.find('textarea').setValue('x = 3\ncar 2x = 6')
+    before.page.unmount()
+    const { page, press } = await open(TrainingPage)
+    expect(page.find('textarea').element.value).toBe('x = 3\ncar 2x = 6')
+    await press('Voir la solution')
+    expect(page.find('textarea').exists()).toBe(false)
+    expect(page.find('.written').element.textContent).toBe('x = 3\ncar 2x = 6')
+    expect(page.text()).toContain('Réponse 1')
+    await press('Réussi')
+    expect(page.find('textarea').element.value).toBe('')
+    expect(newStore().loadSession()?.draft).toBeUndefined()
+    await press('Voir la solution')
+    expect(page.text()).not.toContain('Ma réponse')
+  })
+
   it('E3: leads to the exercise in its course, and goes on where it was', async () => {
     newStore().saveSession({
       exerciseIds: ['maths/c/derivees#ex-1', 'maths/c/derivees#ex-2'],

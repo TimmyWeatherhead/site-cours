@@ -3523,7 +3523,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/exercises/domain/__tests__/trainingSession.spec.ts` (5)
+### `src/exercises/domain/__tests__/trainingSession.spec.ts` (7)
 
 **Vérifie** : Le tirage, le déroulement d'une séance et les notes « Réussi » ou « À revoir ».
 
@@ -3535,6 +3535,8 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - takes them all when there are fewer than five
 - goes from one exercise to the next, marked or passed over, then ends
 - leaves out an exercise taken out of the courses, with its outcome
+- stays with its exercise, and is forgotten at the next one
+- is not kept once the session is over
 - lists those to do again, oldest first, until they are passed
 
 </details>
@@ -3569,7 +3571,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/app/training/__tests__/training.spec.ts` (12)
+### `src/app/training/__tests__/training.spec.ts` (13)
 
 **Vérifie** : Les cas E1 à E6 et les rappels (R1 à R6), de la page « S'entraîner » à la page Réviser et au bouton de l'en-tête.
 
@@ -3580,6 +3582,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - E1: proposes the usual year, tells how many exercises match, then draws five
 - E1: takes them all under five, and widens the difficulty when there is none
 - E2: shows the statement alone, the solution once asked, then the next exercise
+- E2: keeps what the visitor writes beside the solution, then forgets it
 - E3: leads to the exercise in its course, and goes on where it was
 - E4: sums up the session, then does again what is to do again
 - E5: « Réviser » keeps those to do again, without one taken out of the courses
