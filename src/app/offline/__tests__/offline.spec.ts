@@ -78,7 +78,7 @@ describe('offline reading', () => {
     const fetched = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(''))
     const started = await startOffline(
       '/site-cours/',
-      { register, ready: Promise.resolve() },
+      { register, ready: Promise.resolve(), controller: {}, addEventListener: vi.fn<() => void>() },
       () => ['/site-cours/assets/index.js'],
     )
     expect(started).toBe(true)
@@ -88,9 +88,35 @@ describe('offline reading', () => {
     fetched.mockRestore()
   })
 
+  it('asks for the files of a first visit only once the worker takes the page over', async () => {
+    const fetched = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response())
+    let takeOver = () => {}
+    const started = startOffline(
+      '/site-cours/',
+      {
+        register: () => Promise.resolve(),
+        ready: Promise.resolve(),
+        controller: null,
+        addEventListener: (_type, listener) => (takeOver = listener),
+      },
+      () => ['/site-cours/assets/index.js'],
+    )
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(fetched).not.toHaveBeenCalled()
+    takeOver()
+    expect(await started).toBe(true)
+    expect(fetched).toHaveBeenCalledWith('/site-cours/assets/index.js')
+    fetched.mockRestore()
+  })
+
   it('does without where the browser refuses it', async () => {
     expect(await startOffline('/', undefined)).toBe(false)
-    const refused = { register: () => Promise.reject(new Error('non')), ready: Promise.resolve() }
+    const refused = {
+      register: () => Promise.reject(new Error('non')),
+      ready: Promise.resolve(),
+      controller: null,
+      addEventListener: vi.fn<() => void>(),
+    }
     expect(await startOffline('/', refused)).toBe(false)
   })
 

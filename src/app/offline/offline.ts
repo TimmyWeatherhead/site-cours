@@ -23,6 +23,24 @@ export const offlineReady = readonly(ready)
 export interface WorkerContainer {
   register(url: string, options: { scope: string }): Promise<unknown>
   readonly ready: Promise<unknown>
+  /** The worker the requests of this page go through, null until it takes the page over. */
+  readonly controller: unknown
+  addEventListener(type: 'controllerchange', listener: () => void, options: { once: true }): void
+}
+
+/** Longest wait for the worker: a page reloaded without cache is never taken over. */
+const TAKEOVER_LIMIT_MS = 10_000
+
+/**
+ * A worker may be ready before it takes over the page: files asked for in
+ * between would not go through it, and a first visit would not be kept.
+ */
+function takenOver(container: WorkerContainer): Promise<void> {
+  if (container.controller) return Promise.resolve()
+  return new Promise((resolve) => {
+    container.addEventListener('controllerchange', () => resolve(), { once: true })
+    setTimeout(resolve, TAKEOVER_LIMIT_MS)
+  })
 }
 
 /**
@@ -39,6 +57,7 @@ export async function startOffline(
   try {
     await container.register(`${siteBase}${SERVICE_WORKER_FILE}`, { scope: siteBase })
     await container.ready
+    await takenOver(container)
     ready.value = true
     await Promise.allSettled(loaded().map((url) => fetch(url)))
     return true
