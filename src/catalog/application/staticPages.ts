@@ -16,6 +16,7 @@
 import {
   CAREERS_ROUTE,
   COURSE_ROUTE,
+  gradeAddress,
   PATHS_ROUTE,
   PROJECT_MAP_ROUTE,
   LEGAL_ROUTE,
@@ -25,6 +26,7 @@ import {
   subjectAddress,
 } from './contentPaths.ts'
 import type { CatalogDocument } from './contentDocuments.ts'
+import { gradeChoices } from './gradeCourses.ts'
 import { DEFAULT_SITE_CONFIG, type PageSwitches } from '../../config/siteConfig.ts'
 
 /** The page built by Vite, copied to every other page. */
@@ -40,6 +42,7 @@ export type StaticPage =
       readonly courseId: string
     }
   | { readonly kind: 'subject'; readonly file: string; readonly subjectId: string }
+  | { readonly kind: 'grade'; readonly file: string; readonly gradeId: string }
   | {
       readonly kind:
         'home' | 'paths' | 'careers' | 'project-map' | 'search' | 'review' | 'legal' | 'not-found'
@@ -66,10 +69,16 @@ export function staticPages(
     file: pageFile(`${SUBJECT_ROUTE}/${subject.id}`),
     subjectId: subject.id,
   }))
+  const grades = gradeChoices(catalog).map(({ id }): StaticPage => ({
+    kind: 'grade',
+    file: pageFile(gradeAddress(id)),
+    gradeId: id,
+  }))
   return [
     { kind: 'home', file: HOME_FILE },
     ...courses,
     ...subjects,
+    ...grades,
     { kind: 'paths', file: pageFile(PATHS_ROUTE) },
     ...(careers ? [careersPage] : []),
     { kind: 'project-map', file: pageFile(PROJECT_MAP_ROUTE) },

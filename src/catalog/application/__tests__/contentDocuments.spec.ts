@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Catalog, CourseEntry } from '../../domain/catalog.ts'
+import { createGradeScale } from '../../../reading/domain/grades.ts'
 import { createLevelScale } from '../../domain/levels.ts'
 import {
   CONTENT_SCHEMA_VERSION,
@@ -65,6 +66,7 @@ describe('toCatalogDocument', () => {
         { id: 'debutant', label: 'Débutant' },
         { id: 'avance', label: 'Avancé' },
       ],
+      grades: [],
       subjects: [
         {
           id: 'informatique',
@@ -83,6 +85,7 @@ describe('toCatalogDocument', () => {
                   summary: 'Classes.',
                   tags: ['python', 'poo'],
                   level: { min: 'debutant', max: 'avance' },
+                  grade: null,
                   series: 'poo',
                   contentPath: 'courses/informatique/python/poo.json',
                 },
@@ -93,6 +96,7 @@ describe('toCatalogDocument', () => {
                   summary: null,
                   tags: [],
                   level: null,
+                  grade: null,
                   series: null,
                   contentPath: 'courses/informatique/python/bare.json',
                 },
@@ -102,6 +106,36 @@ describe('toCatalogDocument', () => {
         },
       ],
     })
+  })
+
+  it('writes the school years, and the one of each course when it is one of them', () => {
+    const [subject] = catalog.subjects
+    const [chapter] = subject!.chapters
+    const graded: Catalog = {
+      ...catalog,
+      subjects: [
+        {
+          ...subject!,
+          chapters: [
+            {
+              ...chapter!,
+              courses: [
+                { ...poo, grade: 'bac+1' },
+                { ...bare, grade: '3ème | Seconde' },
+              ],
+            },
+          ],
+        },
+      ],
+    }
+    const { scale: years } = createGradeScale(['Terminale', 'BAC+1'])
+    const document = toCatalogDocument(graded, '2026-12-26T10:00:00.000Z', {}, {}, years)
+    expect(document.grades).toEqual([
+      { id: 'terminale', name: 'Terminale' },
+      { id: 'bac-1', name: 'BAC+1' },
+    ])
+    const courses = document.subjects[0]?.chapters[0]?.courses
+    expect(courses?.map((course) => course.grade)).toEqual(['bac-1', null])
   })
 
   it('writes the author and the licence of the courses', () => {

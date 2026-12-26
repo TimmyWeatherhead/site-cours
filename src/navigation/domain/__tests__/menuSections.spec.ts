@@ -3,8 +3,8 @@ import { REVIEW_ROUTE, SEARCH_ROUTE } from '../../../catalog/application/content
 import router from '../../../router/index.ts'
 import { ABOUT_LINKS, SITE_LINKS, TIMMY_HOME_LINK, siteMenuLinks } from '../menuSections.ts'
 
-/** Routes that need a value (a course, a subject) or catch what is left. */
-const ROUTES_WITH_A_VALUE = new Set(['course', 'subject', 'not-found'])
+/** Routes that need a value (a course, a subject, a school year) or catch what is left. */
+const ROUTES_WITH_A_VALUE = new Set(['course', 'subject', 'grade', 'not-found'])
 /** The pages the header leads to, on every screen (App.vue). */
 const HEADER_ROUTES = [SEARCH_ROUTE, REVIEW_ROUTE]
 

@@ -26,6 +26,7 @@ import { chromium, type Browser, type Page } from 'playwright-core'
 import {
   CAREERS_ROUTE,
   COURSE_ROUTE,
+  gradeAddress,
   LEGAL_ROUTE,
   PATHS_ROUTE,
   PROJECT_MAP_ROUTE,
@@ -33,6 +34,7 @@ import {
   SEARCH_ROUTE,
   SUBJECT_ROUTE,
 } from '../src/catalog/application/contentPaths.ts'
+import { gradeChoices } from '../src/catalog/application/gradeCourses.ts'
 import { readSiteConfig, SITE_CONFIG_FILE } from '../src/config/siteConfig.ts'
 import { CATALOG_FILE, CONTENT_FOLDER } from '../src/catalog/application/contentDocuments.ts'
 import type { CatalogDocument } from '../src/catalog/application/contentDocuments.ts'
@@ -85,6 +87,7 @@ const catalog = (await (
   await fetch(new URL(`${CONTENT_FOLDER}/${CATALOG_FILE}`, base))
 ).json()) as CatalogDocument
 const subjects = catalog.subjects.map((subject) => `${SUBJECT_ROUTE}/${subject.id}`)
+const grades = gradeChoices(catalog).map(({ id }) => gradeAddress(id))
 const courses = catalog.subjects.flatMap((subject) =>
   subject.chapters.flatMap((chapter) =>
     chapter.courses.map((course) => `${COURSE_ROUTE}/${course.id}`),
@@ -100,6 +103,7 @@ const allRoutes = [
   PROJECT_MAP_ROUTE,
   MISSING_PAGE,
   ...subjects,
+  ...grades,
   ...courses,
 ]
 const routes = routesOfShard(allRoutes, shard)

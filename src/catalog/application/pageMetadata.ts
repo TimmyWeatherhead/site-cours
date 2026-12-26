@@ -11,6 +11,7 @@
  * follows the one the site sets once loaded (pageTitle.ts): `<page> · <site>`.
  */
 import type { CatalogDocument } from './contentDocuments.ts'
+import { gradeTitle } from './gradeCourses.ts'
 import type { StaticPage } from './staticPages.ts'
 import { robotsDirectives, TDM_RESERVATION } from '../../protection/domain/aiOptOut.ts'
 
@@ -80,6 +81,17 @@ export function pageMetadata(
       return {
         ...titled(subject?.name ?? page.subjectId),
         ...described(subject?.description),
+        path,
+        type: 'website',
+        indexed: true,
+      }
+    }
+    case 'grade': {
+      const grade = catalog.grades?.find((candidate) => candidate.id === page.gradeId)
+      const name = grade?.name ?? page.gradeId
+      return {
+        ...titled(gradeTitle(name)),
+        description: `Tous les cours de ${name}, rangés par matière.`,
         path,
         type: 'website',
         indexed: true,

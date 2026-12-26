@@ -9,6 +9,7 @@ describe('searchAddress', () => {
         chapter: 'informatique/python',
         tag: 'poo',
         level: 'debutant',
+        grade: 'bac-1',
       }),
     ).toEqual({
       path: '/recherche',
@@ -18,6 +19,7 @@ describe('searchAddress', () => {
         chapitre: 'informatique/python',
         etiquette: 'poo',
         niveau: 'debutant',
+        classe: 'bac-1',
       },
     })
   })

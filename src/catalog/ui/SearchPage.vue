@@ -3,7 +3,9 @@
  * Search page (V04, V05): the words searched and the filters chosen live in
  * the address, so a search can be shared; each course found links to the
  * section where the words were found, with an excerpt of it. With filters
- * and no words, every course within the filters is listed.
+ * and no words, every course within the filters is listed. A search started
+ * here is set to the school year of the visitor (visitorGrade.ts), until they
+ * choose « Toutes »; a shared address is followed as it is.
  */
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
@@ -21,6 +23,7 @@ import ErrorNotice from '../../app/errors/ErrorNotice.vue'
 import { useCourseSearch } from './courseSearch.ts'
 import { setPageTitle } from './pageTitle.ts'
 import { searchAddress } from './searchAddress.ts'
+import { useVisitorGrade } from './visitorGrade.ts'
 
 const props = defineProps<{
   /** Words searched, from the address. */
@@ -43,7 +46,16 @@ const state = ref<PageState>({ status: 'idle' })
 type ChosenFilters = { -readonly [Filter in keyof SearchFilters]-?: string }
 
 function emptyFilters(): ChosenFilters {
-  return { subject: '', chapter: '', tag: '', level: '' }
+  return { subject: '', chapter: '', tag: '', level: '', grade: '' }
+}
+
+const { gradeId: visitorGradeId } = useVisitorGrade()
+/** The visitor asked for every school year: their own is no longer proposed. */
+let everyGrade = false
+/** The school year a new search starts from; none when it has no course. */
+function proposedGrade(): string {
+  const known = options.value?.grades.some((grade) => grade.id === visitorGradeId.value)
+  return known && !everyGrade ? (visitorGradeId.value ?? '') : ''
 }
 
 const chapters = computed(
@@ -61,7 +73,10 @@ onMounted(async () => {
   if (state.value.status === 'idle') field.value?.focus()
   try {
     const result = await browseCatalog(repository)
-    if (result.status === 'found') options.value = searchFilterOptions(result.catalog)
+    if (result.status === 'found') {
+      options.value = searchFilterOptions(result.catalog)
+      if (state.value.status === 'idle') chosen.value.grade = proposedGrade()
+    }
   } catch {
     options.value = null
   }
@@ -75,6 +90,7 @@ async function run(query: string, filters: SearchFilters) {
   const request = ++lastRequest
   if (query.trim() === '' && Object.keys(filters).length === 0) {
     state.value = { status: 'idle' }
+    chosen.value.grade = proposedGrade()
     return
   }
   state.value = { status: 'loading' }
@@ -96,6 +112,17 @@ onBeforeUnmount(() => setPageTitle())
 
 function submit() {
   void router.push(searchAddress(words.value, chosen.value))
+}
+
+function chooseGrade() {
+  everyGrade = chosen.value.grade === ''
+  submit()
+}
+
+/** Same words and other filters, in every school year. */
+function searchEveryGrade() {
+  chosen.value.grade = ''
+  chooseGrade()
 }
 
 function chooseSubject() {
@@ -170,6 +197,15 @@ const placeOf = (found: CourseFound) =>
             </option>
           </select>
         </div>
+        <div v-if="options.grades.length > 0">
+          <label for="search-grade">Classe</label>
+          <select id="search-grade" v-model="chosen.grade" name="classe" @change="chooseGrade">
+            <option value="">Toutes</option>
+            <option v-for="grade in options.grades" :key="grade.id" :value="grade.id">
+              {{ grade.name }}
+            </option>
+          </select>
+        </div>
       </fieldset>
     </form>
 
@@ -182,7 +218,15 @@ const placeOf = (found: CourseFound) =>
         </template>
         <template v-else>Aucun cours ne correspond à ces filtres.</template>
       </p>
-      <ol v-else class="results">
+      <button
+        v-if="state.results.length === 0 && props.filters?.grade"
+        type="button"
+        class="every-grade"
+        @click="searchEveryGrade"
+      >
+        Chercher dans toutes les classes
+      </button>
+      <ol v-if="state.results.length > 0" class="results">
         <li v-for="found in state.results" :key="found.course.id" class="card">
           <RouterLink :to="linkTo(found)" class="result-title">{{ found.course.title }}</RouterLink>
           <p class="result-place">{{ placeOf(found) }}</p>
@@ -256,6 +300,17 @@ const placeOf = (found: CourseFound) =>
   font: inherit;
   cursor: pointer;
   box-shadow: 0 0 1rem color-mix(in srgb, var(--color-accent) 25%, transparent);
+}
+
+.every-grade {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-accent);
+  border-radius: 0.6rem;
+  background: var(--color-surface);
+  color: var(--color-accent);
+  font: inherit;
+  cursor: pointer;
 }
 
 .search-filters {

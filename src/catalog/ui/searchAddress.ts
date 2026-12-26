@@ -1,6 +1,6 @@
 /**
  * The words and filters of a search live in the address of the search page,
- * so a search can be shared: `/recherche?q=…&matiere=…&chapitre=…&etiquette=…&niveau=…`.
+ * so a search can be shared: `/recherche?q=…&matiere=…&chapitre=…&etiquette=…&niveau=…&classe=…`.
  */
 import type { LocationQuery, RouteLocationRaw } from 'vue-router'
 import { SEARCH_ROUTE } from '../application/contentPaths.ts'
@@ -13,6 +13,7 @@ const FILTER_PARAMS: Readonly<Record<keyof SearchFilters, string>> = {
   chapter: 'chapitre',
   tag: 'etiquette',
   level: 'niveau',
+  grade: 'classe',
 }
 const FILTERS = Object.keys(FILTER_PARAMS) as (keyof SearchFilters)[]
 

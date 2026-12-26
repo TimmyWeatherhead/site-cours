@@ -220,7 +220,7 @@ export async function buildContent(
     }
   }
 
-  const catalog = toCatalogDocument(assembled.catalog, input.generatedAt, credits, site)
+  const catalog = toCatalogDocument(assembled.catalog, input.generatedAt, credits, site, grades)
   await writer.writeJson(CATALOG_FILE, catalog)
   // Published courses only, in catalog order (the order of `published`).
   const searchEntries = [...published.values()].map(({ entry }) => ({

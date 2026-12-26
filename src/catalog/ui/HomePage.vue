@@ -8,6 +8,9 @@
  * on its star, which adds it to the favorites. The
  * full list starts with the course to take up again, if any (3).
  *
+ * The full list shows only the courses of a school year when one is chosen
+ * (GradePicker.vue) or named by the address (`/classe/terminale`).
+ *
  * The home page has tabs (~/Cours, ~/Parcours, ~/Métiers): this page shows the
  * « Cours » tab, and the « Parcours » tab, with the path chapter of each subject
  * and its courses in reading order (SubjectPath.vue), read from the catalog: a
@@ -17,21 +20,39 @@ import { computed, nextTick, onBeforeUnmount, ref, watch, watchEffect } from 'vu
 import { RouterLink } from 'vue-router'
 import { browseCatalog, type BrowseCatalogResult } from '../application/browseCatalog.ts'
 import { chapterAnchor, COURSE_ROUTE, SUBJECT_ROUTE } from '../application/contentPaths.ts'
+import { countCourses } from '../application/filterCatalog.ts'
+import {
+  coursesOfGrade,
+  gradeChoices,
+  gradeTitle,
+  shownGrade,
+} from '../application/gradeCourses.ts'
 import ErrorNotice from '../../app/errors/ErrorNotice.vue'
 import ResumeCard from '../../app/progress/ResumeCard.vue'
 import HomeTabs from '../../app/home/HomeTabs.vue'
 import { subjectsWithPath } from '../../app/home/homeTabs.ts'
 import { PATH_CHAPTER_ID } from '../domain/pageKind.ts'
 import type { SubjectDocument } from '../application/contentDocuments.ts'
+import GradePicker from './GradePicker.vue'
 import SubjectPath from './SubjectPath.vue'
 import { useContentRepository } from './contentRepository.ts'
 import FavoriteButton from '../../favorites/ui/FavoriteButton.vue'
 import { setPageTitle } from './pageTitle.ts'
+import { useVisitorGrade } from './visitorGrade.ts'
 
-const props = withDefaults(defineProps<{ subject?: string; tab?: 'courses' | 'paths' }>(), {
-  subject: undefined,
-  tab: 'courses',
-})
+const props = withDefaults(
+  defineProps<{
+    subject?: string
+    tab?: 'courses' | 'paths'
+    /** School year named by the address, whose courses are shown. */
+    grade?: string
+  }>(),
+  {
+    subject: undefined,
+    grade: undefined,
+    tab: 'courses',
+  },
+)
 
 type PageState = BrowseCatalogResult | { status: 'loading' } | { status: 'error' }
 const state = ref<PageState>({ status: 'loading' })
@@ -46,12 +67,29 @@ function load() {
 }
 load()
 
+const { gradeId: chosenGradeId } = useVisitorGrade()
+const fullList = computed(() => props.subject === undefined && props.tab === 'courses')
+const grades = computed(() =>
+  state.value.status === 'found' ? gradeChoices(state.value.catalog) : [],
+)
+/** The school year whose courses are shown, on the full list only. */
+const grade = computed(() =>
+  fullList.value ? shownGrade(grades.value, props.grade, chosenGradeId.value) : undefined,
+)
+const courseCount = computed(() =>
+  state.value.status === 'found'
+    ? state.value.catalog.subjects.reduce((total, subject) => total + countCourses(subject), 0)
+    : 0,
+)
+
 /** The subjects shown, or undefined when the asked subject does not exist. */
 const subjects = computed(() => {
   if (state.value.status !== 'found') return []
   const all = state.value.catalog.subjects
   if (props.tab === 'paths') return subjectsWithPath(all)
-  if (props.subject === undefined) return all
+  if (props.subject === undefined) {
+    return grade.value ? coursesOfGrade(all, grade.value.id) : all
+  }
   const found = all.find((subject) => subject.id === props.subject)
   return found ? [found] : undefined
 })
@@ -71,8 +109,9 @@ const subjectMissing = computed(
 
 watchEffect(() => {
   if (props.tab === 'paths') setPageTitle('Parcours')
-  if (props.subject === undefined) return
-  setPageTitle(subjectMissing.value ? 'Matière introuvable' : subjectName.value)
+  else if (props.subject === undefined) {
+    setPageTitle(grade.value ? gradeTitle(grade.value.name) : undefined)
+  } else setPageTitle(subjectMissing.value ? 'Matière introuvable' : subjectName.value)
 })
 onBeforeUnmount(() => setPageTitle())
 
@@ -95,7 +134,7 @@ watch(
       v-if="state.status === 'loading' || (state.status === 'found' && !subjectMissing)"
       class="aurora-title"
     >
-      {{ subjectName ?? (tab === 'paths' ? 'Parcours' : 'Cours') }}
+      {{ subjectName ?? (tab === 'paths' ? 'Parcours' : grade ? gradeTitle(grade.name) : 'Cours') }}
     </h1>
     <p v-if="tab === 'paths'" class="tab-intro">
       Par où commencer, dans quel ordre lire : le parcours de chaque matière.
@@ -112,6 +151,12 @@ watch(
 
     <template v-else-if="state.status === 'found'">
       <ResumeCard v-if="subject === undefined && tab === 'courses'" :catalog="state.catalog" />
+      <GradePicker
+        v-if="fullList && grades.length > 0"
+        :choices="grades"
+        :current="grade?.id"
+        :total="courseCount"
+      />
       <p v-if="subjects?.length === 0">Aucun cours n'est publié pour l'instant.</p>
       <section v-for="subject in subjects" :key="subject.id">
         <h2 v-if="!subjectName" class="section-mark">{{ subject.name }}</h2>

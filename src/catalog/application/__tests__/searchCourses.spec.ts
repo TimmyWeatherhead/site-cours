@@ -335,6 +335,29 @@ describe('searchFilterOptions', () => {
         { id: 'avance', label: 'Avancé' },
         { id: 'expert', label: 'Expert' },
       ],
+      grades: [],
     })
+  })
+
+  it('offers the school years that have courses', () => {
+    const [first, ...others] = catalog.subjects
+    const graded: CatalogDocument = {
+      ...catalog,
+      grades: [
+        { id: 'terminale', name: 'Terminale' },
+        { id: 'bac-1', name: 'BAC+1' },
+      ],
+      subjects: [
+        {
+          ...first!,
+          chapters: first!.chapters.map((chapter) => ({
+            ...chapter,
+            courses: chapter.courses.map((course) => ({ ...course, grade: 'bac-1' })),
+          })),
+        },
+        ...others,
+      ],
+    }
+    expect(searchFilterOptions(graded).grades).toEqual([{ id: 'bac-1', name: 'BAC+1' }])
   })
 })

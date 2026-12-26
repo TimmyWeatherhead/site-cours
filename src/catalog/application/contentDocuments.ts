@@ -14,6 +14,7 @@
 import type { Catalog, CourseEntry } from '../domain/catalog.ts'
 import type { Credits } from '../domain/credits.ts'
 import type { FolderMetadata } from '../domain/folderMetadata.ts'
+import { findGrade, type GradeScale } from '../../reading/domain/grades.ts'
 import { readingMinutes } from '../domain/readingTime.ts'
 import type { RenderedCourse, SectionText, TocEntry } from './ports/markdownRenderer.ts'
 
@@ -32,6 +33,12 @@ export interface LevelDocument {
   readonly label: string
 }
 
+/** A school year the courses are written for: `bac-1`, `BAC+1`. */
+export interface GradeDocument {
+  readonly id: string
+  readonly name: string
+}
+
 export interface CourseSummaryDocument {
   readonly id: string
   /** Stable reference of the course; missing from a catalog built before it. */
@@ -40,6 +47,8 @@ export interface CourseSummaryDocument {
   readonly summary: string | null
   readonly tags: readonly string[]
   readonly level: { readonly min: string; readonly max: string } | null
+  /** School year of the course; null for several or none, missing from a catalog built before it. */
+  readonly grade?: string | null
   readonly series: string | null
   /** Path of the course file, relative to catalog.json. */
   readonly contentPath: string
@@ -73,6 +82,8 @@ export interface CatalogDocument {
   readonly licence: string | null
   /** Level scale, easiest first. */
   readonly levels: readonly LevelDocument[]
+  /** School years, easiest first; missing from a catalog built before them. */
+  readonly grades?: readonly GradeDocument[]
   readonly subjects: readonly SubjectDocument[]
 }
 
@@ -117,6 +128,7 @@ export function toCatalogDocument(
   generatedAt: string,
   credits: Credits = {},
   site: Pick<FolderMetadata, 'name' | 'description'> = {},
+  scale: GradeScale = { grades: [] },
 ): CatalogDocument {
   return {
     schemaVersion: CONTENT_SCHEMA_VERSION,
@@ -126,6 +138,7 @@ export function toCatalogDocument(
     author: credits.author ?? null,
     licence: credits.licence ?? null,
     levels: catalog.levels.map((level) => ({ id: level.id, label: level.name })),
+    grades: scale.grades.map(({ id, name }) => ({ id, name })),
     subjects: catalog.subjects.map((subject) => ({
       id: subject.id,
       name: subject.name,
@@ -134,7 +147,7 @@ export function toCatalogDocument(
         id: chapter.id,
         name: chapter.name,
         description: chapter.description ?? null,
-        courses: chapter.courses.map(toCourseSummary),
+        courses: chapter.courses.map((course) => toCourseSummary(course, scale)),
       })),
     })),
   }
@@ -157,7 +170,7 @@ export function toCourseDocument(
   }
 }
 
-function toCourseSummary(course: CourseEntry): CourseSummaryDocument {
+function toCourseSummary(course: CourseEntry, scale: GradeScale): CourseSummaryDocument {
   return {
     id: course.id,
     reference: course.reference ?? null,
@@ -165,6 +178,7 @@ function toCourseSummary(course: CourseEntry): CourseSummaryDocument {
     summary: course.summary ?? null,
     tags: course.tags,
     level: course.level ? { min: course.level.from.id, max: course.level.to.id } : null,
+    grade: course.grade === undefined ? null : (findGrade(scale, course.grade)?.id ?? null),
     series: course.series ?? null,
     contentPath: courseContentPath(course.id),
   }

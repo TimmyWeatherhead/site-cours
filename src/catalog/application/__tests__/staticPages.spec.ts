@@ -87,6 +87,26 @@ describe('staticPages', () => {
     expect(pages).toContainEqual({ kind: 'not-found', file: '404.html' })
   })
 
+  it('gives one page per school year that has courses', () => {
+    const graded = {
+      ...catalog,
+      grades: [
+        { id: 'terminale', name: 'Terminale' },
+        { id: 'bac-1', name: 'BAC+1' },
+      ],
+      subjects: catalog.subjects.map((subject) => ({
+        ...subject,
+        chapters: subject.chapters.map((chapter) => ({
+          ...chapter,
+          courses: chapter.courses.map((course) => ({ ...course, grade: 'bac-1' })),
+        })),
+      })),
+    }
+    expect(staticPages(graded).filter((page) => page.kind === 'grade')).toEqual([
+      { kind: 'grade', file: 'classe/bac-1.html', gradeId: 'bac-1' },
+    ])
+  })
+
   it('gives no « Métiers » page when the admin switched it off', () => {
     const kinds = (careers: boolean) => staticPages(catalog, { careers }).map((page) => page.kind)
     expect(kinds(true)).toContain('careers')

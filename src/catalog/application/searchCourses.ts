@@ -11,7 +11,7 @@
  * The courses asked by their reference (`Timmy-RDM-BAS-HMOD-001`, in full or
  * in part) come first, with their summary.
  *
- * Filters (V05) narrow the courses by subject, chapter, tag or level. With
+ * Filters (V05) narrow the courses by subject, chapter, tag, level or school year. With
  * filters and no words, every course within them is listed in the order of
  * the catalog, with its summary, and the search index is not loaded.
  */
@@ -19,8 +19,10 @@ import {
   CONTENT_SCHEMA_VERSION,
   type CatalogDocument,
   type CourseSummaryDocument,
+  type GradeDocument,
   type LevelDocument,
 } from './contentDocuments.ts'
+import { gradeChoices } from './gradeCourses.ts'
 import { findByReference } from '../domain/courseReference.ts'
 import type { Place } from './openCourse.ts'
 import type { ContentRepository } from './ports/contentRepository.ts'
@@ -48,6 +50,8 @@ export interface SearchFilters {
   readonly tag?: string
   /** A course is kept when its level range holds this level. */
   readonly level?: string
+  /** School year the course is written for. */
+  readonly grade?: string
 }
 
 /** Choices offered for each filter, from the catalog. */
@@ -56,6 +60,8 @@ export interface SearchFilterOptions {
   readonly chapters: readonly (Place & { readonly subject: string })[]
   readonly tags: readonly string[]
   readonly levels: readonly LevelDocument[]
+  /** The school years that have courses. */
+  readonly grades: readonly GradeDocument[]
 }
 
 export function searchFilterOptions(catalog: CatalogDocument): SearchFilterOptions {
@@ -76,6 +82,7 @@ export function searchFilterOptions(catalog: CatalogDocument): SearchFilterOptio
     ),
     tags: [...tags].sort((a, b) => a.localeCompare(b, 'fr')),
     levels: catalog.levels,
+    grades: gradeChoices(catalog).map(({ id, name }) => ({ id, name })),
   }
 }
 
@@ -208,10 +215,11 @@ function hasFilters(filters: SearchFilters): boolean {
 }
 
 function matches(place: CoursePlace, filters: SearchFilters, levels: readonly LevelDocument[]) {
-  const { subject, chapter, tag, level } = filters
+  const { subject, chapter, tag, level, grade } = filters
   if (subject && place.subject.id !== subject) return false
   if (chapter && `${place.subject.id}/${place.chapter.id}` !== chapter) return false
   if (tag && !place.course.tags.includes(tag)) return false
+  if (grade && place.course.grade !== grade) return false
   if (level) {
     const range = place.course.level
     if (range === null) return false

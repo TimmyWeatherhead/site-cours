@@ -20,6 +20,8 @@ export const COURSE_ROUTE = '/cours'
 export const SEARCH_ROUTE = '/recherche'
 /** Address of the list of one subject's courses: `/matiere/informatique`. */
 export const SUBJECT_ROUTE = '/matiere'
+/** Address of the courses of one school year: `/classe/terminale`. */
+export const GRADE_ROUTE = '/classe'
 /** Address of the legal notice (« Mentions légales », 9). */
 export const LEGAL_ROUTE = '/mentions-legales'
 /** Tab « Parcours » of the home page: the path chapters of every subject. */
@@ -37,6 +39,11 @@ export const CHAPTER_ANCHOR_PREFIX = 'chapitre-'
 /** Address of the list of one subject's courses: `/matiere/informatique`. */
 export function subjectAddress(subjectId: string): string {
   return `${SUBJECT_ROUTE}/${subjectId}`
+}
+
+/** Address of the courses of one school year: `/classe/bac-1`. */
+export function gradeAddress(gradeId: string): string {
+  return `${GRADE_ROUTE}/${gradeId}`
 }
 
 /** Anchor of a chapter title on the page of its subject. */

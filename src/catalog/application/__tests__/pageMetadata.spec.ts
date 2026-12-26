@@ -47,6 +47,19 @@ const catalog: CatalogDocument = {
 const site = { name: 'Cours', url: 'https://ada.github.io/site-cours/' }
 
 describe('pageMetadata', () => {
+  it('describes the courses of a school year', () => {
+    const graded = { ...catalog, grades: [{ id: 'bac-1', name: 'BAC+1' }] }
+    const page = { kind: 'grade', file: 'classe/bac-1.html', gradeId: 'bac-1' } as const
+    expect(pageMetadata(page, graded, site.name)).toEqual({
+      title: `Cours de BAC+1 · ${site.name}`,
+      shareTitle: 'Cours de BAC+1',
+      description: 'Tous les cours de BAC+1, rangés par matière.',
+      path: 'classe/bac-1',
+      type: 'website',
+      indexed: true,
+    })
+  })
+
   it('describes a course by its title and summary', () => {
     const page = {
       kind: 'course',

@@ -62,6 +62,14 @@ const coursePage = (courseId: string) =>
   }) as const
 
 describe('structuredData', () => {
+  it('gives the breadcrumb of the courses of a school year', () => {
+    const graded = { ...catalog, grades: [{ id: 'bac-1', name: 'BAC+1' }] }
+    const page = { kind: 'grade', file: 'classe/bac-1.html', gradeId: 'bac-1' } as const
+    const [breadcrumb] = structuredData(page, graded, site)
+    expect(breadcrumb).toMatchObject({ '@type': 'BreadcrumbList' })
+    expect(JSON.stringify(breadcrumb)).toContain('Cours de BAC+1')
+  })
+
   it('describes a course as a learning resource, with its place in the site', () => {
     expect(structuredData(coursePage('informatique/uml/uml2'), catalog, site)).toEqual([
       {

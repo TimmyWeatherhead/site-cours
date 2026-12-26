@@ -2,6 +2,7 @@ import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import {
   CAREERS_ROUTE,
   COURSE_ROUTE,
+  GRADE_ROUTE,
   PATHS_ROUTE,
   PROJECT_MAP_ROUTE,
   LEGAL_ROUTE,
@@ -51,6 +52,12 @@ const router = createRouter({
     {
       path: `${SUBJECT_ROUTE}/:subject`,
       name: 'subject',
+      component: () => import('../catalog/ui/HomePage.vue'),
+      props: true,
+    },
+    {
+      path: `${GRADE_ROUTE}/:grade`,
+      name: 'grade',
       component: () => import('../catalog/ui/HomePage.vue'),
       props: true,
     },

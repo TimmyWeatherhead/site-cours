@@ -15,6 +15,7 @@
  * the browser, so the Content Security Policy (no inline script) allows it.
  */
 import type { CatalogDocument } from './contentDocuments.ts'
+import { gradeTitle } from './gradeCourses.ts'
 import { levelNames } from './openCourse.ts'
 import { chapterAnchor } from './contentPaths.ts'
 import { subjectPath, type StaticPage } from './staticPages.ts'
@@ -83,6 +84,10 @@ export function structuredData(
     case 'subject': {
       const subject = catalog.subjects.find((candidate) => candidate.id === page.subjectId)
       return subject === undefined ? [] : [breadcrumb(site, [{ name: subject.name }])]
+    }
+    case 'grade': {
+      const grade = catalog.grades?.find((candidate) => candidate.id === page.gradeId)
+      return grade === undefined ? [] : [breadcrumb(site, [{ name: gradeTitle(grade.name) }])]
     }
     case 'home':
       return [

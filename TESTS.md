@@ -1908,7 +1908,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/application/__tests__/contentDocuments.spec.ts` (8)
+### `src/catalog/application/__tests__/contentDocuments.spec.ts` (9)
 
 **Vérifie** : Les fichiers JSON écrits pour le site (catalogue, auteur, licence, nom du site).
 
@@ -1917,6 +1917,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 <details><summary>Les tests</summary>
 
 - writes the catalog without bodies, with null for what is absent
+- writes the school years, and the one of each course when it is one of them
 - writes the author and the licence of the courses
 - writes the name and the description of the site
 - survives a JSON round trip unchanged
@@ -1990,6 +1991,23 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
+### `src/catalog/application/__tests__/gradeCourses.spec.ts` (6)
+
+**Vérifie** : Les cours d'une classe : classes proposées, cours gardés, classe de l'adresse ou du visiteur.
+
+**Simule** : catalogue de cours fabriqué pour le test.
+
+<details><summary>Les tests</summary>
+
+- offers the years that have courses, easiest first, with their number
+- offers nothing with a catalog built before the years
+- keeps the courses of the year, without the chapters and subjects left empty
+- follows the address before the choice of the visitor
+- shows every course for an unknown year, or a year without course
+- names the list of a year
+
+</details>
+
 ### `src/catalog/application/__tests__/neighbours.spec.ts` (3)
 
 **Vérifie** : Les liens « cours précédent / suivant ».
@@ -2023,7 +2041,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/application/__tests__/pageMetadata.spec.ts` (17)
+### `src/catalog/application/__tests__/pageMetadata.spec.ts` (18)
 
 **Vérifie** : Les titres et descriptions des pages pour les moteurs de recherche et le partage.
 
@@ -2031,6 +2049,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 <details><summary>Les tests</summary>
 
+- describes the courses of a school year
 - describes a course by its title and summary
 - describes a subject by its name and description
 - leaves out the description of a subject that has none
@@ -2051,7 +2070,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/application/__tests__/searchCourses.spec.ts` (13)
+### `src/catalog/application/__tests__/searchCourses.spec.ts` (14)
 
 **Vérifie** : La recherche : un résultat par cours, extrait autour du mot, filtres.
 
@@ -2072,6 +2091,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - keeps the courses whose level range holds the level chosen
 - lists every course of the filters, with its summary, when no words are asked
 - offers the subjects, the chapters, the tags in alphabetical order and the levels
+- offers the school years that have courses
 
 </details>
 
@@ -2089,7 +2109,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/application/__tests__/staticPages.spec.ts` (7)
+### `src/catalog/application/__tests__/staticPages.spec.ts` (8)
 
 **Vérifie** : Les pages pré-générées (une par cours, par matière, recherche).
 
@@ -2102,12 +2122,13 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - gives the search page, opened by a shared search address
 - says which course or subject each page shows
 - gives the home page and the page shown for an unknown address
+- gives one page per school year that has courses
 - gives no « Métiers » page when the admin switched it off
 - gives only the pages of the site itself for an empty catalog
 
 </details>
 
-### `src/catalog/application/__tests__/structuredData.spec.ts` (9)
+### `src/catalog/application/__tests__/structuredData.spec.ts` (10)
 
 **Vérifie** : Les données structurées JSON-LD (ressource pédagogique) pour Google.
 
@@ -2115,6 +2136,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 <details><summary>Les tests</summary>
 
+- gives the breadcrumb of the courses of a school year
 - describes a course as a learning resource, with its place in the site
 - leaves out what a course does not say
 - leaves out the author and the licence the site does not give
@@ -2536,6 +2558,20 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
+### `src/catalog/ui/__tests__/visitorGrade.spec.ts` (3)
+
+**Vérifie** : La classe du visiteur gardée dans le navigateur, à part de « Lire au niveau ».
+
+**Simule** : stockage du navigateur en mémoire.
+
+<details><summary>Les tests</summary>
+
+- keeps the year chosen, apart from the year of « Lire au niveau »
+- forgets it when the visitor goes back to every year
+- does without a storage that refuses
+
+</details>
+
 ### `src/catalog/ui/__tests__/SearchPage.spec.ts` (11)
 
 **Vérifie** : La page de recherche : mots et filtres dans l'adresse, résultats.
@@ -2710,6 +2746,25 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - opens nothing when the finger stays long on a box
 - opens nothing when the browser takes the touch over for a scroll
 - leaves the mouse alone: a click opens the course
+
+</details>
+
+### `src/catalog/ui/__tests__/gradeEntry.spec.ts` (8)
+
+**Vérifie** : L'entrée par classe (C1 à C5) : la page Cours et la recherche suivent la classe choisie.
+
+**Simule** : routeur en mémoire ; composant monté dans jsdom (@vue/test-utils) ; catalogue de cours fabriqué pour le test.
+
+<details><summary>Les tests</summary>
+
+- shows only the courses of the year chosen, and keeps it (C1, C3)
+- goes back to every course (C2)
+- shows the year of a shared link without replacing the usual one (C4)
+- shows every course for an unknown year in the address (C4)
+- starts a search from the year of the visitor
+- offers every year when nothing is found in one
+- stays on every year once asked, even with no word left
+- follows a shared search as it is, without the year of the visitor
 
 </details>
 
