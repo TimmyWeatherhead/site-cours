@@ -18,7 +18,7 @@ import { useReadingProgress } from '../progress/useReadingProgress.ts'
 import { keepAllCourses, offlineReady, useInstall } from '../offline/offline.ts'
 import { printingAllowed } from '../printing/printingLock.ts'
 import ExercisesToRevise from '../training/ExercisesToRevise.vue'
-import { useTrainingStore } from '../training/trainingDependencies.ts'
+import { useExerciseMarks } from '../training/exerciseMarks.ts'
 import FavoriteList from '../../favorites/ui/FavoriteList.vue'
 
 /** No word about printing when the site is published with printing off. */
@@ -95,8 +95,8 @@ async function keepAll() {
 }
 
 /** Marks of the exercises: forgotten with the rest (use case E5). */
-const training = useTrainingStore()
-const marked = ref(Object.keys(training.loadMarks()).length > 0)
+const training = useExerciseMarks()
+const marked = computed(() => Object.keys(training.marks.value).length > 0)
 const nothingToForget = computed(() => nothingYet.value && !marked.value)
 
 /** « Effacer ma progression » asks once more before forgetting. */
@@ -104,7 +104,6 @@ const confirming = ref(false)
 function forget() {
   reading.forget()
   training.forget()
-  marked.value = false
   confirming.value = false
 }
 </script>
@@ -123,7 +122,7 @@ function forget() {
       </p>
 
       <div class="review-grid">
-        <ExercisesToRevise :key="String(marked)" :catalog="state.catalog" />
+        <ExercisesToRevise :catalog="state.catalog" />
 
         <FavoriteList :catalog="state.catalog" variant="review" />
 
@@ -218,7 +217,7 @@ function forget() {
           <h2 id="review-kept" class="section-mark">Ma progression</h2>
           <p class="note">
             Gardée dans ce navigateur seulement : rien n'est envoyé, aucun compte. Un autre
-            navigateur ou appareil a sa propre progression.
+            navigateur ou appareil a sa propre progression et ses propres rappels.
           </p>
           <p v-if="!nothingToForget" class="forget">
             <button

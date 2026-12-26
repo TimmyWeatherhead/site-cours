@@ -16,6 +16,7 @@ import SiteFooter from './catalog/ui/SiteFooter.vue'
 import SiteUpdates from './updates/ui/SiteUpdates.vue'
 import MarginDecor from './decor/ui/MarginDecor.vue'
 import { REVIEW_ROUTE, SEARCH_ROUTE } from './catalog/application/contentPaths.ts'
+import { useDueCount } from './app/training/exerciseMarks.ts'
 import { shouldTuckHeader } from './app/header/headerTucking.ts'
 
 /**
@@ -120,6 +121,14 @@ const router = useRouter()
  */
 const onReview = computed(() => route.path === REVIEW_ROUTE)
 const pageBeforeReview = ref('/')
+/** Exercises to do today, shown on the button (use case R2). */
+const { dueCount, refresh: refreshDueCount } = useDueCount()
+watch(() => route.path, refreshDueCount)
+const reviewLabel = computed(() => {
+  if (onReview.value) return 'Revenir à la page précédente'
+  if (dueCount.value === 0) return 'Réviser'
+  return `Réviser : ${dueCount.value} ${dueCount.value > 1 ? 'exercices' : 'exercice'} à refaire aujourd'hui`
+})
 watch(
   () => route.fullPath,
   (fullPath) => {
@@ -185,6 +194,10 @@ watch(menuOpen, (open) => {
       <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" class="tools-icon">
         <path d="m6 9 6 6 6-6" />
       </svg>
+      <!-- On a phone, « Réviser » is folded in the tools: they carry its number until opened. -->
+      <span v-if="dueCount > 0 && !toolsOpen" class="due-count" aria-hidden="true">{{
+        dueCount
+      }}</span>
     </button>
     <div id="outils" class="header-tools" :class="{ open: toolsOpen }">
       <RouterLink :to="SEARCH_ROUTE" class="search-link" aria-label="Recherche" title="Recherche">
@@ -198,13 +211,14 @@ watch(menuOpen, (open) => {
           :href="href"
           class="search-link review-link"
           :class="{ 'on-review': onReview }"
-          :aria-label="onReview ? 'Revenir à la page précédente' : 'Réviser'"
-          :title="onReview ? 'Revenir à la page précédente' : 'Réviser'"
+          :aria-label="reviewLabel"
+          :title="reviewLabel"
           @click="followReview($event, navigate)"
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" class="search-icon">
             <path d="m5 12.5 4.5 4.5L19 7" />
           </svg>
+          <span v-if="dueCount > 0" class="due-count" aria-hidden="true">{{ dueCount }}</span>
         </a>
       </RouterLink>
       <DisplaySettings />
@@ -306,6 +320,26 @@ watch(menuOpen, (open) => {
 /* « Réviser » (3): the same button, in the green of « $ réviser ». */
 .review-link {
   --color-accent: var(--color-green);
+}
+
+/* Number of exercises to do today, on the corner of the button. */
+.review-link,
+.tools-button {
+  position: relative;
+}
+
+.due-count {
+  position: absolute;
+  top: -0.4rem;
+  right: -0.4rem;
+  box-sizing: border-box;
+  min-width: 1.2rem;
+  padding: 0 0.3rem;
+  border-radius: 0.6rem;
+  background: var(--color-green);
+  color: var(--color-background);
+  font: 700 0.72rem/1.2rem var(--font-code);
+  text-align: center;
 }
 
 .search-icon {

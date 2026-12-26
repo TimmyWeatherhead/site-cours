@@ -944,7 +944,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 ## Application entière
 
-### `src/__tests__/App.spec.ts` (24)
+### `src/__tests__/App.spec.ts` (25)
 
 **Vérifie** : L'ossature de l'appli : en-tête (cube, recherche, Réviser, thème, Aa), en-tête qui se cache en descendant, tiroir du menu sur smartphone, lien d'évitement.
 
@@ -956,6 +956,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - shows a link to all the courses, the settings, the catalog, then the current page
 - offers the search from every page, next to all the courses
 - offers the « Réviser » page from every page, next to the search
+- carries the number of exercises to do today, on the tools too while folded
 - leads back from « Réviser » to the page it was opened from
 - leads from « Réviser » opened first to the home page
 - draws the glow and the grid behind the top of the page, hidden from screen readers
@@ -3547,7 +3548,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/exercises/infrastructure/__tests__/browserTrainingStore.spec.ts` (4)
+### `src/exercises/infrastructure/__tests__/browserTrainingStore.spec.ts` (5)
 
 **Vérifie** : Les notes et la séance gardées dans le navigateur, et le chargement de la liste.
 
@@ -3557,14 +3558,15 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 - keeps the marks for the next visit and the session for the tab, then forgets both
 - keeps them until the page closes when the browser refuses
+- keeps the reminders, without one that is damaged
 - ignores a damaged save, and a mark it does not know
 - is loaded once, and asked again after a failure
 
 </details>
 
-### `src/app/training/__tests__/training.spec.ts` (7)
+### `src/app/training/__tests__/training.spec.ts` (12)
 
-**Vérifie** : Les cas E1 à E6, de la page « S'entraîner » à la page Réviser.
+**Vérifie** : Les cas E1 à E6 et les rappels (R1 à R6), de la page « S'entraîner » à la page Réviser et au bouton de l'en-tête.
 
 **Simule** : routeur en mémoire ; composants montés dans jsdom (@vue/test-utils) ; cours, liste et stockage fabriqués pour le test.
 
@@ -3577,6 +3579,43 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - E4: sums up the session, then does again what is to do again
 - E5: « Réviser » keeps those to do again, without one taken out of the courses
 - E6: says the network is needed, then goes on once it is back
+- R1: tells how many to do today, or the day of the next one
+- R2: counts them for the header, without those taken out of the courses
+- R2: counts them all when the list of the exercises cannot be read
+- R3, R5: does the five most overdue, says when they come back, then goes on
+- R6: stops reminding of an exercise
+
+</details>
+
+### `src/exercises/domain/__tests__/reminders.spec.ts` (8)
+
+**Vérifie** : Le jour où un exercice revient (1, 3, 7 puis 21 jours), et les notes données avant les rappels.
+
+**Simule** : les dates, écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- counts in days of the visitor's calendar, across months and changes of hour
+- brings an exercise back after 1, 3, 7 then 21 days, then never
+- counts the next days from the day it was done, when it was late
+- keeps the day of an exercise passed before it, but no longer « À revoir »
+- goes back to the first day once « À revoir » again, even learned
+- never brings back an exercise passed at once
+- reminds of the marks given before the reminders existed, from their date
+- puts the most overdue first, and forgets the one no longer wanted
+
+</details>
+
+### `src/app/training/__tests__/reminderText.spec.ts` (2)
+
+**Vérifie** : Le jour d'un rappel, écrit en mots.
+
+**Simule** : la date du jour, écrite dans le test.
+
+<details><summary>Les tests</summary>
+
+- says %s as « %s » on 26 December
+- tells an exercise is learned
 
 </details>
 

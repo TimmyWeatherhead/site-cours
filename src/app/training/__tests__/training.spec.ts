@@ -1,6 +1,7 @@
 /** Use cases E1 to E6 of the training session, from the page to what the browser keeps. */
 import { flushPromises, mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, type Component } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import type { CatalogDocument } from '../../../catalog/application/contentDocuments.ts'
 import type { ContentRepository } from '../../../catalog/application/ports/contentRepository.ts'
@@ -10,6 +11,7 @@ import type { ExerciseIndexDocument } from '../../../exercises/application/exerc
 import type { ExerciseMarks } from '../../../exercises/domain/exerciseMarks.ts'
 import { browserTrainingStore } from '../../../exercises/infrastructure/browserTrainingStore.ts'
 import ReviewPage from '../../review/ReviewPage.vue'
+import { useDueCount } from '../exerciseMarks.ts'
 import { exerciseIndexSourceKey, trainingStoreKey } from '../trainingDependencies.ts'
 import TrainingPage from '../TrainingPage.vue'
 
@@ -98,7 +100,7 @@ const newStore = () =>
 const loadCourse = vi.fn<ContentRepository['loadCourse']>()
 const loadExerciseIndex = vi.fn<() => Promise<ExerciseIndexDocument>>()
 
-async function open(component: typeof TrainingPage | typeof ReviewPage) {
+async function open(component: Component) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: '/:any(.*)*', name: 'home', component: { template: '<p />' } }],
@@ -244,5 +246,103 @@ describe("« S'entraîner »", () => {
     expect(page.find('[role="alert"]').text()).toContain('il faut le réseau')
     await press('Réessayer')
     expect(page.text()).toContain('Voir la solution')
+  })
+
+  describe('reminders', () => {
+    const id = (number: number) => `maths/c/derivees#ex-${number}`
+    const again = (markedAt: string) => ({ mark: 'again', markedAt }) as const
+    const card = '[aria-labelledby="review-exercises"]'
+    const HeaderCount = defineComponent({
+      setup: () => ({ ...useDueCount() }),
+      template: '<b>{{ dueCount }}</b>',
+    })
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-26T12:00:00') })
+    })
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    it('R1: tells how many to do today, or the day of the next one', async () => {
+      newStore().saveMarks({
+        [id(1)]: again('2026-12-26T09:00:00.000Z'),
+        'maths/c/derivees#retire': again('2026-12-01T09:00:00.000Z'),
+      })
+      const today = await open(ReviewPage)
+      expect(today.page.find(card).text()).toContain(
+        "Rien à refaire aujourd'hui. Prochain rappel : demain.",
+      )
+      expect(today.page.find(card).text()).not.toContain('Faire mes rappels')
+      vi.setSystemTime(new Date('2026-12-27T08:00:00'))
+      const tomorrow = await open(ReviewPage)
+      expect(tomorrow.page.find(card).text()).toContain("À refaire aujourd'hui : 1")
+    })
+
+    it('R2: counts them for the header, without those taken out of the courses', async () => {
+      const none = await open(HeaderCount)
+      expect(none.page.text()).toBe('0')
+      expect(loadExerciseIndex).not.toHaveBeenCalled()
+      newStore().saveMarks({
+        [id(1)]: again('2026-12-20T09:00:00.000Z'),
+        [id(2)]: again('2026-12-26T09:00:00.000Z'),
+        'maths/c/derivees#retire': again('2026-12-01T09:00:00.000Z'),
+      })
+      const { page } = await open(HeaderCount)
+      expect(page.text()).toBe('1')
+      vi.setSystemTime(new Date('2026-12-27T08:00:00'))
+      document.dispatchEvent(new Event('visibilitychange'))
+      await flushPromises()
+      expect(page.text()).toBe('2')
+    })
+
+    it('R2: counts them all when the list of the exercises cannot be read', async () => {
+      loadExerciseIndex.mockRejectedValue(new Error('offline'))
+      newStore().saveMarks({ [id(1)]: again('2026-12-20T09:00:00.000Z') })
+      expect((await open(HeaderCount)).page.text()).toBe('1')
+    })
+
+    it('R3, R5: does the five most overdue, says when they come back, then goes on', async () => {
+      newStore().saveMarks(
+        Object.fromEntries(
+          NUMBERS.map((number) => [id(number), again(`2026-12-0${7 - number}T09:00:00.000Z`)]),
+        ),
+      )
+      const review = await open(ReviewPage)
+      await review.press('Faire mes rappels')
+      expect(newStore().loadSession()?.exerciseIds).toEqual([6, 5, 4, 3, 2].map(id))
+      const { page, press } = await open(TrainingPage)
+      for (const mark of ['Réussi', 'À revoir', 'Réussi', 'Réussi', 'Réussi']) {
+        await press('Voir la solution')
+        await press(mark)
+      }
+      expect(page.text()).toContain('4 sur 5')
+      expect(page.text()).toContain('Revient le 29 décembre')
+      expect(page.text()).toContain('Revient demain')
+      await press('Faire les rappels restants (1)')
+      expect(page.text()).toContain('Exercice 1 sur 1')
+      expect(page.text()).toContain('Énoncé 1')
+      await press('Passer')
+      expect(newStore().loadMarks()[id(1)]).toEqual(again('2026-12-06T09:00:00.000Z'))
+    })
+
+    it('R6: stops reminding of an exercise', async () => {
+      newStore().saveMarks({
+        [id(1)]: again('2026-12-20T09:00:00.000Z'),
+        [id(2)]: {
+          ...again('2026-12-20T09:00:00.000Z'),
+          mark: 'passed',
+          reminder: { passes: 1, dueOn: '2026-12-28' },
+        },
+      })
+      const { page, press } = await open(ReviewPage)
+      expect(page.find(card).text()).toContain('Réussis, en rappel (1)')
+      expect(page.find(card).text()).toContain('Revient le 28 décembre')
+      await press('Ne plus me le rappeler : Nom 1')
+      expect(Object.keys(newStore().loadMarks())).toEqual([id(2)])
+      expect(page.find(card).text()).not.toContain('Nom 1')
+      await press('Ne plus me le rappeler : Nom 2')
+      expect(page.find(card).text()).toContain("t'attendront ici")
+    })
   })
 })

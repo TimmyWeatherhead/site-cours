@@ -3,12 +3,13 @@ import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import App from '../App.vue'
+import { exerciseIndexSourceKey, trainingStoreKey } from '../app/training/trainingDependencies.ts'
 import type { ContentRepository } from '../catalog/application/ports/contentRepository.ts'
 import { contentRepositoryKey } from '../catalog/ui/contentRepository.ts'
 
 enableAutoUnmount(afterEach)
 
-async function mountApp() {
+async function mountApp(provided: Record<symbol, unknown> = {}) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -20,11 +21,17 @@ async function mountApp() {
   })
   await router.push('/')
   const repository: ContentRepository = {
-    loadCatalog: () => new Promise(() => {}),
+    loadCatalog: () =>
+      Object.getOwnPropertySymbols(provided).length > 0
+        ? Promise.reject(new Error('offline'))
+        : new Promise(() => {}),
     loadCourse: () => new Promise(() => {}),
   }
   const app = mount(App, {
-    global: { plugins: [router], provide: { [contentRepositoryKey as symbol]: repository } },
+    global: {
+      plugins: [router],
+      provide: { [contentRepositoryKey as symbol]: repository, ...provided },
+    },
   })
   await flushPromises()
   return { app, router }
@@ -108,6 +115,29 @@ describe('App', () => {
     expect(review.text()).toBe('')
     expect(review.attributes('aria-label')).toBe('Réviser')
     expect(review.attributes('href')).toBe('/reviser')
+  })
+
+  it('carries the number of exercises to do today, on the tools too while folded', async () => {
+    const mark = { mark: 'again', markedAt: '2026-01-01T09:00:00.000Z' } as const
+    const { app, router } = await mountApp({
+      [trainingStoreKey as symbol]: {
+        loadMarks: () => ({ 'c#a': mark, 'c#b': mark }),
+        loadSession: () => undefined,
+      },
+      [exerciseIndexSourceKey as symbol]: {
+        loadExerciseIndex: () => Promise.reject(new Error('offline')),
+      },
+    })
+    const review = app.find('header a.review-link')
+    expect(review.find('.due-count').text()).toBe('2')
+    expect(review.attributes('aria-label')).toBe("Réviser : 2 exercices à refaire aujourd'hui")
+    const tools = app.find('header .tools-button')
+    expect(tools.find('.due-count').text()).toBe('2')
+    await tools.trigger('click')
+    expect(tools.find('.due-count').exists()).toBe(false)
+    await router.push('/reviser')
+    await flushPromises()
+    expect(review.attributes('aria-label')).toBe('Revenir à la page précédente')
   })
 
   it('leads back from « Réviser » to the page it was opened from', async () => {

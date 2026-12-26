@@ -44,6 +44,30 @@ describe('what the browser keeps of the training', () => {
     expect(store.loadSession()?.exerciseIds).toEqual(['c#e'])
   })
 
+  it('keeps the reminders, without one that is damaged', () => {
+    const { mark, markedAt } = marks['c#e']
+    const kept = (reminder?: unknown) => ({ mark, markedAt, ...(reminder ? { reminder } : {}) })
+    const lasting = memoryStorage({
+      [MARKS_KEY]: JSON.stringify({
+        version: 1,
+        value: {
+          soon: kept({ passes: 2, dueOn: '2027-01-02' }),
+          learned: kept({ passes: 4, dueOn: null }),
+          far: kept({ passes: 9, dueOn: '2027-01-02' }),
+          never: kept({ passes: 1, dueOn: 'demain' }),
+          undated: { mark, markedAt: 'hier' },
+        },
+      }),
+    })
+    const store = browserTrainingStore(() => lasting, memoryStorage)
+    expect(store.loadMarks()).toEqual({
+      soon: kept({ passes: 2, dueOn: '2027-01-02' }),
+      learned: kept({ passes: 4, dueOn: null }),
+      far: kept(),
+      never: kept(),
+    })
+  })
+
   it('ignores a damaged save, and a mark it does not know', () => {
     const lasting = memoryStorage({
       [MARKS_KEY]: JSON.stringify({ version: 1, value: { ...marks, x: { mark: 'autre' } } }),

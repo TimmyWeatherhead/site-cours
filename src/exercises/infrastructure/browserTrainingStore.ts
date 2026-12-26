@@ -5,6 +5,7 @@
  */
 import type { TrainingStore } from '../application/ports/trainingStore.ts'
 import { NO_MARKS, type ExerciseMark, type ExerciseMarks } from '../domain/exerciseMarks.ts'
+import { REMINDER_DAYS, type Reminder } from '../domain/reminders.ts'
 import type { Outcome, TrainingSession } from '../domain/trainingSession.ts'
 
 export const MARKS_KEY = 'site-cours.exercices'
@@ -67,11 +68,23 @@ function parseMarks({ value }: Record<string, unknown>): ExerciseMarks | undefin
   const marks: Record<string, ExerciseMark> = {}
   for (const [id, kept] of Object.entries(value)) {
     if (!isRecord(kept) || typeof kept.markedAt !== 'string') continue
+    if (Number.isNaN(Date.parse(kept.markedAt))) continue
     if (kept.mark === 'passed' || kept.mark === 'again') {
-      marks[id] = { mark: kept.mark, markedAt: kept.markedAt }
+      const reminder = parseReminder(kept.reminder)
+      marks[id] = { mark: kept.mark, markedAt: kept.markedAt, ...(reminder && { reminder }) }
     }
   }
   return marks
+}
+
+function parseReminder(value: unknown): Reminder | undefined {
+  if (!isRecord(value)) return undefined
+  const { passes, dueOn } = value
+  if (typeof passes !== 'number' || !Number.isInteger(passes)) return undefined
+  if (passes < 0 || passes > REMINDER_DAYS.length) return undefined
+  if (dueOn === null) return { passes, dueOn }
+  if (typeof dueOn !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dueOn)) return undefined
+  return { passes, dueOn }
 }
 
 function parseSession({ value }: Record<string, unknown>): TrainingSession | undefined {

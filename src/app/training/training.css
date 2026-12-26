@@ -1,5 +1,6 @@
 /* Buttons and small lines shared by the parts of « S'entraîner ». */
 .training-button {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;

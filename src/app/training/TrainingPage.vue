@@ -23,17 +23,19 @@ import {
   type PublishedExercise,
   type TrainingChoice,
 } from '../../exercises/application/exerciseIndex.ts'
-import { markExercise } from '../../exercises/domain/exerciseMarks.ts'
+import { dueExercises } from '../../exercises/domain/exerciseMarks.ts'
 import {
   answerExercise,
   currentExercise,
   drawExercises,
   keepPublished,
+  SESSION_SIZE,
   startSession,
   type Outcome,
   type TrainingSession,
 } from '../../exercises/domain/trainingSession.ts'
 import ExerciseCard from './ExerciseCard.vue'
+import { useExerciseMarks } from './exerciseMarks.ts'
 import SessionSummary from './SessionSummary.vue'
 import { useExerciseIndexSource, useTrainingStore } from './trainingDependencies.ts'
 
@@ -45,6 +47,7 @@ onBeforeUnmount(() => setPageTitle())
 const repository = useContentRepository()
 const source = useExerciseIndexSource()
 const store = useTrainingStore()
+const { marks, today, mark } = useExerciseMarks()
 
 const status = ref<'loading' | 'ready' | 'error' | 'updated'>('loading')
 const catalog = shallowRef<CatalogDocument>()
@@ -142,11 +145,16 @@ function draw() {
     ),
   )
 }
+/** Exercises to do today (use case R3), the most overdue first. */
+const due = computed(() =>
+  dueExercises(marks.value, today.value).filter((id) => byId.value.has(id)),
+)
+function remind() {
+  start(due.value.slice(0, SESSION_SIZE))
+}
 function answer(outcome: Outcome) {
   if (!session.value || !current.value) return
-  if (outcome !== 'skipped') {
-    store.saveMarks(markExercise(store.loadMarks(), current.value.id, outcome, new Date()))
-  }
+  if (outcome !== 'skipped') mark(current.value.id, outcome)
   keep(answerExercise(session.value, outcome))
   void showStep()
 }
@@ -204,6 +212,10 @@ void load()
       v-else-if="session"
       :session="session"
       :exercises="byId"
+      :marks="marks"
+      :today="today"
+      :due="due.length"
+      @remind="remind"
       @again="start"
       @another="close"
     />
