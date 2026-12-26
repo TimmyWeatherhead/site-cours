@@ -81,7 +81,11 @@ const catalog: CatalogDocument = {
   ],
 }
 
-async function mountSidebar(loadCatalog: ContentRepository['loadCatalog'], path = '/') {
+async function mountSidebar(
+  loadCatalog: ContentRepository['loadCatalog'],
+  path = '/',
+  dueCount = 0,
+) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: '/:path(.*)', component: { template: '<p />' } }],
@@ -93,6 +97,7 @@ async function mountSidebar(loadCatalog: ContentRepository['loadCatalog'], path 
   }
   const sidebar = mount(CatalogSidebar, {
     attachTo: document.body,
+    props: { dueCount },
     global: {
       plugins: [router],
       provide: { [contentRepositoryKey as symbol]: repository },
@@ -119,6 +124,23 @@ describe('CatalogSidebar', () => {
     )
     expect(links[1]?.attributes('aria-current')).toBe('page')
     expect(links[0]?.attributes('aria-current')).toBeUndefined()
+  })
+
+  it("leads to « S'entraîner » and « Réviser », with the exercises to do today", async () => {
+    const practice = (sidebar: Awaited<ReturnType<typeof mountSidebar>>) =>
+      sidebar.findAll('.practice a')
+    const waiting = await mountSidebar(() => Promise.resolve(catalog), '/reviser', 2)
+    expect(practice(waiting).map((link) => link.attributes('href'))).toEqual([
+      '/s-entrainer',
+      '/reviser',
+    ])
+    expect(practice(waiting)[0]!.text()).toBe("S'entraîner")
+    expect(practice(waiting)[1]!.attributes('aria-current')).toBe('page')
+    expect(practice(waiting)[1]!.text()).toMatch(/^Réviser2\s*exercices à refaire aujourd'hui$/)
+    const upToDate = await mountSidebar(() => Promise.resolve(catalog))
+    expect(practice(upToDate)[1]!.text()).toBe('Réviser')
+    await upToDate.find('.filter').setValue('python')
+    expect(practice(upToDate)).toHaveLength(0)
   })
 
   it('shows only the subjects at first, with their number of courses', async () => {

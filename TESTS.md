@@ -1112,7 +1112,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/app/header/__tests__/HeaderTabName.spec.ts` (5)
+### `src/app/header/__tests__/HeaderTabName.spec.ts` (6)
 
 **Vérifie** : —
 
@@ -1122,6 +1122,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 - lays the tab names in the same cell, so changing tab never moves the header
 - says ~/Indus on the page « Projet industriel », and leads to it
+- names the page %s itself, only while it is shown
 - names the courses tab on any other page
 - shows the initial (~/C:, ~/P:) when the words would cover the site name, and says the whole name
 - keeps the words, without another label, when they fit
@@ -2398,7 +2399,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 ## Pages et composants affichés
 
-### `src/catalog/ui/__tests__/CatalogSidebar.spec.ts` (17)
+### `src/catalog/ui/__tests__/CatalogSidebar.spec.ts` (18)
 
 **Vérifie** : Le menu de gauche, un niveau à la fois : matières, chapitres, cours ; filtre, tips, favoris, reprise au dernier endroit choisi.
 
@@ -2407,6 +2408,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 <details><summary>Les tests</summary>
 
 - leads first to the pages of the site, the current one marked
+- leads to « S'entraîner » and « Réviser », with the exercises to do today
 - shows only the subjects at first, with their number of courses
 - goes down one level at a time: subject, chapter, courses
 - goes back to the subjects, the focus on the one it leaves
@@ -2419,7 +2421,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - filters the courses of every subject as the visitor types
 - says when the catalog cannot be loaded, and tries again on demand
 - asks to reload when the site was updated
-- ends with what is about the site
+- ends with Timmy's home page and what is about the site
 - shows the tip sheets of every subject together, folded until opened
 - leaves out the tip sheets when there are none
 - marks each course read or started, in words for screen readers
@@ -4296,7 +4298,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/navigation/domain/__tests__/menuSections.spec.ts` (3)
+### `src/navigation/domain/__tests__/menuSections.spec.ts` (4)
 
 **Vérifie** : Les liens du menu : avec l'en-tête, ils mènent à toutes les pages du site.
 
@@ -4305,7 +4307,8 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 <details><summary>Les tests</summary>
 
 - reach, with those of the header, every page of the site that needs no value
-- do not repeat the pages of the header
+- do not repeat the search, already in the header
+- name Timmy's home page apart from the pages of the course site
 - leave Métiers out when the admin switched the page off
 
 </details>

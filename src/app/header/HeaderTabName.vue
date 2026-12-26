@@ -8,10 +8,12 @@
  * font gets smaller rather than pushing the header onto one more line. When
  * even the smallest words would run over the name of the site, the tab goes by
  * its initial: ~/C:, ~/P:, ~/M: or ~/I:.
+ * « Réviser » and « S'entraîner » go by their own name. It is laid out only on
+ * its page, so that it never makes the names of the tabs smaller elsewhere.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { HOME_TABS, tabOfRoute } from '../home/homeTabs.ts'
+import { HOME_TABS } from '../home/homeTabs.ts'
 import {
   TAB_NAME_MIN_SCALE,
   fittedFontSize,
@@ -20,9 +22,17 @@ import {
   type TabNameForm,
   type TabNameRoom,
 } from './domain/tabNameFit.ts'
+import { headerNameOfRoute, type HeaderName } from './headerName.ts'
 
 const route = useRoute()
-const current = computed(() => tabOfRoute(typeof route.name === 'string' ? route.name : undefined))
+const current = computed(() =>
+  headerNameOfRoute(typeof route.name === 'string' ? route.name : undefined),
+)
+const laidOut = computed<readonly HeaderName[]>(() =>
+  HOME_TABS.some((tab) => tab.route === current.value.route)
+    ? HOME_TABS
+    : [...HOME_TABS, current.value],
+)
 
 const names = useTemplateRef<HTMLElement>('names')
 
@@ -74,10 +84,10 @@ watch(current, () => void nextTick(fit))
     :aria-label="form === 'initial' ? current.label : undefined"
     ><span ref="names" class="tab-names"
       ><span
-        v-for="tab in HOME_TABS"
-        :key="tab.id"
+        v-for="tab in laidOut"
+        :key="tab.route"
         class="tab-name"
-        :class="{ current: tab.id === current.id }"
+        :class="{ current: tab.route === current.route }"
         ><span class="prompt" aria-hidden="true">~/</span
         ><span class="words-long">{{ tab.longLabel }}</span
         ><span class="words-short">{{ tab.label }}</span

@@ -227,7 +227,7 @@ watch(menuOpen, (open) => {
   </header>
   <div class="site-body" :class="{ 'without-sidebar': !menuOpen }">
     <aside id="catalogue" class="site-sidebar" :class="{ open: menuOpen }">
-      <CatalogSidebar />
+      <CatalogSidebar :due-count="dueCount" />
     </aside>
     <!-- Small screens: the page darkens behind the drawer, and a tap on it closes the drawer. -->
     <div

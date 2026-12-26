@@ -15,6 +15,8 @@ async function mountAt(path: string) {
       { path: '/parcours', name: 'paths', component: Empty },
       { path: '/metiers', name: 'careers', component: Empty },
       { path: '/projet-industriel', name: 'project-map', component: Empty },
+      { path: '/reviser', name: 'review', component: Empty },
+      { path: '/s-entrainer', name: 'training', component: Empty },
     ],
   })
   await router.push(path)
@@ -50,6 +52,22 @@ describe('HeaderTabName', () => {
     const wrapper = await mountAt('/projet-industriel')
     expect(wrapper.find('.tab-name.current .words-short').text()).toBe('Indus')
     expect(wrapper.attributes('href')).toBe('/projet-industriel')
+  })
+
+  it.each([
+    ['/reviser', 'Réviser', 'R:'],
+    ['/s-entrainer', "S'entraîner", 'S:'],
+  ])('names the page %s itself, only while it is shown', async (path, name, initial) => {
+    const wrapper = await mountAt(path)
+    const current = wrapper.find('.tab-name.current')
+    expect(current.find('.words-long').text()).toBe(name)
+    expect(current.find('.words-short').text()).toBe(name)
+    expect(current.find('.words-initial').text()).toBe(initial)
+    expect(wrapper.attributes('href')).toBe(path)
+    await wrapper.vm.$router.push('/')
+    await flushPromises()
+    expect(wrapper.find('.tab-name.current .words-short').text()).toBe('Cours')
+    expect(wrapper.findAll('.tab-name')).toHaveLength(HOME_TABS.length)
   })
 
   it('names the courses tab on any other page', async () => {
