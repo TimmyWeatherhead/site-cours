@@ -2,7 +2,10 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { contrast, themeVariables } from '../../../app/styles/__tests__/cssTokens.ts'
 
-const page = readFileSync('src/catalog/ui/CoursePage.vue', 'utf8')
+// The style of the text itself is shared with the training sessions.
+const page =
+  readFileSync('src/catalog/ui/CoursePage.vue', 'utf8') +
+  readFileSync('src/catalog/ui/courseContent.css', 'utf8')
 const tools = readFileSync('src/catalog/ui/CourseTools.vue', 'utf8')
 const base = readFileSync('src/app/styles/base.css', 'utf8')
 const THEMES = ['dark', 'light'] as const

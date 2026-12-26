@@ -106,6 +106,7 @@ export function structuredData(
     case 'project-map':
     case 'search':
     case 'review':
+    case 'training':
     case 'legal':
     case 'not-found':
       return []

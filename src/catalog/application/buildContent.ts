@@ -63,6 +63,7 @@ import {
 } from '../../sources/domain/officialSources.ts'
 import { OFFICIAL_SOURCES_FILE } from '../../sources/domain/officialSourceRules.ts'
 import { PATH_CHAPTER_ID, TIPS_CHAPTER_ID } from '../domain/pageKind.ts'
+import type { CourseIndexer } from './ports/courseIndexer.ts'
 import type { ContentWriter } from './ports/contentWriter.ts'
 import type { CourseSource } from './ports/courseSource.ts'
 import type { MarkdownRenderer, RenderWarningCode, SectionText } from './ports/markdownRenderer.ts'
@@ -97,6 +98,8 @@ export interface BuildContentInput {
   readonly generatedAt: string
   /** Paces of reading and time to think (config/site.json); the defaults otherwise. */
   readonly reading?: ReadingSettings
+  /** Other indexes to make of the published courses, each written in its own file. */
+  readonly indexers?: readonly CourseIndexer[]
   /**
    * The code of the site being built (its last commit): given, the build also
    * writes `version.json`, which the installed application reads to announce
@@ -205,6 +208,7 @@ export async function buildContent(
         toCourseDocument(target.entry, rendered, updatedAt, minutes),
       )
       sectionsById.set(target.entry.id, rendered.sections)
+      for (const indexer of input.indexers ?? []) indexer.readCourse(target.entry.id, rendered)
       guideCourses.push({
         file: path,
         id: target.entry.id,
@@ -228,6 +232,9 @@ export async function buildContent(
     sections: sectionsById.get(entry.id) ?? [],
   }))
   await writer.writeJson(SEARCH_INDEX_FILE, toSearchIndexDocument(searchEntries))
+  for (const indexer of input.indexers ?? []) {
+    await writer.writeJson(indexer.file, indexer.document())
+  }
 
   const guide = toReadingGuideDocument({ scale: grades, reading, courses: guideCourses, glossary })
   for (const { courseId, grade } of guide.unknownGrades) {

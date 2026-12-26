@@ -32,6 +32,8 @@ export const CAREERS_ROUTE = '/metiers'
 export const PROJECT_MAP_ROUTE = '/projet-industriel'
 /** Address of the « Réviser » page: progress kept in the browser (3). */
 export const REVIEW_ROUTE = '/reviser'
+/** Address of « S'entraîner »: exercises of the courses, one after the other. */
+export const TRAINING_ROUTE = '/s-entrainer'
 
 /** Start of the anchor of a chapter title on the page of its subject: `#chapitre-python`. */
 export const CHAPTER_ANCHOR_PREFIX = 'chapitre-'

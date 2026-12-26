@@ -42,11 +42,14 @@ const SEARCH_TITLE = 'Recherche'
 const NOT_FOUND_TITLE = 'Page introuvable'
 const LEGAL_TITLE = 'Mentions légales'
 const REVIEW_TITLE = 'Réviser'
+const TRAINING_TITLE = "S'entraîner"
 const PATHS_TITLE = 'Parcours'
 const CAREERS_TITLE = 'Métiers'
 const PROJECT_MAP_TITLE = 'Projet industriel'
 const PATHS_DESCRIPTION =
   'Les parcours de chaque matière : par où commencer et dans quel ordre lire.'
+const TRAINING_DESCRIPTION =
+  'Des exercices tirés des cours, un par un, avec leur solution : choisis ta classe, ta matière et la difficulté.'
 const CAREERS_DESCRIPTION =
   'Les cours utiles à un métier, selon le secteur, la fonction et le poste choisis.'
 const PROJECT_MAP_DESCRIPTION =
@@ -134,6 +137,14 @@ export function pageMetadata(
       return { ...titled(SEARCH_TITLE), path, type: 'website', indexed: false }
     case 'review':
       return { ...titled(REVIEW_TITLE), path, type: 'website', indexed: false }
+    case 'training':
+      return {
+        ...titled(TRAINING_TITLE),
+        description: TRAINING_DESCRIPTION,
+        path,
+        type: 'website',
+        indexed: true,
+      }
     case 'legal':
       return { ...titled(LEGAL_TITLE), path, type: 'website', indexed: false }
     case 'not-found':

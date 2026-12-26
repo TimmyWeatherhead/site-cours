@@ -36,3 +36,15 @@ export function courseRouteOf(href: string, siteBase: string): string | undefine
   const prefix = siteBase + COURSE_LINK.slice(1)
   return href.startsWith(prefix) ? `/${href.slice(siteBase.length)}` : undefined
 }
+
+/**
+ * Route of the course a click leads to, or undefined when the browser should
+ * act as usual: another link, or a new tab or window asked for.
+ */
+export function courseRouteOfClick(event: MouseEvent, siteBase: string): string | undefined {
+  if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+    return undefined
+  }
+  const link = (event.target as Element | null)?.closest('a')
+  return courseRouteOf(link?.getAttribute('href') ?? '', siteBase)
+}

@@ -144,6 +144,20 @@ describe('pageMetadata', () => {
     const review = pageMetadata({ kind: 'review', file: 'reviser.html' }, catalog, site.name)
     expect(review).toMatchObject({ title: 'Réviser · Cours', path: 'reviser', indexed: false })
   })
+
+  it("describes « S'entraîner », listed by search engines", () => {
+    const training = pageMetadata(
+      { kind: 'training', file: 's-entrainer.html' },
+      catalog,
+      site.name,
+    )
+    expect(training).toMatchObject({
+      title: "S'entraîner · Cours",
+      path: 's-entrainer',
+      indexed: true,
+    })
+    expect(training.description).toContain('exercices')
+  })
 })
 
 describe('renderMetadata', () => {

@@ -29,6 +29,7 @@ import {
   formatBuildReport,
 } from '../src/catalog/application/buildReport.ts'
 import { CONTENT_FOLDER } from '../src/catalog/application/contentDocuments.ts'
+import { createExerciseIndexer } from '../src/exercises/application/exerciseIndex.ts'
 import { createFsContentWriter } from '../src/catalog/infrastructure/build/fsContentWriter.ts'
 import { createFsCourseSource } from '../src/catalog/infrastructure/build/fsCourseSource.ts'
 import { createMarkdownItRenderer } from '../src/catalog/infrastructure/build/markdownItRenderer.ts'
@@ -95,6 +96,7 @@ const { catalog, warnings } = await buildContent({
   writer: createFsContentWriter(contentRoot, outputRoot),
   generatedAt: new Date().toISOString(),
   reading: settings.config.reading,
+  indexers: [createExerciseIndexer()],
   site: siteCommit(),
 })
 

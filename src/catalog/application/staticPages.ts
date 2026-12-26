@@ -23,6 +23,7 @@ import {
   REVIEW_ROUTE,
   SEARCH_ROUTE,
   SUBJECT_ROUTE,
+  TRAINING_ROUTE,
   subjectAddress,
 } from './contentPaths.ts'
 import type { CatalogDocument } from './contentDocuments.ts'
@@ -45,7 +46,15 @@ export type StaticPage =
   | { readonly kind: 'grade'; readonly file: string; readonly gradeId: string }
   | {
       readonly kind:
-        'home' | 'paths' | 'careers' | 'project-map' | 'search' | 'review' | 'legal' | 'not-found'
+        | 'home'
+        | 'paths'
+        | 'careers'
+        | 'project-map'
+        | 'search'
+        | 'review'
+        | 'training'
+        | 'legal'
+        | 'not-found'
       readonly file: string
     }
 
@@ -84,6 +93,7 @@ export function staticPages(
     { kind: 'project-map', file: pageFile(PROJECT_MAP_ROUTE) },
     { kind: 'search', file: pageFile(SEARCH_ROUTE) },
     { kind: 'review', file: pageFile(REVIEW_ROUTE) },
+    { kind: 'training', file: pageFile(TRAINING_ROUTE) },
     { kind: 'legal', file: pageFile(LEGAL_ROUTE) },
     { kind: 'not-found', file: NOT_FOUND_FILE },
   ]

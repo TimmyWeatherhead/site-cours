@@ -86,6 +86,7 @@ describe('tools/build-content.ts', { timeout: 30_000 }, () => {
       'catalog.json',
       'courses/informatique/python/poo-avance.json',
       'courses/informatique/python/poo.json',
+      'exercises.json',
       'media/informatique/python/classe.svg',
       'reading.json',
       'search-index.json',

@@ -13,24 +13,14 @@ import {
   type OpenCourseResult,
 } from '../application/openCourse.ts'
 import { useContentRepository } from './contentRepository.ts'
-import { courseRouteOf, prepareCourseHtml } from './courseHtml.ts'
+import { courseRouteOfClick, prepareCourseHtml } from './courseHtml.ts'
 import { currentSection } from './currentSection.ts'
 import { makeTocPlace } from './tocPlace.ts'
 import { setPageTitle } from './pageTitle.ts'
 import ErrorNotice from '../../app/errors/ErrorNotice.vue'
-import { addCopyButtons } from './copyableCode.ts'
+import { enhanceCourseText } from './courseText.ts'
+import { fitWideFormulas, refitWhenFontsLoad } from './mathBlocks.ts'
 import { bindSolutionsToggle } from './solutions.ts'
-import { addHeadingLinks } from './headingLinks.ts'
-import { addDiagramCards, addImageEnlargers } from './diagramCards.ts'
-import {
-  addLatexCopyButtons,
-  applyMathStyles,
-  fitWideFormulas,
-  refitWhenFontsLoad,
-} from './mathBlocks.ts'
-import { addRunButtons } from './runnableCode.ts'
-import { pythonNotLoadedYet, sharedPythonRunner } from '../../app/python/runPython.ts'
-import { letKeyboardScrollCode, letKeyboardScrollTables } from './scrollableCode.ts'
 import { useReadingProgress } from '../../app/progress/useReadingProgress.ts'
 import PrintCredits from './PrintCredits.vue'
 import CourseTools, { type CourseFact } from './CourseTools.vue'
@@ -179,25 +169,11 @@ const html = computed(() =>
 const canListen = readingAloudAllowed()
 function checkCodeBlocks() {
   if (!article.value) return
-  addCopyButtons(article.value)
-  addDiagramCards(article.value)
-  addImageEnlargers(article.value)
-  addRunButtons(
-    article.value,
-    () => (code) =>
-      sharedPythonRunner(SITE_BASE).run(
-        code,
-        state.value.status === 'found' ? state.value.summary.id : '',
-      ),
-    pythonNotLoadedYet,
-  )
-  addHeadingLinks(article.value)
+  enhanceCourseText(article.value, {
+    siteBase: SITE_BASE,
+    courseId: () => (state.value.status === 'found' ? state.value.summary.id : ''),
+  })
   bindSolutionsToggle(article.value)
-  applyMathStyles(article.value)
-  addLatexCopyButtons(article.value)
-  fitWideFormulas(article.value)
-  letKeyboardScrollCode(article.value)
-  letKeyboardScrollTables(article.value)
   if (canListen) addEasyReadButtons(article.value, (box) => useReadAloud().listenAside(box))
 }
 watch(html, checkCodeBlocks, { flush: 'post' })
@@ -407,11 +383,7 @@ onBeforeUnmount(() => {
 /** Opens a linked course inside the site, unless the visitor asked for a new tab or window. */
 function followCourseLink(event: MouseEvent) {
   if (article.value && event.target instanceof Element) toggleTermFrom(article.value, event.target)
-  if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
-    return
-  }
-  const link = (event.target as Element | null)?.closest('a')
-  const target = courseRouteOf(link?.getAttribute('href') ?? '', SITE_BASE)
+  const target = courseRouteOfClick(event, SITE_BASE)
   if (target === undefined) return
   event.preventDefault()
   void router.push(target)
@@ -582,6 +554,7 @@ function followCourseLink(event: MouseEvent) {
   </main>
 </template>
 
+<style scoped src="./courseContent.css"></style>
 <style scoped>
 .course-page {
   max-width: 48rem;
@@ -662,305 +635,6 @@ function followCourseLink(event: MouseEvent) {
   stroke-width: 2.25;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-/* A long address or bit of code breaks inside the text rather than widen the page. */
-.course-content {
-  overflow-wrap: break-word;
-  line-height: 1.8;
-}
-
-/* Air between list items and paragraphs, so lines holding formulas
-   (fractions, exponents) do not touch the next ones. */
-.course-content :deep(li) {
-  margin-block: 0.45em;
-}
-
-.course-content :deep(li > p) {
-  margin-block: 0.45em;
-}
-
-/* Detail of the calculations (`:::: calcul`): one step per line, the level of
-   this calculation and its « − détail » / « + détail » buttons above them. */
-.course-content :deep(.calculation) {
-  margin-block: 1em;
-  padding: 0.6rem 1rem 0.4rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
-  background: color-mix(in srgb, var(--color-surface) 72%, transparent);
-}
-
-.course-content :deep(.calculation-tools) {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.5rem;
-}
-
-.course-content :deep(.calculation-level) {
-  margin-inline-end: auto;
-  color: var(--color-green);
-  font: 500 0.8rem var(--font-code);
-}
-
-.course-content :deep(.calculation-tools button) {
-  min-height: 2.75rem;
-  padding: 0 0.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.6rem;
-  background: var(--color-background);
-  color: var(--color-text);
-  font: 500 0.8rem var(--font-code);
-  cursor: pointer;
-}
-
-.course-content :deep(.calculation-tools button:last-child) {
-  border-color: var(--color-accent);
-}
-
-.course-content :deep(.calculation-tools button:disabled) {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.course-content :deep(.calculation > ul) {
-  margin: 0.25rem 0 0;
-  padding-inline-start: 0.25rem;
-  list-style: none;
-}
-
-/* Inside a calculation, a formula is a line of the calculation, not a card:
-   no frame. The top right holds « − détail » / « + détail », so its
-   « Copier LaTeX » goes under it, at the bottom right (blockTools), on the
-   same right edge as those buttons. */
-.course-content :deep(.calculation .math-block) {
-  margin: 0.25rem 0;
-  padding: 0.25rem 0;
-  border: 0;
-  background: transparent;
-}
-
-/* On a phone, the level of the calculation on its own line, the two buttons side by side. */
-@media (max-width: 40rem) {
-  .course-content :deep(.calculation-level) {
-    flex-basis: 100%;
-  }
-}
-
-@media print {
-  .course-content :deep(.calculation-tools button) {
-    display: none;
-  }
-}
-
-/* Step-by-step demonstration (`::: demonstration`): the calculation written
-   out as on a squared exercise book, closed until the reader opens it. */
-.course-content :deep(details.demonstration) {
-  margin-block: 1em;
-  border: 1px solid var(--color-border);
-  border-left: 3px solid var(--color-violet);
-  border-radius: 0.5rem;
-  background-color: var(--color-surface);
-}
-
-.course-content :deep(details.demonstration[open]) {
-  padding: 0 1rem 0.5rem;
-  background-image:
-    linear-gradient(var(--color-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
-  background-size: 0.9rem 0.9rem;
-}
-
-.course-content :deep(details.demonstration > summary) {
-  padding: 0.5rem 0.9rem;
-  color: var(--color-violet);
-  font: 500 0.9rem var(--font-code);
-  cursor: pointer;
-}
-
-.course-content :deep(details.demonstration[open] > summary) {
-  margin-inline: -1rem;
-  border-bottom: 1px dashed var(--color-border);
-}
-
-.course-content :deep(details.demonstration > summary)::before {
-  content: '✎ ' / '';
-}
-
-/* Solution of an exercise (`**Solution**`, markdownItSolution.ts): folded
-   like a part of code in an editor, « ▸ solution · 14 lignes repliées »
-   on an aurora dotted line; open, a dotted violet guide runs along it. */
-.course-content :deep(details.solution) {
-  margin-block: 1em;
-}
-
-.course-content :deep(details.solution > summary) {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  padding: 0.35rem 0.6rem;
-  border-radius: 0.4rem;
-  background-color: color-mix(in srgb, var(--color-surface) 70%, transparent);
-  color: var(--color-muted);
-  font: 500 0.85rem var(--font-code);
-  list-style: none;
-  cursor: pointer;
-}
-
-.course-content :deep(details.solution > summary::-webkit-details-marker) {
-  display: none;
-}
-
-.course-content :deep(details.solution > summary:hover) {
-  background-color: var(--color-surface);
-}
-
-.course-content :deep(details.solution[open] > summary) {
-  margin-left: -2rem;
-  background-color: transparent;
-}
-
-.course-content :deep(.solution-gutter) {
-  width: 1ch;
-  color: var(--color-accent);
-}
-
-.course-content :deep(.solution-gutter)::before {
-  content: '▸';
-}
-
-.course-content :deep(details.solution[open] .solution-gutter)::before {
-  content: '▾';
-}
-
-.course-content :deep(.solution-name) {
-  color: var(--color-violet);
-}
-
-.course-content :deep(.solution-folded),
-.course-content :deep(.solution-unfolded) {
-  white-space: nowrap;
-}
-
-.course-content :deep(.solution-unfolded),
-.course-content :deep(details.solution[open] .solution-folded) {
-  display: none;
-}
-
-.course-content :deep(details.solution[open] .solution-unfolded) {
-  display: inline;
-}
-
-.course-content :deep(.solution-dash) {
-  flex: 1;
-  border-top: 2px dotted;
-  border-image: linear-gradient(90deg, var(--color-accent), var(--color-violet), transparent) 1;
-}
-
-.course-content :deep(details.solution[open]) {
-  padding-left: 2rem;
-  background: repeating-linear-gradient(var(--color-violet) 0 4px, transparent 4px 8px) no-repeat
-    0.95rem 2.2rem / 1px calc(100% - 2.2rem);
-}
-
-/* « solutions : masquées / visibles » under the section of the exercises:
-   pills in the « code » font, the pressed one lit in the accent colour. */
-.course-content :deep(.solutions-toggle) {
-  display: inline-flex;
-  margin: 0.2em 0 0.8em;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  overflow: hidden;
-  font: 500 0.8rem var(--font-code);
-}
-
-.course-content :deep(.solutions-toggle span) {
-  padding: 0.25rem 0.75rem;
-  color: var(--color-muted);
-}
-
-.course-content :deep(.solutions-toggle button) {
-  padding: 0.25rem 0.85rem;
-  border: 0;
-  background: none;
-  color: var(--color-text);
-  font: inherit;
-  cursor: pointer;
-}
-
-.course-content :deep(.solutions-toggle button[aria-pressed='true']) {
-  background-color: color-mix(in srgb, var(--color-accent) 22%, transparent);
-  color: var(--color-accent);
-}
-
-.course-content :deep(.solutions-toggle button:focus-visible) {
-  outline: 2px solid var(--color-accent);
-  outline-offset: -2px;
-}
-
-@media print {
-  .course-content :deep(.solution-gutter),
-  .course-content :deep(.solution-unfolded),
-  .course-content :deep(.solution-dash),
-  .course-content :deep(.solutions-toggle) {
-    display: none;
-  }
-}
-
-/* Text adapted to the level (`::: niveau <year>`): a passage written for
-   several years shows the one of the reader, with the year it is written for. */
-.course-content :deep(.level-text-adapted) {
-  padding-left: 0.8rem;
-  border-left: 2px dotted var(--color-cyan);
-}
-
-.course-content :deep(.level-text-adapted)::before {
-  content: 'Texte pour ' attr(data-grade);
-  display: block;
-  color: var(--color-cyan);
-  font: 500 0.75rem var(--font-code);
-}
-
-/* Easy-to-read text (`::: facile`) for readers recognised by the MDPH:
-   closed until opened, then larger, airier and never in italics, as the
-   easy-to-read guides ask (dyslexia, illiteracy). */
-.course-content :deep(details.easy-read) {
-  margin-block: 1em;
-  border: 1px solid var(--color-border);
-  border-left: 3px solid var(--color-green);
-  border-radius: 0.5rem;
-  background-color: var(--color-surface);
-}
-
-.course-content :deep(details.easy-read[open]) {
-  padding: 0 1rem 0.5rem;
-  font-size: 1.08em;
-  font-style: normal;
-  line-height: 1.9;
-  letter-spacing: 0.02em;
-  word-spacing: 0.08em;
-  text-align: start;
-}
-
-.course-content :deep(details.easy-read em) {
-  font-style: normal;
-}
-
-.course-content :deep(details.easy-read > summary) {
-  padding: 0.5rem 0.9rem;
-  color: var(--color-green);
-  font: 500 0.9rem var(--font-code);
-  cursor: pointer;
-}
-
-.course-content :deep(details.easy-read[open] > summary) {
-  margin-inline: -1rem;
-  border-bottom: 1px dashed var(--color-border);
-}
-
-.course-content :deep(details.easy-read > summary)::before {
-  content: 'Aa ' / '';
 }
 
 /* The sentence that opens the course stands out from the line of tools under it. */

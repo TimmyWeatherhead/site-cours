@@ -2,7 +2,7 @@
 /**
  * « Réviser » (3, integration C chosen on 2026-12-04): the overall reading
  * progress of the visitor, kept in this browser only. The course to take up
- * again, the favorite courses, how many courses of each subject are read, the courses started and
+ * again, the exercises to do again, the favorite courses, how many courses of each subject are read, the courses started and
  * those read, and a way to forget it all (asked twice, without a dialog).
  */
 import { computed, onBeforeUnmount, ref } from 'vue'
@@ -17,6 +17,8 @@ import { courseState } from '../progress/readingProgress.ts'
 import { useReadingProgress } from '../progress/useReadingProgress.ts'
 import { keepAllCourses, offlineReady, useInstall } from '../offline/offline.ts'
 import { printingAllowed } from '../printing/printingLock.ts'
+import ExercisesToRevise from '../training/ExercisesToRevise.vue'
+import { useTrainingStore } from '../training/trainingDependencies.ts'
 import FavoriteList from '../../favorites/ui/FavoriteList.vue'
 
 /** No word about printing when the site is published with printing off. */
@@ -92,10 +94,17 @@ async function keepAll() {
   }
 }
 
+/** Marks of the exercises: forgotten with the rest (use case E5). */
+const training = useTrainingStore()
+const marked = ref(Object.keys(training.loadMarks()).length > 0)
+const nothingToForget = computed(() => nothingYet.value && !marked.value)
+
 /** « Effacer ma progression » asks once more before forgetting. */
 const confirming = ref(false)
 function forget() {
   reading.forget()
+  training.forget()
+  marked.value = false
   confirming.value = false
 }
 </script>
@@ -114,6 +123,8 @@ function forget() {
       </p>
 
       <div class="review-grid">
+        <ExercisesToRevise :key="String(marked)" :catalog="state.catalog" />
+
         <FavoriteList :catalog="state.catalog" variant="review" />
 
         <section class="review-card" aria-labelledby="review-progress">
@@ -209,7 +220,7 @@ function forget() {
             Gardée dans ce navigateur seulement : rien n'est envoyé, aucun compte. Un autre
             navigateur ou appareil a sa propre progression.
           </p>
-          <p v-if="!nothingYet" class="forget">
+          <p v-if="!nothingToForget" class="forget">
             <button
               v-if="!confirming"
               type="button"

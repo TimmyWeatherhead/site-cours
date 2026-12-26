@@ -503,4 +503,27 @@ describe('buildContent', () => {
     )
     expect(contexts[0]?.officialSources).toBeUndefined()
   })
+
+  it('shows each published course to the other indexes, then writes their file', async () => {
+    const seen: string[] = []
+    const { json } = await build(
+      {
+        'maths/index.md': '---\nnom: Mathématiques\n---\n',
+        'maths/fil/index.md': '---\nnom: Fil\n---\n',
+        'maths/fil/cours.md': course('Cours'),
+        'maths/fil/brouillon.md': course('Brouillon', 'brouillon: oui\n'),
+      },
+      {
+        indexers: [
+          {
+            file: 'autre.json',
+            readCourse: (id) => void seen.push(id),
+            document: () => ({ courses: seen }),
+          },
+        ],
+      },
+    )
+    expect(seen).toEqual(['maths/fil/cours'])
+    expect(json.get('autre.json')).toEqual({ courses: ['maths/fil/cours'] })
+  })
 })

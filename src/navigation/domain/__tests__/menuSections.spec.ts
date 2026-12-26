@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { REVIEW_ROUTE, SEARCH_ROUTE } from '../../../catalog/application/contentPaths.ts'
+import {
+  REVIEW_ROUTE,
+  SEARCH_ROUTE,
+  TRAINING_ROUTE,
+} from '../../../catalog/application/contentPaths.ts'
 import router from '../../../router/index.ts'
 import { ABOUT_LINKS, SITE_LINKS, TIMMY_HOME_LINK, siteMenuLinks } from '../menuSections.ts'
 
@@ -7,11 +11,14 @@ import { ABOUT_LINKS, SITE_LINKS, TIMMY_HOME_LINK, siteMenuLinks } from '../menu
 const ROUTES_WITH_A_VALUE = new Set(['course', 'subject', 'grade', 'not-found'])
 /** The pages the header leads to, on every screen (App.vue). */
 const HEADER_ROUTES = [SEARCH_ROUTE, REVIEW_ROUTE]
+/** « S'entraîner » is opened from « Réviser » (ReviewPage.vue). */
+const REVIEW_PAGE_ROUTES = [TRAINING_ROUTE]
 
 describe('menu links', () => {
   it('reach, with those of the header, every page of the site that needs no value', () => {
     const reached = new Set([
       ...HEADER_ROUTES,
+      ...REVIEW_PAGE_ROUTES,
       ...[...SITE_LINKS, ...ABOUT_LINKS].map((link) => link.route),
     ])
     const pages = router

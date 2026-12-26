@@ -33,6 +33,7 @@ import {
   REVIEW_ROUTE,
   SEARCH_ROUTE,
   SUBJECT_ROUTE,
+  TRAINING_ROUTE,
 } from '../src/catalog/application/contentPaths.ts'
 import { gradeChoices } from '../src/catalog/application/gradeCourses.ts'
 import { readSiteConfig, SITE_CONFIG_FILE } from '../src/config/siteConfig.ts'
@@ -97,6 +98,7 @@ const allRoutes = [
   '/',
   SEARCH_ROUTE,
   REVIEW_ROUTE,
+  TRAINING_ROUTE,
   LEGAL_ROUTE,
   PATHS_ROUTE,
   ...(siteConfig.careers ? [CAREERS_ROUTE] : []),

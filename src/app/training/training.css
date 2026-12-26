@@ -1,0 +1,59 @@
+/* Buttons and small lines shared by the parts of « S'entraîner ». */
+.training-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.6rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.training-button:hover {
+  border-color: var(--color-accent);
+}
+
+.training-button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.training-button.main {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.training-button.passed {
+  border-color: var(--color-green);
+  color: var(--color-green);
+}
+
+.training-button.again {
+  border-color: var(--color-yellow);
+  color: var(--color-yellow);
+}
+
+.training-button.quiet {
+  border-color: transparent;
+  background: none;
+  color: var(--color-muted);
+}
+
+.training-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  margin: 1.25rem 0;
+}
+
+.training-meta {
+  color: var(--color-muted);
+  font-family: var(--font-code);
+  font-size: 0.85rem;
+}

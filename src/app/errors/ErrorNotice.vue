@@ -15,8 +15,8 @@ const { heading = 'h1' } = defineProps<{
   message: string
   /** The address asked for, shown as a command. */
   path?: string
-  /** Level of the title: h2 under a page that already has its h1. */
-  heading?: 'h1' | 'h2'
+  /** Level of the title: h2 under a page that already has its h1, h3 inside a part of it. */
+  heading?: 'h1' | 'h2' | 'h3'
 }>()
 defineEmits<{ retry: [] }>()
 

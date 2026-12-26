@@ -9,6 +9,7 @@ import {
   REVIEW_ROUTE,
   SEARCH_ROUTE,
   SUBJECT_ROUTE,
+  TRAINING_ROUTE,
 } from '../catalog/application/contentPaths.ts'
 import { SITE_SETTINGS } from '../config/application/siteSettings.ts'
 import { searchFromAddress } from '../catalog/ui/searchAddress.ts'
@@ -71,6 +72,11 @@ const router = createRouter({
       path: REVIEW_ROUTE,
       name: 'review',
       component: () => import('../app/review/ReviewPage.vue'),
+    },
+    {
+      path: TRAINING_ROUTE,
+      name: 'training',
+      component: () => import('../app/training/TrainingPage.vue'),
     },
     {
       path: LEGAL_ROUTE,

@@ -27,6 +27,10 @@ import {
   projectMapSourceKey,
   projectProgressStoreKey,
 } from './projectMap/ui/projectMapDependencies.ts'
+import { CONTENT_FOLDER } from './catalog/application/contentDocuments.ts'
+import { createHttpExerciseIndexSource } from './exercises/infrastructure/httpExerciseIndexSource.ts'
+import { browserTrainingStore } from './exercises/infrastructure/browserTrainingStore.ts'
+import { exerciseIndexSourceKey, trainingStoreKey } from './app/training/trainingDependencies.ts'
 import router from './router/index.ts'
 import { lockPrinting } from './app/printing/printingLock.ts'
 import { startCopyProtection } from './protection/ui/startCopyProtection.ts'
@@ -64,6 +68,17 @@ app.provide(contentRepositoryKey, content)
 app.provide(courseSearchKey, courseSearch)
 app.provide(readingGuideSourceKey, content)
 app.provide(careerGuideSourceKey, content)
+app.provide(
+  exerciseIndexSourceKey,
+  createHttpExerciseIndexSource(`${import.meta.env.BASE_URL}${CONTENT_FOLDER}/`),
+)
+app.provide(
+  trainingStoreKey,
+  browserTrainingStore(
+    () => window.localStorage,
+    () => window.sessionStorage,
+  ),
+)
 app.provide(projectMapSourceKey, projectMapSource)
 app.provide(
   projectProgressStoreKey,

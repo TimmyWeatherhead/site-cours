@@ -56,6 +56,7 @@ describe('offline reading', () => {
     expect(files).toEqual([
       '/site-cours/content/catalog.json',
       '/site-cours/content/search-index.json',
+      '/site-cours/content/exercises.json',
       '/site-cours/content/courses/informatique/uml/uml2.json',
       '/site-cours/content/media/informatique/uml/acteur.svg',
     ])
@@ -69,7 +70,7 @@ describe('offline reading', () => {
         }),
       ),
     )
-    expect(await keepAllCourses(catalog, '/site-cours/', get)).toBe(3)
+    expect(await keepAllCourses(catalog, '/site-cours/', get)).toBe(4)
   })
 
   it('starts the service worker of the site, then fetches again what the page loaded', async () => {

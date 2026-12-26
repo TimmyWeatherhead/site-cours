@@ -121,6 +121,7 @@ describe('staticPages', () => {
       { kind: 'project-map', file: 'projet-industriel.html' },
       { kind: 'search', file: 'recherche.html' },
       { kind: 'review', file: 'reviser.html' },
+      { kind: 'training', file: 's-entrainer.html' },
       { kind: 'legal', file: 'mentions-legales.html' },
       { kind: 'not-found', file: '404.html' },
     ])

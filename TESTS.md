@@ -1864,7 +1864,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/application/__tests__/buildContent.spec.ts` (18)
+### `src/catalog/application/__tests__/buildContent.spec.ts` (19)
 
 **Vérifie** : La construction du contenu publié (catalog.json et un fichier par cours) à partir du dépôt Cours.
 
@@ -1886,10 +1886,11 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - writes the publication: the commit of the site and each course with its date
 - writes the reading guide: years, prerequisites of each course and glossary
 - writes the career guide from metiers.md, and reports a link to no course
+- adds a new course to the careers of its header, and lists the tips and memos
 - never publishes prompts.md, the register of the prompts of the courses repository
 - gives the renderer the official texts of the registry, to link them
 - links no official text when the content directory has no registry
-- adds a new course to the careers of its header, and lists the tips and memos
+- shows each published course to the other indexes, then writes their file
 
 </details>
 
@@ -2041,7 +2042,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/application/__tests__/pageMetadata.spec.ts` (18)
+### `src/catalog/application/__tests__/pageMetadata.spec.ts` (19)
 
 **Vérifie** : Les titres et descriptions des pages pour les moteurs de recherche et le partage.
 
@@ -2058,6 +2059,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - keeps the search page and the error page out of search engines
 - titles the legal notice, kept out of search engines
 - titles the « Réviser » page, kept out of search engines
+- describes « S'entraîner », listed by search engines
 - writes the title, description, canonical address and Open Graph tags
 - asks search engines not to index a page kept out
 - reserves every page from text and data mining, also without the address of the site
@@ -3492,6 +3494,89 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - puts each school year on its own row, the easiest at the bottom, the job on top
 - wraps a crowded year on several rows and puts the courses without year on top
 - keeps room on the left for the names of the years
+
+</details>
+
+## Séance d'exercices (« S'entraîner »)
+
+### `src/exercises/domain/__tests__/exerciseText.spec.ts` (7)
+
+**Vérifie** : Un exercice dans son cours : énoncé, difficulté, solution, et l'énoncé qui dépend du reste du cours.
+
+**Simule** : rien (HTML de cours écrit dans le test).
+
+<details><summary>Les tests</summary>
+
+- knows the title of an exercise from the one of their section
+- names an exercise by the words after its number
+- separates the statement, the difficulty and the folded solution
+- reads a solution written after its label, up to the next title
+- finds nothing without a solution, nor for a title the course no longer has
+- sees that a statement leans on the rest of the course: %s
+- keeps a statement that can be done alone: %s
+
+</details>
+
+### `src/exercises/domain/__tests__/trainingSession.spec.ts` (5)
+
+**Vérifie** : Le tirage, le déroulement d'une séance et les notes « Réussi » ou « À revoir ».
+
+**Simule** : le hasard, remplacé par une valeur fixe.
+
+<details><summary>Les tests</summary>
+
+- draws five exercises without repeating one (%s)
+- takes them all when there are fewer than five
+- goes from one exercise to the next, marked or passed over, then ends
+- leaves out an exercise taken out of the courses, with its outcome
+- lists those to do again, oldest first, until they are passed
+
+</details>
+
+### `src/exercises/application/__tests__/exerciseIndex.spec.ts` (3)
+
+**Vérifie** : La liste des exercices écrite à la publication, et ceux qui répondent au choix du visiteur.
+
+**Simule** : catalogue et cours fabriqués pour le test.
+
+<details><summary>Les tests</summary>
+
+- is written by the build without the exercises that lean on another
+- shows only the exercises of the courses still published
+- follows the choice; an exercise without difficulty comes only with any
+
+</details>
+
+### `src/exercises/infrastructure/__tests__/browserTrainingStore.spec.ts` (4)
+
+**Vérifie** : Les notes et la séance gardées dans le navigateur, et le chargement de la liste.
+
+**Simule** : stockage du navigateur en mémoire, refusé ou abîmé ; réponses HTTP fabriquées.
+
+<details><summary>Les tests</summary>
+
+- keeps the marks for the next visit and the session for the tab, then forgets both
+- keeps them until the page closes when the browser refuses
+- ignores a damaged save, and a mark it does not know
+- is loaded once, and asked again after a failure
+
+</details>
+
+### `src/app/training/__tests__/training.spec.ts` (7)
+
+**Vérifie** : Les cas E1 à E6, de la page « S'entraîner » à la page Réviser.
+
+**Simule** : routeur en mémoire ; composants montés dans jsdom (@vue/test-utils) ; cours, liste et stockage fabriqués pour le test.
+
+<details><summary>Les tests</summary>
+
+- E1: proposes the usual year, tells how many exercises match, then draws five
+- E1: takes them all under five, and widens the difficulty when there is none
+- E2: shows the statement alone, the solution once asked, then the next exercise
+- E3: leads to the exercise in its course, and goes on where it was
+- E4: sums up the session, then does again what is to do again
+- E5: « Réviser » keeps those to do again, without one taken out of the courses
+- E6: says the network is needed, then goes on once it is back
 
 </details>
 
