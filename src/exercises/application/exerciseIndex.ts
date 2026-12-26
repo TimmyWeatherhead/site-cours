@@ -126,6 +126,14 @@ export function publishedExercises(
   )
 }
 
+/** The exercises of each course to read before another one, in the order the author wrote them. */
+export function exercisesByCourse(
+  exercises: readonly PublishedExercise[],
+  courseIds: readonly string[],
+): readonly (readonly PublishedExercise[])[] {
+  return [...new Set(courseIds)].map((id) => exercises.filter(({ courseId }) => courseId === id))
+}
+
 /** What the visitor asks of a session; null: any. */
 export interface TrainingChoice {
   readonly gradeId: string | null

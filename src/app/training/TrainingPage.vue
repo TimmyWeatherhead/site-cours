@@ -4,25 +4,32 @@
  * visitor chooses a school year, a subject and a difficulty, does up to five
  * exercises drawn from the courses, then reads a summary. The session stays
  * in the tab, so it goes on after reading a course.
+ *
+ * Opened from a course (?bases=<course id>), the page checks its bases instead
+ * (use cases B1 to B6): exercises from the courses to read before it.
  */
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef } from 'vue'
-import { RouterLink } from 'vue-router'
+import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch, watchEffect } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import {
   CONTENT_SCHEMA_VERSION,
   type CatalogDocument,
 } from '../../catalog/application/contentDocuments.ts'
-import { REVIEW_ROUTE } from '../../catalog/application/contentPaths.ts'
+import { BASES_QUERY, COURSE_ROUTE, REVIEW_ROUTE } from '../../catalog/application/contentPaths.ts'
 import { useContentRepository } from '../../catalog/ui/contentRepository.ts'
 import { setPageTitle } from '../../catalog/ui/pageTitle.ts'
 import { useVisitorGrade } from '../../catalog/ui/visitorGrade.ts'
+import type { ReadingGuideDocument } from '../../reading/application/readingGuide.ts'
+import { useReadingGuideSource } from '../../reading/ui/readingGuideSource.ts'
 import ErrorNotice from '../errors/ErrorNotice.vue'
 import {
   EXERCISE_INDEX_VERSION,
+  exercisesByCourse,
   matchingExercises,
   publishedExercises,
   type PublishedExercise,
   type TrainingChoice,
 } from '../../exercises/application/exerciseIndex.ts'
+import { drawBasesTest } from '../../exercises/domain/basesTest.ts'
 import { dueExercises } from '../../exercises/domain/exerciseMarks.ts'
 import {
   answerExercise,
@@ -34,6 +41,8 @@ import {
   type Outcome,
   type TrainingSession,
 } from '../../exercises/domain/trainingSession.ts'
+import BasesIntro from './BasesIntro.vue'
+import BasesSummary from './BasesSummary.vue'
 import ExerciseCard from './ExerciseCard.vue'
 import { useExerciseMarks } from './exerciseMarks.ts'
 import SessionSummary from './SessionSummary.vue'
@@ -41,11 +50,13 @@ import { useExerciseIndexSource, useTrainingStore } from './trainingDependencies
 
 const DIFFICULTIES = [1, 2, 3, 4, 5]
 
-setPageTitle("S'entraîner")
 onBeforeUnmount(() => setPageTitle())
 
 const repository = useContentRepository()
 const source = useExerciseIndexSource()
+const guideSource = useReadingGuideSource()
+const route = useRoute()
+const router = useRouter()
 const store = useTrainingStore()
 const { marks, today, mark } = useExerciseMarks()
 
@@ -60,6 +71,13 @@ function keep(next: TrainingSession | undefined) {
   store.saveSession(next)
 }
 
+/** The course the address asks to check the bases of, if any. */
+const askedCourseId = computed(() => {
+  const asked = route.query[BASES_QUERY]
+  return typeof asked === 'string' ? asked : undefined
+})
+const guide = shallowRef<ReadingGuideDocument>()
+
 async function load() {
   status.value = 'loading'
   try {
@@ -72,12 +90,21 @@ async function load() {
       status.value = 'updated'
       return
     }
+    const kept = store.loadSession()
+    if (askedCourseId.value !== undefined || kept?.basesFor !== undefined) {
+      if (guideSource === undefined) throw new Error('No reading guide provided')
+      guide.value = await guideSource.loadReadingGuide()
+    }
     catalog.value = read
     exercises.value = publishedExercises(read, index)
-    const kept = store.loadSession()
     if (kept) {
       const still = keepPublished(kept, (id) => byId.value.has(id))
       keep(still.exerciseIds.length > 0 ? still : undefined)
+      // The result of a test is seen again from its course; here, the visitor wants a session.
+      const over = currentExercise(still) === undefined
+      if (over && still.basesFor !== undefined && askedCourseId.value === undefined) {
+        session.value = undefined
+      }
     }
     // A usual year without exercises would show an empty choice.
     if (!grades.value.some(({ id }) => id === gradeId.value)) gradeId.value = null
@@ -120,8 +147,47 @@ function changeGrade() {
   if (!subjects.value.some(({ id }) => id === subjectId.value)) subjectId.value = null
 }
 
+/** The session to show: another one waits while the bases of a course are asked. */
+const shown = computed(() =>
+  askedCourse.value && session.value?.basesFor !== askedCourse.value.id ? undefined : session.value,
+)
+const courseTitles = computed(
+  () =>
+    new Map(
+      (catalog.value?.subjects ?? []).flatMap((subject) =>
+        subject.chapters.flatMap((chapter) =>
+          chapter.courses.map(({ id, title }) => [id, title] as const),
+        ),
+      ),
+    ),
+)
+const namedCourse = (id: string | undefined) => {
+  const title = id === undefined ? undefined : courseTitles.value.get(id)
+  return id === undefined || title === undefined ? undefined : { id, title }
+}
+/** None for an address with a course the site does not publish: an ordinary session is offered. */
+const askedCourse = computed(() => namedCourse(askedCourseId.value))
+/** The course whose bases are being checked. */
+const tested = computed(() => askedCourse.value ?? namedCourse(shown.value?.basesFor))
+watchEffect(() => setPageTitle(tested.value ? 'Ai-je les bases ?' : "S'entraîner"))
+
+function drawBases(courseId: string, done: readonly string[] = []) {
+  const before = guide.value?.courses[courseId]?.prerequisites ?? []
+  const others = before.filter((id) => id !== courseId)
+  return drawBasesTest(exercisesByCourse(exercises.value, others), Math.random, done)
+}
+/** Drawn before the start, to announce the courses the exercises come from. */
+const announced = computed(() =>
+  askedCourse.value && !shown.value
+    ? drawBases(askedCourse.value.id).flatMap((id) => byId.value.get(id) ?? [])
+    : [],
+)
+const underWay = computed(
+  () => session.value !== undefined && currentExercise(session.value) !== undefined,
+)
+
 const current = computed(() => {
-  const id = session.value && currentExercise(session.value)
+  const id = shown.value && currentExercise(shown.value)
   return id === undefined ? undefined : byId.value.get(id)
 })
 
@@ -133,8 +199,8 @@ async function showStep() {
   page.value?.querySelector<HTMLElement>('h2[tabindex]')?.focus({ preventScroll: true })
 }
 
-function start(exerciseIds: readonly string[]) {
-  keep(startSession(exerciseIds))
+function start(exerciseIds: readonly string[], basesFor?: string) {
+  keep(startSession(exerciseIds, basesFor))
   void showStep()
 }
 function draw() {
@@ -153,17 +219,22 @@ function remind() {
   start(due.value.slice(0, SESSION_SIZE))
 }
 function answer(outcome: Outcome) {
-  if (!session.value || !current.value) return
+  if (!shown.value || !current.value) return
   if (outcome !== 'skipped') mark(current.value.id, outcome)
-  keep(answerExercise(session.value, outcome))
+  keep(answerExercise(shown.value, outcome))
   void showStep()
 }
 function close() {
+  const checked = tested.value
   keep(undefined)
+  if (checked) {
+    void router.push(`${COURSE_ROUTE}/${checked.id}`)
+    return
+  }
   void showStep()
 }
 
-void load()
+watch(askedCourseId, load, { immediate: true })
 </script>
 
 <template>
@@ -172,7 +243,11 @@ void load()
       <span class="prompt" aria-hidden="true">$ cd </span
       ><RouterLink :to="REVIEW_ROUTE">~/reviser</RouterLink>
     </p>
-    <h1 class="aurora-title">S'entraîner</h1>
+    <h1 class="aurora-title">{{ tested ? 'Ai-je les bases ?' : "S'entraîner" }}</h1>
+    <p v-if="tested">
+      Avant de lire
+      <RouterLink :to="`${COURSE_ROUTE}/${tested.id}`">{{ tested.title }}</RouterLink>
+    </p>
 
     <p v-if="status === 'loading'" aria-live="polite">Chargement des exercices…</p>
 
@@ -193,30 +268,51 @@ void load()
       @retry="load"
     />
 
-    <template v-else-if="session && current">
+    <template v-else-if="shown && current">
       <div class="session-head">
         <p class="training-meta" role="status">
-          Exercice {{ session.outcomes.length + 1 }} sur {{ session.exerciseIds.length }}
+          Exercice {{ shown.outcomes.length + 1 }} sur {{ shown.exerciseIds.length }}
         </p>
         <button type="button" class="training-button quiet" @click="close">Arrêter</button>
       </div>
       <!-- Keyed by its place too: the same exercise can start a new session. -->
       <ExerciseCard
-        :key="`${session.outcomes.length} ${current.id}`"
+        :key="`${shown.outcomes.length} ${current.id}`"
         :exercise="current"
         @answer="answer"
       />
     </template>
 
+    <BasesSummary
+      v-else-if="shown && tested"
+      :session="shown"
+      :course-id="tested.id"
+      :exercises="byId"
+      @again="start(drawBases(tested.id, shown.exerciseIds), tested.id)"
+    />
+
+    <BasesIntro
+      v-else-if="askedCourse"
+      :course-id="askedCourse.id"
+      :exercises="announced"
+      :replaces="underWay"
+      @start="
+        start(
+          announced.map(({ id }) => id),
+          askedCourse.id,
+        )
+      "
+    />
+
     <SessionSummary
-      v-else-if="session"
-      :session="session"
+      v-else-if="shown"
+      :session="shown"
       :exercises="byId"
       :marks="marks"
       :today="today"
       :due="due.length"
       @remind="remind"
-      @again="start"
+      @again="(ids) => start(ids)"
       @another="close"
     />
 

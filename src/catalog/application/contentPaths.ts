@@ -34,6 +34,8 @@ export const PROJECT_MAP_ROUTE = '/projet-industriel'
 export const REVIEW_ROUTE = '/reviser'
 /** Address of « S'entraîner »: exercises of the courses, one after the other. */
 export const TRAINING_ROUTE = '/s-entrainer'
+/** Names, in the address of « S'entraîner », the course whose bases are checked. */
+export const BASES_QUERY = 'bases'
 
 /** Start of the anchor of a chapter title on the page of its subject: `#chapitre-python`. */
 export const CHAPTER_ANCHOR_PREFIX = 'chapitre-'

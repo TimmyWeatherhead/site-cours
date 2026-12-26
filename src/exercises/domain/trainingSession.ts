@@ -13,6 +13,8 @@ export interface TrainingSession {
   readonly exerciseIds: readonly string[]
   /** One outcome per exercise already seen, in the order of the session. */
   readonly outcomes: readonly Outcome[]
+  /** Course whose bases the session checks (basesTest.ts); none for an ordinary session. */
+  readonly basesFor?: string
 }
 
 /**
@@ -32,8 +34,8 @@ export function drawExercises(
   return drawn
 }
 
-export function startSession(exerciseIds: readonly string[]): TrainingSession {
-  return { exerciseIds, outcomes: [] }
+export function startSession(exerciseIds: readonly string[], basesFor?: string): TrainingSession {
+  return { exerciseIds, outcomes: [], ...(basesFor !== undefined && { basesFor }) }
 }
 
 /** The exercise to do now; undefined once the session is over. */
@@ -58,6 +60,7 @@ export function keepPublished(
 ): TrainingSession {
   const kept = session.exerciseIds.map(isPublished)
   return {
+    ...session,
     exerciseIds: session.exerciseIds.filter((_, index) => kept[index]),
     outcomes: session.outcomes.filter((_, index) => kept[index]),
   }

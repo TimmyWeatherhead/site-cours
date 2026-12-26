@@ -12,6 +12,7 @@ import {
   type CatalogDocument,
 } from '../../catalog/application/contentDocuments.ts'
 import { EXERCISE_INDEX_FILE } from '../../exercises/application/exerciseIndex.ts'
+import { READING_GUIDE_FILE } from '../../reading/application/readingGuide.ts'
 
 export const SERVICE_WORKER_FILE = 'sw.js'
 
@@ -85,7 +86,7 @@ export async function courseFiles(
   const courses = catalog.subjects.flatMap((subject) =>
     subject.chapters.flatMap((chapter) => chapter.courses.map((course) => course.contentPath)),
   )
-  const files = [CATALOG_FILE, SEARCH_INDEX_FILE, EXERCISE_INDEX_FILE].map(
+  const files = [CATALOG_FILE, SEARCH_INDEX_FILE, EXERCISE_INDEX_FILE, READING_GUIDE_FILE].map(
     (file) => `${content}${file}`,
   )
   for (const path of courses) {

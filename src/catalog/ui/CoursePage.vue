@@ -5,7 +5,13 @@
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { chapterAddress, COURSE_ROUTE, subjectAddress } from '../application/contentPaths.ts'
+import {
+  BASES_QUERY,
+  chapterAddress,
+  COURSE_ROUTE,
+  subjectAddress,
+  TRAINING_ROUTE,
+} from '../application/contentPaths.ts'
 import {
   openCourse,
   type CourseVersion,
@@ -207,6 +213,13 @@ const offersReadingLevels = computed(
     state.value.status === 'found' &&
     hasReadingLevels(guide.value, state.value.summary.id),
 )
+/** « Ai-je les bases ? » (use case B1): only for a course that says what to read before it. */
+const basesTest = computed(() => {
+  if (state.value.status !== 'found') return undefined
+  const { id } = state.value.summary
+  const before = guide.value?.courses[id]?.prerequisites.filter((other) => other !== id) ?? []
+  return before.length > 0 ? { path: TRAINING_ROUTE, query: { [BASES_QUERY]: id } } : undefined
+})
 /** Year of the course, when the guide knows it. */
 const courseYear = computed(() =>
   guide.value === undefined || state.value.status !== 'found'
@@ -413,6 +426,9 @@ function followCourseLink(event: MouseEvent) {
         </nav>
         <h1 class="aurora-title">{{ state.summary.title }}</h1>
         <p v-if="state.summary.summary" class="summary">{{ state.summary.summary }}</p>
+        <p v-if="basesTest" class="bases">
+          <RouterLink :to="basesTest">Ai-je les bases ?</RouterLink>
+        </p>
         <CourseTools
           :key="state.summary.id"
           :course-id="state.summary.id"
@@ -644,6 +660,31 @@ function followCourseLink(event: MouseEvent) {
   border-inline-start: 3px solid;
   border-image: linear-gradient(var(--color-accent), var(--color-violet)) 1;
   font-size: 1.08rem;
+}
+
+.bases a {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--color-green);
+  border-radius: 0.6rem;
+  background: var(--color-surface);
+  color: var(--color-green);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.bases a:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+@media print {
+  .bases {
+    display: none;
+  }
 }
 
 /* Terminal touches: the path as a command, « ## » before sections, #tags.

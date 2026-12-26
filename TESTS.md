@@ -2429,7 +2429,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/ui/__tests__/CoursePage.spec.ts` (49)
+### `src/catalog/ui/__tests__/CoursePage.spec.ts` (50)
 
 **Vérifie** : La page de cours : chargement, sommaire, temps de lecture, barre « $ réviser », erreurs.
 
@@ -2443,9 +2443,9 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - shows the reading time and the date of the last change, when the build gave them
 - shows the reference of the course, when it has one
 - shows neither for a course built before them
-- table of contents › is folded under « Sommaire »
-- table of contents › stays above the text of a course that names no « Programme officiel »
-- table of contents › goes in the text under the « Programme officiel », once, whatever course comes next
+- is folded under « Sommaire »
+- stays above the text of a course that names no « Programme officiel »
+- goes in the text under the « Programme officiel », once, whatever course comes next
 - shows the levels and the tags of the course under its title
 - links each tag to the courses that have it (V18)
 - names a single level once
@@ -2469,13 +2469,14 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - says when the course could not be loaded, and tries again on demand
 - loads the new course when the id changes
 - offers a button to go back to the top while the reader scrolls up, a screen down
-- « $ réviser » › marks the course read by hand, or takes it back, and keeps it in the browser
-- « $ réviser » › prints the course, or saves it as PDF, from the sheet of the course
-- « $ réviser » › has no print button when the site is published with printing off
-- « $ réviser » › reading aloud › offers to listen to the course and to each easy-to-read box
-- « $ réviser » › reading aloud › offers nothing to listen to when the site is published with reading aloud off
-- « $ réviser » › records how far down the text the reader is
+- marks the course read by hand, or takes it back, and keeps it in the browser
+- prints the course, or saves it as PDF, from the sheet of the course
+- has no print button when the site is published with printing off
+- offers to listen to the course and to each easy-to-read box
+- offers nothing to listen to when the site is published with reading aloud off
+- records how far down the text the reader is
 - reads the course at its own level until the visitor picks a year
+- offers to check the bases only for a course that says what to read before it
 - ends the course with the cloud of its words defined by a standard
 - keeps the cloud for real courses: none on a page of a path, like its resources
 - offers no reading level for a course without an easier year
@@ -3619,6 +3620,44 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 - says %s as « %s » on 26 December
 - tells an exercise is learned
+
+</details>
+
+### `src/exercises/domain/__tests__/basesTest.spec.ts` (8)
+
+**Vérifie** : « Ai-je les bases ? » : le choix des exercices dans les cours à lire avant, et les cours à relire.
+
+**Simule** : le hasard, fixé dans le test.
+
+<details><summary>Les tests</summary>
+
+- takes one easy exercise of each course to read before
+- completes to three when there are fewer courses, and stops at five
+- takes what there is, the easiest first and those without difficulty last
+- draws among exercises equally easy
+- takes other exercises the next time, unless they are much harder
+- is ready only when every exercise is passed
+- names each course to read again once, and no other
+- still belongs to its course once an exercise is withdrawn
+
+</details>
+
+### `src/app/training/__tests__/bases.spec.ts` (8)
+
+**Vérifie** : Les cas B1 à B6 de « Ai-je les bases ? », de l'adresse donnée par un cours jusqu'au bilan.
+
+**Simule** : catalogue, cours, exercices et guide de lecture en mémoire ; mémoire du navigateur en mémoire ; composant monté dans jsdom (@vue/test-utils).
+
+<details><summary>Les tests</summary>
+
+- B1: announces the exercises and the courses they come from
+- B1: has nothing to ask without a course to read before, and ignores an unknown course
+- B2: stops at any time, back to the course
+- B3: says the visitor is ready, and leads to the course
+- B4 and B6: names only the course to read again, never blocks, and keeps the reminder
+- B5: finds the result again, then takes other exercises
+- leaves the result aside for a visitor who comes to train
+- takes the place of a session under way, once started
 
 </details>
 

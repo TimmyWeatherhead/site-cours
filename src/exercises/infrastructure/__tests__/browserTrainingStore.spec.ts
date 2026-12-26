@@ -27,6 +27,8 @@ describe('what the browser keeps of the training', () => {
     open().saveSession(startSession(['c#e']))
     expect(open().loadMarks()).toEqual(marks)
     expect(open().loadSession()).toEqual({ exerciseIds: ['c#e'], outcomes: [] })
+    open().saveSession(startSession(['c#e'], 'x/y/z'))
+    expect(open().loadSession()?.basesFor).toBe('x/y/z')
     open().forget()
     expect(lasting.data).toEqual({})
     expect(tab.data).toEqual({})

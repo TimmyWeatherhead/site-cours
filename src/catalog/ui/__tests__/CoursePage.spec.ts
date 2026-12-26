@@ -723,6 +723,24 @@ describe('CoursePage, reading levels (B + C)', () => {
     page.unmount()
   })
 
+  it('offers to check the bases only for a course that says what to read before it', async () => {
+    const page = mountWithGuide()
+    await flushPromises()
+    const link = page.find('.bases a')
+    expect(link.text()).toBe('Ai-je les bases ?')
+    expect(link.attributes('href')).toBe('/s-entrainer?bases=informatique/python/poo')
+    page.unmount()
+    const poo = guide.courses['informatique/python/poo']!
+    const alone = {
+      ...guide,
+      courses: { ...guide.courses, 'informatique/python/poo': { ...poo, prerequisites: [] } },
+    }
+    const without = mountWithGuide(alone)
+    await flushPromises()
+    expect(without.find('.bases').exists()).toBe(false)
+    without.unmount()
+  })
+
   it('ends the course with the cloud of its words defined by a standard', async () => {
     const page = mountWithGuide()
     await flushPromises()
