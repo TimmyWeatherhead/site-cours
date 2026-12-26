@@ -53,6 +53,7 @@ export async function startOffline(
   siteBase: string,
   container: WorkerContainer | undefined = navigator.serviceWorker,
   loaded: () => string[] = loadedFiles,
+  onLateFile: (keep: (url: string) => void) => void = followLateFiles,
 ): Promise<boolean> {
   if (!container) return false
   try {
@@ -60,6 +61,7 @@ export async function startOffline(
     await container.ready
     await takenOver(container)
     ready.value = true
+    onLateFile((url) => void fetch(url).catch(() => {}))
     await Promise.allSettled(loaded().map((url) => fetch(url)))
     return true
   } catch {
@@ -68,8 +70,23 @@ export async function startOffline(
   }
 }
 
+const own = (url: string) => new URL(url, location.href).origin === location.origin
+
+/**
+ * A file still on its way when the worker takes the page over does not go
+ * through it, and is not among the loaded files yet: told once it arrives.
+ */
+function followLateFiles(keep: (url: string) => void): void {
+  if (typeof PerformanceObserver === 'undefined') return
+  const takenOverAt = performance.now()
+  new PerformanceObserver((list) => {
+    for (const { name, startTime } of list.getEntries()) {
+      if (startTime < takenOverAt && own(name)) keep(name)
+    }
+  }).observe({ type: 'resource' })
+}
+
 function loadedFiles(): string[] {
-  const own = (url: string) => new URL(url, location.href).origin === location.origin
   return [
     location.href,
     ...performance.getEntriesByType('resource').map((entry) => entry.name),

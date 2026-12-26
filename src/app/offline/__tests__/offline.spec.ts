@@ -110,6 +110,26 @@ describe('offline reading', () => {
     fetched.mockRestore()
   })
 
+  it('asks again for a file still on its way when the worker takes the page over', async () => {
+    const fetched = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response())
+    let arrive = (_url: string) => {}
+    await startOffline(
+      '/site-cours/',
+      {
+        register: () => Promise.resolve(),
+        ready: Promise.resolve(),
+        controller: {},
+        addEventListener: vi.fn<() => void>(),
+      },
+      () => [],
+      (keep) => (arrive = keep),
+    )
+    expect(fetched).not.toHaveBeenCalled()
+    arrive('/site-cours/content/reading.json')
+    expect(fetched).toHaveBeenCalledWith('/site-cours/content/reading.json')
+    fetched.mockRestore()
+  })
+
   it('does without where the browser refuses it', async () => {
     expect(await startOffline('/', undefined)).toBe(false)
     const refused = {
