@@ -13,7 +13,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import FavoriteList from '../../favorites/ui/FavoriteList.vue'
 import { chapterPlace, MENU_TOP, subjectPlace } from '../../navigation/domain/menuPlace.ts'
-import { ABOUT_LINKS, SITE_LINKS } from '../../navigation/domain/menuSections.ts'
+import { ABOUT_LINKS, SITE_LINKS, TIMMY_HOME_LINK } from '../../navigation/domain/menuSections.ts'
 import { revealInMenu } from '../../navigation/ui/revealInMenu.ts'
 import { useMenuPlace } from '../../navigation/ui/useMenuPlace.ts'
 import { browseCatalog, type BrowseCatalogResult } from '../application/browseCatalog.ts'
@@ -230,6 +230,9 @@ function backToSubjects(subjectId: string) {
     <div class="menu-end">
       <SidebarTips v-if="!filtering" :subjects="subjects" />
       <ul class="about-links" aria-label="À propos">
+        <li>
+          <a :href="TIMMY_HOME_LINK.address" class="site-link">{{ TIMMY_HOME_LINK.label }}</a>
+        </li>
         <li v-for="link in ABOUT_LINKS" :key="link.route">
           <RouterLink
             :to="link.route"

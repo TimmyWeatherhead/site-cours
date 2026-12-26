@@ -3,7 +3,7 @@
  * page, course and file fetched, and serves it when the network fails (see
  * cachePolicy.ts). Built by Vite as `sw.js` at the root of the site.
  */
-import { CACHE_NAME, cacheKey, cacheStrategy } from './cachePolicy.ts'
+import { CACHE_NAME, cacheKey, cacheStrategy, isOutdatedCache } from './cachePolicy.ts'
 
 /** The few parts of ServiceWorkerGlobalScope used here (the DOM types lack it). */
 interface WorkerScope {
@@ -38,7 +38,7 @@ worker.addEventListener('activate', (event) => {
     caches
       .keys()
       .then((names) =>
-        Promise.all(names.filter((name) => name !== CACHE_NAME).map((name) => caches.delete(name))),
+        Promise.all(names.filter(isOutdatedCache).map((name) => caches.delete(name))),
       )
       .then(() => worker.clients.claim()),
   )

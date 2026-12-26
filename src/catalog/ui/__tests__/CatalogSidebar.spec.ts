@@ -276,10 +276,11 @@ describe('CatalogSidebar', () => {
     )
   })
 
-  it('ends with what is about the site', async () => {
+  it("ends with Timmy's home page and what is about the site", async () => {
     const sidebar = await mountSidebar(() => Promise.resolve(catalog))
     const links = sidebar.findAll('ul[aria-label="À propos"] a')
     expect(links.map((link) => [link.text(), link.attributes('href')])).toEqual([
+      ['Accueil de Timmy', '/'],
       ['Mentions légales', '/mentions-legales'],
     ])
   })

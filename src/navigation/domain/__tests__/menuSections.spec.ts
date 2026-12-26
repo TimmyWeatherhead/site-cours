@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { REVIEW_ROUTE, SEARCH_ROUTE } from '../../../catalog/application/contentPaths.ts'
 import router from '../../../router/index.ts'
-import { ABOUT_LINKS, SITE_LINKS, siteMenuLinks } from '../menuSections.ts'
+import { ABOUT_LINKS, SITE_LINKS, TIMMY_HOME_LINK, siteMenuLinks } from '../menuSections.ts'
 
 /** Routes that need a value (a course, a subject) or catch what is left. */
 const ROUTES_WITH_A_VALUE = new Set(['course', 'subject', 'not-found'])
@@ -24,6 +24,10 @@ describe('menu links', () => {
   it('do not repeat the pages of the header', () => {
     const routes = SITE_LINKS.map((link) => link.route)
     for (const route of HEADER_ROUTES) expect(routes).not.toContain(route)
+  })
+
+  it("name Timmy's home page apart from the pages of the course site", () => {
+    expect(TIMMY_HOME_LINK).toEqual({ address: '/', label: 'Accueil de Timmy' })
   })
 
   it('leave Métiers out when the admin switched the page off', () => {

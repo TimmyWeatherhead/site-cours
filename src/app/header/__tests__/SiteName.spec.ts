@@ -6,7 +6,8 @@ import SiteName from '../SiteName.vue'
 
 async function mountName(name?: string) {
   const router = createRouter({
-    history: createMemoryHistory(),
+    // Under the address of the published site, a link of the router would lead to /site-cours/.
+    history: createMemoryHistory('/site-cours/'),
     routes: [{ path: '/', name: 'home', component: { template: '<div />' } }],
   })
   await router.push('/')
@@ -29,7 +30,7 @@ describe('SiteName', () => {
     expect(name.find('.last').text()).toBe('Weatherhead')
   })
 
-  it('leads to the home page, with its tabs', async () => {
+  it("leads to Timmy's home page, out of the course site", async () => {
     const name = await mountName('Timmy Weatherhead')
     const link = name.find('a')
     expect(link.attributes('href')).toBe('/')

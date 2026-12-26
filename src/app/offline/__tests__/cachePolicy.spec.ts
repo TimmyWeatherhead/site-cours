@@ -1,10 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { cacheKey, cacheStrategy } from '../cachePolicy.ts'
+import { CACHE_NAME, cacheKey, cacheStrategy, isOutdatedCache } from '../cachePolicy.ts'
 
 const SCOPE = 'https://exemple.github.io/site-cours/'
 const get = (url: string, mode = 'cors') => ({ method: 'GET', mode, url })
 
 describe('cache policy of the service worker', () => {
+  it("drops its own old copies, never those of Timmy's home page on the same address", () => {
+    expect(isOutdatedCache('site-cours-hors-ligne-v1')).toBe(true)
+    expect(isOutdatedCache(CACHE_NAME)).toBe(false)
+    expect(isOutdatedCache('accueil-timmy-hors-ligne-v1')).toBe(false)
+  })
+
   it('asks the network first for the pages and the content, to show the last publication', () => {
     expect(cacheStrategy(get(`${SCOPE}cours/informatique/python/poo`, 'navigate'), SCOPE)).toBe(
       'network-first',

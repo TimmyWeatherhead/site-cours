@@ -1314,7 +1314,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - keeps them all by fetching them, and tells how many were kept
 - starts the service worker of the site, then fetches again what the page loaded
 - does without where the browser refuses it
-- describes the installable site, under any base address
+- describes the installed application, which opens on Timmy's home page
 
 </details>
 
@@ -2567,7 +2567,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 <details><summary>Les tests</summary>
 
 - writes the author of the courses, the first name light and the rest bold
-- leads to the home page, with its tabs
+- leads to Timmy's home page, out of the course site
 - writes a single-word name all bold
 - shows nothing when the courses name no author
 - shows on wide screens only, in spaced capitals with the aurora gradient

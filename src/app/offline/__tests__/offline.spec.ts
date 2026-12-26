@@ -93,15 +93,17 @@ describe('offline reading', () => {
     expect(await startOffline('/', refused)).toBe(false)
   })
 
-  it('describes the installable site, under any base address', () => {
+  it("describes the installed application, which opens on Timmy's home page", () => {
     const manifest = webManifest('Cours', 'Des cours', 'fr')
     expect(manifest).toMatchObject({
       name: 'Cours',
-      start_url: './',
-      scope: './',
+      start_url: '/',
+      scope: '/',
       display: 'standalone',
       lang: 'fr',
     })
+    // The address it opened on before: an application already installed stays the same one.
+    expect(manifest.id).toBe('/site-cours/')
     expect(manifest.icons).toBe(APP_ICONS)
     expect(APP_ICONS.some((icon) => icon.purpose === 'maskable')).toBe(true)
   })

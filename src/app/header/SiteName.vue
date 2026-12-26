@@ -4,11 +4,11 @@
  * beside the cube on smartphones: the first name light, the rest bold, in
  * spaced capitals with the aurora gradient of the course titles. The name is
  * a setting of the admin (config/site.json, identity.siteName), apart from
- * the author of the courses. It leads to the home page and its tabs Cours,
- * Parcours and Métiers.
+ * the author of the courses. It leads to Timmy's home page, out of the course
+ * site; ~/Cours, beside it, leads to the list of courses (HeaderTabName.vue).
  */
 import { computed } from 'vue'
-import { RouterLink } from 'vue-router'
+import { TIMMY_HOME } from '../../navigation/domain/timmyHome.ts'
 import { splitSiteName } from './domain/siteName.ts'
 import { SITE_NAME } from './siteName.ts'
 
@@ -21,11 +21,11 @@ const parts = computed(() => splitSiteName(props.name))
 
 <template>
   <p v-if="parts.last" class="site-name">
-    <RouterLink to="/" class="site-name-link" :aria-label="`${HOME_LABEL} : ${name.trim()}`"
+    <a :href="TIMMY_HOME" class="site-name-link" :aria-label="`${HOME_LABEL} : ${name.trim()}`"
       ><template v-if="parts.first"
         ><span class="first">{{ parts.first }}</span
         >{{ ' ' }}</template
-      ><span class="last">{{ parts.last }}</span></RouterLink
+      ><span class="last">{{ parts.last }}</span></a
     >
   </p>
 </template>

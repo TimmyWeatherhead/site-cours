@@ -1,9 +1,12 @@
 /**
  * The web application manifest (point 5): lets the site be installed as an
- * application, opening on its home page in its own window, with the cube of
- * the tab icon. Written in the built site by tools/build-pages.ts, with the
+ * application in its own window, with the cube of the tab icon. It opens on
+ * Timmy's home page, which names this same manifest, and holds both sites
+ * (asked by Timmy on 2026-12-26). Written in the built site by tools/build-pages.ts, with the
  * name of the site.
  */
+import { TIMMY_HOME } from '../../navigation/domain/timmyHome.ts'
+
 export const MANIFEST_FILE = 'manifest.webmanifest'
 
 export const APP_ICONS = [
@@ -15,15 +18,21 @@ export const APP_ICONS = [
 /** Background of the dark theme, shown while the installed site opens. */
 const BACKGROUND = '#14161a'
 
+/**
+ * What tells the browser which application this is: the address it opened on
+ * before 2026-12-26, so those already installed are updated, not doubled.
+ */
+const APPLICATION_ID = '/site-cours/'
+
 export function webManifest(siteName: string, description: string | null, language?: string) {
   return {
     name: siteName,
     short_name: siteName.length <= 12 ? siteName : 'Cours',
     ...(description ? { description } : {}),
     ...(language ? { lang: language } : {}),
-    // Relative to the manifest, at the root of the site: works under any base.
-    start_url: './',
-    scope: './',
+    id: APPLICATION_ID,
+    start_url: TIMMY_HOME,
+    scope: TIMMY_HOME,
     display: 'standalone',
     background_color: BACKGROUND,
     theme_color: BACKGROUND,

@@ -12,8 +12,15 @@
  *   copy kept is used first.
  * - Other sites and requests other than GET are left alone.
  */
+const CACHE_FAMILY = 'site-cours-hors-ligne-'
+
 /** Raise the number to drop the copies already kept on every device (`activate`). */
-export const CACHE_NAME = 'site-cours-hors-ligne-v2'
+export const CACHE_NAME = `${CACHE_FAMILY}v2`
+
+/** An old copy of this site: Timmy's home page keeps its own beside, at the same address. */
+export function isOutdatedCache(name: string): boolean {
+  return name.startsWith(CACHE_FAMILY) && name !== CACHE_NAME
+}
 
 export type CacheStrategy = 'network-first' | 'cache-first' | 'none'
 

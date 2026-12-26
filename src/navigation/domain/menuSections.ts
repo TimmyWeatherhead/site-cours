@@ -12,6 +12,7 @@ import {
 } from '../../catalog/application/contentPaths.ts'
 import { SITE_SETTINGS } from '../../config/application/siteSettings.ts'
 import type { PageSwitches } from '../../config/siteConfig.ts'
+import { TIMMY_HOME } from './timmyHome.ts'
 
 export interface MenuLink {
   readonly route: string
@@ -29,6 +30,9 @@ export function siteMenuLinks({ careers }: PageSwitches): readonly MenuLink[] {
 }
 
 export const SITE_LINKS = siteMenuLinks(SITE_SETTINGS)
+
+/** Timmy's home page, at the bottom of the menu: the header of a tablet has no room for the name. */
+export const TIMMY_HOME_LINK = { address: TIMMY_HOME, label: 'Accueil de Timmy' } as const
 
 /** What is about the site, at the bottom of the menu. */
 export const ABOUT_LINKS: readonly MenuLink[] = [{ route: LEGAL_ROUTE, label: 'Mentions légales' }]
