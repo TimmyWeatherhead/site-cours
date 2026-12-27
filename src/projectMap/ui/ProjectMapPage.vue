@@ -571,7 +571,7 @@ const related = computed<ReadonlySet<string> | undefined>(() => {
 /* A phone first; the wider screens only add to it, at the end. */
 .band {
   box-sizing: border-box;
-  max-width: 77.5rem;
+  max-width: var(--page-width);
   margin-inline: auto;
   padding-inline: max(1rem, 2.4vw);
 }

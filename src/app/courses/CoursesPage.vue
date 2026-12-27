@@ -134,7 +134,7 @@ onBeforeUnmount(() => setPageTitle())
 <style scoped>
 .courses-page {
   box-sizing: border-box;
-  max-width: 77.5rem;
+  max-width: var(--page-width);
   margin: 0 auto;
   padding: 0.5rem max(1rem, 2.4vw) 1rem;
 }

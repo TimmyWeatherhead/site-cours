@@ -182,7 +182,7 @@ watch(menuOpen, (open) => {
   min-height: 3.75rem;
   box-sizing: border-box;
   /* The name and the entries stay above the column of the pages, as on Timmy's home page. */
-  padding: 0.375rem calc(max(1rem, 2.4vw) + max(0px, (100% - 77.5rem) / 2));
+  padding: 0.375rem calc(max(1rem, 2.4vw) + max(0px, (100% - var(--page-width)) / 2));
   /* Same motion as the reading bar of a course (CoursePage.vue). */
   transition: transform var(--header-motion);
 }

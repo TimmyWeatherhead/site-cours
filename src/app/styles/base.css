@@ -49,6 +49,8 @@
 
 :root {
   font-size: 100%;
+  /* A wide screen is used, as on Timmy's home page, which has the same width. */
+  --page-width: max(77.5rem, 86vw);
   --font-text: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-code: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Code', Consolas, monospace;
 }

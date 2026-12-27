@@ -78,6 +78,8 @@ const stops = computed(() => {
 
 <style scoped>
 .chapter-thread {
+  /* The star of a course stays near its name on a wide screen. */
+  max-width: 56rem;
   padding: 0.25rem 0 1.5rem;
 }
 

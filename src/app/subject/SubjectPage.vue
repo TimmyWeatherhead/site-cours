@@ -270,7 +270,7 @@ onBeforeUnmount(() => setPageTitle())
 <style scoped>
 .band {
   box-sizing: border-box;
-  max-width: 77.5rem;
+  max-width: var(--page-width);
   margin-inline: auto;
   padding-inline: max(1rem, 2.4vw);
 }
