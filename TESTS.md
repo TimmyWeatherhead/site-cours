@@ -4376,15 +4376,30 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 ### `src/navigation/domain/__tests__/menuSections.spec.ts` (3)
 
-**Vérifie** : Les liens du menu : avec l'en-tête, ils mènent à toutes les pages du site.
+**Vérifie** : Les liens du menu : les quatre entrées et la liste « Plus » mènent à toutes les pages du site.
 
 **Simule** : lit les routes du vrai routeur.
 
 <details><summary>Les tests</summary>
 
-- reach, with those of the footer, every page of the site that needs no value
+- reach every page of the site that needs no value
 - leave Métiers out when the admin switched the page off
 - lead to the industrial project from the subjects that help to run one
+
+</details>
+
+### `src/navigation/ui/__tests__/MoreMenu.spec.ts` (4)
+
+**Vérifie** : La liste « Plus » du menu : les matières et les autres pages, sa fermeture, l'accessibilité (axe).
+
+**Simule** : catalogue et routeur en mémoire ; composant monté dans jsdom (@vue/test-utils).
+
+<details><summary>Les tests</summary>
+
+- leads to the subjects and to the other pages
+- closes when a page is chosen
+- closes on a press elsewhere, and with Escape, which gives the focus back
+- still shows the pages without the catalog
 
 </details>
 

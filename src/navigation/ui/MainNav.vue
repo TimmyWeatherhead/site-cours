@@ -1,13 +1,14 @@
 <script setup lang="ts">
 /**
  * The four entries of the course site (navigation/domain/mainNav.ts), the one
- * of the open page marked. `bar`: fixed at the bottom of a phone or a tablet,
+ * of the open page marked, then « Plus », which leads to all the other pages. `bar`: fixed at the bottom of a phone or a tablet,
  * with an icon above each name, slid away while the reader goes down the page.
  * Else a line of links, for the header of a computer. « Réviser » carries the
  * number of exercises to do again today (use case R2).
  */
 import { RouterLink, useRoute } from 'vue-router'
 import { MAIN_ENTRIES, mainEntryOfPath, type MainEntryId } from '../domain/mainNav.ts'
+import MoreMenu from './MoreMenu.vue'
 
 defineProps<{ dueCount: number; bar?: boolean; tucked?: boolean }>()
 
@@ -45,6 +46,7 @@ function currentMark(id: MainEntryId, entryRoute: string) {
         ></span
       >
     </RouterLink>
+    <MoreMenu :bar="bar" :tucked="tucked" />
   </nav>
 </template>
 
@@ -104,11 +106,12 @@ function currentMark(id: MainEntryId, entryRoute: string) {
   z-index: 9;
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0;
   height: var(--bottom-bar);
   padding-bottom: env(safe-area-inset-bottom, 0px);
   border-top: 1px solid var(--color-border);
+  font-size: min(0.8125rem, 3.5vw);
   background: var(--color-surface);
   transition: transform var(--header-motion);
 }
@@ -125,7 +128,6 @@ function currentMark(id: MainEntryId, entryRoute: string) {
   border-top: 3px solid transparent;
   border-bottom: 0;
   color: var(--color-muted);
-  font-size: min(0.8125rem, 3.8vw);
   line-height: 1.2;
 }
 

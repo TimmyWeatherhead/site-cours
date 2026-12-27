@@ -5,8 +5,12 @@
  */
 import {
   CAREERS_ROUTE,
+  LEGAL_ROUTE,
   PATHS_ROUTE,
   PROJECT_MAP_ROUTE,
+  REVIEW_ROUTE,
+  SAVED_DATA_ANCHOR,
+  TIPS_ANCHOR,
 } from '../../catalog/application/contentPaths.ts'
 import { SITE_SETTINGS } from '../../config/application/siteSettings.ts'
 import type { PageSwitches } from '../../config/siteConfig.ts'
@@ -41,3 +45,11 @@ export function helpsProjects(subjectId: string): boolean {
 }
 
 export const PAGES_UNDER_THE_PLAN = pagesUnderThePlan(SITE_SETTINGS)
+
+/** Under « Plus »: with the four entries, every page is in the menu (asked by Timmy on 2026-12-27). */
+export const PAGES_UNDER_MORE: readonly { readonly route: string; readonly label: string }[] = [
+  ...PAGES_UNDER_THE_PLAN,
+  { route: `/#${TIPS_ANCHOR}`, label: 'Tips' },
+  { route: `${REVIEW_ROUTE}#${SAVED_DATA_ANCHOR}`, label: 'Mes données' },
+  { route: LEGAL_ROUTE, label: 'Mentions légales' },
+]

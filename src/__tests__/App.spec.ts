@@ -60,13 +60,14 @@ describe('App', () => {
     const { app } = await mountApp()
     expect(app.find('header .site-name-link').text()).toBe('Timmy Weatherhead')
     expect(app.find('header .site-name-link .site-logo svg').attributes('aria-hidden')).toBe('true')
-    const entries = app.findAll('header .main-nav a')
+    const entries = app.findAll('header .main-nav .main-entry')
     expect(entries.map((entry) => entry.attributes('href'))).toEqual([
       '/',
       '/s-entrainer',
       '/reviser',
       '/recherche',
     ])
+    expect(app.find('header .main-nav .more-button').text()).toBe('Plus')
     expect(app.findAll('.main-nav')).toHaveLength(1)
     expect(app.find('header button[data-setting="theme"]').exists()).toBe(true)
     expect(app.find('.site-content > :not(footer)').text()).toBe('Page')

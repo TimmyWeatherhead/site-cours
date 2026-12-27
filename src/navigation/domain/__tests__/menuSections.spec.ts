@@ -1,20 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { LEGAL_ROUTE } from '../../../catalog/application/contentPaths.ts'
 import router from '../../../router/index.ts'
 import { MAIN_ENTRIES } from '../mainNav.ts'
-import { helpsProjects, PAGES_UNDER_THE_PLAN, pagesUnderThePlan } from '../menuSections.ts'
+import { helpsProjects, PAGES_UNDER_MORE, pagesUnderThePlan } from '../menuSections.ts'
 
 /** Routes that need a value (a course, a subject, a school year) or catch what is left. */
 const ROUTES_WITH_A_VALUE = new Set(['course', 'subject', 'grade', 'not-found'])
-/** The page the footer leads to, on every page (SiteFooter.vue). */
-const FOOTER_ROUTES = [LEGAL_ROUTE]
 
 describe('menu links', () => {
-  it('reach, with those of the footer, every page of the site that needs no value', () => {
-    const reached = new Set([
-      ...FOOTER_ROUTES,
-      ...[...MAIN_ENTRIES, ...PAGES_UNDER_THE_PLAN].map((link) => link.route),
-    ])
+  it('reach every page of the site that needs no value', () => {
+    const reached = new Set([...MAIN_ENTRIES, ...PAGES_UNDER_MORE].map((link) => link.route))
     const pages = router
       .getRoutes()
       .filter((route) => !ROUTES_WITH_A_VALUE.has(String(route.name)))
