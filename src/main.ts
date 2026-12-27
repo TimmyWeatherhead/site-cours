@@ -32,6 +32,7 @@ import { createHttpExerciseIndexSource } from './exercises/infrastructure/httpEx
 import { browserTrainingStore } from './exercises/infrastructure/browserTrainingStore.ts'
 import { exerciseIndexSourceKey, trainingStoreKey } from './app/training/trainingDependencies.ts'
 import router from './router/index.ts'
+import { pageIsReady, softenArrival, softenPageChanges } from './router/softPageChange.ts'
 import { lockPrinting } from './app/printing/printingLock.ts'
 import { startCopyProtection } from './protection/ui/startCopyProtection.ts'
 
@@ -62,6 +63,19 @@ const projectMapSource: ProjectMapSource = {
   loadProjectMap: async () =>
     (await import('./projectMap/infrastructure/projectMapFile.ts')).projectMap,
 }
+
+const ready = () => pageIsReady(document)
+softenPageChanges(router, document, ready)
+softenArrival(
+  window,
+  () =>
+    document
+      .getAnimations()
+      .filter(({ effect }) =>
+        (effect as KeyframeEffect | null)?.pseudoElement?.startsWith('::view-transition'),
+      ),
+  ready,
+)
 
 app.use(router)
 app.provide(contentRepositoryKey, content)

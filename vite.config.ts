@@ -3,6 +3,7 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
+import { firstPaint } from './src/app/infrastructure/build/firstPaint.ts'
 import { pyodideFiles } from './src/app/infrastructure/build/pyodideFiles.ts'
 import { securityPolicy } from './src/app/infrastructure/build/securityPolicy.ts'
 import { projectSummariesFile } from './src/projectMap/infrastructure/build/projectSummariesFile.ts'
@@ -14,6 +15,7 @@ export default defineConfig({
     vue(),
     vueDevTools(),
     securityPolicy(),
+    firstPaint(),
     pyodideFiles(),
     speechEngineFiles(),
     projectSummariesFile(),

@@ -1221,6 +1221,18 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
+### `src/app/infrastructure/build/__tests__/firstPaint.spec.ts` (1)
+
+**Vérifie** : Le premier affichage attend le thème choisi : pas d'éclair sombre avant une page claire.
+
+**Simule** : aucune : fonction pure, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- waits for the script, which knows the theme chosen: no dark flash before a light page
+
+</details>
+
 ### `src/app/infrastructure/build/__tests__/securityPolicy.spec.ts` (6)
 
 **Vérifie** : La politique de sécurité (CSP, referrer) écrite dans les pages publiées.
@@ -4325,6 +4337,23 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - gives the subject of /matiere/<subject> to the list of its courses
 - has the « Métiers » page only when the admin publishes it (config/site.json)
 - sends any other address to the page not found, with the address asked
+
+</details>
+
+### `src/router/__tests__/softPageChange.spec.ts` (6)
+
+**Vérifie** : Le fondu d'une page à l'autre, plus doux pour les yeux.
+
+**Simule** : le fondu du navigateur (startViewTransition, pagereveal).
+
+<details><summary>Les tests</summary>
+
+- fade from one page to the next, once the next one has its text
+- leave a choice kept in the address of the same page without a fade
+- change the page as before in a browser without fades
+- go on without the text of a page that takes too long
+- keep the page left on Timmy’s home page in sight until this one has its text
+- see a page as ready once it shows something else than its loading line
 
 </details>
 

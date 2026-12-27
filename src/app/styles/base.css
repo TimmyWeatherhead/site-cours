@@ -55,6 +55,19 @@
   --font-code: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Code', Consolas, monospace;
 }
 
+/* A page fades into the next one, softer on the eyes (Timmy, 2026-12-27); see softPageChange.ts.
+   Nothing moves, so the fade stays for those who asked for less motion. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.28s;
+  animation-timing-function: ease-in-out;
+}
+
 :root[data-text-size='small'] {
   font-size: 90%;
 }
