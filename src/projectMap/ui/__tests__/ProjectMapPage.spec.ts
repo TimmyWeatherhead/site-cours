@@ -254,6 +254,17 @@ describe('ProjectMapPage', () => {
     expect(page.get('.copy-state').text()).toBe('Consigne copiée.')
   })
 
+  it('ends by saying that it comes from courses and binds nobody', async () => {
+    const { page } = await mountPage()
+    const notice = page.get('.notice')
+    expect(notice.text()).toContain('issue de mes cours')
+    expect(notice.text()).toContain("n'est pas contractuelle")
+    // In plain sight, under the folded parts.
+    expect(notice.element.closest('details')).toBeNull()
+    expect(notice.element.previousElementSibling?.matches('details.part')).toBe(true)
+    expect(notice.element.nextElementSibling).toBeNull()
+  })
+
   it('offers to try again when the map cannot be loaded', async () => {
     const load = vi
       .fn<() => Promise<typeof smallProjectMap>>()

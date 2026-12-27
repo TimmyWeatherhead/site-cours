@@ -537,6 +537,11 @@ const related = computed<ReadonlySet<string> | undefined>(() => {
           <summary><h2>Les règles à connaître</h2></summary>
           <RulesSection />
         </details>
+        <!-- Asked by Timmy on 2026-12-27. -->
+        <p class="notice">
+          Cette démarche est issue de mes cours et sert à apprendre. Elle n'est pas contractuelle :
+          elle ne remplace ni un contrat, ni les procédures de ton entreprise, ni la réglementation.
+        </p>
       </div>
 
       <DocumentSheet
@@ -838,6 +843,12 @@ progress::-moz-progress-bar {
 .part summary:hover h2 {
   text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+
+.notice {
+  max-width: 44em;
+  margin: 1.5rem 0 2rem;
+  color: var(--color-muted);
 }
 
 @media (min-width: 40rem) {

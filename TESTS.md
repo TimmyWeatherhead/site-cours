@@ -3858,7 +3858,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/projectMap/ui/__tests__/ProjectMapPage.spec.ts` (18)
+### `src/projectMap/ui/__tests__/ProjectMapPage.spec.ts` (19)
 
 **Vérifie** : La page Projet industriel : étapes en chevrons et leurs documents, liste par métier, carte adaptée à la largeur, type gardé dans l'adresse, coches, recherche, fiches d'un document et d'un jalon, accessibilité (axe).
 
@@ -3882,6 +3882,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - opens a gate with its question and its evidence
 - adds one thing to the project from the filters
 - copies the instruction for an AI
+- ends by saying that it comes from courses and binds nobody
 - offers to try again when the map cannot be loaded
 - has no accessibility fault, sheet open or closed
 
