@@ -16,6 +16,7 @@ export const PROJECT_ADDRESS_KEYS = {
   traits: 'avec',
   document: 'document',
   gate: 'jalon',
+  phase: 'etape',
 } as const
 
 const SIZE_WORDS: Readonly<Record<ProjectSize, string>> = {
@@ -30,6 +31,8 @@ export interface ProjectAddress extends Omit<ProjectChoices, 'words'> {
   readonly document?: string
   /** Phase whose gate is open. */
   readonly gate?: string
+  /** Phase whose documents are listed. */
+  readonly phase?: string
 }
 
 /** The known choices of the address; a wrong one is left out. */
@@ -46,6 +49,7 @@ export function choicesFromAddress(query: LocationQuery, map: DocumentMap): Proj
     items.find((item) => item.id === value(key))?.id
   const actor = known(map.actors, PROJECT_ADDRESS_KEYS.actor)
   const gate = known(map.phases, PROJECT_ADDRESS_KEYS.gate)
+  const phase = known(map.phases, PROJECT_ADDRESS_KEYS.phase)
   const wanted = value(PROJECT_ADDRESS_KEYS.traits)?.split(TRAIT_SEPARATOR)
   const traits = map.traits.map((trait) => trait.id).filter((id) => wanted?.includes(id))
   const document = known(map.documents, PROJECT_ADDRESS_KEYS.document)
@@ -57,6 +61,7 @@ export function choicesFromAddress(query: LocationQuery, map: DocumentMap): Proj
     ...(wanted ? { traits } : {}),
     ...(document ? { document } : {}),
     ...(gate ? { gate } : {}),
+    ...(phase ? { phase } : {}),
   }
 }
 
@@ -70,6 +75,7 @@ export function addressOfChoices(choices: ProjectAddress): Record<string, string
       ? { [PROJECT_ADDRESS_KEYS.traits]: choices.traits.join(TRAIT_SEPARATOR) }
       : {}),
     ...(choices.document ? { [PROJECT_ADDRESS_KEYS.document]: choices.document } : {}),
+    ...(choices.phase ? { [PROJECT_ADDRESS_KEYS.phase]: choices.phase } : {}),
     ...(choices.gate ? { [PROJECT_ADDRESS_KEYS.gate]: choices.gate } : {}),
   }
 }

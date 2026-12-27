@@ -3815,9 +3815,9 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/projectMap/ui/__tests__/ProjectMapPage.spec.ts` (17)
+### `src/projectMap/ui/__tests__/ProjectMapPage.spec.ts` (18)
 
-**Vérifie** : La page Projet industriel : carte adaptée à la largeur, listes par métier et par phase, type gardé dans l'adresse, coches, recherche, fiches d'un document et d'un jalon, accessibilité (axe).
+**Vérifie** : La page Projet industriel : étapes en chevrons et leurs documents, liste par métier, carte adaptée à la largeur, type gardé dans l'adresse, coches, recherche, fiches d'un document et d'un jalon, accessibilité (axe).
 
 **Simule** : faux `matchMedia` et `showModal` ; carte, catalogue et stockage en mémoire ; routeur en mémoire ; composant monté dans jsdom (@vue/test-utils).
 
@@ -3825,10 +3825,11 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 - leads back to all the courses
 - lists every actor, folded, with what they write and approve
-- opens the first phase and folds the others
+- opens on the first phase to do; a chevron shows the documents of another
+- stays on the phase when its last document is ticked
 - writes the kind of project in the address and shows its documents
 - ticks a document, keeps it, and asks before clearing
-- finds a document in a folded phase, and says when nothing fits
+- finds a document in any phase, and says when nothing fits
 - opens a document with its published courses only; « back » closes it
 - opens the document of a shared address, and closes it on the same page
 - draws the map: documents by actor and phase, bright only where the filters look
@@ -4373,7 +4374,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/navigation/domain/__tests__/menuSections.spec.ts` (2)
+### `src/navigation/domain/__tests__/menuSections.spec.ts` (3)
 
 **Vérifie** : Les liens du menu : avec l'en-tête, ils mènent à toutes les pages du site.
 
@@ -4383,6 +4384,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 - reach, with those of the footer, every page of the site that needs no value
 - leave Métiers out when the admin switched the page off
+- lead to the industrial project from the subjects that help to run one
 
 </details>
 

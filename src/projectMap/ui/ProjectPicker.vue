@@ -53,12 +53,10 @@ const removed = computed(() => {
     <div class="picker-head">
       <h2 id="picker-title">Quel type de projet ?</h2>
       <button v-if="domain || view.type" type="button" class="general" @click="backToGeneral">
-        Revenir à la carte générale
+        Revenir au projet général
       </button>
     </div>
-    <p class="hint">
-      Choisis un domaine, puis un type : les lignes, les documents et les jalons s'adaptent.
-    </p>
+    <p class="hint">Choisis un domaine, puis un type : les étapes et leurs documents s'adaptent.</p>
     <div class="domains">
       <button
         v-for="item in map.domains"
@@ -88,7 +86,7 @@ const removed = computed(() => {
           {{ type.name }}
         </button>
       </div>
-      <p v-if="!view.type" class="hint">Touche un type pour voir sa carte.</p>
+      <p v-if="!view.type" class="hint">Touche un type pour voir ses documents.</p>
       <div v-else class="about">
         <div>
           <h3>{{ view.type.name }}</h3>
@@ -104,7 +102,7 @@ const removed = computed(() => {
           <DocumentLinks :documents="named(difference.added)" @open="emit('open', $event)" />
         </div>
         <div>
-          <h4>Retirés de la carte générale : {{ difference.removed.length }}</h4>
+          <h4>Retirés du projet général : {{ difference.removed.length }}</h4>
           <p class="hint">{{ removed || 'Aucun.' }}</p>
         </div>
       </div>
@@ -163,7 +161,6 @@ p {
 .domain,
 .types button {
   border: 1px solid var(--color-border);
-  border-radius: 0.5rem;
   background: var(--color-background);
   color: var(--color-text);
   font: inherit;
@@ -219,7 +216,6 @@ p {
 .scope {
   margin-top: 0.75rem;
   padding: 0.9rem;
-  border-radius: 0.6rem;
   background: linear-gradient(100deg, var(--color-glow-accent), var(--color-glow-violet));
 }
 

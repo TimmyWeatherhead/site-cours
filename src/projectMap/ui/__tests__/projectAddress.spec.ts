@@ -12,6 +12,7 @@ describe('project address', () => {
       traits: ['run', 'scrapping'],
       document: 'disposal-proof',
       gate: 'need',
+      phase: 'commissioning',
     } as const
     const address = addressOfChoices(choices)
     expect(address).toEqual({
@@ -21,6 +22,7 @@ describe('project address', () => {
       decisifs: 'oui',
       avec: 'run.scrapping',
       jalon: 'need',
+      etape: 'commissioning',
       document: 'disposal-proof',
     })
     expect(choicesFromAddress(address, smallProjectMap)).toEqual(choices)
@@ -34,6 +36,7 @@ describe('project address', () => {
       decisifs: 'x',
       document: 'x',
       jalon: 'x',
+      etape: 'x',
     }
     expect(choicesFromAddress(query, smallProjectMap)).toEqual({})
     expect(choicesFromAddress({ avec: 'x.run' }, smallProjectMap)).toEqual({ traits: ['run'] })

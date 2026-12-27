@@ -50,7 +50,7 @@ const showLayout = async (page: Page, name: string) => {
   const button = page.findAll('.layouts button').find((item) => item.text() === name)
   await button?.trigger('click')
 }
-const showPhases = (page: Page) => showLayout(page, 'Par phase')
+const showMap = (page: Page) => showLayout(page, 'Carte')
 const showActors = (page: Page) => showLayout(page, 'Par métier')
 const titles = (page: Page) =>
   page.findAll('.document .document-title').map((title) => title.text())
@@ -88,13 +88,29 @@ describe('ProjectMapPage', () => {
     expect(actors[1]?.attributes('aria-expanded')).toBe('true')
   })
 
-  it('opens the first phase and folds the others', async () => {
-    const { page } = await mountPage()
-    await showPhases(page)
-    const phases = page.findAll('.phase h2 button')
-    expect(phases.map((phase) => phase.attributes('aria-expanded'))).toEqual(['true', 'false'])
-    await phases[1]?.trigger('click')
-    expect(phases[1]?.attributes('aria-expanded')).toBe('true')
+  it('opens on the first phase to do; a chevron shows the documents of another', async () => {
+    const { page, router } = await mountPage()
+    const steps = page.findAll('.steps button')
+    expect(steps.map((step) => step.find('.step-name').text())).toEqual([
+      'Besoin',
+      'Mise en service',
+    ])
+    expect(steps.map((step) => step.attributes('aria-pressed'))).toEqual(['true', 'false'])
+    expect(titles(page)).toEqual(['Expression du besoin'])
+    expect(page.get('.document-note').text()).toBe('Écrit par : Client. Validé par : Client.')
+    await steps[1]?.trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ etape: 'commissioning' })
+    expect(page.findAll('.phase h2').map((name) => name.text())).toEqual(['Mise en service'])
+    expect(page.get('.document-title').text()).toContain('PV d’essais')
+  })
+
+  it('stays on the phase when its last document is ticked', async () => {
+    const { page, saved } = await mountPage()
+    await page.get('.document input').setValue(true)
+    expect(saved()).toEqual({ general: ['need-statement'] })
+    expect(page.get('.phase h2').text()).toBe('Besoin')
+    expect(page.get('.phase-facts').text()).toBe('1 document, 1 fait')
   })
 
   it('writes the kind of project in the address and shows its documents', async () => {
@@ -120,9 +136,8 @@ describe('ProjectMapPage', () => {
     expect(saved()).toEqual({})
   })
 
-  it('finds a document in a folded phase, and says when nothing fits', async () => {
+  it('finds a document in any phase, and says when nothing fits', async () => {
     const { page } = await mountPage()
-    await showPhases(page)
     await page.get('input[type="search"]').setValue('essais')
     expect(titles(page)).toHaveLength(1)
     expect(page.get('.result-count').text()).toBe('1 document trouvé')
@@ -155,6 +170,7 @@ describe('ProjectMapPage', () => {
 
   it('draws the map: documents by actor and phase, bright only where the filters look', async () => {
     const { page, router } = await mountPage()
+    await showMap(page)
     const documents = () => page.findAll('.swimlanes .document')
     expect(documents().map((item) => item.attributes('data-document'))).toEqual([
       'need-statement',
@@ -172,6 +188,7 @@ describe('ProjectMapPage', () => {
   it('puts the phases one above the other to unfold, where eight columns do not fit', async () => {
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(360)
     const { page } = await mountPage()
+    await showMap(page)
     const phases = page.findAll('.stacked tbody')
     expect(phases.map((phase) => phase.get('.phase-name').text())).toEqual([
       'Besoin',
@@ -189,12 +206,14 @@ describe('ProjectMapPage', () => {
   it('unfolds the phase of the open document on a small screen', async () => {
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(360)
     const { page } = await mountPage('/projet-industriel?document=test-report')
+    await showMap(page)
     expect(page.find('.stacked [data-document="test-report"]').exists()).toBe(true)
   })
 
   it('shows the exchanges of a document on the map, and closes it on a second click', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }))
     const { page } = await mountPage()
+    await showMap(page)
     const report = page.get('[data-document="test-report"]')
     await report.trigger('click')
     await flushPromises()
@@ -208,7 +227,7 @@ describe('ProjectMapPage', () => {
 
   it('opens a gate with its question and its evidence', async () => {
     const { page, router } = await mountPage()
-    await page.get('.gates button').trigger('click')
+    await page.get('.phase .gate').trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.query).toEqual({ jalon: 'need' })
     expect(page.get('dialog').text()).toContain('Le problème est réel ?')
@@ -244,8 +263,7 @@ describe('ProjectMapPage', () => {
     expect(page.text()).toContain('Chargement impossible')
     await page.get('button').trigger('click')
     await flushPromises()
-    await showPhases(page)
-    expect(titles(page)).toHaveLength(2)
+    expect(titles(page)).toHaveLength(1)
   })
 
   it('has no accessibility fault, sheet open or closed', async () => {
@@ -255,7 +273,7 @@ describe('ProjectMapPage', () => {
         await axe.run(page.element, { rules: { 'color-contrast': { enabled: false } } })
       ).violations.map((violation) => violation.id)
     expect(await faults()).toEqual([])
-    await showPhases(page)
+    await showMap(page)
     expect(await faults()).toEqual([])
     await showActors(page)
     expect(await faults()).toEqual([])

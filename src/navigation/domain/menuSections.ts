@@ -27,10 +27,17 @@ export function pagesUnderThePlan({ careers }: PageSwitches): readonly MenuLink[
       : []),
     {
       route: PROJECT_MAP_ROUTE,
-      label: 'Indus',
-      purpose: 'Qui écrit quoi dans un projet industriel',
+      label: 'Projet industriel',
+      purpose: 'Qui écrit quoi, du besoin à la mise en service',
     },
   ]
+}
+
+/** The subjects whose courses help to run an industrial project: their page leads to its map. */
+const PROJECT_SUBJECTS: readonly string[] = ['conception-industrielle', 'management-de-projet']
+
+export function helpsProjects(subjectId: string): boolean {
+  return PROJECT_SUBJECTS.includes(subjectId)
 }
 
 export const PAGES_UNDER_THE_PLAN = pagesUnderThePlan(SITE_SETTINGS)

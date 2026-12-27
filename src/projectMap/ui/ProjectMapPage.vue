@@ -1,10 +1,11 @@
 <script setup lang="ts">
 /**
  * « Projet industriel »: who writes what, from the need to production. The
- * visitor says which project they have; the map, the gates and the parts
- * below follow. The same documents are also listed by actor and by phase.
+ * visitor picks a phase on the chevrons and finds its documents on a thread;
+ * the kind of project adapts them all. The same documents are also listed by
+ * actor, and drawn on the whole map.
  */
-import { computed, inject, onMounted, ref, shallowRef, useTemplateRef } from 'vue'
+import { computed, inject, nextTick, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ErrorNotice from '../../app/errors/ErrorNotice.vue'
 import BackToCourses from '../../navigation/ui/BackToCourses.vue'
@@ -27,13 +28,15 @@ import {
   GENERAL_PROJECT,
   toggleDone,
 } from '../domain/projectProgress.ts'
+import ActorFolds from './ActorFolds.vue'
 import AssistantSection from './AssistantSection.vue'
 import CourseSection from './CourseSection.vue'
-import DocumentFolds from './DocumentFolds.vue'
 import DocumentSheet from './DocumentSheet.vue'
 import ExchangeTable from './ExchangeTable.vue'
 import GateSheet from './GateSheet.vue'
 import MapLegend from './MapLegend.vue'
+import PhaseDocuments from './PhaseDocuments.vue'
+import PhaseSteps from './PhaseSteps.vue'
 import ProjectPicker from './ProjectPicker.vue'
 import RulesSection from './RulesSection.vue'
 import SwimlaneMap from './SwimlaneMap.vue'
@@ -42,7 +45,7 @@ import { addressOfChoices, choicesFromAddress, type ProjectAddress } from './pro
 import { projectMapSourceKey, projectProgressStoreKey } from './projectMapDependencies.ts'
 
 const PAGE_TITLE = 'Projet industriel'
-/** From this width a sheet leaves the map in sight, and the parts below are open. */
+/** From this width a sheet leaves the map in sight, and the chevrons lie side by side. */
 const WIDE_SCREEN = '(min-width: 64rem)'
 const SIZES: readonly { readonly id: ProjectSize; readonly name: string }[] = [
   { id: 'small', name: 'Petit : l’essentiel' },
@@ -51,9 +54,9 @@ const SIZES: readonly { readonly id: ProjectSize; readonly name: string }[] = [
 ]
 type Layout = 'map' | 'actor' | 'phase'
 const LAYOUTS: readonly { readonly id: Layout; readonly name: string }[] = [
-  { id: 'map', name: 'Carte' },
+  { id: 'phase', name: 'Par étape' },
   { id: 'actor', name: 'Par métier' },
-  { id: 'phase', name: 'Par phase' },
+  { id: 'map', name: 'Carte' },
 ]
 
 const source = inject(projectMapSourceKey)
@@ -67,10 +70,14 @@ const failed = ref(false)
 const courseTitles = shallowRef<ReadonlyMap<string, string>>(new Map())
 const words = ref('')
 const wide = window.matchMedia?.(WIDE_SCREEN).matches === true
-const layout = ref<Layout>('map')
+const layout = ref<Layout>('phase')
 const overview = ref(false)
 const progress = shallowRef(store?.load() ?? EMPTY_PROJECT_PROGRESS)
 const askingToClear = ref(false)
+/** The panel open under the choices: the kinds of project, or the filters. */
+const panel = ref<'type' | 'filters'>()
+const togglePanel = (name: 'type' | 'filters') =>
+  (panel.value = panel.value === name ? undefined : name)
 const picker = useTemplateRef<HTMLElement>('picker')
 
 setPageTitle(PAGE_TITLE)
@@ -159,6 +166,8 @@ function chooseType(type: string | undefined) {
 }
 async function chooseComparedType(type: string) {
   await chooseType(type)
+  panel.value = 'type'
+  await nextTick()
   picker.value?.scrollIntoView?.()
 }
 function toggleTrait(id: string) {
@@ -191,6 +200,31 @@ function clearTicks() {
   progress.value = clearDone(progress.value, project.value)
   store?.save(progress.value)
   askingToClear.value = false
+}
+
+// --- the phase whose documents are listed
+const firstToDo = ref<string>()
+/** Each kind of project opens on the first phase that still has something to do. */
+watch(
+  () => wholeView.value?.scope,
+  () => {
+    const phases = wholeView.value?.phases ?? []
+    firstToDo.value = (phases.find((phase) => countDone(phase.all) < phase.all.length) ?? phases[0])
+      ?.id
+  },
+  { immediate: true },
+)
+const currentPhase = computed(() => choices.value.phase ?? firstToDo.value)
+/** The filters look in every phase; else one phase is open at a time. */
+const listedPhases = computed(
+  () =>
+    view.value?.phases.filter((phase) =>
+      filtering.value ? phase.shown.length > 0 : phase.id === currentPhase.value,
+    ) ?? [],
+)
+async function choosePhase(id: string) {
+  await choose({ phase: id })
+  if (filtering.value || !wide) document.getElementById(`etape-${id}`)?.scrollIntoView?.()
 }
 
 // --- the sheet of a document or of a gate; « back » closes the one opened from this page
@@ -241,64 +275,73 @@ const related = computed<ReadonlySet<string> | undefined>(() => {
 
 <template>
   <main class="project-page">
-    <BackToCourses />
-    <h1 class="page-title">Qui écrit quoi, du besoin à la mise en service</h1>
-    <p class="intro">
-      Tous les documents d'un projet industriel : qui les écrit, qui les valide, dans quel ordre.
-      Touche un document pour voir ses échanges.
-    </p>
+    <header class="project-head">
+      <div class="band">
+        <BackToCourses />
+        <h1>Projet industriel</h1>
+        <p class="lead">Qui écrit quoi, du besoin à la mise en service.</p>
+        <p>
+          Acheter une machine, déplacer un atelier, lancer un produit : à chaque étape, des
+          documents sont écrits, puis validés. Cette page les montre tous, dans l'ordre.
+        </p>
+      </div>
+    </header>
 
     <ErrorNotice
       v-if="failed"
+      class="band"
       kind="network"
       title="Chargement impossible"
       message="La carte n'a pas pu être chargée. Vérifie ta connexion puis réessaie."
       @retry="load"
     />
-    <p v-else-if="!map || !view || !wholeView" class="loading" aria-live="polite">
+    <p v-else-if="!map || !view || !wholeView" class="band loading" aria-live="polite">
       Chargement de la carte…
     </p>
 
     <template v-else>
-      <div ref="picker" class="picker-place">
-        <ProjectPicker :map="map" :view="wholeView" @choose="chooseType" @open="openDocument" />
-      </div>
-
-      <section class="progress-card" aria-label="Ton avancement">
-        <div class="done-line">
-          <span aria-live="polite"
-            ><strong>{{ totalDone }}</strong> fait{{ totalDone > 1 ? 's' : '' }} sur
-            {{ view.lines.length }} documents</span
+      <div class="band">
+        <div class="choices">
+          <button
+            type="button"
+            class="choice"
+            aria-controls="type-de-projet"
+            :aria-expanded="panel === 'type'"
+            @click="togglePanel('type')"
           >
-          <template v-if="totalDone > 0">
-            <button v-if="!askingToClear" type="button" class="link" @click="askingToClear = true">
-              Tout décocher
+            Type de projet : <strong>{{ wholeView.type?.name ?? 'général' }}</strong>
+          </button>
+          <button
+            type="button"
+            class="choice"
+            aria-controls="filtres"
+            :aria-expanded="panel === 'filters'"
+            @click="togglePanel('filters')"
+          >
+            Chercher, filtrer<template v-if="filterCount > 0"> ({{ filterCount }})</template>
+          </button>
+          <div class="layouts" role="group" aria-label="Présentation">
+            <button
+              v-for="item in LAYOUTS"
+              :key="item.id"
+              type="button"
+              class="choice"
+              :aria-pressed="layout === item.id"
+              @click="layout = item.id"
+            >
+              {{ item.name }}
             </button>
-            <span v-else class="confirm">
-              <button type="button" class="link danger" @click="clearTicks">
-                Oui, tout décocher
-              </button>
-              <button type="button" class="link" @click="askingToClear = false">Annuler</button>
-            </span>
-          </template>
+          </div>
         </div>
-        <progress
-          :value="totalDone"
-          :max="view.lines.length"
-          aria-label="Documents faits"
-        ></progress>
-        <p class="hint">Coche ce qui est fait : tes coches restent sur cet appareil.</p>
-      </section>
 
-      <div class="tools">
-        <label class="field">
-          <span class="field-name">Chercher un document</span>
-          <input v-model="words" type="search" placeholder="budget, essais, sécurité…" />
-        </label>
-        <details class="filters">
-          <summary>
-            Filtrer<span v-if="filterCount > 0" class="filter-count"> ({{ filterCount }})</span>
-          </summary>
+        <div v-show="panel === 'type'" id="type-de-projet" ref="picker" class="picker-place">
+          <ProjectPicker :map="map" :view="wholeView" @choose="chooseType" @open="openDocument" />
+        </div>
+        <div v-show="panel === 'filters'" id="filtres" class="filters">
+          <label class="field">
+            <span class="field-name">Chercher un document</span>
+            <input v-model="words" type="search" placeholder="budget, essais, sécurité…" />
+          </label>
           <div class="filter-fields">
             <label class="field">
               <span class="field-name">Je suis</span>
@@ -355,46 +398,89 @@ const related = computed<ReadonlySet<string> | undefined>(() => {
               <span>{{ trait.name }}</span>
             </label>
           </fieldset>
-        </details>
-      </div>
+        </div>
 
-      <div class="results">
-        <div class="layouts" role="group" aria-label="Présentation">
+        <section class="progress-line" aria-label="Ton avancement">
+          <div class="done-line">
+            <span aria-live="polite"
+              ><strong>{{ totalDone }}</strong> fait{{ totalDone > 1 ? 's' : '' }} sur
+              {{ view.lines.length }} documents</span
+            >
+            <template v-if="totalDone > 0">
+              <button
+                v-if="!askingToClear"
+                type="button"
+                class="link"
+                @click="askingToClear = true"
+              >
+                Tout décocher
+              </button>
+              <span v-else class="confirm">
+                <button type="button" class="link danger" @click="clearTicks">
+                  Oui, tout décocher
+                </button>
+                <button type="button" class="link" @click="askingToClear = false">Annuler</button>
+              </span>
+            </template>
+            <span v-else class="hint">Coche ce qui est fait : c'est gardé sur cet appareil.</span>
+          </div>
+          <progress
+            v-if="totalDone > 0"
+            :value="totalDone"
+            :max="view.lines.length"
+            aria-label="Documents faits"
+          ></progress>
+        </section>
+
+        <div v-if="layout === 'map' || filtering || filterCount > 0" class="results">
+          <label v-if="layout === 'map'" class="check">
+            <input v-model="overview" type="checkbox" />
+            <span>Vue d'ensemble</span>
+          </label>
+          <p class="result-count" aria-live="polite">
+            <template v-if="filtering">
+              {{ view.shownCount }} document{{ view.shownCount > 1 ? 's' : '' }} trouvé{{
+                view.shownCount > 1 ? 's' : ''
+              }}
+            </template>
+          </p>
           <button
-            v-for="item in LAYOUTS"
-            :key="item.id"
+            v-if="filtering || filterCount > 0"
             type="button"
-            :aria-pressed="layout === item.id"
-            @click="layout = item.id"
+            class="link"
+            @click="clearFilters"
           >
-            {{ item.name }}
+            Effacer les filtres
           </button>
         </div>
-        <label v-if="layout === 'map'" class="check">
-          <input v-model="overview" type="checkbox" />
-          <span>Vue d'ensemble</span>
-        </label>
-        <p class="result-count" aria-live="polite">
-          <template v-if="filtering">
-            {{ view.shownCount }} document{{ view.shownCount > 1 ? 's' : '' }} trouvé{{
-              view.shownCount > 1 ? 's' : ''
-            }}
-          </template>
-        </p>
-        <button
-          v-if="filtering || filterCount > 0"
-          type="button"
-          class="link"
-          @click="clearFilters"
-        >
-          Effacer les filtres
-        </button>
-      </div>
 
-      <p v-if="view.shownCount === 0" class="nothing">
-        Aucun document ne correspond. Essaie un autre mot ou efface les filtres.
-      </p>
-      <template v-if="layout === 'map'">
+        <p v-if="view.shownCount === 0" class="nothing">
+          Aucun document ne correspond. Essaie un autre mot ou efface les filtres.
+        </p>
+        <template v-if="layout === 'phase' && view.shownCount > 0">
+          <p v-if="!filtering" class="how">
+            Choisis ton type de projet, puis une étape. Chaque document dit qui l'écrit, à partir de
+            quoi, et quels cours aident à le rédiger.
+          </p>
+          <PhaseSteps
+            :phases="view.phases"
+            v-bind="!filtering && currentPhase ? { current: currentPhase } : {}"
+            @choose="choosePhase"
+          />
+          <PhaseDocuments
+            v-for="phase in listedPhases"
+            :key="phase.id"
+            :phase="phase"
+            :actors="actors"
+            :done="done"
+            v-bind="choices.actor ? { actor: choices.actor } : {}"
+            @open="openDocument"
+            @toggle="tick"
+            @gate="openSheet({ gate: phase.id })"
+          />
+        </template>
+      </div>
+      <div v-if="layout === 'map'" class="band map-band">
         <SwimlaneMap
           :view="wholeView"
           :groups="actorGroups(map, wholeView)"
@@ -413,45 +499,45 @@ const related = computed<ReadonlySet<string> | undefined>(() => {
           @actor="choose({ actor: choices.actor === $event ? undefined : $event })"
         />
         <MapLegend :groups="map.groups" />
-      </template>
-      <DocumentFolds
-        v-else-if="view.shownCount > 0"
-        :layout="layout"
-        :view="view"
-        :actor-rows="actorGroups(map, view)"
-        :actors="actors"
-        :done="done"
-        :filtering="filtering"
-        v-bind="choices.actor ? { actor: choices.actor } : {}"
-        @open="openDocument"
-        @toggle="tick"
-      />
-
-      <details class="part" :open="wide">
-        <summary><h2>Ce que l'IA peut faire, phase par phase</h2></summary>
-        <AssistantSection :view="wholeView" />
-      </details>
-      <details class="part" :open="wide">
-        <summary><h2>Tous les échanges, document par document</h2></summary>
-        <ExchangeTable :view="wholeView" :actors="map.actors" @open="openDocument" />
-      </details>
-      <details v-if="courses.length > 0" class="part" :open="wide">
-        <summary><h2>Les cours, au moment où ils servent</h2></summary>
-        <CourseSection
-          :phases="courses"
-          :view="wholeView"
-          :course-titles="courseTitles"
+      </div>
+      <div class="band">
+        <ActorFolds
+          v-if="layout === 'actor' && view.shownCount > 0"
+          :view="view"
+          :actor-rows="actorGroups(map, view)"
+          :actors="actors"
+          :done="done"
+          :filtering="filtering"
           @open="openDocument"
+          @toggle="tick"
         />
-      </details>
-      <details class="part" :open="wide">
-        <summary><h2>Tous les types de projet, comparés</h2></summary>
-        <TypeComparison :map="map" @choose="chooseComparedType" />
-      </details>
-      <details class="part" :open="wide">
-        <summary><h2>Les règles à connaître</h2></summary>
-        <RulesSection />
-      </details>
+
+        <details class="part">
+          <summary><h2>Ce que l'IA peut faire, étape par étape</h2></summary>
+          <AssistantSection :view="wholeView" />
+        </details>
+        <details class="part">
+          <summary><h2>Tous les échanges, document par document</h2></summary>
+          <ExchangeTable :view="wholeView" :actors="map.actors" @open="openDocument" />
+        </details>
+        <details v-if="courses.length > 0" class="part">
+          <summary><h2>Les cours, au moment où ils servent</h2></summary>
+          <CourseSection
+            :phases="courses"
+            :view="wholeView"
+            :course-titles="courseTitles"
+            @open="openDocument"
+          />
+        </details>
+        <details class="part">
+          <summary><h2>Tous les types de projet, comparés</h2></summary>
+          <TypeComparison :map="map" @choose="chooseComparedType" />
+        </details>
+        <details class="part">
+          <summary><h2>Les règles à connaître</h2></summary>
+          <RulesSection />
+        </details>
+      </div>
 
       <DocumentSheet
         v-if="sheet"
@@ -483,16 +569,87 @@ const related = computed<ReadonlySet<string> | undefined>(() => {
 
 <style scoped>
 /* A phone first; the wider screens only add to it, at the end. */
-.project-page {
+.band {
   box-sizing: border-box;
-  max-width: 78rem;
-  margin: 0 auto;
-  padding: 1rem;
+  max-width: 77.5rem;
+  margin-inline: auto;
+  padding-inline: max(1rem, 2.4vw);
 }
 
-.intro {
-  margin: 0.25rem 0 1rem;
+/* The colours of the phases, from the need to the last one. */
+.project-head {
+  padding-block: 0.5rem 1.25rem;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-violet));
+  color: var(--color-background);
+}
+
+.project-head :focus-visible {
+  outline-color: var(--color-background);
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 4.6vw, 3rem);
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+
+.project-head p {
+  max-width: 44em;
+  margin: 0.5rem 0 0;
+}
+
+.project-head .lead {
+  font-weight: 650;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 1.25rem;
+}
+
+/* As the school years of the page « Cours ». */
+.choice {
+  min-height: 2.75rem;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.choice:hover {
+  border-color: var(--color-text);
+}
+
+.choice[aria-expanded]::after {
+  content: ' +' / '';
+}
+
+.choice[aria-expanded='true']::after {
+  content: ' −' / '';
+}
+
+.choice[aria-pressed='true'] {
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: var(--color-background);
+  font-weight: 650;
+}
+
+.how {
+  margin: 0.25rem 0 0.875rem;
   color: var(--color-muted);
+}
+
+.filters {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: var(--color-surface);
 }
 
 .field {
@@ -513,7 +670,6 @@ input[type='search'] {
   min-height: 2.75rem;
   padding: 0.4rem 0.75rem;
   border: 1px solid var(--color-border);
-  border-radius: 0.6rem;
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
@@ -524,10 +680,9 @@ input[type='search'] {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0 1rem;
+  gap: 0 1.25rem;
   min-height: 2.75rem;
-  margin-top: 0.25rem;
+  margin-top: 0.5rem;
 }
 
 .confirm {
@@ -538,10 +693,8 @@ input[type='search'] {
 progress {
   display: block;
   width: 100%;
-  height: 0.5rem;
+  height: 3px;
   border: 0;
-  border-radius: 999px;
-  overflow: hidden;
   background: var(--color-border);
   accent-color: var(--color-green);
 }
@@ -579,15 +732,9 @@ progress::-moz-progress-bar {
   color: var(--color-pink);
 }
 
-summary {
-  display: list-item;
-  padding: 0.6rem 0;
-  color: var(--color-accent);
-  cursor: pointer;
-}
-
 .filter-fields {
   display: grid;
+  margin-top: 1rem;
   gap: 0.75rem;
   padding: 0.25rem 0 0.75rem;
 }
@@ -624,49 +771,6 @@ summary {
   margin: 0;
 }
 
-.layouts {
-  display: flex;
-  width: 100%;
-  margin: 0 0 0.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.layouts button {
-  flex: 1 0 auto;
-  min-height: 2.75rem;
-  padding: 0.45rem 0.75rem;
-  white-space: nowrap;
-  border: 0;
-  background: transparent;
-  color: var(--color-muted);
-  font: inherit;
-  cursor: pointer;
-}
-
-.layouts button[aria-pressed='true'] {
-  background: linear-gradient(90deg, var(--color-glow-accent), var(--color-glow-violet));
-  color: var(--color-text);
-  font-weight: 600;
-}
-
-.picker-place {
-  scroll-margin-top: 5rem;
-}
-
-.progress-card {
-  margin: 1rem 0;
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
-  background: var(--color-surface);
-}
-
-.progress-card .hint {
-  margin: 0.4rem 0;
-}
-
 .results {
   margin-top: 0.75rem;
 }
@@ -686,15 +790,54 @@ summary {
   font-weight: 600;
 }
 
+.layouts {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.picker-place {
+  margin-top: 1rem;
+  scroll-margin-top: calc(var(--header-height, 0px) + 1rem);
+}
+
+/* The other parts, folded, as the other ways in of the page « Cours ». */
 .part {
-  margin-top: 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.part:first-of-type {
+  margin-top: 2.5rem;
   border-top: 1px solid var(--color-border);
+}
+
+.part summary {
+  padding: 0.875rem 0;
+  list-style: none;
+  cursor: pointer;
+}
+
+.part summary::-webkit-details-marker {
+  display: none;
 }
 
 .part h2 {
   display: inline;
-  color: var(--color-text);
-  font-size: 1.2rem;
+  font-size: 1.1875rem;
+  font-weight: 650;
+}
+
+.part summary::after {
+  color: var(--color-muted);
+  content: ' +' / '';
+}
+
+.part[open] summary::after {
+  content: ' −' / '';
+}
+
+.part summary:hover h2 {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 @media (min-width: 40rem) {
@@ -705,38 +848,17 @@ summary {
 }
 
 @media (min-width: 64rem) {
-  .project-page {
+  /* The whole map takes the width of the screen: eight phases side by side. */
+  .map-band {
     max-width: 118rem;
-    padding-inline: 1.5rem;
   }
 
-  .tools {
-    display: grid;
-    grid-template-columns: 24rem minmax(0, 1fr);
-    align-items: start;
-    gap: 0 1.5rem;
-  }
-
-  .filters summary {
-    margin-top: 1.9rem;
+  .layouts {
+    margin-left: auto;
   }
 
   .traits {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .layouts {
-    width: auto;
-    margin-bottom: 0.5rem;
-  }
-
-  .part {
-    margin-top: 1.75rem;
-    padding-top: 0.75rem;
-  }
-
-  .part h2 {
-    font-size: 1.5rem;
   }
 }
 </style>
