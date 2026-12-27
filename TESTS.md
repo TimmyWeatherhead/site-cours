@@ -1341,7 +1341,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/app/offline/__tests__/offline.spec.ts` (7)
+### `src/app/offline/__tests__/offline.spec.ts` (8)
 
 **Vérifie** : Le téléchargement de tous les cours pour la lecture hors ligne et le service worker.
 
@@ -1356,6 +1356,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - asks again for a file still on its way when the worker takes the page over
 - does without where the browser refuses it
 - describes the installed application, which opens on Timmy's home page
+- names the application after the site, with a name that fits under its icon
 
 </details>
 

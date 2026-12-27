@@ -86,7 +86,7 @@ for (const page of pages) {
 }
 await writeFile(
   resolve(siteRoot, MANIFEST_FILE),
-  JSON.stringify(webManifest(siteName, catalog.description, language), null, 2),
+  JSON.stringify(webManifest(config.identity.siteName, catalog.description, language), null, 2),
   'utf8',
 )
 // The sitemap lists public addresses: none without the address of the site.

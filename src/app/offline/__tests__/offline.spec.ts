@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import type { CatalogDocument } from '../../../catalog/application/contentDocuments.ts'
 import {
@@ -7,6 +8,7 @@ import {
   startOffline,
   type WorkerContainer,
 } from '../offline.ts'
+import { SITE_SETTINGS } from '../../../config/application/siteSettings.ts'
 import { APP_ICONS, webManifest } from '../webManifest.ts'
 
 const catalog: CatalogDocument = {
@@ -154,5 +156,20 @@ describe('offline reading', () => {
     expect(manifest.id).toBe('/site-cours/')
     expect(manifest.icons).toBe(APP_ICONS)
     expect(APP_ICONS.some((icon) => icon.purpose === 'maskable')).toBe(true)
+  })
+
+  it('names the application after the site, with a name that fits under its icon', () => {
+    const { siteName } = SITE_SETTINGS.identity
+    expect(webManifest(siteName, null)).toMatchObject({
+      name: 'Timmy Weatherhead',
+      short_name: 'Timmy',
+    })
+    expect(webManifest('Cours', null).short_name).toBe('Cours')
+    // The one written in the built site: the name in the settings, not the title of the courses.
+    const tool = readFileSync('tools/build-pages.ts', 'utf8')
+    expect(tool).toContain('webManifest(config.identity.siteName, ')
+    // The one of the development server says the same.
+    const committed = JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8'))
+    expect(committed).toEqual({ ...webManifest(siteName, null, 'fr'), icons: [...APP_ICONS] })
   })
 })

@@ -3,7 +3,7 @@
  * application in its own window, with the cube of the tab icon. It opens on
  * Timmy's home page, which names this same manifest, and holds both sites
  * (asked by Timmy on 2026-12-26). Written in the built site by tools/build-pages.ts, with the
- * name of the site.
+ * name of the site in config/site.json (asked by Timmy on 2026-12-27).
  */
 import { TIMMY_HOME } from '../../navigation/domain/timmyHome.ts'
 
@@ -24,10 +24,15 @@ const BACKGROUND = '#14161a'
  */
 const APPLICATION_ID = '/site-cours/'
 
+/** What a phone shows of a name under an icon, about. */
+const ICON_NAME_LENGTH = 12
+const nameUnderIcon = (siteName: string) =>
+  siteName.length <= ICON_NAME_LENGTH ? siteName : (siteName.split(' ')[0] ?? siteName)
+
 export function webManifest(siteName: string, description: string | null, language?: string) {
   return {
     name: siteName,
-    short_name: siteName.length <= 12 ? siteName : 'Cours',
+    short_name: nameUnderIcon(siteName),
     ...(description ? { description } : {}),
     ...(language ? { lang: language } : {}),
     id: APPLICATION_ID,
