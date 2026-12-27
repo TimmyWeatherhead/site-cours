@@ -15,8 +15,10 @@ export interface ScrollState {
 export interface GearTravel {
   /** Share of a turn already done at the top of the page. */
   readonly start: number
-  /** Turns done from the top to the bottom. */
+  /** Turns done from the top to the bottom of a long page. */
   readonly turns: number
+  /** Screen heights to scroll for one turn at least: a short page turns less, never faster. */
+  readonly screensPerTurn: number
 }
 
 export interface PageLayout {
@@ -44,9 +46,15 @@ export function scrollProgress({ scrollTop, scrollHeight, viewportHeight }: Scro
   return Math.max(0, Math.min(1, scrollTop / room))
 }
 
-/** Turns of the gears for a progress of the page. */
-export function contactProgress(progress: number, travel: GearTravel): number {
-  return travel.start + progress * travel.turns
+/** Turns of the gears from the top to the bottom of this page, as far as its height allows. */
+export function turnsOverPage(page: ScrollState, travel: GearTravel): number {
+  const screens = Math.max(0, page.scrollHeight - page.viewportHeight) / page.viewportHeight
+  return Math.min(travel.turns, screens / travel.screensPerTurn)
+}
+
+/** Turns done where the reader is in the page. */
+export function contactProgress(page: ScrollState, travel: GearTravel): number {
+  return travel.start + scrollProgress(page) * turnsOverPage(page, travel)
 }
 
 export function freeMargins(layout: PageLayout, minimumWidth: number): FreeMargins {

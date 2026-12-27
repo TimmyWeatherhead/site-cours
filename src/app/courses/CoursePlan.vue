@@ -4,7 +4,7 @@
  * all the larger as it holds more courses. The cells glide to their new place
  * when another school year is chosen (N2).
  */
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
 import type { SubjectDocument } from '../../catalog/application/contentDocuments.ts'
 import { countCourses } from '../../catalog/application/filterCatalog.ts'
@@ -31,6 +31,13 @@ onMounted(() => {
 })
 onBeforeUnmount(() => observer?.disconnect())
 
+/** Only another school year moves the cells: the page opens with the plan already in place. */
+const gliding = ref(false)
+watch(
+  () => props.subjects,
+  () => (gliding.value = true),
+)
+
 const share = (value: number) => `${value * 100}%`
 const cells = computed(() =>
   drawCoursePlan(
@@ -48,7 +55,7 @@ const cells = computed(() =>
 </script>
 
 <template>
-  <ul ref="plan" class="course-plan" aria-label="Matières">
+  <ul ref="plan" class="course-plan" :class="{ gliding }" aria-label="Matières">
     <li
       v-for="{ subject, place } in cells"
       :key="subject.id"
@@ -80,6 +87,9 @@ const cells = computed(() =>
   box-sizing: border-box;
   padding: 0 3px 3px 0;
   container-type: size;
+}
+
+.gliding .cell {
   transition:
     left 0.35s,
     top 0.35s,
@@ -132,7 +142,7 @@ const cells = computed(() =>
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cell {
+  .gliding .cell {
     transition: none;
   }
 }

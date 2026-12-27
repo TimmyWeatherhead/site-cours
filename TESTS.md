@@ -203,7 +203,7 @@ Puis le test **abîme un seul point** du modèle (enlève une section, met une f
 | Couleur héritée d'un groupe          | `svg-texte-clair` |
 | Texte blanc sur forme colorée permis | —                 |
 
-#### `src/app/courses/__tests__/CoursesPage.spec.ts` (11)
+#### `src/app/courses/__tests__/CoursesPage.spec.ts` (12)
 
 **Vérifie** : La page « Cours » (plan, classes, reprise, autres entrées) et la page « Parcours ».
 
@@ -215,6 +215,7 @@ Puis le test **abîme un seul point** du modèle (enlève une section, met une f
 - leads to the other ways in under the plan, the tip sheets folded
 - shows the tip sheets unfolded from the « Tips » link of the footer
 - counts only the courses of the year chosen, and keeps it for the next visit
+- opens with the plan in place: the cells glide only when another year is chosen
 - shows the year of a shared link without replacing the usual one, on the way to a subject too
 - shows every course for an unknown year in the address
 - offers to take a started course up again, nothing at the first visit
@@ -3883,11 +3884,11 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 - grows the spiral by the golden ratio squared over one turn (Fibonacci spiral)
 - gives the gears a number of teeth taken from the Fibonacci sequence
-- turns the gears at least one full turn over the whole page
+- turns the gears at least one full turn over a long page
 
 </details>
 
-### `src/decor/domain/__tests__/decorConfig.spec.ts` (5)
+### `src/decor/domain/__tests__/decorConfig.spec.ts` (6)
 
 **Vérifie** : Le fichier config/decor.json : nombres positifs, dents de la suite de Fibonacci, course d'un tour au moins, réglage inconnu signalé.
 
@@ -3899,6 +3900,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - asks for a number of teeth taken from the Fibonacci sequence
 - refuses sizes that are not positive numbers
 - asks for a start within the first turn and at least one full turn
+- asks for the screens to scroll for one turn
 - names an unknown or missing setting
 
 </details>
@@ -3926,7 +3928,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/decor/domain/__tests__/marginDecor.spec.ts` (7)
+### `src/decor/domain/__tests__/marginDecor.spec.ts` (9)
 
 **Vérifie** : La place du décor dans les marges libres et sa progression avec le défilement de la page.
 
@@ -3937,7 +3939,9 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - goes from 0 at the top of the page to 1 at the bottom
 - stays at 0 on a page shorter than the window
 - stays between 0 and 1 when the page bounces past its ends
-- goes through the chosen number of turns from the top to the bottom of the page
+- goes through the chosen number of turns from the top to the bottom of a long page
+- turns less on a short page, at the pace of one turn for four screens
+- stays still on a page that does not scroll
 - opens both margins when the column leaves room on each side
 - starts the left margin after the side bar, and drops it when too narrow
 - opens no margin on a narrow screen

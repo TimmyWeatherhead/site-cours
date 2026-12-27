@@ -99,7 +99,9 @@ function followCourseLink(event: MouseEvent) {
       >
     </p>
 
-    <p v-if="state.status === 'loading'" aria-live="polite">Chargement de l'exercice…</p>
+    <p v-if="state.status === 'loading'" class="loading" aria-live="polite">
+      Chargement de l'exercice…
+    </p>
 
     <template v-else-if="state.status === 'ready'">
       <!-- Built from Markdown with raw HTML disabled (html: false): no author HTML gets here. -->

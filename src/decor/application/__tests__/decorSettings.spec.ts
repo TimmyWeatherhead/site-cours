@@ -11,7 +11,7 @@ describe('DECOR_SETTINGS', () => {
     expect(fibonacci).toContain(DECOR_SETTINGS.gears.teeth)
   })
 
-  it('turns the gears at least one full turn over the whole page', () => {
+  it('turns the gears at least one full turn over a long page', () => {
     expect(DECOR_SETTINGS.travel.turns).toBeGreaterThanOrEqual(1)
   })
 })

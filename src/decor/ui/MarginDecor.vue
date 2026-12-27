@@ -13,7 +13,6 @@ import { createGearPair, gearOutline, meshAt } from '../domain/fibonacciGears.ts
 import {
   contactProgress,
   freeMargins,
-  scrollProgress,
   type FreeMargins,
   type Margin,
 } from '../domain/marginDecor.ts'
@@ -34,9 +33,9 @@ const reach = pair.outerRadius + DRAWING_PADDING_TEETH * DECOR_SETTINGS.gears.to
 const viewBox = `${-reach} ${-reach} ${2 * reach} ${pair.axleDistance + 2 * reach}`
 
 const margins = ref<FreeMargins>({ left: undefined, right: undefined })
-const progress = ref(0)
+const turnsDone = ref<number>(DECOR_SETTINGS.travel.start)
 
-const mesh = computed(() => meshAt(pair, contactProgress(progress.value, DECOR_SETTINGS.travel)))
+const mesh = computed(() => meshAt(pair, turnsDone.value))
 const drivingTransform = computed(() => `rotate(${mesh.value.drivingTurn * DEGREES_PER_RADIAN})`)
 const drivenTransform = computed(
   () =>
@@ -59,11 +58,14 @@ function followScroll() {
   if (frame) return
   frame = requestAnimationFrame(() => {
     frame = 0
-    progress.value = scrollProgress({
-      scrollTop: window.scrollY,
-      scrollHeight: document.documentElement.scrollHeight,
-      viewportHeight: window.innerHeight,
-    })
+    turnsDone.value = contactProgress(
+      {
+        scrollTop: window.scrollY,
+        scrollHeight: document.documentElement.scrollHeight,
+        viewportHeight: window.innerHeight,
+      },
+      DECOR_SETTINGS.travel,
+    )
   })
 }
 

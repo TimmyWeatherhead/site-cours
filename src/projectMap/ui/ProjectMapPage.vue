@@ -255,7 +255,9 @@ const related = computed<ReadonlySet<string> | undefined>(() => {
       message="La carte n'a pas pu être chargée. Vérifie ta connexion puis réessaie."
       @retry="load"
     />
-    <p v-else-if="!map || !view || !wholeView" aria-live="polite">Chargement de la carte…</p>
+    <p v-else-if="!map || !view || !wholeView" class="loading" aria-live="polite">
+      Chargement de la carte…
+    </p>
 
     <template v-else>
       <div ref="picker" class="picker-place">

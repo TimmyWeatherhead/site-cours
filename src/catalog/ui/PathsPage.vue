@@ -35,7 +35,9 @@ onBeforeUnmount(() => setPageTitle())
       <h1 class="page-title">Parcours</h1>
       <p class="intro">Par où commencer, dans quel ordre lire : le parcours de chaque matière.</p>
     </template>
-    <p v-if="state.status === 'loading'" aria-live="polite">Chargement des cours…</p>
+    <p v-if="state.status === 'loading'" class="loading" aria-live="polite">
+      Chargement des cours…
+    </p>
     <template v-else-if="catalog">
       <section
         v-for="{ subject, pages } in paths"

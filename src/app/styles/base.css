@@ -95,6 +95,22 @@
   --tint: var(--color-pink);
 }
 
+/* A page that loads: its message only shows when the wait is felt, and the footer
+   stays below the screen, so that a quick page does not flash. */
+main:has(> .loading) {
+  min-height: 100vh;
+}
+
+.loading {
+  animation: late-message 0s 0.5s both;
+}
+
+@keyframes late-message {
+  from {
+    visibility: hidden;
+  }
+}
+
 /* Room taken at the bottom of a phone or a tablet by the entries of the site (MainNav.vue). */
 :root {
   --bottom-bar: 0px;

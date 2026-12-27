@@ -113,7 +113,9 @@ function forget() {
   <main class="review-page">
     <h1 class="page-title">Réviser</h1>
 
-    <p v-if="state.status === 'loading'" aria-live="polite">Chargement des cours…</p>
+    <p v-if="state.status === 'loading'" class="loading" aria-live="polite">
+      Chargement des cours…
+    </p>
 
     <template v-else-if="state.status === 'found' && summary">
       <ResumeCard :catalog="state.catalog" />

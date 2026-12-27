@@ -68,7 +68,7 @@ onBeforeUnmount(() => window.clearInterval(timer))
 
 <template>
   <span class="site-logo" @mouseenter="enter" @mouseleave="leave">
-    <svg aria-hidden="true" viewBox="0 0 64 64" width="26" height="26">
+    <svg aria-hidden="true" viewBox="6 6 52 52" width="28" height="28">
       <defs>
         <linearGradient
           id="site-logo-gradient"

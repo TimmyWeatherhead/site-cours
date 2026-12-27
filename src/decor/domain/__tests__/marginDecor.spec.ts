@@ -19,11 +19,26 @@ describe('scrollProgress', () => {
 })
 
 describe('contactProgress', () => {
-  it('goes through the chosen number of turns from the top to the bottom of the page', () => {
-    const travel = { start: 0.1, turns: 2 }
-    expect(contactProgress(0, travel)).toBeCloseTo(0.1)
-    expect(contactProgress(0.5, travel)).toBeCloseTo(1.1)
-    expect(contactProgress(1, travel)).toBeCloseTo(2.1)
+  const travel = { start: 0.1, turns: 2, screensPerTurn: 4 }
+  const page = (screens: number, scrollTop: number) => ({
+    scrollTop,
+    scrollHeight: screens * 1000,
+    viewportHeight: 1000,
+  })
+
+  it('goes through the chosen number of turns from the top to the bottom of a long page', () => {
+    expect(contactProgress(page(21, 0), travel)).toBeCloseTo(0.1)
+    expect(contactProgress(page(21, 10000), travel)).toBeCloseTo(1.1)
+    expect(contactProgress(page(21, 20000), travel)).toBeCloseTo(2.1)
+  })
+
+  it('turns less on a short page, at the pace of one turn for four screens', () => {
+    expect(contactProgress(page(1.2, 200), travel)).toBeCloseTo(0.15)
+    expect(contactProgress(page(3, 2000), travel)).toBeCloseTo(0.6)
+  })
+
+  it('stays still on a page that does not scroll', () => {
+    expect(contactProgress(page(0.8, 0), travel)).toBeCloseTo(0.1)
   })
 })
 

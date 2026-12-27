@@ -181,7 +181,8 @@ watch(menuOpen, (open) => {
   align-items: center;
   min-height: 3.75rem;
   box-sizing: border-box;
-  padding: 0.375rem max(1rem, 2.4vw);
+  /* The name and the entries stay above the column of the pages, as on Timmy's home page. */
+  padding: 0.375rem calc(max(1rem, 2.4vw) + max(0px, (100% - 77.5rem) / 2));
   /* Same motion as the reading bar of a course (CoursePage.vue). */
   transition: transform var(--header-motion);
 }
@@ -300,6 +301,11 @@ watch(menuOpen, (open) => {
   transform: none;
 }
 
+/* The footer waits for its page, instead of showing alone at the top for an instant. */
+.site-content:not(:has(> main)) .site-footer {
+  visibility: hidden;
+}
+
 .site-footer {
   max-width: 66rem;
   margin: 3rem auto 0;
@@ -310,6 +316,15 @@ watch(menuOpen, (open) => {
 @media (max-width: 29.99rem) {
   .site-header {
     gap: 0.75rem;
+  }
+}
+
+/* Room beside the column: the button of the menu sits there and does not push the name. */
+@media (min-width: 87.5rem) {
+  .menu-button {
+    position: absolute;
+    left: 1rem;
+    margin-inline: 0;
   }
 }
 

@@ -438,7 +438,7 @@ function followCourseLink(event: MouseEvent) {
       aria-hidden="true"
       :style="{ '--reading': pagePercent / 100 }"
     ></div>
-    <p v-if="state.status === 'loading'" aria-live="polite">Chargement du cours…</p>
+    <p v-if="state.status === 'loading'" class="loading" aria-live="polite">Chargement du cours…</p>
 
     <div v-else-if="state.status === 'found'" class="course-layout">
       <header class="course-head">

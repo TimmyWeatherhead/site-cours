@@ -166,7 +166,9 @@ onBeforeUnmount(() => setPageTitle())
 
 <template>
   <main class="subject-page" :data-subject="subject">
-    <p v-if="state.status === 'loading'" class="band" aria-live="polite">Chargement des cours…</p>
+    <p v-if="state.status === 'loading'" class="band loading" aria-live="polite">
+      Chargement des cours…
+    </p>
 
     <ErrorNotice
       v-else-if="missing"

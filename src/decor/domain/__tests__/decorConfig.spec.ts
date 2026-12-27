@@ -4,7 +4,7 @@ import { readDecorConfig } from '../decorConfig.ts'
 const VALID = {
   $comment: 'décor',
   gears: { innerRadius: 40, teeth: 21, toothDepth: 7, samplesPerTooth: 10 },
-  travel: { start: 0.14, turns: 1 },
+  travel: { start: 0.14, turns: 1, screensPerTurn: 4 },
   minimumMarginRem: 15,
 }
 
@@ -29,11 +29,18 @@ describe('readDecorConfig', () => {
   })
 
   it('asks for a start within the first turn and at least one full turn', () => {
-    expect(readDecorConfig({ ...VALID, travel: { start: 1.2, turns: 1 } }).problems).toEqual([
-      '« travel » doit vérifier 0 ≤ start < 1 et turns ≥ 1, pas start 1.2 et turns 1',
-    ])
-    expect(readDecorConfig({ ...VALID, travel: { start: 0, turns: 0.7 } }).problems).toEqual([
-      '« travel » doit vérifier 0 ≤ start < 1 et turns ≥ 1, pas start 0 et turns 0.7',
+    expect(readDecorConfig({ ...VALID, travel: { ...VALID.travel, start: 1.2 } }).problems).toEqual(
+      ['« travel » doit vérifier 0 ≤ start < 1 et turns ≥ 1, pas start 1.2 et turns 1'],
+    )
+    expect(
+      readDecorConfig({ ...VALID, travel: { ...VALID.travel, start: 0, turns: 0.7 } }).problems,
+    ).toEqual(['« travel » doit vérifier 0 ≤ start < 1 et turns ≥ 1, pas start 0 et turns 0.7'])
+  })
+
+  it('asks for the screens to scroll for one turn', () => {
+    const travel = { ...VALID.travel, screensPerTurn: 0 }
+    expect(readDecorConfig({ ...VALID, travel }).problems).toEqual([
+      '« travel.screensPerTurn » doit être un nombre positif, pas 0',
     ])
   })
 

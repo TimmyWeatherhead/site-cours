@@ -219,7 +219,9 @@ function openCourse(event: MouseEvent, id: string) {
       lire et reliés par leurs prérequis.
     </p>
 
-    <p v-if="state.status === 'loading'" aria-live="polite">Chargement des métiers…</p>
+    <p v-if="state.status === 'loading'" class="loading" aria-live="polite">
+      Chargement des métiers…
+    </p>
 
     <ErrorNotice
       v-else-if="state.status === 'error'"

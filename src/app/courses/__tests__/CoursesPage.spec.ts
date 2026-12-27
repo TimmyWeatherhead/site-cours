@@ -54,6 +54,13 @@ describe('page « Cours » (N1, N2, N7)', () => {
     expect(document.title).not.toContain('BAC+1')
   })
 
+  it('opens with the plan in place: the cells glide only when another year is chosen', async () => {
+    const { page, press } = await openPage('/')
+    expect(page.find('.course-plan').classes()).not.toContain('gliding')
+    await press('.grade-choice', 'BAC+1')
+    expect(page.find('.course-plan').classes()).toContain('gliding')
+  })
+
   it('shows the year of a shared link without replacing the usual one, on the way to a subject too', async () => {
     useVisitorGrade().choose('terminale')
     const { page } = await openPage('/classe/bac-1')

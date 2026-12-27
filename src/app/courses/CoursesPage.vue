@@ -80,7 +80,9 @@ onBeforeUnmount(() => setPageTitle())
     <h1 v-if="state.status === 'loading' || catalog" class="page-title">
       {{ shown ? gradeTitle(shown.name) : 'Cours' }}
     </h1>
-    <p v-if="state.status === 'loading'" aria-live="polite">Chargement des cours…</p>
+    <p v-if="state.status === 'loading'" class="loading" aria-live="polite">
+      Chargement des cours…
+    </p>
 
     <template v-else-if="catalog">
       <GradePicker

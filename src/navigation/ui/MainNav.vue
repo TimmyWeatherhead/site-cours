@@ -37,7 +37,7 @@ function currentMark(id: MainEntryId, entryRoute: string) {
       <svg v-if="bar" aria-hidden="true" viewBox="0 0 24 24" class="entry-icon">
         <path :d="ICONS[entry.id]" />
       </svg>
-      <span>{{ entry.label }}</span>
+      <span class="entry-name" :data-label="entry.label">{{ entry.label }}</span>
       <span v-if="entry.id === 'review' && dueCount > 0" class="due-count"
         >{{ dueCount
         }}<span class="visually-hidden">
@@ -73,6 +73,16 @@ function currentMark(id: MainEntryId, entryRoute: string) {
 .main-entry[aria-current] {
   border-color: var(--color-text);
   font-weight: 650;
+}
+
+/* The room of the bold name is always kept: marking an entry does not push the others. */
+.entry-name::after {
+  display: block;
+  height: 0;
+  overflow: hidden;
+  content: attr(data-label) / '';
+  font-weight: 650;
+  visibility: hidden;
 }
 
 .due-count {

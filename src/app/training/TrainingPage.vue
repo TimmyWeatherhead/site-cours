@@ -250,7 +250,7 @@ watch(askedCourseId, load, { immediate: true })
       <RouterLink :to="`${COURSE_ROUTE}/${tested.id}`">{{ tested.title }}</RouterLink>
     </p>
 
-    <p v-if="status === 'loading'" aria-live="polite">Chargement des exercices…</p>
+    <p v-if="status === 'loading'" class="loading" aria-live="polite">Chargement des exercices…</p>
 
     <ErrorNotice
       v-else-if="status === 'updated'"
