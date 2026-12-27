@@ -141,6 +141,10 @@ function report(route: string, when: string, findings: Findings): void {
   if (findings.overflow.length + findings.layout.length + findings.covered.length === 0) return
   failures += 1
   console.error(`${route}, ${when} :`)
+  // Written beside the check on GitHub too, where its log asks for an account.
+  if (process.env.GITHUB_ACTIONS === 'true') {
+    console.log(`::error::${route}, ${when} : ${JSON.stringify(findings).replace(/%/g, '%25')}`)
+  }
   for (const problem of findings.layout) console.error(`  ${PROBLEMS[problem]}`)
   for (const item of findings.overflow) {
     console.error(

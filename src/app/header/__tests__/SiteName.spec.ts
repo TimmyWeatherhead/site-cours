@@ -1,7 +1,10 @@
-import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import SiteName from '../SiteName.vue'
+
+// The logo turns on a timer: left mounted, it would tick after the end of the tests.
+enableAutoUnmount(afterEach)
 
 async function mountName(name?: string) {
   const router = createRouter({
