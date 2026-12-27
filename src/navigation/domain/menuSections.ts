@@ -48,7 +48,8 @@ export const PAGES_UNDER_THE_PLAN = pagesUnderThePlan(SITE_SETTINGS)
 
 /** Under « Plus »: with the four entries, every page is in the menu (asked by Timmy on 2026-12-27). */
 export const PAGES_UNDER_MORE: readonly { readonly route: string; readonly label: string }[] = [
-  ...PAGES_UNDER_THE_PLAN,
+  { route: PROJECT_MAP_ROUTE, label: 'Projet industriel' },
+  ...PAGES_UNDER_THE_PLAN.filter((page) => page.route !== PROJECT_MAP_ROUTE),
   { route: `/#${TIPS_ANCHOR}`, label: 'Tips' },
   { route: `${REVIEW_ROUTE}#${SAVED_DATA_ANCHOR}`, label: 'Mes données' },
   { route: LEGAL_ROUTE, label: 'Mentions légales' },

@@ -3815,6 +3815,19 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
+### `src/projectMap/application/__tests__/projectSummaries.spec.ts` (2)
+
+**Vérifie** : Le résumé de chaque type de projet, publié pour la page d'accueil de Timmy.
+
+**Simule** : aucune : fonction pure.
+
+<details><summary>Les tests</summary>
+
+- count the documents of each phase, for the general project and each kind
+- name the decisive documents and what to watch
+
+</details>
+
 ### `src/projectMap/ui/__tests__/ProjectMapPage.spec.ts` (18)
 
 **Vérifie** : La page Projet industriel : étapes en chevrons et leurs documents, liste par métier, carte adaptée à la largeur, type gardé dans l'adresse, coches, recherche, fiches d'un document et d'un jalon, accessibilité (axe).
