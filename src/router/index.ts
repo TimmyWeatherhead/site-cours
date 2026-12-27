@@ -32,16 +32,15 @@ const router = createRouter({
       return savedPosition
     }
     // A choice kept in the address of the same page leaves the visitor where they are.
-    if (to.meta.keepsScroll && to.name === from.name) return false
+    if (to.meta.keepsScroll && to.path === from.path) return false
     return to.hash === '' ? { top: 0 } : false
   },
   routes: [
-    { path: '/', name: 'home', component: () => import('../catalog/ui/HomePage.vue') },
+    { path: '/', name: 'home', component: () => import('../app/courses/CoursesPage.vue') },
     {
       path: PATHS_ROUTE,
       name: 'paths',
-      component: () => import('../catalog/ui/HomePage.vue'),
-      props: { tab: 'paths' },
+      component: () => import('../catalog/ui/PathsPage.vue'),
     },
     ...(SITE_SETTINGS.careers ? [CAREERS_PAGE] : []),
     {
@@ -53,13 +52,14 @@ const router = createRouter({
     {
       path: `${SUBJECT_ROUTE}/:subject`,
       name: 'subject',
-      component: () => import('../catalog/ui/HomePage.vue'),
+      component: () => import('../app/subject/SubjectPage.vue'),
       props: true,
+      meta: { keepsScroll: true },
     },
     {
       path: `${GRADE_ROUTE}/:grade`,
       name: 'grade',
-      component: () => import('../catalog/ui/HomePage.vue'),
+      component: () => import('../app/courses/CoursesPage.vue'),
       props: true,
     },
     {

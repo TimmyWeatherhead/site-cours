@@ -143,7 +143,7 @@ const placeOf = (found: CourseFound) =>
 
 <template>
   <main class="search-page">
-    <h1 class="aurora-title">Recherche</h1>
+    <h1 class="page-title">Recherche</h1>
     <form role="search" class="search-form" @submit.prevent="submit">
       <label for="search-words">Rechercher dans les cours, par mots ou par ID</label>
       <input
@@ -366,13 +366,11 @@ const placeOf = (found: CourseFound) =>
 
 .result-place {
   color: var(--color-muted);
-  font-family: var(--font-code);
   font-size: 0.8rem;
 }
 
 .result-reference {
   color: var(--color-muted);
-  font-family: var(--font-code);
   font-size: 0.8rem;
 }
 </style>

@@ -31,7 +31,7 @@ export function addRunButtons(root: ParentNode, run: () => RunCode, firstRun: ()
     output.hidden = true
     const title = document.createElement('p')
     title.className = 'code-output-title'
-    title.textContent = '$ python — sortie'
+    title.textContent = 'Sortie Python'
     const text = document.createElement('pre')
     text.setAttribute('aria-live', 'polite')
     output.append(title, text)

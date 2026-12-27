@@ -109,7 +109,6 @@ const open = ref(false)
   position: relative;
   flex: none;
   color: var(--color-muted);
-  font-family: var(--font-code);
   font-size: 0.75rem;
 }
 
@@ -117,7 +116,6 @@ const open = ref(false)
   display: block;
   margin: 0.6rem 0 0.15rem 1.4rem;
   color: var(--color-cyan);
-  font-family: var(--font-code);
   font-size: 0.75rem;
 }
 

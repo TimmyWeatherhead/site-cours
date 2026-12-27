@@ -28,6 +28,20 @@ export function gradeChoices(catalog: CatalogDocument): readonly GradeChoice[] {
   })
 }
 
+/** The years of one subject, for its page; the year shown stays there even without any course. */
+export function subjectGradeChoices(
+  catalog: CatalogDocument,
+  subject: SubjectDocument,
+  shownGradeId: string | undefined,
+): readonly GradeChoice[] {
+  const inSubject = gradeChoices({ ...catalog, subjects: [subject] })
+  return gradeChoices(catalog).flatMap((choice) => {
+    const found = inSubject.find(({ id }) => id === choice.id)
+    if (found) return [found]
+    return choice.id === shownGradeId ? [{ ...choice, courseCount: 0 }] : []
+  })
+}
+
 /** Title of the list of the courses of one school year: « Cours de Terminale ». */
 export function gradeTitle(gradeName: string): string {
   return `Cours de ${gradeName}`

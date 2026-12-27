@@ -15,7 +15,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { COURSE_ROUTE } from '../../catalog/application/contentPaths.ts'
 import ErrorNotice from '../../app/errors/ErrorNotice.vue'
-import HomeTabs from '../../app/home/HomeTabs.vue'
+import BackToCourses from '../../navigation/ui/BackToCourses.vue'
 import { setPageTitle } from '../../catalog/ui/pageTitle.ts'
 import {
   roadmapFor,
@@ -212,8 +212,8 @@ function openCourse(event: MouseEvent, id: string) {
 
 <template>
   <main class="careers-page">
-    <HomeTabs current="careers" />
-    <h1 class="aurora-title">Métiers</h1>
+    <BackToCourses />
+    <h1 class="page-title">Métiers</h1>
     <p class="tab-intro">
       Choisis un secteur, une fonction et un poste : voici les cours utiles, dans l'ordre où les
       lire et reliés par leurs prérequis.
@@ -232,7 +232,7 @@ function openCourse(event: MouseEvent, id: string) {
     <template v-else-if="guide && selection">
       <form class="choices" @submit.prevent>
         <label>
-          <span class="choice-name">$ secteur</span>
+          <span class="choice-name">Secteur</span>
           <select
             :value="selection.sector ?? ''"
             @change="choose({ sector: ($event.target as HTMLSelectElement).value })"
@@ -244,7 +244,7 @@ function openCourse(event: MouseEvent, id: string) {
           </select>
         </label>
         <label>
-          <span class="choice-name">$ fonction</span>
+          <span class="choice-name">Fonction</span>
           <select
             :value="selection.function"
             @change="choose({ function: ($event.target as HTMLSelectElement).value })"
@@ -261,7 +261,7 @@ function openCourse(event: MouseEvent, id: string) {
           </select>
         </label>
         <label>
-          <span class="choice-name">$ poste</span>
+          <span class="choice-name">Poste</span>
           <select
             :value="selection.post"
             @change="choose({ post: ($event.target as HTMLSelectElement).value })"
@@ -445,7 +445,6 @@ function openCourse(event: MouseEvent, id: string) {
 
 .choice-name {
   color: var(--color-green);
-  font-family: var(--font-code);
   font-size: 0.85rem;
 }
 
@@ -535,7 +534,6 @@ select {
 .grade-group h3 {
   margin: 1.25rem 0 0.4rem;
   color: var(--color-accent);
-  font-family: var(--font-code);
   font-size: 0.95rem;
   font-weight: 500;
   letter-spacing: 0.08em;
@@ -573,7 +571,6 @@ select {
   border: 1px solid var(--color-border);
   border-radius: 999px;
   color: var(--color-muted);
-  font-family: var(--font-code);
   font-size: 0.75rem;
 }
 
@@ -591,7 +588,6 @@ select {
 
 .rows text {
   fill: var(--color-muted);
-  font-family: var(--font-code);
   font-size: 12px;
 }
 

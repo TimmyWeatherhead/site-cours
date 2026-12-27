@@ -83,7 +83,7 @@ onBeforeUnmount(() => {
   border-radius: 0.6rem;
   background: var(--color-surface);
   box-shadow: 0 8px 30px rgb(0 0 0 / 0.35);
-  font: 500 0.8rem var(--font-code);
+  font: 500 0.8rem var(--font-text);
 }
 
 .voice-panel.below {

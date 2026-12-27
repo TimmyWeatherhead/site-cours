@@ -90,7 +90,6 @@ const lines = computed(() => {
 .reading-mark {
   flex: none;
   width: 0.9rem;
-  font-family: var(--font-code);
   font-size: 0.75rem;
 }
 

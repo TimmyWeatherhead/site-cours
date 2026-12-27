@@ -5,21 +5,15 @@
  * courses of a chapter, with the course being read marked. It opens on the
  * level of the page being read; « ‹ Toutes les matières » leads back up,
  * and the name of the chapter opens the list of the others. A filter above
- * the subjects finds a course by its words. Below it come « S'entraîner » and
- * « Réviser » (asked by Timmy on 2026-12-26), then the favorite courses, if any. Beside the page on wide screens, in a drawer opened by the
- * cube on small ones (App.vue).
+ * the subjects finds a course by its words. Below it come the favorite courses,
+ * if any, and at the end the tip sheets. Only on the pages of the courses: beside
+ * the text on wide screens, in a drawer on small ones (App.vue).
  */
 import { computed, nextTick, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import FavoriteList from '../../favorites/ui/FavoriteList.vue'
 import { chapterPlace, MENU_TOP, subjectPlace } from '../../navigation/domain/menuPlace.ts'
-import {
-  ABOUT_LINKS,
-  REVIEW_LINK,
-  SITE_LINKS,
-  TIMMY_HOME_LINK,
-  TRAINING_LINK,
-} from '../../navigation/domain/menuSections.ts'
+import { PAGES_UNDER_THE_PLAN } from '../../navigation/domain/menuSections.ts'
 import { revealInMenu } from '../../navigation/ui/revealInMenu.ts'
 import { useMenuPlace } from '../../navigation/ui/useMenuPlace.ts'
 import { browseCatalog, type BrowseCatalogResult } from '../application/browseCatalog.ts'
@@ -31,9 +25,6 @@ import { useContentRepository } from './contentRepository.ts'
 import LoadError from './LoadError.vue'
 import SidebarCourses from './SidebarCourses.vue'
 import SidebarTips from './SidebarTips.vue'
-
-/** Exercises to do again today, shown beside « Réviser » (App.vue counts them). */
-const { dueCount = 0 } = defineProps<{ dueCount?: number }>()
 
 type SidebarState = BrowseCatalogResult | { status: 'loading' } | { status: 'error' }
 const state = ref<SidebarState>({ status: 'loading' })
@@ -101,17 +92,6 @@ function backToSubjects(subjectId: string) {
 
 <template>
   <nav ref="nav" aria-label="Catalogue" class="catalog-sidebar">
-    <ul class="site-links" aria-label="Pages du site">
-      <li v-for="link in SITE_LINKS" :key="link.route">
-        <RouterLink
-          :to="link.route"
-          :aria-current="route.path === link.route ? 'page' : undefined"
-          class="site-link"
-          ><span class="prompt" aria-hidden="true">~/</span>{{ link.label }}</RouterLink
-        >
-      </li>
-    </ul>
-
     <p v-if="state.status === 'loading'" class="muted">Chargement du catalogue…</p>
 
     <template v-else-if="state.status === 'found'">
@@ -141,40 +121,8 @@ function backToSubjects(subjectId: string) {
         </template>
 
         <template v-else>
-          <ul class="practice" aria-label="S'exercer">
-            <li>
-              <RouterLink
-                :to="TRAINING_LINK.route"
-                :aria-current="route.path === TRAINING_LINK.route ? 'page' : undefined"
-                class="entry"
-              >
-                <svg aria-hidden="true" viewBox="0 0 24 24" class="entry-icon">
-                  <path d="m4 20 1-4L16.5 4.5l3 3L8 19z" />
-                </svg>
-                <span class="entry-name">{{ TRAINING_LINK.label }}</span>
-              </RouterLink>
-            </li>
-            <li>
-              <RouterLink
-                :to="REVIEW_LINK.route"
-                :aria-current="route.path === REVIEW_LINK.route ? 'page' : undefined"
-                class="entry"
-              >
-                <svg aria-hidden="true" viewBox="0 0 24 24" class="entry-icon">
-                  <path d="m5 12.5 4.5 4.5L19 7" />
-                </svg>
-                <span class="entry-name">{{ REVIEW_LINK.label }}</span>
-                <span v-if="dueCount > 0" class="count due"
-                  >{{ dueCount
-                  }}<span class="visually-hidden">
-                    {{ dueCount > 1 ? 'exercices' : 'exercice' }} à refaire aujourd'hui</span
-                  ></span
-                >
-              </RouterLink>
-            </li>
-          </ul>
           <FavoriteList :catalog="state.catalog" variant="sidebar" />
-          <p class="section-heading" aria-hidden="true"><span class="hash">#</span> matières</p>
+          <p class="section-heading" aria-hidden="true">Matières</p>
           <ul class="entries subjects" aria-label="Matières">
             <li v-for="subject in subjects" :key="subject.id">
               <button
@@ -270,17 +218,9 @@ function backToSubjects(subjectId: string) {
 
     <div class="menu-end">
       <SidebarTips v-if="!filtering" :subjects="subjects" />
-      <ul class="about-links" aria-label="À propos">
-        <li>
-          <a :href="TIMMY_HOME_LINK.address" class="site-link">{{ TIMMY_HOME_LINK.label }}</a>
-        </li>
-        <li v-for="link in ABOUT_LINKS" :key="link.route">
-          <RouterLink
-            :to="link.route"
-            :aria-current="route.path === link.route ? 'page' : undefined"
-            class="site-link"
-            >{{ link.label }}</RouterLink
-          >
+      <ul v-if="!filtering" class="other-pages" aria-label="Autres pages">
+        <li v-for="page in PAGES_UNDER_THE_PLAN" :key="page.route">
+          <RouterLink :to="page.route" :title="page.purpose">{{ page.label }}</RouterLink>
         </li>
       </ul>
     </div>
@@ -290,42 +230,6 @@ function backToSubjects(subjectId: string) {
 <style scoped>
 .catalog-sidebar {
   padding-top: 0.75rem;
-}
-
-.catalog-sidebar > ul,
-.menu-end > ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* The pages of the site, on one line. */
-.catalog-sidebar .site-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.7rem;
-  margin-bottom: 0.75rem;
-  padding-bottom: 0.6rem;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.site-link {
-  color: var(--color-text);
-  font-family: var(--font-code);
-  font-size: 0.8rem;
-  text-decoration: none;
-}
-
-.prompt {
-  color: var(--color-accent);
-}
-
-.site-link:hover,
-.site-link[aria-current='page'] {
-  color: var(--color-accent);
-  text-decoration: underline;
-  text-decoration-color: var(--color-violet);
-  text-underline-offset: 0.3em;
 }
 
 .filter {
@@ -343,45 +247,7 @@ function backToSubjects(subjectId: string) {
 .section-heading {
   margin: 0.9rem 0 0.3rem;
   color: var(--color-muted);
-  font-family: var(--font-code);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.hash {
-  color: var(--color-violet);
-}
-
-.catalog-sidebar > .practice {
-  margin-top: 0.6rem;
-}
-
-.practice .entry {
-  box-sizing: border-box;
-  font-weight: 650;
-  text-decoration: none;
-}
-
-.practice .entry[aria-current='page'] {
-  color: var(--color-accent);
-}
-
-.entry-icon {
-  flex: none;
-  width: 0.95rem;
-  height: 0.95rem;
-  margin-inline: -0.3rem -0.2rem;
-  fill: none;
-  stroke: var(--color-green);
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.practice .due {
-  color: var(--color-green);
-  font-weight: 700;
+  font-size: 0.85rem;
 }
 
 .entries {
@@ -456,7 +322,6 @@ function backToSubjects(subjectId: string) {
   position: relative;
   flex: none;
   color: var(--color-muted);
-  font-family: var(--font-code);
   font-size: 0.75rem;
   font-weight: 400;
 }
@@ -484,7 +349,6 @@ function backToSubjects(subjectId: string) {
   display: block;
   padding: 0.3rem 0;
   color: var(--color-accent);
-  font-family: var(--font-code);
   font-size: 0.82rem;
 }
 
@@ -532,7 +396,6 @@ function backToSubjects(subjectId: string) {
 .match-chapter {
   margin: 0.4rem 0 0.1rem;
   color: var(--color-muted);
-  font-family: var(--font-code);
   font-size: 0.75rem;
 }
 
@@ -542,12 +405,23 @@ function backToSubjects(subjectId: string) {
   border-top: 1px solid var(--color-border);
 }
 
-.about-links {
-  padding: 0.35rem 0.5rem;
+.other-pages {
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.about-links .site-link {
-  color: var(--color-muted);
+.other-pages a {
+  display: flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding-inline: 0.5rem;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.other-pages a:hover {
+  color: var(--color-accent);
 }
 
 .muted {

@@ -4,10 +4,10 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import type { MenuPlaceStore } from '../../../navigation/application/menuPlaceStore.ts'
 import { MENU_TOP, type MenuPlace } from '../../../navigation/domain/menuPlace.ts'
 import { useMenuPlaceStore } from '../../../navigation/ui/useMenuPlace.ts'
-import { SITE_LINKS } from '../../../navigation/domain/menuSections.ts'
 import type { CatalogDocument } from '../../application/contentDocuments.ts'
 import type { ContentRepository } from '../../application/ports/contentRepository.ts'
 import CatalogSidebar from '../CatalogSidebar.vue'
+import { PAGES_UNDER_THE_PLAN } from '../../../navigation/domain/menuSections.ts'
 import { contentRepositoryKey } from '../contentRepository.ts'
 import { PROGRESS_STORAGE_KEY } from '../../../app/progress/readingProgress.ts'
 import { useProgressStorage } from '../../../app/progress/useReadingProgress.ts'
@@ -81,11 +81,7 @@ const catalog: CatalogDocument = {
   ],
 }
 
-async function mountSidebar(
-  loadCatalog: ContentRepository['loadCatalog'],
-  path = '/',
-  dueCount = 0,
-) {
+async function mountSidebar(loadCatalog: ContentRepository['loadCatalog'], path = '/') {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: '/:path(.*)', component: { template: '<p />' } }],
@@ -97,7 +93,6 @@ async function mountSidebar(
   }
   const sidebar = mount(CatalogSidebar, {
     attachTo: document.body,
-    props: { dueCount },
     global: {
       plugins: [router],
       provide: { [contentRepositoryKey as symbol]: repository },
@@ -116,33 +111,6 @@ const names = (sidebar: Awaited<ReturnType<typeof mountSidebar>>) =>
   texts(sidebar.findAll('.entries .entry-name'))
 
 describe('CatalogSidebar', () => {
-  it('leads first to the pages of the site, the current one marked', async () => {
-    const sidebar = await mountSidebar(() => Promise.resolve(catalog), '/parcours')
-    const links = sidebar.findAll('ul[aria-label="Pages du site"] a')
-    expect(links.map((link) => [link.text(), link.attributes('href')])).toEqual(
-      SITE_LINKS.map((link) => [`~/${link.label}`, link.route]),
-    )
-    expect(links[1]?.attributes('aria-current')).toBe('page')
-    expect(links[0]?.attributes('aria-current')).toBeUndefined()
-  })
-
-  it("leads to « S'entraîner » and « Réviser », with the exercises to do today", async () => {
-    const practice = (sidebar: Awaited<ReturnType<typeof mountSidebar>>) =>
-      sidebar.findAll('.practice a')
-    const waiting = await mountSidebar(() => Promise.resolve(catalog), '/reviser', 2)
-    expect(practice(waiting).map((link) => link.attributes('href'))).toEqual([
-      '/s-entrainer',
-      '/reviser',
-    ])
-    expect(practice(waiting)[0]!.text()).toBe("S'entraîner")
-    expect(practice(waiting)[1]!.attributes('aria-current')).toBe('page')
-    expect(practice(waiting)[1]!.text()).toMatch(/^Réviser2\s*exercices à refaire aujourd'hui$/)
-    const upToDate = await mountSidebar(() => Promise.resolve(catalog))
-    expect(practice(upToDate)[1]!.text()).toBe('Réviser')
-    await upToDate.find('.filter').setValue('python')
-    expect(practice(upToDate)).toHaveLength(0)
-  })
-
   it('shows only the subjects at first, with their number of courses', async () => {
     const sidebar = await mountSidebar(() => Promise.resolve(catalog))
     expect(names(sidebar)).toEqual(['Informatique', 'Mathématiques'])
@@ -298,13 +266,12 @@ describe('CatalogSidebar', () => {
     )
   })
 
-  it("ends with Timmy's home page and what is about the site", async () => {
+  it('ends with the other pages of the site', async () => {
     const sidebar = await mountSidebar(() => Promise.resolve(catalog))
-    const links = sidebar.findAll('ul[aria-label="À propos"] a')
-    expect(links.map((link) => [link.text(), link.attributes('href')])).toEqual([
-      ['Accueil de Timmy', '/'],
-      ['Mentions légales', '/mentions-legales'],
-    ])
+    const links = sidebar.findAll('ul[aria-label="Autres pages"] a')
+    expect(links.map((link) => link.attributes('href'))).toEqual(
+      PAGES_UNDER_THE_PLAN.map((page) => page.route),
+    )
   })
 
   it('shows the tip sheets of every subject together, folded until opened', async () => {

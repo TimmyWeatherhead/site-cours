@@ -6,6 +6,7 @@ import { contrast, themeVariables } from '../../../app/styles/__tests__/cssToken
 const page =
   readFileSync('src/catalog/ui/CoursePage.vue', 'utf8') +
   readFileSync('src/catalog/ui/courseContent.css', 'utf8')
+const toc = readFileSync('src/catalog/ui/CourseToc.vue', 'utf8')
 const tools = readFileSync('src/catalog/ui/CourseTools.vue', 'utf8')
 const base = readFileSync('src/app/styles/base.css', 'utf8')
 const THEMES = ['dark', 'light'] as const
@@ -16,19 +17,12 @@ function rule(css: string, selector: string): string {
   return new RegExp(`(?:^|\\n)${escaped}\\s*\\{([^}]*)\\}`).exec(css)?.[1] ?? ''
 }
 
-describe('course page style (Aurore × Terminal)', () => {
-  it('writes the path as a « $ cd » command, a decoration screen readers skip', () => {
-    expect(rule(page, '.breadcrumb')).toMatch(/font-family:\s*var\(--font-code\)/)
-    const prompt = rule(page, '.breadcrumb::before')
-    expect(prompt).toMatch(/content:\s*'\$ cd '\s*\/\s*''/)
-    expect(prompt).toMatch(/color:\s*var\(--color-green\)/)
-  })
-
-  it('marks each section title with a violet « ## », a decoration screen readers skip', () => {
-    const mark = rule(page, '.course-content :deep(h2)::before')
-    expect(mark).toMatch(/content:\s*'## '\s*\/\s*''/)
-    expect(mark).toMatch(/color:\s*var\(--color-violet\)/)
-    expect(mark).toMatch(/font-family:\s*var\(--font-code\)/)
+describe('course page style', () => {
+  it('writes the path like a terminal, in the colour of the subject, « ~/ » kept from screen readers', () => {
+    const path = rule(page, '.breadcrumb')
+    expect(path).toMatch(/font-family:\s*var\(--font-code\)/)
+    expect(path).toMatch(/background:\s*var\(--tint\)/)
+    expect(rule(page, '.breadcrumb::before')).toMatch(/content:\s*'~\/'\s*\/\s*''/)
   })
 
   it('takes the 17rem of a hidden side bar for its text', () => {
@@ -40,7 +34,7 @@ describe('course page style (Aurore × Terminal)', () => {
   it('keeps the back-to-top button in view at the bottom right of the text column', () => {
     const button = rule(page, '.back-to-top')
     expect(button).toMatch(/position:\s*sticky/)
-    expect(button).toMatch(/bottom:\s*1rem/)
+    expect(button).toMatch(/bottom:\s*calc\(1rem \+ var\(--bottom-bar\)\)/)
     expect(button).toMatch(/margin-inline-start:\s*auto/)
   })
 
@@ -49,15 +43,14 @@ describe('course page style (Aurore × Terminal)', () => {
   })
 
   it('shows the table of contents without underlined links, on every screen', () => {
-    const link = rule(page, '.toc a')
+    const link = rule(toc, '.toc a')
     expect(link).toMatch(/text-decoration:\s*none/)
     expect(link).toMatch(/color:\s*var\(--color-muted\)/)
-    expect(rule(page, ".toc a[aria-current='location']")).toMatch(/color:\s*var\(--color-accent\)/)
+    expect(rule(toc, ".toc a[aria-current='location']")).toMatch(/var\(--tint/)
   })
 
-  it('writes the tags as #tags in the code font, in cyan', () => {
+  it('writes the tags as #tags, in cyan', () => {
     const tag = rule(tools, '.tags a')
-    expect(tag).toMatch(/font-family:\s*var\(--font-code\)/)
     expect(tag).toMatch(/color:\s*var\(--color-cyan\)/)
     expect(rule(tools, '.tags a::before')).toMatch(/content:\s*'#'\s*\/\s*''/)
     for (const theme of THEMES) {

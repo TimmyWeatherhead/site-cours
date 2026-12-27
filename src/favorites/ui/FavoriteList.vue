@@ -25,7 +25,7 @@ const lines = computed(() => {
 
 <template>
   <section v-if="variant === 'review'" class="review-card" aria-labelledby="review-favorites">
-    <h2 id="review-favorites" class="section-mark">Favoris</h2>
+    <h2 id="review-favorites">Favoris</h2>
     <p v-if="lines.length === 0" class="note">
       Touche ☆ Favori sous le titre d'un cours, ou ☆ sur sa carte : il t'attendra ici.
     </p>
@@ -97,14 +97,12 @@ const lines = computed(() => {
   display: inline-block;
   width: 1.2rem;
   margin-left: -1.2rem;
-  font-family: var(--font-code);
   font-size: 0.8rem;
 }
 
 .meta {
   display: block;
   color: var(--color-muted);
-  font-family: var(--font-code);
   font-size: 0.78rem;
 }
 
@@ -129,7 +127,6 @@ const lines = computed(() => {
 .sidebar-favorites-title {
   margin-bottom: 0.25rem;
   color: var(--color-muted);
-  font-family: var(--font-code);
   font-size: 0.8rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;

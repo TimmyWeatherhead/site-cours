@@ -133,7 +133,7 @@ input:focus-visible {
   gap: 0.6rem;
   min-width: 0;
   color: var(--color-muted);
-  font: 0.72rem var(--font-code);
+  font: 0.72rem var(--font-text);
 }
 
 .seek-position {

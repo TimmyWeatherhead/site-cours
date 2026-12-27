@@ -87,10 +87,15 @@ describe('checkScreenLayout', () => {
 
   it('says when a part of the page is missing altogether', () => {
     document.body.replaceChildren()
-    expect(checkScreenLayout(document, PHONE)).toEqual([
-      'header-missing',
-      'content-missing',
-      'menu-missing',
-    ])
+    expect(checkScreenLayout(document, PHONE)).toEqual(['header-missing', 'content-missing'])
+  })
+
+  it('asks for the menu on the pages of the courses only', () => {
+    document.body.replaceChildren()
+    part('header', { class: 'site-header' }, wideHeader)
+    const main = part('main', {}, { ...wideContent, left: 0 })
+    expect(checkScreenLayout(document, DESKTOP)).toEqual([])
+    main.className = 'course-page'
+    expect(checkScreenLayout(document, DESKTOP)).toEqual(['menu-missing'])
   })
 })

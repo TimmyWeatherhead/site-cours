@@ -203,7 +203,78 @@ Puis le test **abîme un seul point** du modèle (enlève une section, met une f
 | Couleur héritée d'un groupe          | `svg-texte-clair` |
 | Texte blanc sur forme colorée permis | —                 |
 
-### Niveaux de lecture : classe des cours, glossaire, approfondissements (14)
+#### `src/app/courses/__tests__/CoursesPage.spec.ts` (11)
+
+**Vérifie** : La page « Cours » (plan, classes, reprise, autres entrées) et la page « Parcours ».
+
+**Simule** : le catalogue et la progression, écrits dans `courseSite.ts`.
+
+<details><summary>Les tests</summary>
+
+- shows every subject as a coloured cell with its number of courses
+- leads to the other ways in under the plan, the tip sheets folded
+- shows the tip sheets unfolded from the « Tips » link of the footer
+- counts only the courses of the year chosen, and keeps it for the next visit
+- shows the year of a shared link without replacing the usual one, on the way to a subject too
+- shows every course for an unknown year in the address
+- offers to take a started course up again, nothing at the first visit
+- says when no course is published yet
+- asks to reload when the content has a newer format
+- says when the courses could not be loaded, and tries again on demand
+- lists the path pages of each subject, then its courses in order
+
+</details>
+
+### `src/app/subject/__tests__/SubjectPage.spec.ts` (9)
+
+**Vérifie** : La page d'une matière : ses chapitres, le chapitre ouvert, l'état de chaque cours.
+
+**Simule** : le catalogue, la progression et la largeur de l'écran.
+
+<details><summary>Les tests</summary>
+
+- lists the chapters with their number of courses, all closed on a phone
+- opens one chapter at a time, and closes it with a second press
+- shows the courses of the first chapter beside the list on a computer
+- opens the chapter named by the address, as the path of a course and old links do
+- finds the same chapter open when coming back from a course
+- writes the state of each course, and where to take the last one up again
+- keeps the year chosen, and lets choose another
+- says when the subject has no course of the year
+- shows the golden rosette when the subject does not exist
+
+</details>
+
+### `src/app/subject/__tests__/openChapter.spec.ts` (5)
+
+**Vérifie** : Quel chapitre est ouvert, et comment on le retrouve au retour d'un cours.
+
+**Simule** : l'historique du navigateur.
+
+<details><summary>Les tests</summary>
+
+- is none on a phone at first, the first one with courses on a computer
+- is the one of the course to take up again, then of the address, then the one chosen
+- stays closed once closed on a phone
+- passes over a chapter that is not shown
+- is kept in the history entry of the page, beside what the router keeps there
+
+</details>
+
+### `src/catalog/ui/__tests__/CourseToc.spec.ts` (2)
+
+**Vérifie** : Le sommaire d'un cours, replié dans le texte ou déroulé à côté.
+
+**Simule** : la taille des éléments affichés.
+
+<details><summary>Les tests</summary>
+
+- is folded inside the text, unfolded beside it
+- marks the section being read, and slides to it when it is out of sight
+
+</details>
+
+## Niveaux de lecture : classe des cours, glossaire, approfondissements (14)
 
 | Test                                                                        | Code vérifié              |
 | --------------------------------------------------------------------------- | ------------------------- |
@@ -944,7 +1015,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 ## Application entière
 
-### `src/__tests__/App.spec.ts` (25)
+### `src/__tests__/App.spec.ts` (16)
 
 **Vérifie** : L'ossature de l'appli : en-tête (cube, recherche, Réviser, thème, Aa), en-tête qui se cache en descendant, tiroir du menu sur smartphone, lien d'évitement.
 
@@ -952,35 +1023,26 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 <details><summary>Les tests</summary>
 
-- folds the search, « Réviser », the theme and the text size under a button on smartphones
-- shows a link to all the courses, the settings, the catalog, then the current page
-- offers the search from every page, next to all the courses
-- offers the « Réviser » page from every page, next to the search
-- carries the number of exercises to do today, on the tools too while folded
-- leads back from « Réviser » to the page it was opened from
-- leads from « Réviser » opened first to the home page
-- draws the glow and the grid behind the top of the page, hidden from screen readers
+- shows the name of the site, the entries, the settings, then the current page
+- moves the entries to a bar at the bottom of small screens, out of the header
+- has the menu of the courses on their pages only
+- carries the number of exercises to do today on « Réviser »
 - keeps the header at the top while the page scrolls, and shares its height
 - tucks the header away on small screens when scrolling down, and brings it back when scrolling up
-- keeps the header shown when unfolding its second line shifts the page
-- frosts the header strongly enough to blur the text passing under it
+- keeps the header shown when its height changes and shifts the page
 - starts with a link that skips straight to the content
-- keeps the whole header on one line, without a « Menu » button
-- gives the cube no coloured background when tapped or clicked
-- turns the cube green after a first press, and back to its colours after a second one
-- keeps the cube green on small screens while the menu is open, until a course closes it
-- opens and closes the catalog menu with the cube on small screens
+- opens and closes the catalog menu with its button on small screens
 - closes the catalog menu once a course is chosen on small screens
 - closes the drawer on small screens with a tap beside it or the Escape key
 - locks the page behind the open drawer on small screens, so the course cannot scroll
 - never locks the page on wide screens, where the side bar sits beside it
 - opens the drawer across the whole width of a smartphone
 - slides the drawer in from the left on small screens, under the header
-- hides and shows the side bar with the cube on wide screens, and leaves it as chosen
+- hides and shows the side bar with its button on wide screens, and leaves it as chosen
 
 </details>
 
-### `src/__tests__/accessibility.spec.ts` (3)
+### `src/__tests__/accessibility.spec.ts` (4)
 
 **Vérifie** : Audit d'accessibilité automatique (axe-core) de l'accueil, de la recherche et d'une page de cours.
 
@@ -988,7 +1050,8 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 <details><summary>Les tests</summary>
 
-- finds no problem on the home page
+- finds no problem on the page of the courses
+- finds no problem on the page of a subject
 - finds no problem on the search page with results
 - finds no problem on a course page
 
@@ -1040,7 +1103,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/app/errors/__tests__/ErrorNotice.spec.ts` (11)
+### `src/app/errors/__tests__/ErrorNotice.spec.ts` (10)
 
 **Vérifie** : Les pages d'erreur (introuvable, réseau, site mis à jour) et leur rosace de couleur.
 
@@ -1057,7 +1120,6 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - is a decoration screen readers skip, with two rosettes of 4 petals
 - keeps ids of its own, so two rosettes can share a page
 - takes every colour from the palette of the site
-- writes the title in the colours of the rosette, readable on both themes
 - shows a single still rosette when the visitor asked for less motion
 
 </details>
@@ -1112,23 +1174,6 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/app/header/__tests__/HeaderTabName.spec.ts` (6)
-
-**Vérifie** : —
-
-**Simule** : routeur en mémoire ; composant monté dans jsdom (@vue/test-utils).
-
-<details><summary>Les tests</summary>
-
-- lays the tab names in the same cell, so changing tab never moves the header
-- says ~/Indus on the page « Projet industriel », and leads to it
-- names the page %s itself, only while it is shown
-- names the courses tab on any other page
-- shows the initial (~/C:, ~/P:) when the words would cover the site name, and says the whole name
-- keeps the words, without another label, when they fit
-
-</details>
-
 ### `src/app/header/__tests__/SiteLogo.spec.ts` (4)
 
 **Vérifie** : Le cube du logo : rythme de Fibonacci, forme inverse au survol.
@@ -1175,46 +1220,6 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/app/header/domain/__tests__/tabNameFit.spec.ts` (10)
-
-**Vérifie** : —
-
-**Simule** : aucune : fonction pure, données écrites dans le test.
-
-<details><summary>Les tests</summary>
-
-- keeps the full size when the name has room
-- shrinks the name just enough to fit the room left on the line
-- grows back to the full size when the room comes back
-- scales from the current size, since the width follows the font size
-- never goes under the smallest readable size
-- keeps the current size while the name is not laid out yet
-- keeps the words while they fit, at worst at the smallest readable size
-- goes down to the initial once the smallest words would cover the site name
-- keeps the words while the name is not laid out yet
-- names each tab by its first letter, like a drive: C:, P: and M:
-
-</details>
-
-### `src/app/home/__tests__/homeTabs.spec.ts` (8)
-
-**Vérifie** : Les onglets de l'accueil ~/Cours, ~/Parcours, ~/Métiers et ~/Indus, leur nom dans l'en-tête ; ~/Métiers retiré par config/site.json.
-
-**Simule** : aucune : fonction pure, données écrites dans le test.
-
-<details><summary>Les tests</summary>
-
-- lists Cours, Parcours, Métiers and Indus, each with its address
-- leaves Métiers out when the admin switched the page off
-- follows the setting of the site (config/site.json)
-- names the tab of the page, the courses for every other page
-- says ~/Indus on « Projet industriel », ~/I: when the room is short
-- names Métiers only while the admin publishes the page
-- gives each tab its own initial, so that ~/I: is never mistaken for another
-- keeps the subjects with a path page or with courses, not those with tips only
-
-</details>
-
 ### `src/app/infrastructure/build/__tests__/securityPolicy.spec.ts` (6)
 
 **Vérifie** : La politique de sécurité (CSP, referrer) écrite dans les pages publiées.
@@ -1232,7 +1237,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/app/layout/__tests__/screenLayout.spec.ts` (10)
+### `src/app/layout/__tests__/screenLayout.spec.ts` (11)
 
 **Vérifie** : La place de l'en-tête, du menu des cours et du contenu sur l'écran, du smartphone au grand écran (utilisée par `npm run screens`).
 
@@ -1250,6 +1255,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - says when the menu column of a wide screen covers the content
 - says when the menu column of a wide screen is missing
 - says when a part of the page is missing altogether
+- asks for the menu on the pages of the courses only
 
 </details>
 
@@ -1567,6 +1573,34 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
+### `src/app/review/__tests__/savedData.spec.ts` (2)
+
+**Vérifie** : Ce que « Mes données » affiche de la progression, des notes, des favoris et de la classe.
+
+**Simule** : rien.
+
+<details><summary>Les tests</summary>
+
+- counts the courses, the marked exercises and the favorites, and names the year
+- says when nothing is kept yet
+
+</details>
+
+### `src/app/header/__tests__/SiteName.spec.ts` (4)
+
+**Vérifie** : Le nom du site dans l'en-tête, qui mène à l'accueil de Timmy.
+
+**Simule** : le routeur.
+
+<details><summary>Les tests</summary>
+
+- writes the name of the site from config/site.json, not the author of the courses
+- writes the first name light and the rest bold
+- leads to Timmy's home page, out of the course site
+- writes a single-word name all bold
+
+</details>
+
 ## Règles du catalogue (domaine)
 
 ### `src/catalog/domain/__tests__/catalog.spec.ts` (9)
@@ -1776,7 +1810,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/domain/__tests__/pageKind.spec.ts` (3)
+### `src/catalog/domain/__tests__/pageKind.spec.ts` (4)
 
 **Vérifie** : Quelles pages sont des cours : pas les pages de parcours (mode d'emploi, progressions, ressources) ni les fiches Tips, qui n'ont pas « $ Les mots du cours ».
 
@@ -1787,6 +1821,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - counts a page of a chapter of courses as a course
 - does not count the pages of a path, like its directory of resources
 - does not count the tip sheets
+- keeps the subjects with a path page or with courses, not those with tips only
 
 </details>
 
@@ -1850,6 +1885,33 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - lowercases and removes accents
 - joins words with a single dash and trims dashes
 - returns an empty text when nothing is left
+
+</details>
+
+### `src/catalog/domain/__tests__/coursePlan.spec.ts` (3)
+
+**Vérifie** : Le plan coloré de la page « Cours » : la place de chaque matière selon son nombre de cours.
+
+**Simule** : rien.
+
+<details><summary>Les tests</summary>
+
+- gives each subject an area proportional to its courses
+- leaves every name enough room
+- leaves out a subject without course, and draws nothing without any
+
+</details>
+
+### `src/catalog/domain/__tests__/tocLayout.spec.ts` (2)
+
+**Vérifie** : La place du sommaire d'un cours, à côté du texte ou dedans, selon la largeur de la page.
+
+**Simule** : rien.
+
+<details><summary>Les tests</summary>
+
+- on a screen of %i px with the menu open: %s
+- takes the room of the menu once closed
 
 </details>
 
@@ -2401,7 +2463,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 ## Pages et composants affichés
 
-### `src/catalog/ui/__tests__/CatalogSidebar.spec.ts` (18)
+### `src/catalog/ui/__tests__/CatalogSidebar.spec.ts` (16)
 
 **Vérifie** : Le menu de gauche, un niveau à la fois : matières, chapitres, cours ; filtre, tips, favoris, reprise au dernier endroit choisi.
 
@@ -2409,8 +2471,6 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 <details><summary>Les tests</summary>
 
-- leads first to the pages of the site, the current one marked
-- leads to « S'entraîner » and « Réviser », with the exercises to do today
 - shows only the subjects at first, with their number of courses
 - goes down one level at a time: subject, chapter, courses
 - goes back to the subjects, the focus on the one it leaves
@@ -2423,7 +2483,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - filters the courses of every subject as the visitor types
 - says when the catalog cannot be loaded, and tries again on demand
 - asks to reload when the site was updated
-- ends with Timmy's home page and what is about the site
+- ends with the other pages of the site
 - shows the tip sheets of every subject together, folded until opened
 - leaves out the tip sheets when there are none
 - marks each course read or started, in words for screen readers
@@ -2491,7 +2551,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/ui/__tests__/CoursePage.style.spec.ts` (10)
+### `src/catalog/ui/__tests__/CoursePage.style.spec.ts` (9)
 
 **Vérifie** : Le style de la page de cours (« $ cd », « ## » violet, largeur sans menu).
 
@@ -2499,16 +2559,15 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 <details><summary>Les tests</summary>
 
-- writes the path as a « $ cd » command, a decoration screen readers skip
-- marks each section title with a violet « ## », a decoration screen readers skip
+- writes the path like a terminal, in the colour of the subject, « ~/ » kept from screen readers
 - takes the 17rem of a hidden side bar for its text
 - keeps the back-to-top button in view at the bottom right of the text column
 - breaks a long address or bit of code in the text rather than widen the page
 - shows the table of contents without underlined links, on every screen
-- writes the tags as #tags in the code font, in cyan
+- writes the tags as #tags, in cyan
 - lifts the code blocks off the page with rounded corners and a glow
 - wraps long lines inside the code blocks instead of letting them run out of the frame
-- puts the copy button in the top right corner of its code block
+- packs the buttons of a block at the right end of a row of their own, never over the content
 
 </details>
 
@@ -2539,30 +2598,6 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - unfolds the sheet of the course with « ⋯ », and folds it back
 - leaves out what the course does not have
 - folds the sheet on screen only: a printed course keeps its date and reference
-
-</details>
-
-### `src/catalog/ui/__tests__/HomePage.spec.ts` (13)
-
-**Vérifie** : La page « Tous les cours » : cartes cliquables, séparateurs de chapitres.
-
-**Simule** : composant monté dans jsdom (@vue/test-utils) ; catalogue de cours fabriqué pour le test.
-
-<details><summary>Les tests</summary>
-
-- shows the tabs of the home page, the current one marked
-- lists the path pages of each subject, then its courses in order, in the Parcours tab
-- lists subjects, chapters and courses in the order of the catalog
-- shows each course as a card with its summary under the title
-- says when no course is published yet
-- asks to reload when the content has a newer format
-- says when the courses could not be loaded, and tries again on demand
-- lists only the courses of one subject, under its name
-- gives each chapter title the anchor the breadcrumb of a course leads to
-- gives no anchor to chapters listed for several subjects, where names repeat
-- shows the golden rosette when the subject does not exist
-- with a course started › offers to take it up again above the list
-- with a course started › not on the page of one subject
 
 </details>
 
@@ -2626,7 +2661,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 <details><summary>Les tests</summary>
 
-- lists the subjects with their number of courses, the pages to browse and the sources
+- lists the subjects with their number of courses, every page of the site and the sources
 - credits the author, then the licence and the year of the publication
 - names only the licence when no author is given
 - gives no licence link for a licence it does not know
@@ -2757,7 +2792,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/ui/__tests__/gradeEntry.spec.ts` (8)
+### `src/catalog/ui/__tests__/gradeEntry.spec.ts` (4)
 
 **Vérifie** : L'entrée par classe (C1 à C5) : la page Cours et la recherche suivent la classe choisie.
 
@@ -2765,10 +2800,6 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 <details><summary>Les tests</summary>
 
-- shows only the courses of the year chosen, and keeps it (C1, C3)
-- goes back to every course (C2)
-- shows the year of a shared link without replacing the usual one (C4)
-- shows every course for an unknown year in the address (C4)
 - starts a search from the year of the visitor
 - offers every year when nothing is found in one
 - stays on every year once asked, even with no word left
@@ -2825,7 +2856,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/ui/__tests__/pages.style.spec.ts` (9)
+### `src/catalog/ui/__tests__/pages.style.spec.ts` (5)
 
 **Vérifie** : Le style commun des pages (titre en dégradé lisible, verre dépoli).
 
@@ -2833,15 +2864,11 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 <details><summary>Les tests</summary>
 
-- paints the page titles with a gradient whose every colour stays readable
-- marks a section title with a violet « ## », a decoration screen readers skip
+- gives each subject its own colour, on which the background colour reads well
+- keeps the code font for code and for the path of a course, out of the small labels
+- leaves room for the entries at the bottom of small screens only
 - floats the cards on frosted glass, with an accent glow under the pointer
-- sets the courses of a chapter out as a grid of cards, chapters in the code font
 - lights the search field up when it has the focus, and shows each result as a card
-- writes the credits as a « // » comment, a decoration screen readers skip
-- marks the column titles with a « ## » screen readers skip
-- open the course by a click anywhere on the card, title and summary
-- separates the chapters of the list with the gradient line of the author name
 
 </details>
 
@@ -3795,7 +3822,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 <details><summary>Les tests</summary>
 
-- is a tab of the home page, the current one marked
+- leads back to all the courses
 - lists every actor, folded, with what they write and approve
 - opens the first phase and folds the others
 - writes the kind of project in the address and shows its documents
@@ -3933,7 +3960,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/decor/ui/__tests__/margins.style.spec.ts` (5)
+### `src/decor/ui/__tests__/margins.style.spec.ts` (3)
 
 **Vérifie** : Les styles du décor des marges et de la colonne d'accueil élargie.
 
@@ -3941,8 +3968,6 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 <details><summary>Les tests</summary>
 
-- scrolls the tabs sideways only, without the small vertical bar ▲/▼
-- widens the home column with the screen, from 48 rem, so that a third column of cards fits
 - places the margin decoration in the frame of the site, behind the page
 - fades the name into the background, in the gradient of the author name
 - fades the gears as much as the name
@@ -4326,7 +4351,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/domain/__tests__/menuTitles.spec.ts` (5)
+### `src/catalog/domain/__tests__/menuTitles.spec.ts` (7)
 
 **Vérifie** : Les titres courts du menu, coupés avant leur « : ».
 
@@ -4339,10 +4364,12 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - keeps whole two titles of a list that would read the same
 - leave out « Fil » before the number
 - announce the next chapter as a « Fil » only when it is one
+- takes the number of the thread apart from its name
+- leaves a chapter without a number as it is
 
 </details>
 
-### `src/navigation/domain/__tests__/menuSections.spec.ts` (4)
+### `src/navigation/domain/__tests__/menuSections.spec.ts` (2)
 
 **Vérifie** : Les liens du menu : avec l'en-tête, ils mènent à toutes les pages du site.
 
@@ -4350,10 +4377,21 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 <details><summary>Les tests</summary>
 
-- reach, with those of the header, every page of the site that needs no value
-- do not repeat the search, already in the header
-- name Timmy's home page apart from the pages of the course site
+- reach, with those of the footer, every page of the site that needs no value
 - leave Métiers out when the admin switched the page off
+
+</details>
+
+### `src/navigation/domain/__tests__/mainNav.spec.ts` (2)
+
+**Vérifie** : Les quatre entrées du site et celle à laquelle chaque page appartient.
+
+**Simule** : rien.
+
+<details><summary>Les tests</summary>
+
+- are always the same, in the same order
+- the page %s belongs to %s
 
 </details>
 

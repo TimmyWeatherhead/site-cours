@@ -110,7 +110,6 @@ function closeFromBackdrop(event: MouseEvent) {
   flex: 1;
   margin: 0;
   color: var(--color-muted);
-  font-family: var(--font-code);
   font-size: 0.8rem;
 }
 

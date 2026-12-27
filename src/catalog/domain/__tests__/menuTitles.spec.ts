@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { menuChapterName, menuTitles, nextChapterWords } from '../menuTitles.ts'
+import { menuChapterName, menuTitles, nextChapterWords, chapterTitle } from '../menuTitles.ts'
 
 describe('menuTitles', () => {
   it('cuts a title before its « : » and keeps the rest', () => {
@@ -33,5 +33,18 @@ describe('chapter names', () => {
   it('announce the next chapter as a « Fil » only when it is one', () => {
     expect(nextChapterWords('Fil 2 · Géométrie')).toBe('Fil suivant')
     expect(nextChapterWords('UML')).toBe('Chapitre suivant')
+  })
+})
+
+describe('chapterTitle', () => {
+  it('takes the number of the thread apart from its name', () => {
+    expect(chapterTitle('Fil 1 · Linéarité et modélisation')).toEqual({
+      number: 'Fil 1',
+      name: 'Linéarité et modélisation',
+    })
+  })
+
+  it('leaves a chapter without a number as it is', () => {
+    expect(chapterTitle('Python')).toEqual({ number: '', name: 'Python' })
   })
 })

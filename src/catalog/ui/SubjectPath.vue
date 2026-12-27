@@ -68,7 +68,6 @@ function gradeOf(courseId: string): string | undefined {
 .subject-path h3 {
   margin: 1rem 0 0.4rem;
   color: var(--color-accent);
-  font-family: var(--font-code);
   font-size: 0.95rem;
   font-weight: 500;
 }
@@ -97,7 +96,6 @@ function gradeOf(courseId: string): string | undefined {
   border: 1px solid var(--color-border);
   border-radius: 999px;
   color: var(--color-muted);
-  font-family: var(--font-code);
   font-size: 0.75rem;
 }
 </style>

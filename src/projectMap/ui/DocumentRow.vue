@@ -84,7 +84,6 @@ defineEmits<{ toggle: []; open: [] }>()
 
 .number {
   color: var(--color-muted);
-  font-family: var(--font-code);
   font-size: 0.85rem;
 }
 

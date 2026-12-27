@@ -2,8 +2,8 @@
  * Every page must sit well on the screen that shows it, from a phone to a wide
  * desktop, when it loads, when it is reloaded and when the window changes size
  * (asked by Timmy on 2026-12-06). This checks the three parts of the page:
- * the header across the top of the screen, the side menu (a column beside the
- * content on a wide screen, a drawer kept out of sight on a small one) and the
+ * the header across the top of the screen, the side menu of the courses (a column
+ * beside the content on a wide screen, a drawer kept out of sight on a small one) and the
  * content, below the header and inside the screen.
  *
  * Read right after the page loads, scrolled to the top. Like
@@ -56,7 +56,10 @@ export function checkScreenLayout(page: Document, screenWidth: number): ScreenLa
   const menuElement = page.getElementById('catalogue')
   const menu = shown(menuElement)
   const drawer = menuElement && view.getComputedStyle(menuElement).position === 'fixed'
-  if (drawer) {
+  // Only the pages of the courses have the menu (App.vue).
+  if (!menuElement) {
+    if (page.querySelector('.course-page')) problems.push('menu-missing')
+  } else if (drawer) {
     if (menu) problems.push('menu-drawer-shown')
   } else if (!menu) problems.push('menu-missing')
   else if (content && menu.right > content.left + TOLERANCE) problems.push('menu-over-content')

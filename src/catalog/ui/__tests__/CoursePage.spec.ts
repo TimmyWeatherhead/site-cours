@@ -120,10 +120,8 @@ describe('CoursePage', () => {
     await flushPromises()
 
     const breadcrumb = page.find('nav[aria-label="Fil d\'Ariane"]')
-    expect(breadcrumb.text()).toBe('Informatique › Python › Programmation objet')
-    const here = breadcrumb.find('[aria-current="page"]')
-    expect(here.text(), 'the last step is the page itself, not a link').toBe('Programmation objet')
-    expect(here.element.tagName).not.toBe('A')
+    expect(breadcrumb.text()).toBe('Informatique/Python')
+    expect(page.find('main').attributes('data-subject')).toBe('informatique')
     const steps = page.findAll('nav[aria-label="Fil d\'Ariane"] a')
     expect(steps.map((step) => [step.text(), step.attributes('href')])).toEqual([
       ['Informatique', '/matiere/informatique'],
@@ -236,7 +234,7 @@ describe('CoursePage', () => {
     await flushPromises()
 
     expect(page.find('.course-level').text()).toBe('Niveau : Débutant à Avancé')
-    expect(page.find('h1').classes()).toContain('aurora-title')
+    expect(page.find('h1').classes()).toContain('page-title')
     const tags = page.findAll('ul[aria-label="Étiquettes"] li')
     expect(tags.map((tag) => tag.text())).toEqual(['python', 'poo'])
   })

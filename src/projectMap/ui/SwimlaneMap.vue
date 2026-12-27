@@ -518,7 +518,6 @@ td {
 }
 
 .count {
-  font-family: var(--font-code);
   font-size: 0.88rem;
 }
 

@@ -247,7 +247,6 @@ h3 {
 .number {
   min-width: 1.75rem;
   color: var(--color-muted);
-  font-family: var(--font-code);
   font-size: 0.85rem;
 }
 

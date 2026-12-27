@@ -37,7 +37,7 @@
 .course-content :deep(.calculation-level) {
   margin-inline-end: auto;
   color: var(--color-green);
-  font: 500 0.8rem var(--font-code);
+  font: 500 0.8rem var(--font-text);
 }
 
 .course-content :deep(.calculation-tools button) {
@@ -47,7 +47,7 @@
   border-radius: 0.6rem;
   background: var(--color-background);
   color: var(--color-text);
-  font: 500 0.8rem var(--font-code);
+  font: 500 0.8rem var(--font-text);
   cursor: pointer;
 }
 
@@ -111,7 +111,7 @@
 .course-content :deep(details.demonstration > summary) {
   padding: 0.5rem 0.9rem;
   color: var(--color-violet);
-  font: 500 0.9rem var(--font-code);
+  font: 500 0.9rem var(--font-text);
   cursor: pointer;
 }
 
@@ -139,7 +139,7 @@
   border-radius: 0.4rem;
   background-color: color-mix(in srgb, var(--color-surface) 70%, transparent);
   color: var(--color-muted);
-  font: 500 0.85rem var(--font-code);
+  font: 500 0.85rem var(--font-text);
   list-style: none;
   cursor: pointer;
 }
@@ -208,7 +208,7 @@
   border: 1px solid var(--color-border);
   border-radius: 999px;
   overflow: hidden;
-  font: 500 0.8rem var(--font-code);
+  font: 500 0.8rem var(--font-text);
 }
 
 .course-content :deep(.solutions-toggle span) {
@@ -255,7 +255,7 @@
   content: 'Texte pour ' attr(data-grade);
   display: block;
   color: var(--color-cyan);
-  font: 500 0.75rem var(--font-code);
+  font: 500 0.75rem var(--font-text);
 }
 
 /* Easy-to-read text (`::: facile`) for readers recognised by the MDPH:
@@ -286,7 +286,7 @@
 .course-content :deep(details.easy-read > summary) {
   padding: 0.5rem 0.9rem;
   color: var(--color-green);
-  font: 500 0.9rem var(--font-code);
+  font: 500 0.9rem var(--font-text);
   cursor: pointer;
 }
 

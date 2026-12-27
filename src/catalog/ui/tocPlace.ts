@@ -1,7 +1,7 @@
 /**
  * Where the table of contents goes: inside the text, just under the box that
- * names the « Programme officiel » (asked by Timmy on 2026-12-23), on every
- * screen. The box is looked for in the opening of the course only, before its
+ * names the « Programme officiel » (asked by Timmy on 2026-12-23), on a
+ * page too narrow to hold it beside the text (tocLayout.ts). The box is looked for in the opening of the course only, before its
  * first section.
  */
 const OFFICIAL_PROGRAMME = 'Programme officiel'

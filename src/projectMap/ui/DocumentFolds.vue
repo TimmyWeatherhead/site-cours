@@ -301,7 +301,6 @@ function toggleAll() {
 
 .phase-number,
 .fold-count {
-  font-family: var(--font-code);
 }
 
 .fold-name {
@@ -309,7 +308,6 @@ function toggleAll() {
 }
 
 .fold-count {
-  font-family: var(--font-code);
 }
 
 .phase.complete .fold-count {

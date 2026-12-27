@@ -48,7 +48,7 @@ const text = computed(() => {
   border-radius: 0.5rem;
   background: var(--color-background);
   color: var(--color-text);
-  font: 500 0.8rem var(--font-code);
+  font: 500 0.8rem var(--font-text);
   cursor: pointer;
 }
 

@@ -82,7 +82,7 @@ function chooseSpeed(event: Event) {
 <style scoped>
 .listen-dock {
   position: fixed;
-  bottom: max(1rem, env(safe-area-inset-bottom));
+  bottom: calc(var(--bottom-bar) + max(1rem, env(safe-area-inset-bottom)));
   left: 50%;
   z-index: 50;
   display: flex;
@@ -96,7 +96,6 @@ function chooseSpeed(event: Event) {
   background: color-mix(in srgb, var(--color-surface) 80%, transparent);
   box-shadow: 0 8px 30px rgb(0 0 0 / 0.35);
   backdrop-filter: blur(16px);
-  font-family: var(--font-code);
   font-size: 0.8rem;
 }
 

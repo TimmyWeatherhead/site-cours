@@ -98,7 +98,7 @@ function start(exerciseIds: readonly string[]) {
 
 <template>
   <section class="review-card" aria-labelledby="review-exercises">
-    <h2 id="review-exercises" class="section-mark">Exercices</h2>
+    <h2 id="review-exercises">Exercices</h2>
     <p v-if="toRevise.length + reminded.length === 0" class="note">
       Des exercices tirés des cours, un par un, avec leur solution. Ceux que tu notes « À revoir »
       t'attendront ici et reviendront au bon moment.

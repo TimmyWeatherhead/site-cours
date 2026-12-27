@@ -37,89 +37,68 @@ async function mountApp(provided: Record<symbol, unknown> = {}) {
   return { app, router }
 }
 
-describe('App', () => {
-  it('folds the search, « Réviser », the theme and the text size under a button on smartphones', async () => {
-    const { app, router } = await mountApp()
-    const button = app.find('header button.tools-button')
-    const tools = app.find('header #outils')
-    expect(button.attributes('aria-controls')).toBe('outils')
-    expect(button.attributes('aria-expanded')).toBe('false')
-    expect(tools.find('.search-link').exists()).toBe(true)
-    expect(tools.find('.review-link').exists()).toBe(true)
-    expect(tools.find('button[data-setting="theme"]').exists()).toBe(true)
-    expect(tools.classes()).not.toContain('open')
-    await button.trigger('click')
-    expect(button.attributes('aria-expanded')).toBe('true')
-    expect(tools.classes()).toContain('open')
-    // Another page folds the line again.
-    await router.push('/recherche')
-    await flushPromises()
-    expect(button.attributes('aria-expanded')).toBe('false')
-    // The button and the second line exist only on smartphones.
-    const css = readFileSync('src/App.vue', 'utf8')
-    expect(css).toMatch(/\.tools-button\s*\{\s*display:\s*none;?\s*\}/)
-    expect(css).toMatch(/\.header-tools\s*\{\s*display:\s*contents;?\s*\}/)
-  })
+function stubScreen(wide: boolean) {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    media: query,
+    matches: wide,
+    addEventListener() {},
+    removeEventListener() {},
+  }))
+}
 
-  it('shows a link to all the courses, the settings, the catalog, then the current page', async () => {
+/** The menu of the courses is on their pages only. */
+async function mountCourse(provided: Record<symbol, unknown> = {}) {
+  const mounted = await mountApp(provided)
+  await mounted.router.push('/cours/informatique/python/poo')
+  await flushPromises()
+  return mounted
+}
+
+describe('App', () => {
+  it('shows the name of the site, the entries, the settings, then the current page', async () => {
+    stubScreen(true)
     const { app } = await mountApp()
-    const home = app.find('header a')
-    expect(home.attributes('href')).toBe('/')
-    // « ~/ » is decoration, hidden from screen readers.
-    expect(home.find('.prompt').attributes('aria-hidden')).toBe('true')
-    expect(home.find('.prompt').text()).toBe('~/')
-    expect(home.find('.words-long').text()).toBe('Tous les cours')
-    // On smartphones, « ~/Cours » keeps the header on one line beside the search and « Réviser ».
-    expect(home.find('.words-short').text()).toBe('Cours')
-    expect(readFileSync('src/app/header/HeaderTabName.vue', 'utf8')).toMatch(
-      /\.words-long\s*\{\s*display:\s*none;?\s*\}\s*\.words-short\s*\{\s*display:\s*inline;?\s*\}/,
-    )
-    // The animated cube of the tab icon opens the catalog menu; it no longer leads home.
-    expect(app.find('header .site-logo svg').attributes('aria-hidden')).toBe('true')
-    expect(app.find('header .window-dots').exists()).toBe(false)
-    expect(app.find('header a.home-link .site-logo').exists()).toBe(false)
-    expect(app.find('header button.menu-button .site-logo').exists()).toBe(true)
-    expect(app.find('header a.home-link').attributes('href')).toBe('/')
-    // Besides the name of the site, which also leads home, one link to all the courses.
-    expect(app.findAll('header a[href="/"]:not(.site-name-link)')).toHaveLength(1)
     expect(app.find('header .site-name-link').text()).toBe('Timmy Weatherhead')
+    expect(app.find('header .site-name-link .site-logo svg').attributes('aria-hidden')).toBe('true')
+    const entries = app.findAll('header .main-nav a')
+    expect(entries.map((entry) => entry.attributes('href'))).toEqual([
+      '/',
+      '/s-entrainer',
+      '/reviser',
+      '/recherche',
+    ])
+    expect(app.findAll('.main-nav')).toHaveLength(1)
     expect(app.find('header button[data-setting="theme"]').exists()).toBe(true)
-    // The name of the site, in the middle of the header on wide screens.
-    expect(readFileSync('src/App.vue', 'utf8')).toMatch(
-      /<DisplaySettings \/>\s*<\/div>\s*<SiteName \/>/,
-    )
-    expect(app.find('aside nav[aria-label="Catalogue"]').exists()).toBe(true)
     expect(app.find('.site-content > :not(footer)').text()).toBe('Page')
     expect(app.find('footer').exists()).toBe(true)
+    vi.unstubAllGlobals()
   })
 
-  it('offers the search from every page, next to all the courses', async () => {
-    const { app, router } = await mountApp()
-    const search = app.find('header a.search-link')
-    // Only the magnifier shows; screen readers and the tooltip still say « Recherche ».
-    expect(search.text()).toBe('')
-    expect(search.attributes('aria-label')).toBe('Recherche')
-    expect(search.attributes('title')).toBe('Recherche')
-    expect(search.attributes('href')).toBe('/recherche')
-    expect(search.find('svg').attributes('aria-hidden')).toBe('true')
-    expect(search.attributes('aria-current')).toBeUndefined()
-
-    await router.push('/recherche')
-    await flushPromises()
-    expect(search.attributes('aria-current')).toBe('page')
-  })
-
-  it('offers the « Réviser » page from every page, next to the search', async () => {
+  it('moves the entries to a bar at the bottom of small screens, out of the header', async () => {
+    stubScreen(false)
     const { app } = await mountApp()
-    const review = app.find('header a.review-link')
-    expect(review.text()).toBe('')
-    expect(review.attributes('aria-label')).toBe('Réviser')
-    expect(review.attributes('href')).toBe('/reviser')
+    expect(app.find('header .main-nav').exists()).toBe(false)
+    expect(app.findAll('.main-nav.bar')).toHaveLength(1)
+    vi.unstubAllGlobals()
   })
 
-  it('carries the number of exercises to do today, on the tools too while folded', async () => {
+  it('has the menu of the courses on their pages only', async () => {
+    stubScreen(true)
+    const { app, router } = await mountApp()
+    expect(app.find('aside#catalogue').exists()).toBe(false)
+    expect(app.find('.menu-button').exists()).toBe(false)
+    expect(app.find('.site-body').classes()).toContain('without-sidebar')
+    await router.push('/cours/informatique/python/poo')
+    await flushPromises()
+    expect(app.find('aside#catalogue nav[aria-label="Catalogue"]').exists()).toBe(true)
+    expect(app.find('.menu-button').attributes('aria-label')).toBe('Menu des cours')
+    expect(app.find('.site-body').classes()).not.toContain('without-sidebar')
+    vi.unstubAllGlobals()
+  })
+
+  it('carries the number of exercises to do today on « Réviser »', async () => {
     const mark = { mark: 'again', markedAt: '2026-01-01T09:00:00.000Z' } as const
-    const { app, router } = await mountApp({
+    const { app } = await mountApp({
       [trainingStoreKey as symbol]: {
         loadMarks: () => ({ 'c#a': mark, 'c#b': mark }),
         loadSession: () => undefined,
@@ -128,45 +107,9 @@ describe('App', () => {
         loadExerciseIndex: () => Promise.reject(new Error('offline')),
       },
     })
-    const review = app.find('header a.review-link')
-    expect(review.find('.due-count').text()).toBe('2')
-    expect(review.attributes('aria-label')).toBe("Réviser : 2 exercices à refaire aujourd'hui")
-    const tools = app.find('header .tools-button')
-    expect(tools.find('.due-count').text()).toBe('2')
-    await tools.trigger('click')
-    expect(tools.find('.due-count').exists()).toBe(false)
-    await router.push('/reviser')
-    await flushPromises()
-    expect(review.attributes('aria-label')).toBe('Revenir à la page précédente')
-  })
-
-  it('leads back from « Réviser » to the page it was opened from', async () => {
-    const { app, router } = await mountApp()
-    await router.push('/cours/maths/fil-1/derivation?x=1')
-    await app.find('header a.review-link').trigger('click')
-    await flushPromises()
-    expect(router.currentRoute.value.path).toBe('/reviser')
-    const back = app.find('header a.review-link')
-    expect(back.attributes('aria-label')).toBe('Revenir à la page précédente')
-    expect(back.attributes('href')).toBe('/cours/maths/fil-1/derivation?x=1')
-    expect(back.classes()).toContain('on-review')
-    await back.trigger('click')
-    await flushPromises()
-    expect(router.currentRoute.value.fullPath).toBe('/cours/maths/fil-1/derivation?x=1')
-  })
-
-  it('leads from « Réviser » opened first to the home page', async () => {
-    const { app, router } = await mountApp()
-    await router.push('/reviser')
-    await flushPromises()
-    expect(app.find('header a.review-link').attributes('href')).toBe('/')
-  })
-
-  it('draws the glow and the grid behind the top of the page, hidden from screen readers', async () => {
-    const { app } = await mountApp()
-    const backdrop = app.find('.site-backdrop')
-    expect(backdrop.attributes('aria-hidden')).toBe('true')
-    expect(backdrop.text()).toBe('')
+    expect(app.find('.main-nav a[href="/reviser"]').text()).toMatch(
+      /^Réviser\s*2\s*exercices à refaire aujourd'hui$/,
+    )
   })
 
   it('keeps the header at the top while the page scrolls, and shares its height', async () => {
@@ -199,8 +142,11 @@ describe('App', () => {
 
     await scrollTo(400)
     expect(header.classes()).toContain('tucked')
+    // The entries at the bottom of the screen follow the header.
+    expect(app.find('.main-nav.bar').classes()).toContain('tucked')
     await scrollTo(380)
     expect(header.classes()).not.toContain('tucked')
+    expect(app.find('.main-nav.bar').classes()).not.toContain('tucked')
 
     // A keyboard reader reaching a header link gets the header back.
     await scrollTo(800)
@@ -221,7 +167,7 @@ describe('App', () => {
     app.unmount()
   })
 
-  it('keeps the header shown when unfolding its second line shifts the page', async () => {
+  it('keeps the header shown when its height changes and shifts the page', async () => {
     vi.stubGlobal('matchMedia', (query: string) => ({
       media: query,
       matches: false,
@@ -244,7 +190,7 @@ describe('App', () => {
     expect(header.classes()).toContain('tucked')
     await scrollTo(1820)
     expect(header.classes()).not.toContain('tucked')
-    // The second line unfolds: the header grows and the browser shifts the page down.
+    // A larger text size: the header grows and the browser shifts the page down.
     height = 122
     await scrollTo(1878)
     expect(header.classes()).not.toContain('tucked')
@@ -258,15 +204,6 @@ describe('App', () => {
     app.unmount()
   })
 
-  it('frosts the header strongly enough to blur the text passing under it', () => {
-    const header =
-      /\.site-header\s*\{([^}]*)\}/.exec(readFileSync('src/App.vue', 'utf8'))?.[1] ?? ''
-    expect(header).toMatch(
-      /background:\s*color-mix\(in srgb, var\(--color-background\) 72%, transparent\)/,
-    )
-    expect(header).toMatch(/backdrop-filter:\s*blur\(16px\)/)
-  })
-
   it('starts with a link that skips straight to the content', async () => {
     const { app } = await mountApp()
     const first = app.find('a, button')
@@ -277,65 +214,9 @@ describe('App', () => {
     expect(target.text()).toContain('Page')
   })
 
-  function stubScreen(wide: boolean) {
-    vi.stubGlobal('matchMedia', (query: string) => ({
-      media: query,
-      matches: wide,
-      addEventListener() {},
-      removeEventListener() {},
-    }))
-  }
-
-  it('keeps the whole header on one line, without a « Menu » button', async () => {
-    const { app } = await mountApp()
-    expect(app.findAll('header button').some((button) => button.text() === 'Menu')).toBe(false)
-    const header = /\.site-header\s*\{([^}]*)\}/.exec(readFileSync('src/App.vue', 'utf8'))?.[1]
-    expect(header).toMatch(/flex-wrap:\s*nowrap/)
-  })
-
-  it('gives the cube no coloured background when tapped or clicked', () => {
-    const button =
-      /\n\.menu-button\s*\{([^}]*)\}/.exec(readFileSync('src/App.vue', 'utf8'))?.[1] ?? ''
-    expect(button).toMatch(/background:\s*none/)
-    expect(button).toMatch(/-webkit-tap-highlight-color:\s*transparent/)
-    // Only the lines of the cube turn green; the glow behind it keeps its colour.
-    expect(readFileSync('src/App.vue', 'utf8')).not.toMatch(
-      /\.menu-button\.toggled :deep\(\.site-logo\)/,
-    )
-  })
-
-  it('turns the cube green after a first press, and back to its colours after a second one', async () => {
-    stubScreen(true)
-    const { app } = await mountApp()
-    const button = app.find('header button.menu-button')
-    expect(button.classes()).not.toContain('toggled')
-    await button.trigger('click')
-    expect(button.classes()).toContain('toggled')
-    await button.trigger('click')
-    expect(button.classes()).not.toContain('toggled')
-
-    const style = readFileSync('src/App.vue', 'utf8')
-    expect(style).toMatch(
-      /\.menu-button\.toggled :deep\(\.from\),\s*\.menu-button\.toggled :deep\(\.to\)\s*\{\s*stop-color:\s*var\(--color-green\)/,
-    )
-    vi.unstubAllGlobals()
-  })
-
-  it('keeps the cube green on small screens while the menu is open, until a course closes it', async () => {
+  it('opens and closes the catalog menu with its button on small screens', async () => {
     stubScreen(false)
-    const { app, router } = await mountApp()
-    const button = app.find('header button.menu-button')
-    await button.trigger('click')
-    expect(button.classes()).toContain('toggled')
-    await router.push('/cours/informatique/python/poo')
-    await flushPromises()
-    expect(button.classes()).not.toContain('toggled')
-    vi.unstubAllGlobals()
-  })
-
-  it('opens and closes the catalog menu with the cube on small screens', async () => {
-    stubScreen(false)
-    const { app } = await mountApp()
+    const { app } = await mountCourse()
     const button = app.find('header button[aria-controls="catalogue"]')
     expect(button.classes()).toContain('menu-button')
     expect(button.attributes('aria-label')).toBe('Menu des cours')
@@ -353,10 +234,10 @@ describe('App', () => {
 
   it('closes the catalog menu once a course is chosen on small screens', async () => {
     stubScreen(false)
-    const { app, router } = await mountApp()
+    const { app, router } = await mountCourse()
     await app.find('header button[aria-controls="catalogue"]').trigger('click')
 
-    await router.push('/cours/informatique/python/poo')
+    await router.push('/cours/informatique/python/heritage')
     await flushPromises()
     expect(app.find('aside#catalogue').classes()).not.toContain('open')
     vi.unstubAllGlobals()
@@ -364,7 +245,7 @@ describe('App', () => {
 
   it('closes the drawer on small screens with a tap beside it or the Escape key', async () => {
     stubScreen(false)
-    const { app } = await mountApp()
+    const { app } = await mountCourse()
     const button = app.find('header button.menu-button')
     expect(app.find('.drawer-backdrop').exists()).toBe(false)
 
@@ -383,12 +264,12 @@ describe('App', () => {
 
   it('locks the page behind the open drawer on small screens, so the course cannot scroll', async () => {
     stubScreen(false)
-    const { app, router } = await mountApp()
+    const { app, router } = await mountCourse()
     const root = document.documentElement
     expect(root.classList.contains('menu-locked')).toBe(false)
     await app.find('header button.menu-button').trigger('click')
     expect(root.classList.contains('menu-locked')).toBe(true)
-    await router.push('/cours/informatique/python/poo')
+    await router.push('/cours/informatique/python/heritage')
     await flushPromises()
     expect(root.classList.contains('menu-locked')).toBe(false)
     expect(readFileSync('src/app/styles/base.css', 'utf8')).toMatch(
@@ -399,7 +280,7 @@ describe('App', () => {
 
   it('never locks the page on wide screens, where the side bar sits beside it', async () => {
     stubScreen(true)
-    await mountApp()
+    await mountCourse()
     expect(document.documentElement.classList.contains('menu-locked')).toBe(false)
     vi.unstubAllGlobals()
   })
@@ -421,9 +302,9 @@ describe('App', () => {
     expect(style).toMatch(/\.site-sidebar\.open\s*\{[^}]*transform:\s*none/)
   })
 
-  it('hides and shows the side bar with the cube on wide screens, and leaves it as chosen', async () => {
+  it('hides and shows the side bar with its button on wide screens, and leaves it as chosen', async () => {
     stubScreen(true)
-    const { app, router } = await mountApp()
+    const { app, router } = await mountCourse()
     const button = app.find('header button[aria-controls="catalogue"]')
     expect(button.attributes('aria-expanded')).toBe('true')
     expect(app.find('aside#catalogue').classes()).toContain('open')
@@ -433,7 +314,7 @@ describe('App', () => {
     expect(app.find('.site-body').classes()).toContain('without-sidebar')
 
     await button.trigger('click')
-    await router.push('/cours/informatique/python/poo')
+    await router.push('/cours/informatique/python/heritage')
     await flushPromises()
     expect(app.find('aside#catalogue').classes()).toContain('open')
     expect(app.find('.site-body').classes()).not.toContain('without-sidebar')

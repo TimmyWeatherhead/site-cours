@@ -13,10 +13,26 @@ import { SOURCE_LINKS } from '../../app/footer/sourceLinks.ts'
 import MakerCredit from '../../app/maker/MakerCredit.vue'
 import { browseCatalog } from '../application/browseCatalog.ts'
 import type { CatalogDocument } from '../application/contentDocuments.ts'
-import { LEGAL_ROUTE, SEARCH_ROUTE, SUBJECT_ROUTE } from '../application/contentPaths.ts'
+import {
+  LEGAL_ROUTE,
+  REVIEW_ROUTE,
+  SAVED_DATA_ANCHOR,
+  SUBJECT_ROUTE,
+  TIPS_ANCHOR,
+} from '../application/contentPaths.ts'
+import { MAIN_ENTRIES } from '../../navigation/domain/mainNav.ts'
+import { PAGES_UNDER_THE_PLAN } from '../../navigation/domain/menuSections.ts'
+import { TIMMY_HOME } from '../../navigation/domain/timmyHome.ts'
 import { countCourses } from '../application/filterCatalog.ts'
 import { licenceUrl } from '../domain/licenceUrl.ts'
 import { useContentRepository } from './contentRepository.ts'
+
+/** Every page of the site stays within reach of every other one (asked by Timmy on 2026-12-27). */
+const browseLinks = [
+  ...MAIN_ENTRIES,
+  ...PAGES_UNDER_THE_PLAN,
+  { route: { path: '/', hash: `#${TIPS_ANCHOR}` }, label: 'Tips' },
+]
 
 const catalog = ref<CatalogDocument | null>(null)
 
@@ -64,8 +80,12 @@ const authorParts = computed(() => {
     <nav aria-labelledby="footer-browse">
       <h2 id="footer-browse" class="footer-title">Parcourir</h2>
       <ul>
-        <li><RouterLink to="/">Tous les cours</RouterLink></li>
-        <li><RouterLink :to="SEARCH_ROUTE">Recherche</RouterLink></li>
+        <li v-for="link in browseLinks" :key="link.label">
+          <RouterLink :to="link.route">{{ link.label }}</RouterLink>
+        </li>
+        <li>
+          <a :href="TIMMY_HOME">Accueil de Timmy</a>
+        </li>
       </ul>
     </nav>
     <nav aria-labelledby="footer-sources">
@@ -92,6 +112,12 @@ const authorParts = computed(() => {
     </p>
     <p v-else-if="licence" class="credits">Cours sous licence {{ licence }}</p>
     <MakerCredit class="maker" />
+    <p class="kept">
+      Progression, notes et favoris restent sur cet appareil :
+      <RouterLink :to="{ path: REVIEW_ROUTE, hash: `#${SAVED_DATA_ANCHOR}` }" class="kept-link"
+        >mes données</RouterLink
+      >
+    </p>
     <p class="licence">
       <RouterLink :to="LEGAL_ROUTE" class="legal">Mentions légales</RouterLink
       ><template v-if="licence"> · {{ licence }}</template
@@ -119,16 +145,9 @@ const authorParts = computed(() => {
 
 .footer-title {
   margin: 0 0 0.6rem;
-  font-family: var(--font-code);
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.02em;
-}
-
-/* A Markdown title; the « / '' » alt text keeps it from screen readers. */
-.footer-title::before {
-  content: '## ' / '';
-  color: var(--color-violet);
 }
 
 ul {
@@ -161,7 +180,6 @@ a:hover {
   border: 1px solid var(--color-border);
   border-radius: 1rem;
   color: var(--color-muted);
-  font-family: var(--font-code);
   font-size: 0.7rem;
 }
 
@@ -184,12 +202,23 @@ a:hover {
   padding-top: 1rem;
   border-top: 1px solid var(--color-border);
   color: var(--color-muted);
-  font-family: var(--font-code);
   font-size: 0.78rem;
 }
 
 .footer-credits p {
   margin: 0;
+}
+
+/* On a line of its own, above the credits. */
+.footer-credits .kept {
+  flex-basis: 100%;
+  font-size: 0.85rem;
+}
+
+.kept-link {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 /* On the right, even when no credits come before it. */
@@ -199,11 +228,6 @@ a:hover {
 
 .maker {
   align-self: center;
-}
-
-/* A code comment; the « / '' » alt text keeps it from screen readers. */
-.credits::before {
-  content: '// ' / '';
 }
 
 /* The name as in the header: spaced capitals with the aurora gradient. */

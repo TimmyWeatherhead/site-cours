@@ -2,7 +2,7 @@
 .copy-notice {
   position: fixed;
   left: 50%;
-  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px) + var(--bottom-bar));
   z-index: 60;
   max-width: min(32rem, calc(100vw - 2rem));
   padding: 0.6rem 1rem;
@@ -24,12 +24,6 @@
 .copy-notice--visible {
   opacity: 1;
   transform: translate(-50%, 0);
-}
-
-.copy-notice::before {
-  content: '$ ';
-  color: var(--color-green);
-  font-family: var(--font-code);
 }
 
 @media (prefers-reduced-motion: reduce) {

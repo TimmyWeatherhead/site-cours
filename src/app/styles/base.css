@@ -61,6 +61,51 @@
   font-size: 120%;
 }
 
+/* Each subject has its colour (use cases N1 and N6), the same as on Timmy's home
+   page; one without a colour of its own takes the grey. */
+[data-subject] {
+  --tint: var(--color-muted);
+}
+
+[data-subject='lycee'] {
+  --tint: var(--color-accent);
+}
+
+[data-subject='mathematiques'] {
+  --tint: var(--color-violet);
+}
+
+[data-subject='informatique'] {
+  --tint: var(--color-green);
+}
+
+[data-subject='conception-industrielle'] {
+  --tint: var(--color-orange);
+}
+
+[data-subject='physique'] {
+  --tint: var(--color-cyan);
+}
+
+[data-subject='college'] {
+  --tint: var(--color-yellow);
+}
+
+[data-subject='management-de-projet'] {
+  --tint: var(--color-pink);
+}
+
+/* Room taken at the bottom of a phone or a tablet by the entries of the site (MainNav.vue). */
+:root {
+  --bottom-bar: 0px;
+}
+
+@media (max-width: 63.99rem) {
+  :root {
+    --bottom-bar: calc(3.75rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 /* How the header slides away on small screens; the reading bar of a course
    moves with it, at the same pace, so both travel as one piece. */
 :root {
@@ -172,7 +217,7 @@ pre {
   border-radius: 0.5rem;
   background: var(--color-background);
   color: var(--color-muted);
-  font: 500 0.8rem var(--font-code);
+  font: 500 0.8rem var(--font-text);
   cursor: pointer;
 }
 
@@ -193,7 +238,7 @@ pre {
   border-radius: 0.5rem;
   background: var(--color-background);
   color: var(--color-green);
-  font: 500 0.8rem var(--font-code);
+  font: 500 0.8rem var(--font-text);
   cursor: pointer;
 }
 
@@ -225,7 +270,7 @@ pre {
 .code-output-title {
   margin: 0 0 0.25rem;
   color: var(--color-muted);
-  font: 400 0.78rem var(--font-code);
+  font: 400 0.78rem var(--font-text);
 }
 
 .code-output pre {
@@ -269,38 +314,14 @@ td {
   padding: 0.25rem 0.5rem;
 }
 
-/* Aurore × Terminal touches shared by the pages. */
-
-/* Aurora title: every colour of the gradient is readable on the background. */
-.aurora-title {
-  font-size: 2.25rem;
+/* Title of a page: large and plain, as on Timmy's home page. */
+.page-title {
+  margin: 0.5rem 0 0.75rem;
+  font-size: clamp(1.75rem, 4.6vw, 3rem);
   font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
-  background: linear-gradient(
-    100deg,
-    var(--color-text) 30%,
-    var(--color-accent) 70%,
-    var(--color-violet)
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-@media (forced-colors: active) {
-  .aurora-title {
-    background: none;
-    color: CanvasText;
-  }
-}
-
-/* « ## » before a section title; the « / '' » alt text keeps it from screen readers. */
-.section-mark::before {
-  content: '## ' / '';
-  color: var(--color-violet);
-  font-family: var(--font-code);
-  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  overflow-wrap: break-word;
 }
 
 /* A card floating on frosted glass. */
@@ -378,7 +399,7 @@ td {
   border-radius: 0.4rem;
   background: var(--color-text);
   color: var(--color-background);
-  font: 500 0.72rem var(--font-code);
+  font: 500 0.72rem var(--font-text);
   letter-spacing: normal;
   white-space: nowrap;
 }
@@ -461,7 +482,7 @@ td {
 .diagram-label {
   margin-inline: 0.5rem auto;
   color: var(--color-violet);
-  font: 500 0.78rem var(--font-code);
+  font: 500 0.78rem var(--font-text);
 }
 
 .diagram-button,
@@ -471,7 +492,7 @@ td {
   border-radius: 0.5rem;
   background: var(--color-background);
   color: var(--color-muted);
-  font: 500 0.8rem var(--font-code);
+  font: 500 0.8rem var(--font-text);
   cursor: pointer;
 }
 

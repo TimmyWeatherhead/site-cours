@@ -3,12 +3,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import type { CatalogDocument, CourseSummaryDocument } from '../../application/contentDocuments.ts'
 import type { SearchFilters } from '../../application/searchCourses.ts'
-import HomePage from '../HomePage.vue'
 import SearchPage from '../SearchPage.vue'
 import { contentRepositoryKey } from '../contentRepository.ts'
 import { courseSearchKey } from '../courseSearch.ts'
 import { searchFromAddress } from '../searchAddress.ts'
-import { useVisitorGrade, VISITOR_GRADE_STORAGE_KEY } from '../visitorGrade.ts'
+import { useVisitorGrade } from '../visitorGrade.ts'
 
 const course = (id: string, title: string, grade: string | null): CourseSummaryDocument => ({
   id,
@@ -56,8 +55,6 @@ async function open(address: string) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      { path: '/', name: 'home', component: HomePage },
-      { path: '/classe/:grade', name: 'grade', component: HomePage, props: true },
       {
         path: '/recherche',
         name: 'search',
@@ -88,61 +85,12 @@ async function open(address: string) {
     },
   )
   await flushPromises()
-  const titles = () => page.findAll('.course-title').map((title) => title.text())
   const gradeSelect = () => page.find<HTMLSelectElement>('#search-grade')
-  const pick = async (label: string) => {
-    await page
-      .findAll('.grade-choice')
-      .find((choice) => choice.text().startsWith(label))
-      ?.trigger('click')
-    await flushPromises()
-  }
-  return { page, router, asked, titles, pick, gradeSelect }
+  return { page, router, asked, gradeSelect }
 }
 
 beforeEach(() => useVisitorGrade().choose(null))
 afterEach(() => useVisitorGrade().choose(null))
-
-describe('the school year on the page of the courses', () => {
-  it('shows only the courses of the year chosen, and keeps it (C1, C3)', async () => {
-    const { page, router, titles, pick } = await open('/')
-    expect(titles()).toEqual(['Intégrales', 'Taylor'])
-    expect(page.findAll('.grade-choice').map((choice) => choice.text())).toEqual([
-      'Toutes les classes 2',
-      'Terminale 1',
-      'BAC+1 1',
-    ])
-    await pick('Terminale')
-    expect(titles()).toEqual(['Intégrales'])
-    expect(page.find('h1').text()).toBe('Cours de Terminale')
-    expect(router.currentRoute.value.path).toBe('/classe/terminale')
-    expect(window.localStorage.getItem(VISITOR_GRADE_STORAGE_KEY)).toBe('terminale')
-
-    const nextVisit = await open('/')
-    expect(nextVisit.titles()).toEqual(['Intégrales'])
-  })
-
-  it('goes back to every course (C2)', async () => {
-    const { page, router, titles, pick } = await open('/classe/bac-1')
-    await pick('Toutes les classes')
-    expect(titles()).toEqual(['Intégrales', 'Taylor'])
-    expect(page.find('h1').text()).toBe('Cours')
-    expect(router.currentRoute.value.path).toBe('/')
-    expect(document.title).not.toContain('BAC+1')
-  })
-
-  it('shows the year of a shared link without replacing the usual one (C4)', async () => {
-    useVisitorGrade().choose('terminale')
-    const { titles } = await open('/classe/bac-1')
-    expect(titles()).toEqual(['Taylor'])
-    expect(useVisitorGrade().gradeId.value).toBe('terminale')
-  })
-
-  it('shows every course for an unknown year in the address (C4)', async () => {
-    const { titles } = await open('/classe/cm2')
-    expect(titles()).toEqual(['Intégrales', 'Taylor'])
-  })
-})
 
 describe('the school year in the search (C5)', () => {
   it('starts a search from the year of the visitor', async () => {

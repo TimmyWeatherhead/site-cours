@@ -3,12 +3,13 @@ import axe from 'axe-core'
 import { afterEach, describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import App from '../App.vue'
+import CoursesPage from '../app/courses/CoursesPage.vue'
+import SubjectPage from '../app/subject/SubjectPage.vue'
 import type { CatalogDocument, CourseDocument } from '../catalog/application/contentDocuments.ts'
 import type { ContentRepository } from '../catalog/application/ports/contentRepository.ts'
 import CoursePage from '../catalog/ui/CoursePage.vue'
 import SearchPage from '../catalog/ui/SearchPage.vue'
 import { courseSearchKey, type CourseSearch } from '../catalog/ui/courseSearch.ts'
-import HomePage from '../catalog/ui/HomePage.vue'
 import { contentRepositoryKey } from '../catalog/ui/contentRepository.ts'
 
 /**
@@ -68,7 +69,8 @@ async function violationsAt(path: string) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      { path: '/', component: HomePage },
+      { path: '/', component: CoursesPage },
+      { path: '/matiere/:subject', component: SubjectPage, props: true },
       { path: '/cours/:id(.*)', component: CoursePage, props: true },
       { path: '/recherche', component: SearchPage, props: (route) => ({ query: route.query.q }) },
     ],
@@ -112,8 +114,12 @@ describe('accessibility', () => {
     document.body.innerHTML = ''
   })
 
-  it('finds no problem on the home page', async () => {
+  it('finds no problem on the page of the courses', async () => {
     expect(await violationsAt('/')).toEqual([])
+  })
+
+  it('finds no problem on the page of a subject', async () => {
+    expect(await violationsAt('/matiere/informatique')).toEqual([])
   })
 
   it('finds no problem on the search page with results', async () => {

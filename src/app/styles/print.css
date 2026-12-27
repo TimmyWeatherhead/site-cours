@@ -37,7 +37,6 @@
   }
 
   /* Everything that is only for the screen. */
-  .site-backdrop,
   .skip-link,
   .site-header,
   .site-sidebar,
@@ -47,6 +46,7 @@
   .course-actions,
   .back-to-top,
   .toc,
+  .main-nav,
   .neighbours,
   .versions,
   .heading-link,
@@ -68,13 +68,6 @@
     max-width: none !important;
     margin: 0 !important;
     padding: 0 !important;
-  }
-
-  /* The gradient titles in plain ink. */
-  .aurora-title {
-    background: none !important;
-    color: #111111 !important;
-    -webkit-text-fill-color: #111111 !important;
   }
 
   h1,

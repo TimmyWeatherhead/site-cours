@@ -7,7 +7,7 @@
 import { computed, inject, onMounted, ref, shallowRef, useTemplateRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ErrorNotice from '../../app/errors/ErrorNotice.vue'
-import HomeTabs from '../../app/home/HomeTabs.vue'
+import BackToCourses from '../../navigation/ui/BackToCourses.vue'
 import { useContentRepository } from '../../catalog/ui/contentRepository.ts'
 import { setPageTitle } from '../../catalog/ui/pageTitle.ts'
 import { draftingBrief } from '../application/draftingBrief.ts'
@@ -241,8 +241,8 @@ const related = computed<ReadonlySet<string> | undefined>(() => {
 
 <template>
   <main class="project-page">
-    <HomeTabs current="project-map" />
-    <h1 class="aurora-title">Qui écrit quoi, du besoin à la mise en service</h1>
+    <BackToCourses />
+    <h1 class="page-title">Qui écrit quoi, du besoin à la mise en service</h1>
     <p class="intro">
       Tous les documents d'un projet industriel : qui les écrit, qui les valide, dans quel ordre.
       Touche un document pour voir ses échanges.

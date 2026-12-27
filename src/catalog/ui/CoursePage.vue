@@ -21,6 +21,9 @@ import {
 import { useContentRepository } from './contentRepository.ts'
 import { courseRouteOfClick, prepareCourseHtml } from './courseHtml.ts'
 import { currentSection } from './currentSection.ts'
+import CourseToc from './CourseToc.vue'
+import { chapterTitle } from '../domain/menuTitles.ts'
+import { tocFitsBeside } from '../domain/tocLayout.ts'
 import { makeTocPlace } from './tocPlace.ts'
 import { setPageTitle } from './pageTitle.ts'
 import ErrorNotice from '../../app/errors/ErrorNotice.vue'
@@ -308,6 +311,26 @@ watch(
   { flush: 'post' },
 )
 
+/** On a page wide enough, the table of contents stays unfolded beside the text (use case N6). */
+const tocBeside = ref(false)
+let pageObserver: ResizeObserver | undefined
+function followPageWidth() {
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+  const width = document.getElementById('contenu')?.clientWidth ?? 0
+  tocBeside.value = tocFitsBeside(width / rem)
+}
+const tocShownBeside = computed(
+  () => tocBeside.value && state.value.status === 'found' && state.value.document.toc.length > 0,
+)
+onMounted(() => {
+  followPageWidth()
+  const content = document.getElementById('contenu')
+  if (!content || typeof ResizeObserver === 'undefined') return
+  pageObserver = new ResizeObserver(followPageWidth)
+  pageObserver.observe(content)
+})
+onBeforeUnmount(() => pageObserver?.disconnect())
+
 /** Highlights in the table of contents the section being read (V03). */
 function followReading() {
   if (state.value.status !== 'found') return
@@ -404,7 +427,11 @@ function followCourseLink(event: MouseEvent) {
 </script>
 
 <template>
-  <main class="course-page">
+  <main
+    class="course-page"
+    :class="{ 'toc-beside': tocShownBeside }"
+    :data-subject="state.status === 'found' ? state.subject.id : undefined"
+  >
     <div
       v-if="state.status === 'found'"
       class="reading-bar"
@@ -416,15 +443,14 @@ function followCourseLink(event: MouseEvent) {
     <div v-else-if="state.status === 'found'" class="course-layout">
       <header class="course-head">
         <nav aria-label="Fil d'Ariane" class="breadcrumb">
-          <RouterLink :to="subjectAddress(state.subject.id)">{{ state.subject.name }}</RouterLink>
-          ›
-          <RouterLink :to="chapterAddress(state.subject.id, state.chapter.id)">{{
-            state.chapter.name
+          <RouterLink :to="subjectAddress(state.subject.id)">{{
+            state.subject.name
+          }}</RouterLink><span class="step" aria-hidden="true">/</span
+          ><RouterLink :to="chapterAddress(state.subject.id, state.chapter.id)">{{
+            chapterTitle(state.chapter.name).name
           }}</RouterLink>
-          ›
-          <span aria-current="page">{{ state.summary.title }}</span>
         </nav>
-        <h1 class="aurora-title">{{ state.summary.title }}</h1>
+        <h1 class="page-title">{{ state.summary.title }}</h1>
         <p v-if="state.summary.summary" class="summary">{{ state.summary.summary }}</p>
         <p v-if="basesTest" class="bases">
           <RouterLink :to="basesTest">Ai-je les bases ?</RouterLink>
@@ -464,26 +490,13 @@ function followCourseLink(event: MouseEvent) {
         </nav>
       </header>
 
-      <!-- In the text, under the « Programme officiel »; above it for a course that names none. -->
-      <Teleport v-if="state.document.toc.length > 0" :to="tocPlace" :disabled="!tocPlace">
-        <nav aria-label="Sommaire" class="toc">
-          <details>
-            <summary>Sommaire</summary>
-            <ul>
-              <li
-                v-for="entry in state.document.toc"
-                :key="entry.anchor"
-                :style="{ marginInlineStart: `${entry.depth - 1}em` }"
-              >
-                <a
-                  :href="`#${entry.anchor}`"
-                  :aria-current="entry.anchor === activeAnchor ? 'location' : undefined"
-                  >{{ entry.number }} {{ entry.text }}</a
-                >
-              </li>
-            </ul>
-          </details>
-        </nav>
+      <!-- Beside the text when there is room; else in the text, under the « Programme officiel »,
+           or above it for a course that names none. -->
+      <aside v-if="tocShownBeside" class="toc-column">
+        <CourseToc :entries="state.document.toc" :active-anchor="activeAnchor" unfolded />
+      </aside>
+      <Teleport v-else-if="state.document.toc.length > 0" :to="tocPlace" :disabled="!tocPlace">
+        <CourseToc :entries="state.document.toc" :active-anchor="activeAnchor" />
       </Teleport>
       <div class="course-body">
         <!-- Built from Markdown with raw HTML disabled (html: false): no author HTML gets here. -->
@@ -578,30 +591,6 @@ function followCourseLink(event: MouseEvent) {
   padding: 1rem;
 }
 
-.toc a {
-  display: block;
-  padding: 0.125rem 0.5rem;
-  border-inline-start: 2px solid var(--color-border);
-  color: var(--color-muted);
-  text-decoration: none;
-}
-
-.toc a[aria-current='location'] {
-  border-inline-start-color: var(--color-accent);
-  color: var(--color-accent);
-  font-weight: 700;
-}
-
-.toc summary {
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.toc summary:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
 /* Wide screens: a wider column of text, wider still when the cube hides the
    side bar; centred, so both margins stay equal. */
 @media (min-width: 75rem) {
@@ -614,10 +603,38 @@ function followCourseLink(event: MouseEvent) {
   }
 }
 
+/* The text and, on its right, the table of contents, which stays in sight. */
+.course-page.toc-beside {
+  max-width: 70rem;
+}
+
+:global(.without-sidebar .course-page.toc-beside) {
+  max-width: 84rem;
+}
+
+.toc-beside .course-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16rem;
+  column-gap: 2.5rem;
+}
+
+.toc-beside .course-head,
+.toc-beside .course-body {
+  grid-column: 1;
+  min-width: 0;
+}
+
+.toc-column {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  /* Starts under the coloured path of the course, which crosses the page. */
+  padding-top: 4rem;
+}
+
 /* Stays at the bottom right of the text column while the reader scrolls. */
 .back-to-top {
   position: sticky;
-  bottom: 1rem;
+  bottom: calc(1rem + var(--bottom-bar));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -657,8 +674,7 @@ function followCourseLink(event: MouseEvent) {
 .summary {
   margin-block: 1rem;
   padding-inline-start: 0.9rem;
-  border-inline-start: 3px solid;
-  border-image: linear-gradient(var(--color-accent), var(--color-violet)) 1;
+  border-inline-start: 6px solid var(--tint);
   font-size: 1.08rem;
 }
 
@@ -687,40 +703,50 @@ function followCourseLink(event: MouseEvent) {
   }
 }
 
-/* Terminal touches: the path as a command, « ## » before sections, #tags.
-   The « / '' » alt text keeps these decorations away from screen readers. */
+/*
+ * Where the course is, across the page in the colour of its subject (use case
+ * N6), like the top of the page of the subject. The path keeps the « ~/ » of a
+ * terminal; the « / '' » alt text keeps it away from screen readers.
+ */
 .breadcrumb {
-  color: var(--color-muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: -1rem 0 1.25rem;
+  background: var(--tint);
+  box-shadow: 0 0 0 100vmax var(--tint);
+  clip-path: inset(0 -100vmax);
+  color: var(--color-background);
   font-family: var(--font-code);
-  font-size: 0.85rem;
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 .breadcrumb::before {
-  content: '$ cd ' / '';
-  color: var(--color-green);
+  content: '~/' / '';
 }
 
-/* Each step leads to its place, written like the rest of the command line. */
+/* Each step leads to its place, written like the rest of the path. */
 .breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   color: inherit;
   text-decoration: none;
 }
 
 .breadcrumb a:hover {
-  color: var(--color-accent);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 
-.course-content :deep(h2) {
-  letter-spacing: -0.02em;
+.breadcrumb a:focus-visible {
+  outline-color: var(--color-background);
+  outline-offset: -4px;
 }
 
-.course-content :deep(h2)::before {
-  content: '## ' / '';
-  color: var(--color-violet);
-  font-family: var(--font-code);
-  font-weight: 400;
+.course-content :deep(h2) {
+  letter-spacing: -0.02em;
 }
 
 /* How far down the text the reader is, under the fixed header (point 3). */
@@ -731,7 +757,7 @@ function followCourseLink(event: MouseEvent) {
   right: 0;
   z-index: 5;
   height: 3px;
-  background: linear-gradient(90deg, var(--color-accent), var(--color-violet));
+  background: var(--tint);
   transform: scaleX(var(--reading, 0));
   transform-origin: left;
   pointer-events: none;
@@ -776,20 +802,5 @@ function followCourseLink(event: MouseEvent) {
 .neighbours {
   margin-top: 3rem;
   border-top: 1px solid var(--color-border);
-}
-
-.toc ul {
-  list-style: none;
-  padding: 0;
-}
-
-/* Inside the text, the table of contents keeps its own tight lines. */
-.course-content .toc {
-  margin-block: 1rem;
-  line-height: 1.5;
-}
-
-.course-content .toc li {
-  margin-block: 0;
 }
 </style>

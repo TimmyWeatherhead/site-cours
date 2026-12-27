@@ -112,7 +112,6 @@ const sheetOpen = ref(false)
 .course-tools {
   margin: 0.75rem 0;
   color: var(--color-muted);
-  font-family: var(--font-code);
   font-size: 0.8rem;
 }
 
@@ -172,7 +171,7 @@ const sheetOpen = ref(false)
   border: 1px solid var(--color-border);
   border-radius: 0.6rem;
   background: color-mix(in srgb, var(--color-surface) 70%, transparent);
-  font: 600 1.05rem / 1 var(--font-code);
+  font: 600 1.05rem / 1 var(--font-text);
   cursor: pointer;
 }
 
@@ -239,7 +238,7 @@ const sheetOpen = ref(false)
   border-radius: 0.5rem;
   background: var(--color-background);
   color: var(--color-text);
-  font: 500 0.8rem var(--font-code);
+  font: 500 0.8rem var(--font-text);
   cursor: pointer;
 }
 
@@ -264,7 +263,6 @@ const sheetOpen = ref(false)
   border-radius: 0.4rem;
   background: var(--color-surface);
   color: var(--color-cyan);
-  font-family: var(--font-code);
   font-size: 0.8rem;
   text-decoration: none;
 }

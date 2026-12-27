@@ -38,3 +38,16 @@ export function menuChapterName(name: string): string {
 export function nextChapterWords(name: string): string {
   return NUMBERED_CHAPTER.test(name) ? 'Fil suivant' : 'Chapitre suivant'
 }
+
+/** The name of a chapter cut in two: « Fil 1 », then « Linéarité ». */
+export interface ChapterTitle {
+  /** « Fil 1 » for a numbered chapter; empty for another one. */
+  readonly number: string
+  readonly name: string
+}
+
+export function chapterTitle(name: string): ChapterTitle {
+  if (!NUMBERED_CHAPTER.test(name)) return { number: '', name }
+  const [number = '', ...rest] = name.split(' · ')
+  return { number, name: rest.join(' · ') }
+}

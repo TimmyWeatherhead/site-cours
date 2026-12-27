@@ -14,7 +14,7 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--color-accent) 8%, var(--color-surface));
   color: var(--color-accent);
-  font-family: var(--font-code);
+  font-family: var(--font-text);
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;

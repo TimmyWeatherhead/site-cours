@@ -1,5 +1,4 @@
 import { mount } from '@vue/test-utils'
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import SiteName from '../SiteName.vue'
@@ -41,17 +40,5 @@ describe('SiteName', () => {
     const name = await mountName('Timmy')
     expect(name.find('.first').exists()).toBe(false)
     expect(name.find('.last').text()).toBe('Timmy')
-  })
-
-  it('shows on wide screens only, in spaced capitals with the aurora gradient', () => {
-    const style = readFileSync('src/app/header/SiteName.vue', 'utf8')
-    expect(style).toMatch(/\.site-name\s*\{[^}]*display:\s*none/)
-    expect(style).toMatch(
-      /@media \(min-width: 64rem\)\s*\{\s*\.site-name\s*\{[^}]*display:\s*block/,
-    )
-    expect(style).toMatch(/text-transform:\s*uppercase/)
-    expect(style).toMatch(
-      /var\(--color-text\) 20%,\s*var\(--color-accent\) 60%,\s*var\(--color-violet\)/,
-    )
   })
 })

@@ -234,7 +234,8 @@ describe("« S'entraîner »", () => {
   })
 
   it('E5: « Réviser » keeps those to do again, without one taken out of the courses', async () => {
-    const again = { mark: 'again', markedAt: '2026-12-26T10:00:00.000Z' } as const
+    // Marked today: nothing is due before tomorrow, whatever the day the tests run.
+    const again = { mark: 'again', markedAt: new Date().toISOString() } as const
     const marks: ExerciseMarks = {
       'maths/c/derivees#ex-1': again,
       'maths/c/derivees#retire': again,

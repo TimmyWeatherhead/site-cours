@@ -6,7 +6,6 @@ import ErrorNotice from '../ErrorNotice.vue'
 import GoldenRosette from '../GoldenRosette.vue'
 import NotFoundPage from '../NotFoundPage.vue'
 import type { ErrorKind } from '../errorKind.ts'
-import { contrast, themeVariables } from '../../styles/__tests__/cssTokens.ts'
 
 const stubs = { RouterLink: RouterLinkStub }
 
@@ -91,29 +90,6 @@ describe('GoldenRosette', () => {
     expect(style).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i)
     for (const kind of ['not-found', 'network', 'updated']) {
       expect(style).toMatch(new RegExp(`\\.kind-${kind} \\{[^}]*--rosette-from: var\\(--color-`))
-    }
-  })
-
-  it('writes the title in the colours of the rosette, readable on both themes', () => {
-    const source = readFileSync('src/app/errors/ErrorNotice.vue', 'utf8')
-    const base = readFileSync('src/app/styles/base.css', 'utf8')
-    const pairs = { network: ['orange', 'pink'], updated: ['green', 'cyan'] }
-    for (const [kind, [from, to]] of Object.entries(pairs)) {
-      expect(source).toMatch(
-        new RegExp(
-          `\\.kind-${kind} \\.aurora-title \\{[^}]*var\\(--color-${from}\\)[^}]*var\\(--color-${to}\\)`,
-        ),
-      )
-      for (const theme of ['dark', 'light'] as const) {
-        const colours = themeVariables(base, theme)
-        for (const stop of [from, to]) {
-          const ratio = contrast(
-            colours.get(`--color-${stop}`) ?? '',
-            colours.get('--color-background') ?? '',
-          )
-          expect(ratio, `${stop} in the ${theme} theme`).toBeGreaterThanOrEqual(4.5)
-        }
-      }
     }
   })
 

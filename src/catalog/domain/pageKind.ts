@@ -18,3 +18,12 @@ const NOT_LESSONS: ReadonlySet<string> = new Set([PATH_CHAPTER_ID, TIPS_CHAPTER_
 export function isLesson(chapterId: string): boolean {
   return !NOT_LESSONS.has(chapterId)
 }
+
+/** The subjects of the page « Parcours »: those with a path page or with courses to put in order. */
+export function subjectsWithPath<S extends { chapters: readonly { id: string }[] }>(
+  subjects: readonly S[],
+): S[] {
+  return subjects.filter((subject) =>
+    subject.chapters.some((chapter) => chapter.id === PATH_CHAPTER_ID || isLesson(chapter.id)),
+  )
+}

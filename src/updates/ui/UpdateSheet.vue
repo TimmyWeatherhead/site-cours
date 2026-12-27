@@ -56,7 +56,6 @@ const label = (change: CourseChange) => LABELS[change.change][change.path ? 'pat
     </template>
 
     <template v-else-if="notes">
-      <p class="update-prompt"><span aria-hidden="true">$ </span>git log --depuis-ta-visite</p>
       <p v-if="sheet.kind === 'update'" class="update-intro">
         Une nouvelle version du site est en ligne :
       </p>
@@ -124,13 +123,6 @@ h2 {
   font-size: 1.35rem;
 }
 
-.update-prompt {
-  margin: 0;
-  color: var(--color-green);
-  font-family: var(--font-code);
-  font-size: 0.85rem;
-}
-
 .update-intro {
   margin: 0.75rem 0 0.5rem;
 }
@@ -156,7 +148,6 @@ h2 {
 }
 
 .update-tag {
-  font-family: var(--font-code);
   font-size: 0.75rem;
   color: var(--color-accent);
 }

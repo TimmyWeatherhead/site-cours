@@ -17,6 +17,7 @@ import { courseState } from '../progress/readingProgress.ts'
 import { useReadingProgress } from '../progress/useReadingProgress.ts'
 import { keepAllCourses, offlineReady, useInstall } from '../offline/offline.ts'
 import { printingAllowed } from '../printing/printingLock.ts'
+import SavedData from './SavedData.vue'
 import ExercisesToRevise from '../training/ExercisesToRevise.vue'
 import { useExerciseMarks } from '../training/exerciseMarks.ts'
 import FavoriteList from '../../favorites/ui/FavoriteList.vue'
@@ -110,8 +111,7 @@ function forget() {
 
 <template>
   <main class="review-page">
-    <p class="command" aria-hidden="true"><span class="prompt">$ cd</span> ~/reviser</p>
-    <h1 class="aurora-title">Réviser</h1>
+    <h1 class="page-title">Réviser</h1>
 
     <p v-if="state.status === 'loading'" aria-live="polite">Chargement des cours…</p>
 
@@ -127,7 +127,7 @@ function forget() {
         <FavoriteList :catalog="state.catalog" variant="review" />
 
         <section class="review-card" aria-labelledby="review-progress">
-          <h2 id="review-progress" class="section-mark">Progression</h2>
+          <h2 id="review-progress">Progression</h2>
           <ul>
             <li v-for="subject in summary.subjects" :key="subject.id">
               <span class="line">
@@ -142,7 +142,7 @@ function forget() {
         </section>
 
         <section v-if="summary.started.length" class="review-card" aria-labelledby="review-started">
-          <h2 id="review-started" class="section-mark">En cours</h2>
+          <h2 id="review-started">En cours</h2>
           <ul>
             <li v-for="course in summary.started" :key="course.id" class="line">
               <RouterLink :to="`${COURSE_ROUTE}/${course.id}`" class="course-link"
@@ -155,7 +155,7 @@ function forget() {
         </section>
 
         <section v-if="summary.read.length" class="review-card" aria-labelledby="review-read">
-          <h2 id="review-read" class="section-mark">Lus</h2>
+          <h2 id="review-read">Lus</h2>
           <ul>
             <li v-for="course in summary.read" :key="course.id">
               <RouterLink :to="`${COURSE_ROUTE}/${course.id}`" class="course-link"
@@ -166,7 +166,7 @@ function forget() {
         </section>
 
         <section class="review-card" aria-labelledby="review-offline">
-          <h2 id="review-offline" class="section-mark">Hors ligne</h2>
+          <h2 id="review-offline">Hors ligne</h2>
           <p v-if="offlineReady" class="note">
             Chaque cours ouvert reste lisible sans connexion sur cet appareil.
           </p>
@@ -205,41 +205,27 @@ function forget() {
         </section>
 
         <section v-if="canPrint" class="review-card" aria-labelledby="review-print">
-          <h2 id="review-print" class="section-mark">Imprimer</h2>
+          <h2 id="review-print">Imprimer</h2>
           <p class="note">
             Chaque cours a son bouton « Imprimer / PDF » sous le titre : une version propre, sans
             menu ni boutons, avec les adresses des liens écrites en entier. Choisis « Enregistrer au
             format PDF » pour le garder en fichier.
           </p>
         </section>
-
-        <section class="review-card" aria-labelledby="review-kept">
-          <h2 id="review-kept" class="section-mark">Ma progression</h2>
-          <p class="note">
-            Gardée dans ce navigateur seulement : rien n'est envoyé, aucun compte. Un autre
-            navigateur ou appareil a sa propre progression et ses propres rappels.
-          </p>
-          <p v-if="!nothingToForget" class="forget">
-            <button
-              v-if="!confirming"
-              type="button"
-              class="review-button"
-              @click="confirming = true"
-            >
-              Effacer ma progression
-            </button>
-            <template v-else>
-              <span role="status">Tout effacer ?</span>
-              <button type="button" class="review-button danger" @click="forget">
-                Oui, effacer
-              </button>
-              <button type="button" class="review-button" @click="confirming = false">
-                Annuler
-              </button>
-            </template>
-          </p>
-        </section>
       </div>
+
+      <SavedData :catalog="state.catalog">
+        <p v-if="!nothingToForget" class="forget">
+          <button v-if="!confirming" type="button" class="review-button" @click="confirming = true">
+            Effacer ma progression
+          </button>
+          <template v-else>
+            <span role="status">Tout effacer ?</span>
+            <button type="button" class="review-button danger" @click="forget">Oui, effacer</button>
+            <button type="button" class="review-button" @click="confirming = false">Annuler</button>
+          </template>
+        </p>
+      </SavedData>
     </template>
 
     <ErrorNotice
@@ -264,17 +250,6 @@ function forget() {
   max-width: 60rem;
   margin: 0 auto;
   padding: 1rem;
-}
-
-.command {
-  margin: 0;
-  color: var(--color-muted);
-  font-family: var(--font-code);
-  font-size: 0.85rem;
-}
-
-.prompt {
-  color: var(--color-green);
 }
 
 .empty {
@@ -319,7 +294,6 @@ function forget() {
 .meta {
   flex: none;
   color: var(--color-muted);
-  font-family: var(--font-code);
   font-size: 0.78rem;
 }
 
@@ -356,7 +330,6 @@ function forget() {
   display: inline-block;
   width: 1.2rem;
   margin-left: -1.2rem;
-  font-family: var(--font-code);
   font-size: 0.8rem;
 }
 
@@ -405,7 +378,7 @@ function forget() {
   border-radius: 0.5rem;
   background: var(--color-background);
   color: var(--color-text);
-  font: 500 0.8rem var(--font-code);
+  font: 500 0.8rem var(--font-text);
   cursor: pointer;
 }
 

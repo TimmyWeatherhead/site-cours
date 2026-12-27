@@ -37,6 +37,9 @@ export const TRAINING_ROUTE = '/s-entrainer'
 /** Names, in the address of « S'entraîner », the course whose bases are checked. */
 export const BASES_QUERY = 'bases'
 
+/** Names, in the address of a subject, the school year whose courses are shown. */
+export const GRADE_QUERY = 'classe'
+
 /** Start of the anchor of a chapter title on the page of its subject: `#chapitre-python`. */
 export const CHAPTER_ANCHOR_PREFIX = 'chapitre-'
 
@@ -127,3 +130,7 @@ function decodePath(path: string): string {
     return path
   }
 }
+
+/** Places inside a page that the footer leads to: the tip sheets of the page « Cours », the data of « Réviser ». */
+export const TIPS_ANCHOR = 'tips'
+export const SAVED_DATA_ANCHOR = 'mes-donnees'

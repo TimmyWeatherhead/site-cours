@@ -53,13 +53,12 @@ const licenceLink = computed(() => (licence.value ? licenceUrl(licence.value) : 
 
 <template>
   <main class="legal-page">
-    <p class="command" aria-hidden="true"><span class="prompt">$ cat</span> mentions-legales.md</p>
-    <h1 class="aurora-title">Mentions légales</h1>
+    <h1 class="page-title">Mentions légales</h1>
     <p class="updated">
       Mises à jour le <time :datetime="UPDATED.datetime">{{ UPDATED.text }}</time>
     </p>
 
-    <h2 class="section-mark">Éditeur du site</h2>
+    <h2>Éditeur du site</h2>
     <p>
       Ce site est un site personnel et non commercial, édité par
       <strong v-if="author">{{ author }}</strong><template v-else>l'auteur des cours</template>, qui
@@ -67,14 +66,14 @@ const licenceLink = computed(() => (licence.value ? licenceUrl(licence.value) : 
     </p>
     <p>Contact : <a :href="CONTACT_LINK" class="external">ouvrir une demande sur GitHub</a></p>
 
-    <h2 class="section-mark">Hébergement</h2>
+    <h2>Hébergement</h2>
     <p>
       GitHub Pages, service de <strong>GitHub, Inc.</strong><br />
       88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis<br />
       <a :href="HOST_LINK" class="external">pages.github.com</a>
     </p>
 
-    <h2 class="section-mark">Propriété intellectuelle</h2>
+    <h2>Propriété intellectuelle</h2>
     <p>
       <template v-if="licence">
         Les cours sont publiés sous licence
@@ -99,7 +98,7 @@ const licenceLink = computed(() => (licence.value ? licenceUrl(licence.value) : 
     </p>
 
     <template v-if="canListen">
-      <h2 class="section-mark">Voix de la lecture à voix haute</h2>
+      <h2>Voix de la lecture à voix haute</h2>
       <div class="voice-credits">
         <p>
           Les voix sont calculées dans ton navigateur, à partir de modèles
@@ -121,15 +120,15 @@ const licenceLink = computed(() => (licence.value ? licenceUrl(licence.value) : 
       </div>
     </template>
 
-    <h2 class="section-mark">Données personnelles et cookies</h2>
+    <h2>Données personnelles et cookies</h2>
     <ul>
       <li>Aucun cookie, aucune mesure d'audience, aucun compte.</li>
       <li>
         Tes réglages (thème, taille du texte, sommaire ouvert, voix et vitesse de lecture), ta
         progression de lecture, tes notes d'exercices et leurs rappels, la réponse que tu écris
         pendant un exercice, les documents cochés de la page « Projet industriel » et les cours
-        gardés hors ligne restent dans ton navigateur et ne sont jamais envoyés. La page « Réviser »
-        permet d'effacer ta progression.
+        gardés hors ligne restent dans ton navigateur et ne sont jamais envoyés. La partie « Mes
+        données » de la page « Réviser » montre ce qui est gardé et permet d'effacer ta progression.
       </li>
       <li>
         Comme tout hébergeur, GitHub enregistre l'adresse IP des visiteurs pour la sécurité du
@@ -148,20 +147,8 @@ const licenceLink = computed(() => (licence.value ? licenceUrl(licence.value) : 
   line-height: 1.7;
 }
 
-.command {
-  margin: 0;
-  color: var(--color-muted);
-  font-family: var(--font-code);
-  font-size: 0.85rem;
-}
-
-.prompt {
-  color: var(--color-green);
-}
-
 .updated {
   color: var(--color-muted);
-  font-family: var(--font-code);
   font-size: 0.8rem;
 }
 

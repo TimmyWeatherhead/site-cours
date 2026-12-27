@@ -91,9 +91,7 @@ function onKey(event: KeyboardEvent, id: string) {
 <template>
   <section ref="section" class="word-cloud" aria-labelledby="word-cloud-title">
     <div class="cloud-head">
-      <h2 id="word-cloud-title" class="cloud-title">
-        <span class="cloud-prompt" aria-hidden="true">$ </span>Les mots du cours
-      </h2>
+      <h2 id="word-cloud-title" class="cloud-title">Les mots du cours</h2>
       <div class="cloud-switch" role="group" aria-label="Affichage des mots">
         <button type="button" :aria-pressed="view === 'cloud'" @click="view = 'cloud'">
           Nuage
@@ -205,11 +203,6 @@ function onKey(event: KeyboardEvent, id: string) {
   font-size: 1.4rem;
 }
 
-.cloud-prompt {
-  color: var(--color-green);
-  font-family: var(--font-code);
-}
-
 .cloud-intro {
   margin: 0.5rem 0 1rem;
   color: var(--color-muted);
@@ -287,7 +280,6 @@ function onKey(event: KeyboardEvent, id: string) {
 .cloud-source {
   margin-top: 0.375rem !important;
   color: var(--color-muted);
-  font-family: var(--font-code);
   font-size: 0.8rem;
 }
 
@@ -350,7 +342,6 @@ function onKey(event: KeyboardEvent, id: string) {
 
 .lexicon-count {
   color: var(--color-muted);
-  font-family: var(--font-code);
   font-size: 0.8rem;
   font-weight: 400;
 }
@@ -362,7 +353,6 @@ function onKey(event: KeyboardEvent, id: string) {
 .cloud-lexicon small {
   display: block;
   color: var(--color-muted);
-  font-family: var(--font-code);
   font-size: 0.75rem;
 }
 

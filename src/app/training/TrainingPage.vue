@@ -14,7 +14,7 @@ import {
   CONTENT_SCHEMA_VERSION,
   type CatalogDocument,
 } from '../../catalog/application/contentDocuments.ts'
-import { BASES_QUERY, COURSE_ROUTE, REVIEW_ROUTE } from '../../catalog/application/contentPaths.ts'
+import { BASES_QUERY, COURSE_ROUTE } from '../../catalog/application/contentPaths.ts'
 import { useContentRepository } from '../../catalog/ui/contentRepository.ts'
 import { setPageTitle } from '../../catalog/ui/pageTitle.ts'
 import { useVisitorGrade } from '../../catalog/ui/visitorGrade.ts'
@@ -244,11 +244,7 @@ watch(askedCourseId, load, { immediate: true })
 
 <template>
   <main ref="page" class="training-page">
-    <p class="command">
-      <span class="prompt" aria-hidden="true">$ cd </span
-      ><RouterLink :to="REVIEW_ROUTE">~/reviser</RouterLink>
-    </p>
-    <h1 class="aurora-title">{{ tested ? 'Ai-je les bases ?' : "S'entraîner" }}</h1>
+    <h1 class="page-title">{{ tested ? 'Ai-je les bases ?' : "S'entraîner" }}</h1>
     <p v-if="tested">
       Avant de lire
       <RouterLink :to="`${COURSE_ROUTE}/${tested.id}`">{{ tested.title }}</RouterLink>
@@ -387,20 +383,6 @@ watch(askedCourseId, load, { immediate: true })
   max-width: 48rem;
   margin: 0 auto;
   padding: 1rem;
-}
-
-.command {
-  margin: 0;
-  font-family: var(--font-code);
-  font-size: 0.85rem;
-}
-
-.command a {
-  color: var(--color-muted);
-}
-
-.prompt {
-  color: var(--color-green);
 }
 
 .session-head {

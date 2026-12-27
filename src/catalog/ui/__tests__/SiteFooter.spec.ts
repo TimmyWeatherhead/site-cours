@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import type { CatalogDocument } from '../../application/contentDocuments.ts'
 import type { ContentRepository } from '../../application/ports/contentRepository.ts'
+import { PAGES_UNDER_THE_PLAN } from '../../../navigation/domain/menuSections.ts'
 import SiteFooter from '../SiteFooter.vue'
 import { contentRepositoryKey } from '../contentRepository.ts'
 
@@ -50,7 +51,7 @@ const links = (footer: Awaited<ReturnType<typeof mountFooter>>) =>
   footer.findAll('a').map((link) => [link.text(), link.attributes('href')])
 
 describe('SiteFooter', () => {
-  it('lists the subjects with their number of courses, the pages to browse and the sources', async () => {
+  it('lists the subjects with their number of courses, every page of the site and the sources', async () => {
     const footer = await mountFooter({})
     expect(footer.findAll('h2').map((title) => title.text())).toEqual([
       'Matières',
@@ -59,11 +60,17 @@ describe('SiteFooter', () => {
     ])
     expect(links(footer)).toEqual([
       ['Informatique', '/matiere/informatique'],
-      ['Tous les cours', '/'],
-      ['Recherche', '/recherche'],
+      ['Cours', '/'],
+      ["S'entraîner", '/s-entrainer'],
+      ['Réviser', '/reviser'],
+      ['Chercher', '/recherche'],
+      ...PAGES_UNDER_THE_PLAN.map((page) => [page.label, page.route]),
+      ['Tips', '/#tips'],
+      ['Accueil de Timmy', '/'],
       ['Les cours sur GitHub', 'https://github.com/TimmyWeatherhead/Cours'],
       ['Le code du site', 'https://github.com/TimmyWeatherhead/site-cours'],
       ['Licence CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/deed.fr'],
+      ['mes données', '/reviser#mes-donnees'],
       ['Mentions légales', '/mentions-legales'],
     ])
     expect(footer.find('.count').text()).toBe('3 cours')

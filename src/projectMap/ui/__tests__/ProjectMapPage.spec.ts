@@ -69,9 +69,9 @@ describe('ProjectMapPage', () => {
     vi.restoreAllMocks()
   })
 
-  it('is a tab of the home page, the current one marked', async () => {
+  it('leads back to all the courses', async () => {
     const { page } = await mountPage()
-    expect(page.find('.home-tab[aria-current="page"]').text()).toBe('~/Indus')
+    expect(page.find('a[href="/"]').text()).toBe('Tous les cours')
     page.unmount()
   })
 

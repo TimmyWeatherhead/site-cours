@@ -109,11 +109,14 @@ describe('ReviewPage', () => {
 
     const resume = page.find('.resume-card')
     expect(resume.text()).toContain('Programmation objet')
-    expect(resume.text()).toContain('§ 3.2 Méthodes · lu à 38 %')
+    expect(resume.text()).toContain('3.2 Méthodes, lu à 38 %')
     expect(resume.findComponent(RouterLinkStub).props('to')).toBe(
       '/cours/informatique/python/poo#methodes',
     )
     expect(page.text()).toContain('1 / 3 cours lus')
+    const kept = page.find('#mes-donnees').text()
+    expect(kept).toContain('sur cet appareil, dans ce navigateur')
+    expect(kept).toMatch(/Progression\s*3 cours ouverts/)
     const titles = page.findAll('h2').map((title) => title.text())
     expect(titles).toEqual(expect.arrayContaining(['Progression', 'En cours', 'Lus']))
     const links = page.findAllComponents(RouterLinkStub).map((link) => link.text())

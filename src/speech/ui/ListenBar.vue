@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * The bar « $ écouter » under « $ réviser » (choice A of 6 December 2026):
+ * The bar that reads the course aloud, under its tools (choice A of 6 December 2026):
  * starts the reading of the course, chooses a woman's, a man's or another
  * voice and the speed, and shows the voice heard with its licence. While the
  * course is read, the floating player (ListenDock.vue) keeps the controls at
@@ -55,7 +55,6 @@ onBeforeUnmount(() => reading.stop())
 
 <template>
   <div v-if="choice" class="listen-bar" role="group" aria-label="Écouter ce cours">
-    <span class="listen-prompt" aria-hidden="true">$ écouter</span>
     <button
       type="button"
       class="listen-button"
@@ -112,13 +111,7 @@ onBeforeUnmount(() => reading.stop())
   border: 1px solid var(--color-border);
   border-radius: 0.75rem;
   background: color-mix(in srgb, var(--color-surface) 72%, transparent);
-  font-family: var(--font-code);
   font-size: 0.85rem;
-}
-
-.listen-prompt {
-  margin-right: 0.25rem;
-  color: var(--color-cyan);
 }
 
 .genders {
