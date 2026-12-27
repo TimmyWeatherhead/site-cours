@@ -94,11 +94,11 @@ describe('tools/build-content.ts', { timeout: 30_000 }, () => {
     ])
     // The publication names the commit of the site, for « Nouveautés ».
     const version = JSON.parse(await readFile(join(output, 'version.json'), 'utf8')) as {
-      site: { commit: string }
-      courses: unknown[]
+      app: string
+      items: unknown[]
     }
-    expect(version.site.commit).toMatch(/^[0-9a-f]{40}$/)
-    expect(version.courses).toHaveLength(2)
+    expect(version.app).toMatch(/^[0-9a-f]{40}$/)
+    expect(version.items).toHaveLength(2)
     const course = JSON.parse(
       await readFile(join(output, 'courses/informatique/python/poo.json'), 'utf8'),
     ) as { html: string }

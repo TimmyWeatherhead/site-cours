@@ -54,8 +54,11 @@ import {
 import { readCareerProfiles, type CareerWarningCode } from '../../careers/domain/careerProfiles.ts'
 import { CAREERS_FILE } from '../../careers/domain/careerRules.ts'
 import { CAREER_GUIDE_FILE, toCareerGuideDocument } from '../../careers/application/careerGuide.ts'
-import { SITE_VERSION_FILE, toSiteVersion } from '../../updates/application/siteVersion.ts'
-import type { PublishedCourse, SiteVersion } from '../../updates/domain/releaseNotes.ts'
+import {
+  PUBLICATION_FILE,
+  type PublishedCourse,
+  toPublication,
+} from '../../updates/domain/sitePublication.ts'
 import {
   readOfficialSources,
   type OfficialSource,
@@ -101,11 +104,11 @@ export interface BuildContentInput {
   /** Other indexes to make of the published courses, each written in its own file. */
   readonly indexers?: readonly CourseIndexer[]
   /**
-   * The code of the site being built (its last commit): given, the build also
+   * The last commit of the code of the site being built: given, the build also
    * writes `version.json`, which the installed application reads to announce
    * a new publication (« Nouveautés »).
    */
-  readonly site?: SiteVersion['site']
+  readonly siteCommit?: string
 }
 
 /** A published course, as the reading guide and the career guide need it. */
@@ -242,12 +245,17 @@ export async function buildContent(
     warnings.push({ file, code: 'unknown-grade', line: 1, detail: grade })
   }
   await writer.writeJson(READING_GUIDE_FILE, guide.document)
-  if (input.site !== undefined) {
+  if (input.siteCommit !== undefined) {
     // In catalog order, like the search index.
     const courses = [...published.values()].flatMap(
       ({ entry }) => publishedCourses.get(entry.id) ?? [],
     )
-    await writer.writeJson(SITE_VERSION_FILE, toSiteVersion({ site: input.site, courses }))
+    const publication = toPublication({
+      builtAt: input.generatedAt,
+      commit: input.siteCommit,
+      courses,
+    })
+    await writer.writeJson(PUBLICATION_FILE, publication)
   }
   await writeCareerGuide(
     input,

@@ -11,8 +11,8 @@ export const UPDATE_RULES = {
   /** Lines shown in the sheet before « et N autres ». */
   maxLines: SITE_SETTINGS.updates.maxLines,
   /** Keys of the browser storage: the publication last seen, the update asked for. */
-  seenStorageKey: 'site-cours.publication-vue',
-  pendingStorageKey: 'site-cours.mise-a-jour-demandee',
+  storageKeys: {
+    seen: 'site-cours.publication-vue',
+    requested: 'site-cours.mise-a-jour-demandee',
+  },
 } as const
-
-export const MILLISECONDS_PER_MINUTE = 60_000

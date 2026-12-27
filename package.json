@@ -42,6 +42,7 @@
     "@fontsource/rock-salt": "^5.3.1",
     "@fontsource/silkscreen": "^5.3.0",
     "minisearch": "^7.2.0",
+    "nouveautes": "file:vendor/nouveautes-0.1.0.tgz",
     "onnxruntime-web": "1.31.1",
     "pyodide": "314.0.8",
     "vue": "^3.5.42",

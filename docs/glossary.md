@@ -99,8 +99,8 @@ Deux acteurs seulement (cas d'utilisation validés le 1er décembre 2026).
 
 | Terme                | Code          | Définition                                                                                        |
 | -------------------- | ------------- | ------------------------------------------------------------------------------------------------- |
-| Publication          | Site version  | Le fichier `content/version.json` écrit à la publication : commit du site et date de chaque cours |
+| Publication          | Publication   | Le fichier `content/version.json` écrit à la publication : commit du site et date de chaque cours |
 | Nouveautés           | Release notes | Cours et parcours ajoutés ou mis à jour, et changement du code du site, entre deux publications   |
 | Appli installée      | Installed app | Le site ouvert dans sa propre fenêtre (écran d'accueil, application de bureau)                    |
-| Fiche « Nouveautés » | Update sheet  | Fiche qui monte du bas : « Mettre à jour » / « Plus tard », ou « Compris » après une visite       |
+| Fiche « Nouveautés » | News sheet    | Fiche qui monte du bas : « Mettre à jour » / « Plus tard », ou « Compris » après une visite       |
 | Pastille             | Badge         | Nombre de nouveautés sur l'icône de l'appli, là où le système le permet                           |

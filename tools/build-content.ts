@@ -70,20 +70,18 @@ if (settings.problems.length > 0) {
 
 /**
  * The code of the site being built, for version.json (« Nouveautés »): its last
- * commit and date. Outside a Git clone, a fixed name, so nothing is announced.
+ * commit. Outside a Git clone, a fixed name, so nothing is announced.
  */
 const UNKNOWN_COMMIT = 'inconnu'
-function siteCommit(): { commit: string; date: string | null } {
+function siteCommit(): string {
   try {
-    const [commit, date] = execFileSync('git', ['log', '-1', '--format=%H%n%cI'], {
+    const commit = execFileSync('git', ['log', '-1', '--format=%H'], {
       cwd: fileURLToPath(new URL('..', import.meta.url)),
       encoding: 'utf8',
-    })
-      .trim()
-      .split('\n')
-    return { commit: commit || UNKNOWN_COMMIT, date: date || null }
+    }).trim()
+    return commit || UNKNOWN_COMMIT
   } catch {
-    return { commit: UNKNOWN_COMMIT, date: null }
+    return UNKNOWN_COMMIT
   }
 }
 
@@ -97,7 +95,7 @@ const { catalog, warnings } = await buildContent({
   generatedAt: new Date().toISOString(),
   reading: settings.config.reading,
   indexers: [createExerciseIndexer()],
-  site: siteCommit(),
+  siteCommit: siteCommit(),
 })
 
 const report = createBuildReport(catalog, warnings)

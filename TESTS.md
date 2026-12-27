@@ -3262,93 +3262,58 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 ## Fiche « Nouveautés » de l'appli installée
 
-### `src/updates/application/__tests__/siteVersion.spec.ts` (4)
+La fiche vient du composant [nouveautes](https://github.com/TimmyWeatherhead/nouveautes), testé dans son dépôt. Ici, seulement ce que le site lui donne.
 
-**Vérifie** : Le nom de chaque publication du site (empreinte du site et des cours).
+### `src/updates/application/__tests__/olderPublication.spec.ts` (2)
+
+**Vérifie** : La « dernière visite » gardée avant le composant est relue.
 
 **Simule** : aucune : fonction pure, données écrites dans le test.
 
 <details><summary>Les tests</summary>
 
-- names the publication by a short fingerprint of the site and of its courses
-- gives another name as soon as a course or the code of the site changes
-- reads a publication written by the build
+- keeps the last visit of someone who used the site before
 - refuses anything else
 
 </details>
 
-### `src/updates/domain/__tests__/releaseNotes.spec.ts` (3)
+### `src/updates/domain/__tests__/sitePublication.spec.ts` (2)
 
-**Vérifie** : La liste des nouveautés entre deux publications : nouveaux cours, cours mis à jour, site changé.
+**Vérifie** : La publication du site, telle que le composant la compare.
 
 **Simule** : aucune : fonction pure, données écrites dans le test.
 
 <details><summary>Les tests</summary>
 
-- finds nothing between two identical versions
-- lists the new courses, then the courses updated, then says if the site changed
-- counts a path changed like a course, flagged as a path
+- lists the courses and the paths, in a form the component reads
+- grows with each build, and changes nothing by itself
 
 </details>
 
-### `src/updates/ui/__tests__/UpdateSheet.spec.ts` (5)
+### `src/updates/infrastructure/build/__tests__/shownVersionTag.spec.ts` (3)
 
-**Vérifie** : La fiche « Nouveautés » de l'appli installée.
+**Vérifie** : La version écrite dans la page, pour savoir si une mise à jour a réussi.
 
-**Simule** : composant monté dans jsdom (@vue/test-utils).
+**Simule** : aucune : fonction pure, données écrites dans le test.
 
 <details><summary>Les tests</summary>
 
-- lists what a newer publication brings and offers to update or wait
-- after a visit, tells what changed and links to the courses
-- shows only the first lines and counts the others
-- explains how to update by hand when the update failed
-- shows nothing when hidden
+- writes in the page the version the application reads back
+- writes nothing without content, and refuses a broken file
+- knows a page without a version
 
 </details>
 
-### `src/updates/ui/__tests__/browserDevice.spec.ts` (2)
+### `src/updates/ui/__tests__/SiteUpdates.spec.ts` (2)
 
-**Vérifie** : Reconnaît l'appli installée (fenêtre à elle) d'un onglet du navigateur.
+**Vérifie** : Le composant branché sur le site : ses mots, ses liens, la dernière visite.
 
-**Simule** : faux `matchMedia`.
-
-<details><summary>Les tests</summary>
-
-- knows the installed application by its own window, on every system
-- leaves a browser tab out
-
-</details>
-
-### `src/updates/ui/__tests__/siteUpdates.spec.ts` (6)
-
-**Vérifie** : Quand l'appli installée annonce les nouveautés, et le badge.
-
-**Simule** : faux stockage local et fausse lecture de la publication en ligne.
+**Simule** : faux réseau et fausse appli installée ; composant monté dans jsdom.
 
 <details><summary>Les tests</summary>
 
-- shows nothing on a first visit
-- tells what changed since the last visit
-- says the update failed when the application still shows the old publication
-- does nothing in a browser tab: only the installed application announces
-- offers to update when a newer publication goes online, with a badge
-- remembers the publication seen, and clears the badge once read
-
-</details>
-
-### `src/updates/ui/__tests__/updateWatch.spec.ts` (4)
-
-**Vérifie** : La vérification régulière d'une publication plus récente.
-
-**Simule** : faux minuteurs (Vitest) et faux réseau.
-
-<details><summary>Les tests</summary>
-
-- takes the publication shown at start as its baseline
-- announces a newer publication found by the regular check, once
-- checks again when the visitor comes back to the application
-- announces nothing offline, and stops checking once stopped
+- tells a visitor of before the component what changed, and opens a course in the site
+- announces a newer publication with the words of the site
 
 </details>
 

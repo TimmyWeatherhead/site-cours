@@ -7,18 +7,21 @@ import { firstPaint } from './src/app/infrastructure/build/firstPaint.ts'
 import { pyodideFiles } from './src/app/infrastructure/build/pyodideFiles.ts'
 import { securityPolicy } from './src/app/infrastructure/build/securityPolicy.ts'
 import { projectSummariesFile } from './src/projectMap/infrastructure/build/projectSummariesFile.ts'
+import { shownVersionTag } from './src/updates/infrastructure/build/shownVersionTag.ts'
 import { speechEngineFiles } from './src/speech/infrastructure/build/speechEngineFiles.ts'
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
-    vue(),
+    // <news-sheet> is a standard element (package nouveautes), not a Vue component.
+    vue({ template: { compilerOptions: { isCustomElement: (tag) => tag === 'news-sheet' } } }),
     vueDevTools(),
     securityPolicy(),
     firstPaint(),
     pyodideFiles(),
     speechEngineFiles(),
     projectSummariesFile(),
+    shownVersionTag(),
   ],
   build: {
     rollupOptions: {

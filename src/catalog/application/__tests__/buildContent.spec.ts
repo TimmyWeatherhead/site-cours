@@ -323,14 +323,14 @@ describe('buildContent', () => {
         'maths/parcours/index.md': '---\nnom: Parcours\n---\n',
         'maths/parcours/progression.md': course('Progression'),
       },
-      { site: { commit: 'abc123', date: '2026-12-06T10:00:00Z' } },
+      { siteCommit: 'abc123' },
     )
     expect(json.get('version.json')).toMatchObject({
-      schemaVersion: 1,
-      site: { commit: 'abc123', date: '2026-12-06T10:00:00Z' },
-      courses: [
-        { id: 'maths/fil/integrales', title: 'Intégrales', updatedAt: null, path: false },
-        { id: 'maths/parcours/progression', title: 'Progression', updatedAt: null, path: true },
+      version: expect.any(Number),
+      app: 'abc123',
+      items: [
+        { id: 'maths/fil/integrales', type: 'course', title: 'Intégrales', revision: null },
+        { id: 'maths/parcours/progression', type: 'path', title: 'Progression', revision: null },
       ],
     })
   })
