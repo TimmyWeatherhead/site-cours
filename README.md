@@ -61,4 +61,4 @@ Le vocabulaire est décrit dans [docs/glossary.md](docs/glossary.md).
 ## Licence
 
 - Code source : [MIT](LICENSE)
-- Contenu des cours (dépôt séparé) : [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr)
+- Contenu des cours (dépôt séparé) : [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.fr)
