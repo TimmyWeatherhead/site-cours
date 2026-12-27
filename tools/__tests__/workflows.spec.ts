@@ -9,7 +9,8 @@ const workflows = readdirSync(FOLDER)
 describe('GitHub workflows (ANSSI recommendations)', () => {
   it('pins every action to the exact commit of a release, named in a comment', () => {
     for (const { name, text } of workflows) {
-      const uses = [...text.matchAll(/uses:\s*(.+)$/gm)].map((match) => match[1]?.trim())
+      // A workflow of this repository, called at the same commit, needs no pin.
+      const uses = [...text.matchAll(/uses:(?!\s*\.\/)\s*(.+)$/gm)].map((match) => match[1]?.trim())
       expect(uses.length, `${name}`).toBeGreaterThan(0)
       for (const action of uses)
         expect(action, `${name}: ${action}`).toMatch(
@@ -52,6 +53,24 @@ describe('GitHub workflows (project rules)', () => {
     const ci = workflows.find(({ name }) => name === 'ci.yml')?.text ?? ''
     expect(ci).toMatch(/fetch-depth:\s*0/)
     expect(ci).toMatch(/node tools\/check-commits\.mjs/)
+  })
+
+  it('publishes nothing unless every check is green', () => {
+    const ci = workflows.find(({ name }) => name === 'ci.yml')?.text ?? ''
+    const deploy = workflows.find(({ name }) => name === 'deploy.yml')?.text ?? ''
+    expect(ci).toMatch(/^ {2}workflow_call:$/m)
+    expect(deploy).toMatch(
+      /^ {2}checks:\n {4}name: Checks\n {4}uses: \.\/\.github\/workflows\/ci\.yml$/m,
+    )
+    expect(deploy).toMatch(/^ {4}needs: \[checks, build\]$/m)
+    // A check that may fail without a word, or a publication in spite of it.
+    for (const text of [ci, deploy]) expect(text).not.toContain('continue-on-error')
+    expect(deploy.slice(deploy.indexOf('\n  deploy:'))).not.toMatch(/^ {4}if:/m)
+  })
+
+  it('films the pages while they change', () => {
+    const ci = workflows.find(({ name }) => name === 'ci.yml')?.text ?? ''
+    expect(ci).toContain('npm run fades -- http://localhost:4173/')
   })
 
   it('applies the site settings (maintenance) to the site it publishes', () => {

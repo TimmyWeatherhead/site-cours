@@ -1,6 +1,7 @@
 # Publishes the site on GitHub Pages, with the content of the course repository.
 # Runs after each merge on main, from the "Run workflow" button (manual
 # publication), and when the course repository asks for it (cours-updated).
+# Nothing is published unless every check of ci.yml is green.
 name: Deploy
 
 on:
@@ -13,12 +14,12 @@ on:
 permissions:
   contents: read
 
-# One publication at a time; a newer one waits instead of cancelling a deployment.
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
+  # A newer publication cancels the checks of an older one, which is then never published.
+  checks:
+    name: Checks
+    uses: ./.github/workflows/ci.yml
+
   build:
     name: Build the site and its content
     runs-on: ubuntu-latest
@@ -49,7 +50,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: build-report
+          name: published-build-report
           path: build-report.json
           if-no-files-found: ignore
       - name: Build the site for https://<owner>.github.io/<repository>/
@@ -85,9 +86,13 @@ jobs:
 
   deploy:
     name: Publish on GitHub Pages
-    needs: build
+    needs: [checks, build]
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # One publication at a time; a newer one waits instead of cancelling a deployment.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     permissions:
       pages: write
       id-token: write

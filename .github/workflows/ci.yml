@@ -1,9 +1,11 @@
+# Every check of the site. Runs on each pull request, and before each publication:
+# deploy.yml calls it on main, and publishes nothing unless all of it is green
+# (asked by Timmy on 2026-12-27).
 name: CI
 
 on:
-  push:
-    branches: [main]
   pull_request:
+  workflow_call:
 
 # Actions are pinned to the exact commit of a release (ANSSI); Dependabot
 # proposes the new ones each month.
@@ -129,6 +131,32 @@ jobs:
           npx vite preview --port 4173 --strictPort &
           for attempt in $(seq 1 30); do curl -sf http://localhost:4173/ > /dev/null && break; sleep 1; done
           npm run screens -- http://localhost:4173/ "$SHARD/$SHARDS"
+
+  # Asked by Timmy on 2026-12-27, for tired eyes: a page fades into the next one,
+  # without any flash (rules in src/app/layout/pageFade.ts).
+  fades:
+    name: Pages change softly
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: dist
+      - name: Film the pages while they change
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          for attempt in $(seq 1 30); do curl -sf http://localhost:4173/ > /dev/null && break; sleep 1; done
+          npm run fades -- http://localhost:4173/
 
   voices:
     name: Free voices (licences, digests, genders)

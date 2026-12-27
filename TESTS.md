@@ -25,9 +25,10 @@ Ce fichier liste tous les tests automatiques du projet, ce que chacun vérifie, 
 | Cours      | relevé des sources officielles `tools/check_sources.py`                                                                                 | tous les textes du registre                                                                                                                                                                                                                  | `python3 tools/check_sources.py .`                                                             | `check-sources.yml`, le lundi (ticket « Sources officielles à revérifier »)                                                                                 |
 | Cours      | liens externes `tools/check_links.py`                                                                                                   | tous les liens web                                                                                                                                                                                                                           | `python3 tools/check_links.py .` (`--repair` le lundi)                                         | `check-links.yml`, à chaque PR (rapport) et le lundi (archive + ticket)                                                                                     |
 | Cours      | vérification des cours `tools/check_format.py`                                                                                          | tous les cours et leurs dessins (règles dans `tools/format-rules.json`)                                                                                                                                                                      | `python3 tools/check_format.py .`                                                              | `check-format.yml`                                                                                                                                          |
-| site-cours | tests unitaires et de composants (Vitest)                                                                                               | 1325 dans 195 fichiers                                                                                                                                                                                                                       | `npm test`                                                                                     | `ci.yml`, à chaque PR et push                                                                                                                               |
+| site-cours | tests unitaires et de composants (Vitest)                                                                                               | 1325 dans 195 fichiers                                                                                                                                                                                                                       | `npm test`                                                                                     | `ci.yml`, à chaque PR et avant chaque publication                                                                                                           |
 | site-cours | construction stricte du contenu                                                                                                         | tous les cours                                                                                                                                                                                                                               | `node tools/build-content.ts ../Cours /tmp/out --strict --check-diagrams`                      | `deploy.yml`                                                                                                                                                |
-| site-cours | affichage sur chaque écran `tools/check-screens.ts`                                                                                     | toutes les pages, aux 6 tailles de `tools/screens.json` (360 à 1920 px), au chargement, après rechargement et en changeant la taille de la fenêtre sans recharger : en-tête, menu et contenu bien placés, rien ne dépasse le bord de l'écran | `npm run screens -- http://localhost:4173/` (après `npm run build-only` et `npx vite preview`) | `ci.yml`, à chaque PR et push                                                                                                                               |
+| site-cours | affichage sur chaque écran `tools/check-screens.ts`                                                                                     | toutes les pages, aux 8 tailles de `tools/screens.json` (320 à 2560 px), au chargement, après rechargement et en changeant la taille de la fenêtre sans recharger : en-tête, menu et contenu bien placés, rien ne dépasse le bord de l'écran | `npm run screens -- http://localhost:4173/` (après `npm run build-only` et `npx vite preview`) | `ci.yml`, à chaque PR et avant chaque publication                                                                                                           |
+| site-cours | douceur des changements de page `tools/check-fades.ts`                                                                                  | 3 changements filmés dans les 2 thèmes : ni éclair, ni page remplacée d'un coup                                                                                                                                                              | `npm run fades -- http://localhost:4173/` (après `npm run build-only` et `npx vite preview`)   | `ci.yml`, à chaque PR et avant chaque publication                                                                                                           |
 | site-cours | réglages et secrets `tools/check-config.ts`                                                                                             | chaque fichier de `config/` validé, aucun jeton ni clé dans le dépôt                                                                                                                                                                         | `npm run check:config`                                                                         | `ci.yml` et le crochet de commit (dans `npm run check`)                                                                                                     |
 | site-cours | fichiers réservés à l'admin `tools/check-owners.ts`                                                                                     | une PR qui touche `config/` ou `.github/` vient du propriétaire (CODEOWNERS lu sur la branche de base)                                                                                                                                       | `node tools/check-owners.ts origin/main <compte>`                                              | `ci.yml`, à chaque PR                                                                                                                                       |
 | site-cours | types et style du code                                                                                                                  | tout le code, `src/` et `tools/`                                                                                                                                                                                                             | `npm run check` (lint, format, types, tests)                                                   | `ci.yml`, et le crochet de commit                                                                                                                           |
@@ -1269,6 +1270,23 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - says when the menu column of a wide screen is missing
 - says when a part of the page is missing altogether
 - asks for the menu on the pages of the courses only
+
+</details>
+
+### `src/app/layout/__tests__/pageFade.spec.ts` (6)
+
+**Vérifie** : Le changement de page en douceur : ni éclair, ni page remplacée d'un coup (utilisé par `npm run fades`).
+
+**Simule** : la clarté des images filmées.
+
+<details><summary>Les tests</summary>
+
+- accepts a page that fades into the next one
+- finds the dark flash between two light pages
+- finds the empty light page shown between two darker ones
+- finds a page replaced at once
+- sees the change even when both pages are as bright as each other
+- refuses a film where nothing changes: the page was not left
 
 </details>
 
@@ -4583,7 +4601,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `tools/__tests__/workflows.spec.ts` (12)
+### `tools/__tests__/workflows.spec.ts` (15)
 
 **Vérifie** : Les workflows GitHub : actions épinglées par commit, jeton jamais laissé dans les dossiers, messages des commits relus en CI, fichiers réservés à l'admin, dépôt des cours lu dans config/site.json, outils formatés.
 
@@ -4596,6 +4614,8 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - lets only the admin change the reserved files in a pull request
 - reads the course repository in config/site.json, never by hand
 - checks the message of every commit of a pull request
+- publishes nothing unless every check is green
+- films the pages while they change
 - applies the site settings (maintenance) to the site it publishes
 - publishes only voices whose licences were read again, with their digests checked
 - checks the voices on each pull request, genders measured
