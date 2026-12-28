@@ -1444,17 +1444,18 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/app/shareImage/__tests__/shareImage.spec.ts` (4)
+### `src/app/shareImage/__tests__/shareImage.spec.ts` (5)
 
-**Vérifie** : Les deux images de partage (réseaux sociaux) dessinées à la publication : le plan des matières et les étapes d'un projet.
+**Vérifie** : Les deux images de partage (réseaux sociaux) dessinées à la publication : celle du site et celle de Projet industriel.
 
 **Simule** : catalogue de cours fabriqué pour le test.
 
 <details><summary>Les tests</summary>
 
-- counts the courses and draws a cell per subject, the largest first
-- carries the logo, the name of the site, its font and its colours
-- escapes the names written in the courses
+- counts the courses of the catalog
+- names « Projet industriel » on its band, with a chevron per phase
+- carries the cube of the logo, the name of the site, its font and its colours
+- escapes the name of the site
 - draws a chevron per phase of the project, under its title
 
 </details>

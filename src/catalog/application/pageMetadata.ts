@@ -13,6 +13,7 @@
  */
 import type { CatalogDocument } from './contentDocuments.ts'
 import { gradeTitle } from './gradeCourses.ts'
+import { countCourses } from './filterCatalog.ts'
 import type { StaticPage } from './staticPages.ts'
 import { robotsDirectives, TDM_RESERVATION } from '../../protection/domain/aiOptOut.ts'
 
@@ -24,7 +25,7 @@ export interface PageMetadata {
   readonly description?: string
   /** Text of the preview of a shared link, when it is not the description. */
   readonly shareDescription?: string
-  /** Image of that preview; the plan of the courses when none is named. */
+  /** Image of that preview; the one of the site when none is named. */
   readonly image?: keyof typeof SHARE_IMAGES
   /** Address of the page relative to the site: `cours/informatique/uml/uml2`. */
   readonly path: string
@@ -42,15 +43,15 @@ export interface SiteIdentity {
 
 /**
  * Images of the preview of a shared link, at the root of the site (1.91:1
- * ratio; chosen by Timmy on 2026-12-28): the plan of the courses, and the
- * phases of a project for the page that professionals come for. Timmy's home
+ * ratio; chosen by Timmy on 2026-12-28): the courses with the
+ * industrial project, and the phases of a project for the page that professionals come for. Timmy's home
  * page shows the first one too.
  */
 export const SHARE_IMAGE_SIZE = { width: 1200, height: 630 } as const
 export const SHARE_IMAGES = {
-  courses: {
+  site: {
     file: 'partage.png',
-    alt: 'Les matières du site, chacune dans une case à la taille de son nombre de cours',
+    alt: 'Timmy Weatherhead : des cours gratuits et les étapes d’un projet industriel',
   },
   project: {
     file: 'partage-projet-industriel.png',
@@ -58,12 +59,11 @@ export const SHARE_IMAGES = {
   },
 } as const
 
-/** The words of the previews, as on Timmy's home page. */
-const HOME_SHARE = {
-  shareTitle: 'Timmy Weatherhead\u00a0: des cours rangés pour être retrouvés',
-  shareDescription:
-    'Maths, physique, informatique, mécanique et gestion de projet, de la 3e à bac\u00a0+5. Gratuit et sans compte.',
-} as const
+/** The words of the previews; Timmy's home page has the same, without the number of courses. */
+const homeShare = (courseCount: number) => ({
+  shareTitle: 'Timmy Weatherhead\u00a0: cours et projet industriel',
+  shareDescription: `${courseCount} cours de la 3e à bac\u00a0+5, et les documents d’un projet industriel, étape par étape. Gratuit et sans compte.`,
+})
 const PROJECT_MAP_SHARE = {
   shareTitle: 'Projet industriel\u00a0: qui écrit quoi, étape par étape',
   shareDescription:
@@ -141,7 +141,7 @@ export function pageMetadata(
     case 'home':
       return {
         title: siteName,
-        ...HOME_SHARE,
+        ...homeShare(catalog.subjects.reduce((sum, subject) => sum + countCourses(subject), 0)),
         ...described(catalog.description),
         path,
         type: 'website',
@@ -198,7 +198,7 @@ export function renderMetadata(metadata: PageMetadata, site: SiteIdentity): stri
     `<meta ${key}="${name}" content="${escapeHtml(content)}">`
 
   const shared = metadata.shareDescription ?? metadata.description
-  const image = SHARE_IMAGES[metadata.image ?? 'courses']
+  const image = SHARE_IMAGES[metadata.image ?? 'site']
 
   const tags = [
     `<title>${escapeHtml(metadata.title)}</title>`,

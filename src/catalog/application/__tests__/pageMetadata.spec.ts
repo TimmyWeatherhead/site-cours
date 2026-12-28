@@ -107,9 +107,9 @@ describe('pageMetadata', () => {
   it('names the home page after the site', () => {
     expect(pageMetadata({ kind: 'home', file: 'index.html' }, catalog, site.name)).toEqual({
       title: 'Cours',
-      shareTitle: 'Timmy Weatherhead\u00a0: des cours rangés pour être retrouvés',
+      shareTitle: 'Timmy Weatherhead\u00a0: cours et projet industriel',
       shareDescription:
-        'Maths, physique, informatique, mécanique et gestion de projet, de la 3e à bac\u00a0+5. Gratuit et sans compte.',
+        '1 cours de la 3e à bac\u00a0+5, et les documents d’un projet industriel, étape par étape. Gratuit et sans compte.',
       path: '',
       type: 'website',
       indexed: true,
@@ -146,7 +146,7 @@ describe('pageMetadata', () => {
     )
     const tags = renderMetadata(home, site)
     expect(tags).toContain('<meta name="description" content="Cours de révision.">')
-    expect(tags).toMatch(/og:description" content="Maths, physique/)
+    expect(tags).toMatch(/og:description" content="1 cours de la 3e/)
   })
 
   it('keeps the search page and the error page out of search engines', () => {
@@ -216,7 +216,7 @@ describe('renderMetadata', () => {
         '<meta property="og:image" content="https://ada.github.io/site-cours/partage.png">',
         '<meta property="og:image:width" content="1200">',
         '<meta property="og:image:height" content="630">',
-        `<meta property="og:image:alt" content="${SHARE_IMAGES.courses.alt}">`,
+        `<meta property="og:image:alt" content="${SHARE_IMAGES.site.alt}">`,
         '<meta name="twitter:card" content="summary_large_image">',
       ].join('\n    '),
     )

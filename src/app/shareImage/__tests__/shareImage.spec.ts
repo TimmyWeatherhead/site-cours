@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CatalogDocument } from '../../../catalog/application/contentDocuments.ts'
-import { coursesImageHtml, projectImageHtml } from '../shareImage.ts'
+import { projectImageHtml, siteImageHtml } from '../shareImage.ts'
 
 const subject = (id: string, name: string, count: number) => ({
   id,
@@ -34,7 +34,7 @@ const catalog = {
   levels: [],
   subjects: [
     subject('physique', 'Physique', 1),
-    subject('informatique', 'Maths & <info>', 3),
+    subject('informatique', 'Informatique', 3),
     subject('vide', 'Vide', 0),
   ],
 } as CatalogDocument
@@ -45,24 +45,27 @@ const site = {
   colours: '[data-subject] { --tint: grey }',
 }
 
-describe('coursesImageHtml', () => {
-  const html = coursesImageHtml(catalog, site)
+describe('siteImageHtml', () => {
+  const html = siteImageHtml(catalog, 5, site)
 
-  it('counts the courses and draws a cell per subject, the largest first', () => {
-    expect(html).toContain('<h1>4 cours, rangés pour être retrouvés')
-    const cells = [...html.matchAll(/data-subject="([^"]+)"/g)].map((match) => match[1])
-    expect(cells).toEqual(['informatique', 'physique'])
+  it('counts the courses of the catalog', () => {
+    expect(html).toContain('<h1>4 cours<br />gratuits</h1>')
   })
 
-  it('carries the logo, the name of the site, its font and its colours', () => {
+  it('names « Projet industriel » on its band, with a chevron per phase', () => {
+    expect(html).toContain('+ Projet industriel')
+    expect(html.match(/class="step"/g)).toHaveLength(5)
+  })
+
+  it('carries the cube of the logo, the name of the site, its font and its colours', () => {
     expect(html).toContain('<svg')
     expect(html).toContain('Ada <b>Lovelace</b>')
     expect(html).toContain(site.font)
     expect(html).toContain(site.colours)
   })
 
-  it('escapes the names written in the courses', () => {
-    expect(html).toContain('Maths &amp; &lt;info&gt;')
+  it('escapes the name of the site', () => {
+    expect(siteImageHtml(catalog, 5, { ...site, name: 'A <i>' })).toContain('A <b>&lt;i&gt;</b>')
   })
 })
 

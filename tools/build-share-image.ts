@@ -13,8 +13,8 @@ import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
 import {
-  coursesImageHtml,
   projectImageHtml,
+  siteImageHtml,
   type ShareImageSite,
 } from '../src/app/shareImage/shareImage.ts'
 import { CATALOG_FILE, CONTENT_FOLDER } from '../src/catalog/application/contentDocuments.ts'
@@ -42,7 +42,7 @@ const site: ShareImageSite = {
   colours: await readFile(COLOURS, 'utf8'),
 }
 const images = [
-  { file: SHARE_IMAGES.courses.file, html: coursesImageHtml(catalog, site) },
+  { file: SHARE_IMAGES.site.file, html: siteImageHtml(catalog, phases.length, site) },
   { file: SHARE_IMAGES.project.file, html: projectImageHtml(phases.length, site) },
 ]
 
