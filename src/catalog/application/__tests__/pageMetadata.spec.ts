@@ -4,6 +4,7 @@ import {
   languageOf,
   pageMetadata,
   renderMetadata,
+  SHARE_IMAGES,
   siteNameOf,
   withMetadata,
 } from '../pageMetadata.ts'
@@ -104,7 +105,9 @@ describe('pageMetadata', () => {
   it('names the home page after the site', () => {
     expect(pageMetadata({ kind: 'home', file: 'index.html' }, catalog, site.name)).toEqual({
       title: 'Cours',
-      shareTitle: 'Cours',
+      shareTitle: 'Timmy Weatherhead\u00a0: des cours rangés pour être retrouvés',
+      shareDescription:
+        'Maths, physique, informatique, mécanique et gestion de projet, de la 3e à bac\u00a0+5. Gratuit et sans compte.',
       path: '',
       type: 'website',
       indexed: true,
@@ -117,6 +120,31 @@ describe('pageMetadata', () => {
     expect(pageMetadata({ kind: 'home', file: 'index.html' }, described, site.name)).toMatchObject({
       description: 'Cours de révision.',
     })
+  })
+
+  it('presents « Projet industriel » with its own words and its own image', () => {
+    const page = { kind: 'project-map', file: 'projet-industriel.html' } as const
+    const metadata = pageMetadata(page, catalog, site.name)
+    expect(metadata).toMatchObject({
+      title: 'Projet industriel · Cours',
+      shareTitle: 'Projet industriel\u00a0: qui écrit quoi, étape par étape',
+      image: 'project',
+    })
+    const tags = renderMetadata(metadata, site)
+    expect(tags).toContain('https://ada.github.io/site-cours/partage-projet-industriel.png')
+    expect(tags).toContain(SHARE_IMAGES.project.alt)
+    expect(tags).not.toContain('partage.png')
+  })
+
+  it('shares the words written for the preview, and describes the page to search engines', () => {
+    const home = pageMetadata(
+      { kind: 'home', file: 'index.html' },
+      { ...catalog, description: 'Cours de révision.' },
+      site.name,
+    )
+    const tags = renderMetadata(home, site)
+    expect(tags).toContain('<meta name="description" content="Cours de révision.">')
+    expect(tags).toMatch(/og:description" content="Maths, physique/)
   })
 
   it('keeps the search page and the error page out of search engines', () => {
@@ -186,7 +214,7 @@ describe('renderMetadata', () => {
         '<meta property="og:image" content="https://ada.github.io/site-cours/partage.png">',
         '<meta property="og:image:width" content="1200">',
         '<meta property="og:image:height" content="630">',
-        '<meta property="og:image:alt" content="Cours">',
+        `<meta property="og:image:alt" content="${SHARE_IMAGES.courses.alt}">`,
         '<meta name="twitter:card" content="summary_large_image">',
       ].join('\n    '),
     )

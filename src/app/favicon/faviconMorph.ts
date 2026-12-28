@@ -173,9 +173,6 @@ export function faviconShapes(progress: number): FaviconShapes {
   }
 }
 
-export const LOGO_ACCENT = ACCENT
-export const LOGO_VIOLET = VIOLET
-
 /** The icon at a progress of the change: 0 is the cube, 1 the sphere. */
 export function faviconSvg(progress: number): string {
   const shapes = faviconShapes(progress)

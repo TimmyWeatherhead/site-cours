@@ -66,7 +66,7 @@ for (const page of pages) {
   const target = resolve(siteRoot, page.file)
   await mkdir(dirname(target), { recursive: true })
   const tags = [
-    renderMetadata(metadata, { name: siteName, url: siteUrl }),
+    renderMetadata(metadata, { name: config.identity.siteName, url: siteUrl }),
     // Structured data names pages by their public address: none without it.
     siteUrl === undefined
       ? ''

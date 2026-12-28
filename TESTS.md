@@ -1444,20 +1444,18 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/app/shareImage/__tests__/shareImage.spec.ts` (6)
+### `src/app/shareImage/__tests__/shareImage.spec.ts` (4)
 
-**Vérifie** : L'image de partage (réseaux sociaux) générée à la publication.
+**Vérifie** : Les deux images de partage (réseaux sociaux) dessinées à la publication : le plan des matières et les étapes d'un projet.
 
 **Simule** : catalogue de cours fabriqué pour le test.
 
 <details><summary>Les tests</summary>
 
-- names the site, its author and its subjects
-- gives the description of the site when the subjects would not fit
-- leaves out what the site does not give
-- keeps a single-word author whole
-- draws the cube of the logo and writes the texts
-- escapes the texts of the courses
+- counts the courses and draws a cell per subject, the largest first
+- carries the logo, the name of the site, its font and its colours
+- escapes the names written in the courses
+- draws a chevron per phase of the project, under its title
 
 </details>
 
@@ -2140,7 +2138,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/application/__tests__/pageMetadata.spec.ts` (19)
+### `src/catalog/application/__tests__/pageMetadata.spec.ts` (21)
 
 **Vérifie** : Les titres et descriptions des pages pour les moteurs de recherche et le partage.
 
@@ -2154,6 +2152,8 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - leaves out the description of a subject that has none
 - names the home page after the site
 - describes the home page by the description of the site
+- presents « Projet industriel » with its own words and its own image
+- shares the words written for the preview, and describes the page to search engines
 - keeps the search page and the error page out of search engines
 - titles the legal notice, kept out of search engines
 - titles the « Réviser » page, kept out of search engines

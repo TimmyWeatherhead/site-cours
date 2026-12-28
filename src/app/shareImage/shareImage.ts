@@ -1,103 +1,109 @@
 /**
- * The image shown in the preview of a shared link (Open Graph `og:image`),
- * design C « centré » chosen by Timmy: the cube of the logo, the site's name
- * in the title gradient, the thread and the author's name of the header,
- * then the subjects. Everything comes from the catalog, so the image follows
- * the course directory; tools/build-share-image.ts draws this page in a
- * browser at each publication.
- *
- * Centred, it stays readable when an application crops the preview to a
- * square (WhatsApp, Slack).
+ * The images shown in the preview of a shared link (Open Graph `og:image`),
+ * chosen by Timmy on 2026-12-28: the plan of the courses, as on the page
+ * « Cours » and on Timmy's home page, and the phases of a project for
+ * « Projet industriel ». They follow the catalog and the map of a project;
+ * tools/build-share-image.ts draws these pages in a browser at each publication.
  */
 import type { CatalogDocument } from '../../catalog/application/contentDocuments.ts'
-import { SHARE_IMAGE } from '../../catalog/application/pageMetadata.ts'
-import { faviconShapes, LOGO_ACCENT, LOGO_VIOLET } from '../favicon/faviconMorph.ts'
+import { countCourses } from '../../catalog/application/filterCatalog.ts'
+import { SHARE_IMAGE_SIZE } from '../../catalog/application/pageMetadata.ts'
+import { drawCoursePlan } from '../../catalog/domain/coursePlan.ts'
+import { faviconShapes } from '../favicon/faviconMorph.ts'
+import { splitSiteName } from '../header/domain/siteName.ts'
 
-export interface ShareImageText {
-  readonly title: string
-  /** In capitals, the last word apart: it is the one written bold. */
-  readonly author?: { readonly first: string; readonly last: string }
-  readonly subtitle?: string
+export interface ShareImageSite {
+  readonly name: string
+  /** Font of the texts, as an address the browser can load (data: address). */
+  readonly font: string
+  /** The colours of the site and of its subjects (styles/base.css). */
+  readonly colours: string
 }
 
-/** Font files, as addresses the browser can load (data: addresses). */
-export interface ShareImageFonts {
-  readonly text: string
+const MARGIN = 40
+const GAP = 5
+const PLAN = { width: SHARE_IMAGE_SIZE.width - 2 * MARGIN, height: 318 }
+/** The names are written larger than on the site: the plan is drawn as for a smaller screen. */
+const NAME_SCALE = 1.7
+
+export function coursesImageHtml(catalog: CatalogDocument, site: ShareImageSite): string {
+  const subjects = catalog.subjects.map((subject) => ({
+    id: subject.id,
+    name: subject.name,
+    courseCount: countCourses(subject),
+  }))
+  const total = subjects.reduce((sum, subject) => sum + subject.courseCount, 0)
+  const frame = { width: PLAN.width / NAME_SCALE, height: PLAN.height / NAME_SCALE }
+  const percent = (share: number) => `${share * 100}%`
+  const cells = drawCoursePlan(subjects, frame).map(
+    ({ subject, left, top, width, height }) =>
+      `<div class="cell" data-subject="${escapeHtml(subject.id)}" style="left:${percent(left)};top:${percent(top)};width:${percent(width)};height:${percent(height)}"><p>${escapeHtml(subject.name)}</p></div>`,
+  )
+  return page(
+    site,
+    `body { padding: ${MARGIN}px; }
+.brand svg { stroke: var(--color-accent); }
+h1 { margin: 26px 0 30px; font-size: 72px; font-weight: 750; letter-spacing: -0.03em; line-height: 1.05; }
+.plan { position: relative; width: ${PLAN.width + GAP}px; height: ${PLAN.height}px; }
+.cell { position: absolute; padding: 0 ${GAP}px ${GAP}px 0; container-type: size; }
+.cell p { height: 100%; padding: 14px 16px; background: var(--tint); color: var(--color-background);
+  font-size: min(28px, 11cqi); font-weight: 650; line-height: 1.15; }`,
+    `${brand(site.name)}
+<h1>${total} cours, rangés pour être retrouvés et&nbsp;+</h1>
+<div class="plan">${cells.join('')}</div>`,
+  )
 }
 
-/** Longest line of subjects that fits under the name; else the description. */
-const SUBTITLE_MAX_LENGTH = 64
-const SUBJECT_SEPARATOR = ' · '
-
-export function shareImageText(catalog: CatalogDocument, siteName: string): ShareImageText {
-  const subjects = catalog.subjects.map((subject) => subject.name).join(SUBJECT_SEPARATOR)
-  const subtitle =
-    subjects !== '' && subjects.length <= SUBTITLE_MAX_LENGTH ? subjects : catalog.description
-  return {
-    title: siteName,
-    ...(catalog.author === null ? {} : { author: splitAuthor(catalog.author) }),
-    ...(subtitle ? { subtitle } : {}),
-  }
+export function projectImageHtml(phaseCount: number, site: ShareImageSite): string {
+  const steps = Array.from({ length: phaseCount }, (_, index) => {
+    const violet = Math.round((index / Math.max(1, phaseCount - 1)) * 100)
+    return `<div class="step" style="background:color-mix(in srgb, var(--color-violet) ${violet}%, var(--color-accent))"></div>`
+  })
+  return page(
+    site,
+    `.band { height: 400px; padding: ${MARGIN}px; color: var(--color-background);
+  background: linear-gradient(90deg, var(--color-accent), var(--color-violet)); }
+.brand svg { stroke: var(--color-background); }
+h1 { margin: 52px 0 20px; font-size: 118px; font-weight: 750; letter-spacing: -0.04em; line-height: 1; }
+.lead { font-size: 42px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
+.steps { display: flex; padding: 36px ${MARGIN}px 0; }
+.step { --point: 24px; flex: 1; height: 158px; margin-left: calc(7px - var(--point));
+  clip-path: polygon(0 0, calc(100% - var(--point)) 0, 100% 50%, calc(100% - var(--point)) 100%, 0 100%, var(--point) 50%); }
+.step:first-child { margin-left: 0;
+  clip-path: polygon(0 0, calc(100% - var(--point)) 0, 100% 50%, calc(100% - var(--point)) 100%, 0 100%); }`,
+    `<div class="band">${brand(site.name)}
+<h1>Projet industriel</h1>
+<p class="lead">Qui écrit quoi, du besoin à la mise en service</p></div>
+<div class="steps">${steps.join('')}</div>`,
+  )
 }
 
-export function shareImageHtml(text: ShareImageText, fonts: ShareImageFonts): string {
-  const author =
-    text.author === undefined
-      ? ''
-      : `<p class="author gradient"><span class="first">${escapeHtml(text.author.first)}</span> <span class="last">${escapeHtml(text.author.last)}</span></p>`
-  const subtitle =
-    text.subtitle === undefined ? '' : `<p class="subtitle">${escapeHtml(text.subtitle)}</p>`
+function page(site: ShareImageSite, styles: string, body: string): string {
   return `<!DOCTYPE html>
-<html lang="fr"><head><meta charset="UTF-8"><style>
-@font-face { font-family: Inter; src: url(${fonts.text}) format('woff2'); font-weight: 100 900; }
+<html lang="fr" data-theme="dark"><head><meta charset="UTF-8"><style>
+@font-face { font-family: 'Inter Variable'; src: url(${site.font}) format('woff2'); font-weight: 100 900; }
+${site.colours}
 * { box-sizing: border-box; margin: 0; }
-body { width: ${SHARE_IMAGE.width}px; height: ${SHARE_IMAGE.height}px; overflow: hidden; position: relative;
-  background: #14161a; color: #e6e6e6; font-family: Inter, sans-serif; }
-.background { position: absolute; inset: 0; background:
-  radial-gradient(520px 380px at 12% 18%, #2b394c, transparent 70%),
-  radial-gradient(560px 420px at 92% 88%, #342c3f, transparent 70%),
-  linear-gradient(#262a31 1px, transparent 1px) 0 0 / 48px 48px,
-  linear-gradient(90deg, #262a31 1px, transparent 1px) 0 0 / 48px 48px, #14161a; }
-.background::after { content: ''; position: absolute; inset: 0;
-  background: radial-gradient(closest-side, transparent 55%, #14161a 100%); }
-.card { position: absolute; inset: 0; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; text-align: center; padding: 0 80px; }
-.gradient { background: linear-gradient(90deg, #e6e6e6 0%, #e6e6e6 30%, ${LOGO_ACCENT} 70%, ${LOGO_VIOLET});
-  -webkit-background-clip: text; background-clip: text; color: transparent; }
-svg { width: 170px; height: 170px; filter: drop-shadow(0 0 36px ${LOGO_VIOLET}55); }
-h1 { font-size: 120px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin-top: 20px; }
-.thread { width: 640px; height: 2px; margin: 24px 0 26px;
-  background: linear-gradient(90deg, transparent, ${LOGO_ACCENT} 20%, ${LOGO_VIOLET} 80%, transparent); }
-.author { font-size: 22px; letter-spacing: 0.32em; }
-.author .first { font-weight: 300; } .author .last { font-weight: 700; }
-.subtitle { font-size: 28px; color: #a8adb7; margin-top: 22px; }
-</style></head><body><div class="background"></div><div class="card">
-${cubeSvg()}
-<h1 class="gradient">${escapeHtml(text.title)}</h1>
-<div class="thread"></div>
-${author}
-${subtitle}
-</div></body></html>
+body { width: ${SHARE_IMAGE_SIZE.width}px; height: ${SHARE_IMAGE_SIZE.height}px; overflow: hidden; }
+.brand { display: flex; align-items: center; gap: 16px; font-size: 34px; font-weight: 300; line-height: 1.2; }
+.brand b { font-weight: 700; }
+.brand svg { width: 52px; height: 52px; }
+${styles}
+</style></head><body>
+${body}
+</body></html>
 `
 }
 
-/** `Timmy Weatherhead` → `TIMMY` and `WEATHERHEAD`, as in the header. */
-function splitAuthor(author: string): { first: string; last: string } {
-  const words = author.trim().toLocaleUpperCase('fr').split(/\s+/)
-  return { first: words.slice(0, -1).join(' '), last: words[words.length - 1] ?? '' }
-}
-
-/** The cube of the logo, without the tile of the tab icon. */
-function cubeSvg(): string {
+/** The cube of the logo and the name of the site, as in the header. */
+function brand(siteName: string): string {
+  const { first, last } = splitSiteName(siteName)
   const shapes = faviconShapes(0)
+  const lines = [shapes.outline, shapes.equator, shapes.meridianLow]
   return (
-    '<svg viewBox="8 8 48 48" aria-hidden="true">' +
-    `<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="10" y1="10" x2="54" y2="54"><stop offset="0" stop-color="${LOGO_ACCENT}"/><stop offset="1" stop-color="${LOGO_VIOLET}"/></linearGradient></defs>` +
-    '<g fill="none" stroke="url(#g)" stroke-linecap="round" stroke-linejoin="round">' +
-    `<path d="${shapes.outline}" stroke-width="2.6"/>` +
-    `<path d="${shapes.equator}" stroke-width="2"/>` +
-    `<path d="${shapes.meridianLow}" stroke-width="2"/>` +
-    '</g></svg>'
+    '<div class="brand"><svg viewBox="8 8 48 48" aria-hidden="true" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' +
+    lines.map((line) => `<path d="${line}"/>`).join('') +
+    `</svg><p>${first ? `${escapeHtml(first)} ` : ''}<b>${escapeHtml(last)}</b></p></div>`
   )
 }
 

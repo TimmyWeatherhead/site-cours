@@ -21,6 +21,10 @@ export interface PageMetadata {
   /** Title of the preview of a shared link, without the site's name. */
   readonly shareTitle: string
   readonly description?: string
+  /** Text of the preview of a shared link, when it is not the description. */
+  readonly shareDescription?: string
+  /** Image of that preview; the plan of the courses when none is named. */
+  readonly image?: keyof typeof SHARE_IMAGES
   /** Address of the page relative to the site: `cours/informatique/uml/uml2`. */
   readonly path: string
   /** Open Graph type: a course is an article, any other page the website. */
@@ -35,8 +39,36 @@ export interface SiteIdentity {
   readonly url?: string
 }
 
-/** Image of the preview of a shared link, at the root of the site (1.91:1 ratio). */
-export const SHARE_IMAGE = { file: 'partage.png', width: 1200, height: 630 } as const
+/**
+ * Images of the preview of a shared link, at the root of the site (1.91:1
+ * ratio; chosen by Timmy on 2026-12-28): the plan of the courses, and the
+ * phases of a project for the page that professionals come for. Timmy's home
+ * page shows the first one too.
+ */
+export const SHARE_IMAGE_SIZE = { width: 1200, height: 630 } as const
+export const SHARE_IMAGES = {
+  courses: {
+    file: 'partage.png',
+    alt: 'Les matières du site, chacune dans une case à la taille de son nombre de cours',
+  },
+  project: {
+    file: 'partage-projet-industriel.png',
+    alt: 'Les étapes d’un projet industriel, du besoin à la mise en service',
+  },
+} as const
+
+/** The words of the previews, as on Timmy's home page. */
+const HOME_SHARE = {
+  shareTitle: 'Timmy Weatherhead\u00a0: des cours rangés pour être retrouvés',
+  shareDescription:
+    'Maths, physique, informatique, mécanique et gestion de projet, de la 3e à bac\u00a0+5. Gratuit et sans compte.',
+} as const
+const PROJECT_MAP_SHARE = {
+  shareTitle: 'Projet industriel\u00a0: qui écrit quoi, étape par étape',
+  shareDescription:
+    'Les documents d’un projet, du besoin à la mise en service\u00a0: qui les écrit, qui les valide et dans quel ordre.',
+  image: 'project',
+} as const
 
 const SEARCH_TITLE = 'Recherche'
 const NOT_FOUND_TITLE = 'Page introuvable'
@@ -103,7 +135,7 @@ export function pageMetadata(
     case 'home':
       return {
         title: siteName,
-        shareTitle: siteName,
+        ...HOME_SHARE,
         ...described(catalog.description),
         path,
         type: 'website',
@@ -128,6 +160,7 @@ export function pageMetadata(
     case 'project-map':
       return {
         ...titled(PROJECT_MAP_TITLE),
+        ...PROJECT_MAP_SHARE,
         description: PROJECT_MAP_DESCRIPTION,
         path,
         type: 'website',
@@ -158,6 +191,9 @@ export function renderMetadata(metadata: PageMetadata, site: SiteIdentity): stri
   const meta = (key: 'name' | 'property', name: string, content: string): string =>
     `<meta ${key}="${name}" content="${escapeHtml(content)}">`
 
+  const shared = metadata.shareDescription ?? metadata.description
+  const image = SHARE_IMAGES[metadata.image ?? 'courses']
+
   const tags = [
     `<title>${escapeHtml(metadata.title)}</title>`,
     metadata.description === undefined
@@ -171,18 +207,16 @@ export function renderMetadata(metadata: PageMetadata, site: SiteIdentity): stri
     meta('property', 'og:type', metadata.type),
     meta('property', 'og:site_name', site.name),
     meta('property', 'og:title', metadata.shareTitle),
-    metadata.description === undefined
-      ? undefined
-      : meta('property', 'og:description', metadata.description),
+    shared === undefined ? undefined : meta('property', 'og:description', shared),
     address === undefined ? undefined : meta('property', 'og:url', address),
-    // The image needs a public address too; it is the same for every page.
+    // The image needs a public address too.
     ...(site.url === undefined
       ? []
       : [
-          meta('property', 'og:image', `${site.url}${SHARE_IMAGE.file}`),
-          meta('property', 'og:image:width', String(SHARE_IMAGE.width)),
-          meta('property', 'og:image:height', String(SHARE_IMAGE.height)),
-          meta('property', 'og:image:alt', site.name),
+          meta('property', 'og:image', `${site.url}${image.file}`),
+          meta('property', 'og:image:width', String(SHARE_IMAGE_SIZE.width)),
+          meta('property', 'og:image:height', String(SHARE_IMAGE_SIZE.height)),
+          meta('property', 'og:image:alt', image.alt),
           meta('name', 'twitter:card', 'summary_large_image'),
         ]),
   ]
