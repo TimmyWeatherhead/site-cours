@@ -4,14 +4,14 @@
  * France (LCEN, article 6): who publishes the site, who hosts it, under which
  * licence the courses are, and what the site does with personal data. The
  * author and the licence are those of the root index.md; the contact is the
- * issues of the course repository (chosen on 2026-12-03).
+ * address of config/site.json.
  */
 import { computed, ref } from 'vue'
 import { browseCatalog } from '../../catalog/application/browseCatalog.ts'
 import { licenceUrl } from '../../catalog/domain/licenceUrl.ts'
 import { useContentRepository } from '../../catalog/ui/contentRepository.ts'
 import { setPageTitle } from '../../catalog/ui/pageTitle.ts'
-import { CONTACT_LINK } from '../footer/sourceLinks.ts'
+import { CONTACT_EMAIL, CONTACT_LINK } from '../footer/sourceLinks.ts'
 import voicesJson from '../../../config/voices.json'
 import protectionJson from '../../../config/protection.json'
 import { readProtectionSettings } from '../../protection/domain/protectionSettings.ts'
@@ -20,7 +20,7 @@ import { licenceText } from '../../speech/ui/voiceLabels.ts'
 import { readingAloudAllowed } from '../../speech/application/readingAloudSwitch.ts'
 
 /** Date of the last change of this text, to update with it. */
-const UPDATED = { datetime: '2026-12-13', text: '13 décembre 2026' }
+const UPDATED = { datetime: '2026-12-28', text: '28 décembre 2026' }
 /** Code de la propriété intellectuelle, on Légifrance (article L122-5-3: text and data mining). */
 const IP_CODE_LINK = 'https://www.legifrance.gouv.fr/codes/texte_lc/LEGITEXT000006069414'
 const MAX_COPIED_WORDS = readProtectionSettings(protectionJson).settings.maxCopiedWords
@@ -64,7 +64,9 @@ const licenceLink = computed(() => (licence.value ? licenceUrl(licence.value) : 
       <strong v-if="author">{{ author }}</strong><template v-else>l'auteur des cours</template>, qui
       en est aussi le directeur de la publication.
     </p>
-    <p>Contact : <a :href="CONTACT_LINK" class="external">ouvrir une demande sur GitHub</a></p>
+    <p>
+      Contact : <a :href="CONTACT_LINK">{{ CONTACT_EMAIL }}</a>
+    </p>
 
     <h2>Hébergement</h2>
     <p>
@@ -130,6 +132,7 @@ const licenceLink = computed(() => (licence.value ? licenceUrl(licence.value) : 
         gardés hors ligne restent dans ton navigateur et ne sont jamais envoyés. La partie « Mes
         données » de la page « Réviser » montre ce qui est gardé et permet d'effacer ta progression.
       </li>
+      <li>Si tu écris à l'adresse de contact, ton adresse et ton message servent à te répondre.</li>
       <li>
         Comme tout hébergeur, GitHub enregistre l'adresse IP des visiteurs pour la sécurité du
         service : voir sa

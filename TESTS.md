@@ -4036,9 +4036,9 @@ La fiche vient du composant [nouveautes](https://github.com/TimmyWeatherhead/nou
 - refuses a pace that is not a number of words, or a margin out of bounds
 - tells when the file is not JSON or not an object
 - reads who made the site and where its repositories are
-- refuses a name that GitHub would not accept, or an empty maker
+- refuses a name that GitHub would not accept, an empty maker or a wrong address
 - reads the settings of « Nouveautés », whole numbers from 1
-- builds the links of the footer and the contact from the identity
+- leads to the repository of the site, never to the one of the courses
 
 </details>
 
@@ -4594,7 +4594,7 @@ La fiche vient du composant [nouveautes](https://github.com/TimmyWeatherhead/nou
 
 </details>
 
-### `tools/__tests__/workflows.spec.ts` (15)
+### `tools/__tests__/workflows.spec.ts` (16)
 
 **Vérifie** : Les workflows GitHub : actions épinglées par commit, jeton jamais laissé dans les dossiers, messages des commits relus en CI, fichiers réservés à l'admin, dépôt des cours lu dans config/site.json, outils formatés.
 
@@ -4606,6 +4606,7 @@ La fiche vient du composant [nouveautes](https://github.com/TimmyWeatherhead/nou
 - keeps the GitHub token out of every checked-out folder
 - lets only the admin change the reserved files in a pull request
 - reads the course repository in config/site.json, never by hand
+- reads a private course repository with its own key, handed to the checks
 - checks the message of every commit of a pull request
 - publishes nothing unless every check is green
 - films the pages while they change

@@ -100,6 +100,7 @@ describe('readSiteConfig', () => {
       githubOwner: 'TimmyWeatherhead',
       coursesRepository: 'Cours',
       siteRepository: 'site-cours',
+      contactEmail: 'contact@exemple.fr',
     }
     expect(parseSiteConfig({ identity })).toEqual({
       config: { ...DEFAULT_SITE_CONFIG, identity },
@@ -107,13 +108,14 @@ describe('readSiteConfig', () => {
     })
   })
 
-  it('refuses a name that GitHub would not accept, or an empty maker', () => {
+  it('refuses a name that GitHub would not accept, an empty maker or a wrong address', () => {
     const { problems } = parseSiteConfig({
       identity: {
         siteName: '',
         maker: ' ',
         githubOwner: 'Timmy Weatherhead',
         coursesRepository: 'Cours/x',
+        contactEmail: 'contact@exemple',
       },
     })
     expect(problems).toEqual([
@@ -121,6 +123,7 @@ describe('readSiteConfig', () => {
       '« identity.maker » doit être un nom non vide, pas " "',
       '« identity.githubOwner » doit être un compte GitHub (lettres, chiffres, tirets), pas "Timmy Weatherhead"',
       '« identity.coursesRepository » doit être un nom de dépôt GitHub, pas "Cours/x"',
+      '« identity.contactEmail » doit être une adresse e-mail, pas "contact@exemple"',
     ])
   })
 
@@ -141,11 +144,10 @@ describe('readSiteConfig', () => {
 })
 
 describe('siteLinks', () => {
-  it('builds the links of the footer and the contact from the identity', () => {
+  it('leads to the repository of the site, never to the one of the courses', () => {
     expect(siteLinks(DEFAULT_SITE_CONFIG.identity)).toEqual({
-      courses: 'https://github.com/TimmyWeatherhead/Cours',
       site: 'https://github.com/TimmyWeatherhead/site-cours',
-      contact: 'https://github.com/TimmyWeatherhead/Cours/issues',
+      contact: 'mailto:marklhor.info@proton.me',
     })
   })
 })

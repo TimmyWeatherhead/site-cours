@@ -49,6 +49,17 @@ describe('GitHub workflows (project rules)', () => {
     }
   })
 
+  it('reads a private course repository with its own key, handed to the checks', () => {
+    const fetching = workflows.filter(({ text }) => text.includes('path: cours-content'))
+    expect(fetching.map(({ name }) => name).toSorted()).toEqual(['ci.yml', 'deploy.yml'])
+    for (const { name, text } of fetching)
+      expect(text, `${name}`).toContain('token: ${{ secrets.COURSES_READ_TOKEN || github.token }}')
+    const deploy = workflows.find(({ name }) => name === 'deploy.yml')?.text ?? ''
+    expect(deploy).toContain('      COURSES_READ_TOKEN: ${{ secrets.COURSES_READ_TOKEN }}\n')
+    // Handed one by one: the checks never receive the other secrets.
+    expect(deploy).not.toContain('secrets: inherit')
+  })
+
   it('checks the message of every commit of a pull request', () => {
     const ci = workflows.find(({ name }) => name === 'ci.yml')?.text ?? ''
     expect(ci).toMatch(/fetch-depth:\s*0/)

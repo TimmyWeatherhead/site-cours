@@ -67,7 +67,6 @@ describe('SiteFooter', () => {
       ...PAGES_UNDER_THE_PLAN.map((page) => [page.label, page.route]),
       ['Tips', '/#tips'],
       ['Accueil de Timmy', '/'],
-      ['Les cours sur GitHub', 'https://github.com/TimmyWeatherhead/Cours'],
       ['Le code du site', 'https://github.com/TimmyWeatherhead/site-cours'],
       ['Licence CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/deed.fr'],
       ['mes données', '/reviser#mes-donnees'],

@@ -6,6 +6,10 @@ name: CI
 on:
   pull_request:
   workflow_call:
+    secrets:
+      COURSES_READ_TOKEN:
+        description: Reads the course repository when it is private
+        required: false
 
 # Actions are pinned to the exact commit of a release (ANSSI); Dependabot
 # proposes the new ones each month.
@@ -70,6 +74,9 @@ jobs:
         with:
           persist-credentials: false
           repository: ${{ steps.settings.outputs.courses }}
+          # The course repository may be private: a key that only reads it, in the
+          # secrets of this repository. Without it, a public repository is still read.
+          token: ${{ secrets.COURSES_READ_TOKEN || github.token }}
           path: cours-content
       # The structure guide of the courses cites every element the rendering reads (asked
       # by Timmy on 2026-12-14: the document is created and kept up to date).

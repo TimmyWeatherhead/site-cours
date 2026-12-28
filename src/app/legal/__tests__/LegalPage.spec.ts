@@ -42,8 +42,9 @@ describe('LegalPage', () => {
     expect(page.text()).toContain('édité par Timmy Weatherhead')
     expect(page.text()).toContain('GitHub, Inc.')
     expect(page.text()).toContain('Aucun cookie')
+    expect(page.text()).toContain('Contact : marklhor.info@proton.me')
     const links = page.findAll('a').map((link) => link.attributes('href'))
-    expect(links).toContain('https://github.com/TimmyWeatherhead/Cours/issues')
+    expect(links).toContain('mailto:marklhor.info@proton.me')
     expect(links).toContain('https://creativecommons.org/licenses/by-sa/4.0/deed.fr')
   })
 

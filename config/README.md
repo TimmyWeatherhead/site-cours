@@ -8,6 +8,8 @@ Ce dossier regroupe tous les réglages que l'admin, **Marklhor** (compte GitHub 
 
 **Aucun secret ici.** Les jetons et les clés vont dans les secrets GitHub (Settings → Secrets and variables → Actions), et un workflow les lit par `${{ secrets.NOM }}`. `npm run check:config` (avant chaque commit et en CI) refuse tout ce qui ressemble à un secret, dans ce dossier et dans tout le dépôt.
 
+`COURSES_READ_TOKEN` est la clé qui lit le dépôt des cours quand il est privé : un jeton GitHub à grain fin, limité à ce dépôt, avec le seul droit « Contents : Read-only ». Elle est à enregistrer deux fois, dans les secrets « Actions » (publication) et « Dependabot » (mises à jour mensuelles). Quand elle expire, la publication échoue et le site en ligne reste tel quel.
+
 | Fichier                | Ce qu'il règle                                                                                                                                                                                                                               |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `site.json`            | maintenance, impression, lecture à voix haute, page « Métiers » (oui/non), vitesses de lecture par classe, identité (nom du site dans l'en-tête, nom « Réalisé par », compte et dépôts GitHub, contact), « Nouveautés » de l'appli installée |

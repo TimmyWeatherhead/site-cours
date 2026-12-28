@@ -4,7 +4,7 @@ Site web statique de révision qui organise des cours rédigés en Markdown
 (informatique, mathématiques, mécanique, physique) par matière, chapitre et tags.
 
 En ligne : **[timmyweatherhead.github.io/site-cours](https://timmyweatherhead.github.io/site-cours/)**,
-avec les cours du dépôt [Cours](https://github.com/TimmyWeatherhead/Cours).
+avec les cours d'un dépôt séparé, `Cours`.
 
 ## Ce que fait le site
 
@@ -31,9 +31,10 @@ CSS pur et le minimum de dépendances tierces.
 
 ## Démarrage
 
-Prérequis : Node.js (`^22.18` ou `>=24.12`), Git, et le dépôt
-[Cours](https://github.com/TimmyWeatherhead/Cours) cloné à côté de celui-ci, dans un dossier
-nommé `Cours` : le site y lit les cours.
+Prérequis : Node.js (`^22.18` ou `>=24.12`), Git, et un dossier
+`Cours` à côté de celui-ci : le site y lit les cours. Leur dépôt n'est pas forcément
+public ; GitHub le lit avec la clé `COURSES_READ_TOKEN`, décrite dans
+[config/README.md](config/README.md).
 
 ```powershell
 npm install

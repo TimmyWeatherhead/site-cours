@@ -23,6 +23,8 @@ export interface SiteIdentity {
   readonly coursesRepository: string
   /** The repository of the code of the site. */
   readonly siteRepository: string
+  /** Where to write to the author, in the legal notice. */
+  readonly contactEmail: string
 }
 
 /** « Nouveautés »: the installed application announces a new publication. */
@@ -64,6 +66,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     githubOwner: 'TimmyWeatherhead',
     coursesRepository: 'Cours',
     siteRepository: 'site-cours',
+    contactEmail: 'marklhor.info@proton.me',
   },
   updates: { checkEveryMinutes: 30, maxLines: 8 },
 }
@@ -73,6 +76,7 @@ const MAX_REFLECTION_MARGIN = 3
 /** The names GitHub accepts for an account and for a repository. */
 const GITHUB_ACCOUNT = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/
 const GITHUB_REPOSITORY = /^[A-Za-z0-9._-]{1,100}$/
+const EMAIL_ADDRESS = /^[A-Za-z0-9._+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/
 const GITHUB = 'https://github.com'
 
 export interface SiteConfigReading {
@@ -117,13 +121,14 @@ export function parseSiteConfig(raw: unknown): SiteConfigReading {
   }
 }
 
-/** The links of the footer and the contact, all on GitHub. */
+/**
+ * The link of the footer and the contact. Neither leads to the repository of the
+ * courses, which may be private: its pages would not be found.
+ */
 export function siteLinks(identity: SiteIdentity) {
-  const courses = `${GITHUB}/${identity.githubOwner}/${identity.coursesRepository}`
   return {
-    courses,
     site: `${GITHUB}/${identity.githubOwner}/${identity.siteRepository}`,
-    contact: `${courses}/issues`,
+    contact: `mailto:${identity.contactEmail}`,
   } as const
 }
 
@@ -155,6 +160,7 @@ function readIdentity(raw: unknown, problems: string[]): SiteIdentity {
       (value) => GITHUB_REPOSITORY.test(value),
       'un nom de dépôt GitHub',
     ),
+    contactEmail: text('contactEmail', (value) => EMAIL_ADDRESS.test(value), 'une adresse e-mail'),
   }
 }
 

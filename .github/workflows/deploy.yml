@@ -19,6 +19,8 @@ jobs:
   checks:
     name: Checks
     uses: ./.github/workflows/ci.yml
+    secrets:
+      COURSES_READ_TOKEN: ${{ secrets.COURSES_READ_TOKEN }}
 
   build:
     name: Build the site and its content
@@ -36,6 +38,9 @@ jobs:
         with:
           persist-credentials: false
           repository: ${{ steps.settings.outputs.courses }}
+          # The course repository may be private: a key that only reads it, in the
+          # secrets of this repository. Without it, a public repository is still read.
+          token: ${{ secrets.COURSES_READ_TOKEN || github.token }}
           path: cours-content
           # The whole history: the date of a course is its last commit.
           fetch-depth: 0
