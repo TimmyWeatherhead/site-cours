@@ -23,6 +23,7 @@
  */
 import { readFile } from 'node:fs/promises'
 import { chromium, type Browser, type Page } from 'playwright-core'
+import { pageIsReady } from '../src/router/softPageChange.ts'
 import {
   CAREERS_ROUTE,
   COURSE_ROUTE,
@@ -52,6 +53,7 @@ interface Screen {
 }
 interface ScreensConfig {
   readonly screens: readonly Screen[]
+  readonly readyLimitMs: number
   readonly settleMs: number
   readonly parallelPages: number
   readonly shards: number
@@ -64,6 +66,9 @@ interface Findings {
 
 /** A page that does not exist: the page « Page introuvable ». */
 const MISSING_PAGE = '/page-qui-n-existe-pas'
+
+/** How often a page still starting is asked whether it is ready. */
+const READY_STEP_MS = 50
 
 const PROBLEMS: Record<ScreenLayoutProblem, string> = {
   'header-missing': "l'en-tête n'est pas affiché",
@@ -113,7 +118,21 @@ const routes = routesOfShard(allRoutes, shard)
 let failures = 0
 let checks = 0
 
+/**
+ * A slow machine may still be starting the page once the network is quiet: it is
+ * read when its text is there. Past the limit it is read as it is, so a page that
+ * stays empty is still reported.
+ */
+async function waitUntilReady(page: Page): Promise<void> {
+  const limit = Date.now() + config.readyLimitMs
+  // Asked again and again: the security rules of the site forbid `waitForFunction`.
+  while (!(await page.evaluate(`(${pageIsReady.toString()})(document)`)) && Date.now() < limit) {
+    await page.waitForTimeout(READY_STEP_MS)
+  }
+}
+
 async function settle(page: Page): Promise<void> {
+  await waitUntilReady(page)
   await page.evaluate(() => document.fonts.ready)
   await page.waitForTimeout(config.settleMs)
   // A drawer still sliding away, or any other move that ends, ends before the
