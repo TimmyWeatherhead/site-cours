@@ -21,6 +21,7 @@ import SavedData from './SavedData.vue'
 import ExercisesToRevise from '../training/ExercisesToRevise.vue'
 import { useExerciseMarks } from '../training/exerciseMarks.ts'
 import FavoriteList from '../../favorites/ui/FavoriteList.vue'
+import ShareButton from '../../sharing/ui/ShareButton.vue'
 
 /** No word about printing when the site is published with printing off. */
 const canPrint = printingAllowed()
@@ -111,7 +112,10 @@ function forget() {
 
 <template>
   <main class="review-page">
-    <h1 class="page-title">Réviser</h1>
+    <div class="share-row">
+      <h1 class="page-title">Réviser</h1>
+      <ShareButton />
+    </div>
 
     <p v-if="state.status === 'loading'" class="loading" aria-live="polite">
       Chargement des cours…

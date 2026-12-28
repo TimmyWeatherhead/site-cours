@@ -32,10 +32,11 @@ describe('CourseTools', () => {
     expect(line.find('.course-year').text()).toBe('BAC+3')
     expect(line.find('.reading-time').text()).toBe('≈ 54 min de lecture')
     expect(line.find('.review-percent').text()).toBe('lu à 3 %')
-    expect(line.findAll('button').map((button) => button.text())).toEqual(['✓', '☆', '⋯'])
+    const buttons = line.findAll('.course-actions > button, .course-actions > .share')
+    expect(buttons.map((button) => button.text())).toEqual(['✓', '☆', '', '⋯'])
   })
 
-  it('names its three buttons, written as signs, for screen readers', () => {
+  it('names its buttons, written as signs, for screen readers', () => {
     for (const button of mountTools().findAll('.course-line button')) {
       expect(button.attributes('aria-label')).toBeTruthy()
     }

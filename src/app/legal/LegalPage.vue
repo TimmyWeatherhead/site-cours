@@ -18,6 +18,7 @@ import { readProtectionSettings } from '../../protection/domain/protectionSettin
 import { readVoiceCatalog } from '../../speech/domain/voice.ts'
 import { licenceText } from '../../speech/ui/voiceLabels.ts'
 import { readingAloudAllowed } from '../../speech/application/readingAloudSwitch.ts'
+import ShareButton from '../../sharing/ui/ShareButton.vue'
 
 /** Date of the last change of this text, to update with it. */
 const UPDATED = { datetime: '2026-12-28', text: '28 décembre 2026' }
@@ -53,7 +54,10 @@ const licenceLink = computed(() => (licence.value ? licenceUrl(licence.value) : 
 
 <template>
   <main class="legal-page">
-    <h1 class="page-title">Mentions légales</h1>
+    <div class="share-row">
+      <h1 class="page-title">Mentions légales</h1>
+      <ShareButton />
+    </div>
     <p class="updated">
       Mises à jour le <time :datetime="UPDATED.datetime">{{ UPDATED.text }}</time>
     </p>

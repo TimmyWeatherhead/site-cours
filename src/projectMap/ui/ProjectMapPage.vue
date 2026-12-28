@@ -43,6 +43,7 @@ import SwimlaneMap from './SwimlaneMap.vue'
 import TypeComparison from './TypeComparison.vue'
 import { addressOfChoices, choicesFromAddress, type ProjectAddress } from './projectAddress.ts'
 import { projectMapSourceKey, projectProgressStoreKey } from './projectMapDependencies.ts'
+import ShareButton from '../../sharing/ui/ShareButton.vue'
 
 const PAGE_TITLE = 'Projet industriel'
 /** From this width a sheet leaves the map in sight, and the chevrons lie side by side. */
@@ -277,7 +278,10 @@ const related = computed<ReadonlySet<string> | undefined>(() => {
   <main class="project-page">
     <header class="project-head">
       <div class="band">
-        <BackToCourses />
+        <div class="share-row">
+          <BackToCourses />
+          <ShareButton />
+        </div>
         <h1>Projet industriel</h1>
         <p class="lead">Qui écrit quoi, du besoin à la mise en service.</p>
         <p>

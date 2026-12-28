@@ -24,6 +24,7 @@ import { useCourseSearch } from './courseSearch.ts'
 import { setPageTitle } from './pageTitle.ts'
 import { searchAddress } from './searchAddress.ts'
 import { useVisitorGrade } from './visitorGrade.ts'
+import ShareButton from '../../sharing/ui/ShareButton.vue'
 
 const props = defineProps<{
   /** Words searched, from the address. */
@@ -143,7 +144,10 @@ const placeOf = (found: CourseFound) =>
 
 <template>
   <main class="search-page">
-    <h1 class="page-title">Recherche</h1>
+    <div class="share-row">
+      <h1 class="page-title">Recherche</h1>
+      <ShareButton />
+    </div>
     <form role="search" class="search-form" @submit.prevent="submit">
       <label for="search-words">Rechercher dans les cours, par mots ou par ID</label>
       <input

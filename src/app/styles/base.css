@@ -365,6 +365,23 @@ td {
   overflow-wrap: break-word;
 }
 
+/* What names a page, with its share button at the end of the line. */
+.share-row {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.share-row > .page-title {
+  min-width: 0;
+}
+
+/* On a band of colour, the frame of the button takes the colour of the text. */
+.band > .share-row {
+  --share-border: currentColor;
+}
+
 /* A card floating on frosted glass. */
 .card {
   padding: 0.875rem 1rem;

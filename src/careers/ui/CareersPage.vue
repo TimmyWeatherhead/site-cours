@@ -27,6 +27,7 @@ import { careerSheets } from '../domain/careerSheets.ts'
 import { addressOfSelection, selectionFromAddress } from './careerAddress.ts'
 import { useCareerGuideSource } from './careerGuideSource.ts'
 import { layeredGraph } from './layeredGraph.ts'
+import ShareButton from '../../sharing/ui/ShareButton.vue'
 
 /** Colours of the subjects, in the order of the catalog (tokens of base.css). */
 const SUBJECT_COLOURS = [
@@ -212,7 +213,10 @@ function openCourse(event: MouseEvent, id: string) {
 
 <template>
   <main class="careers-page">
-    <BackToCourses />
+    <div class="share-row">
+      <BackToCourses />
+      <ShareButton />
+    </div>
     <h1 class="page-title">Métiers</h1>
     <p class="tab-intro">
       Choisis un secteur, une fonction et un poste : voici les cours utiles, dans l'ordre où les

@@ -48,6 +48,7 @@ import ExerciseCard from './ExerciseCard.vue'
 import { useExerciseMarks } from './exerciseMarks.ts'
 import SessionSummary from './SessionSummary.vue'
 import { useExerciseIndexSource, useTrainingStore } from './trainingDependencies.ts'
+import ShareButton from '../../sharing/ui/ShareButton.vue'
 
 const DIFFICULTIES = [1, 2, 3, 4, 5]
 
@@ -244,7 +245,10 @@ watch(askedCourseId, load, { immediate: true })
 
 <template>
   <main ref="page" class="training-page">
-    <h1 class="page-title">{{ tested ? 'Ai-je les bases ?' : "S'entraîner" }}</h1>
+    <div class="share-row">
+      <h1 class="page-title">{{ tested ? 'Ai-je les bases ?' : "S'entraîner" }}</h1>
+      <ShareButton />
+    </div>
     <p v-if="tested">
       Avant de lire
       <RouterLink :to="`${COURSE_ROUTE}/${tested.id}`">{{ tested.title }}</RouterLink>

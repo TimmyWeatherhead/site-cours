@@ -37,6 +37,7 @@ import { courseState, courseToResume } from '../progress/readingProgress.ts'
 import { useReadingProgress } from '../progress/useReadingProgress.ts'
 import ChapterThread from './ChapterThread.vue'
 import { chapterToOpen, keepChapterChoice, readChapterChoice } from './openChapter.ts'
+import ShareButton from '../../sharing/ui/ShareButton.vue'
 
 const props = defineProps<{ subject: string }>()
 
@@ -184,7 +185,10 @@ onBeforeUnmount(() => setPageTitle())
     <template v-else-if="whole">
       <header class="subject-head">
         <div class="band">
-          <BackToCourses :to="addressGrade ? gradeAddress(addressGrade) : '/'" />
+          <div class="share-row">
+            <BackToCourses :to="addressGrade ? gradeAddress(addressGrade) : '/'" />
+            <ShareButton />
+          </div>
           <h1>{{ whole.name }}</h1>
           <p v-if="whole.description">{{ whole.description }}</p>
           <p class="subject-count">

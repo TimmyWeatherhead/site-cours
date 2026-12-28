@@ -272,7 +272,7 @@ describe('ProjectMapPage', () => {
       .mockResolvedValue(smallProjectMap)
     const { page } = await mountPage('/projet-industriel', load)
     expect(page.text()).toContain('Chargement impossible')
-    await page.get('button').trigger('click')
+    await page.get('.retry').trigger('click')
     await flushPromises()
     expect(titles(page)).toHaveLength(1)
   })

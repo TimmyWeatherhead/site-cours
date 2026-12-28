@@ -32,6 +32,7 @@ import { PAGES_UNDER_THE_PLAN } from '../../navigation/domain/menuSections.ts'
 import ProjectLink from '../../navigation/ui/ProjectLink.vue'
 import ResumeCard from '../progress/ResumeCard.vue'
 import CoursePlan from './CoursePlan.vue'
+import ShareButton from '../../sharing/ui/ShareButton.vue'
 
 const props = defineProps<{
   /** School year named by the address, whose courses are shown. */
@@ -81,9 +82,12 @@ onBeforeUnmount(() => setPageTitle())
 
 <template>
   <main class="courses-page">
-    <h1 v-if="state.status === 'loading' || catalog" class="page-title">
-      {{ shown ? gradeTitle(shown.name) : 'Cours' }}
-    </h1>
+    <div v-if="state.status === 'loading' || catalog" class="share-row">
+      <h1 class="page-title">
+        {{ shown ? gradeTitle(shown.name) : 'Cours' }}
+      </h1>
+      <ShareButton />
+    </div>
     <p v-if="state.status === 'loading'" class="loading" aria-live="polite">
       Chargement des cours…
     </p>

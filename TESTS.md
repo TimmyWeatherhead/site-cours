@@ -2652,7 +2652,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 <details><summary>Les tests</summary>
 
 - says on one line the year, the reading time and how far the course is read
-- names its three buttons, written as signs, for screen readers
+- names its buttons, written as signs, for screen readers
 - unfolds the sheet of the course with « ⋯ », and folds it back
 - leaves out what the course does not have
 - folds the sheet on screen only: a printed course keeps its date and reference
@@ -3283,6 +3283,61 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - keeps each label on one line with its list
 - shrinks the list rather than pushing the page sideways on a narrow screen
 - leaves room before the credit written under the lists
+
+</details>
+
+## Partage d'une page (icône de partage)
+
+### `src/sharing/domain/__tests__/sharedPage.spec.ts` (3)
+
+**Vérifie** : L'adresse partagée et les liens vers LinkedIn, WhatsApp et l'e-mail.
+
+**Simule** : rien : règles pures.
+
+<details><summary>Les tests</summary>
+
+- shares what the page shows, without the place where it is read
+- leads to LinkedIn, WhatsApp and the e-mails with the page written in full
+- writes the spaces of an e-mail as every mail program reads them
+
+</details>
+
+### `src/sharing/ui/__tests__/ShareButton.spec.ts` (7)
+
+**Vérifie** : L'icône : fenêtre de partage du téléphone, quatre icônes sur ordinateur, lien copié ou refusé.
+
+**Simule** : un appareil avec ou sans fenêtre de partage.
+
+<details><summary>Les tests</summary>
+
+- is an icon without text, named for a screen reader and a mouse
+- opens the share sheet of a phone with the page
+- shows its own choices when the share sheet fails
+- shows four choices on a computer, and closes with Escape or a press elsewhere
+- copies the address and confirms it
+- says when the address could not be copied
+- opens the other sites in a new tab, without telling them where the visitor was
+
+</details>
+
+### `src/sharing/ui/__tests__/everyPageShares.spec.ts` (10)
+
+**Vérifie** : Chaque page du site a son icône de partage.
+
+**Simule** : lit les vrais fichiers sources.
+
+<details><summary>Les tests</summary>
+
+- src/app/courses/CoursesPage.vue has one share button
+- src/app/legal/LegalPage.vue has one share button
+- src/app/review/ReviewPage.vue has one share button
+- src/app/subject/SubjectPage.vue has one share button
+- src/app/training/TrainingPage.vue has one share button
+- src/careers/ui/CareersPage.vue has one share button
+- src/catalog/ui/CourseTools.vue has one share button
+- src/catalog/ui/PathsPage.vue has one share button
+- src/catalog/ui/SearchPage.vue has one share button
+- src/projectMap/ui/ProjectMapPage.vue has one share button
 
 </details>
 

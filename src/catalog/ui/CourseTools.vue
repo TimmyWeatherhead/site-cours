@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * Line under the sentence that opens a course (choice A of Timmy, 2026-12-23):
- * the year it is read at, its reading time and how far it is read, then three
- * buttons, « ✓ » (read), « ☆ » (favorite) and « ⋯ ». This last one unfolds the
+ * the year it is read at, its reading time and how far it is read, then four
+ * buttons, « ✓ » (read), « ☆ » (favorite), the sharing and « ⋯ ». This last one unfolds the
  * sheet of the course: detail of the calculations, level, date, reference,
  * credit, printing and tags. The course so starts on the first screen of a
  * phone. On paper the sheet is always written out, without its buttons.
@@ -16,6 +16,7 @@ import CalculationDetail from '../../reading/ui/CalculationDetail.vue'
 import ReadingLevel from '../../reading/ui/ReadingLevel.vue'
 import ReadingPathSteps from '../../reading/ui/ReadingPathSteps.vue'
 import { searchAddress } from './searchAddress.ts'
+import ShareButton from '../../sharing/ui/ShareButton.vue'
 
 /** A line of the sheet: date of the last change, reference. */
 export interface CourseFact {
@@ -71,6 +72,7 @@ const sheetOpen = ref(false)
           ✓
         </button>
         <FavoriteButton :course-id="courseId" :title="title" compact />
+        <ShareButton label="Partager ce cours" />
         <button
           type="button"
           class="tool-button sheet-button"
@@ -158,6 +160,9 @@ const sheetOpen = ref(false)
   flex: none;
   gap: 0.4rem;
   margin-inline-start: auto;
+  color: var(--color-text);
+
+  --share-size: 2.5rem;
 }
 
 .tool-button,
@@ -301,6 +306,10 @@ const sheetOpen = ref(false)
   .course-tools :deep(.reading-choice),
   .course-tools :deep(.reading-choice-label) {
     font-size: min(0.8rem, 3.6vw);
+  }
+
+  .course-actions {
+    --share-size: min(2.25rem, 10vw);
   }
 
   .tool-button,

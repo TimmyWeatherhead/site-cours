@@ -13,6 +13,7 @@ import CatalogError from './CatalogError.vue'
 import { setPageTitle } from './pageTitle.ts'
 import SubjectPath from './SubjectPath.vue'
 import { useCatalog } from './useCatalog.ts'
+import ShareButton from '../../sharing/ui/ShareButton.vue'
 
 const { state, catalog, load } = useCatalog()
 const paths = computed(() =>
@@ -31,7 +32,10 @@ onBeforeUnmount(() => setPageTitle())
 <template>
   <main class="paths-page">
     <template v-if="state.status === 'loading' || catalog">
-      <BackToCourses />
+      <div class="share-row">
+        <BackToCourses />
+        <ShareButton />
+      </div>
       <h1 class="page-title">Parcours</h1>
       <p class="intro">Par où commencer, dans quel ordre lire : le parcours de chaque matière.</p>
     </template>
