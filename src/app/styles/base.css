@@ -120,6 +120,16 @@ main:has(> .loading) {
   animation: late-message 0s 0.5s both;
 }
 
+/* The text written in the page for search engines (readableBody.ts): a visitor
+   sees it only when the site is slow to start, or without scripts. */
+.readable-text {
+  max-width: 50rem;
+  margin: 0 auto;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+  animation: late-message 0s 0.5s both;
+}
+
 @keyframes late-message {
   from {
     visibility: hidden;

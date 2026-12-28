@@ -2138,7 +2138,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/application/__tests__/pageMetadata.spec.ts` (21)
+### `src/catalog/application/__tests__/pageMetadata.spec.ts` (24)
 
 **Vérifie** : Les titres et descriptions des pages pour les moteurs de recherche et le partage.
 
@@ -2167,6 +2167,9 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - fails on a page without a title, rather than publishing it bare
 - reads the name of the site from the title of the page
 - reads the language of the page
+- leaves a short description as it is
+- keeps the first whole sentences that fit
+- cuts between two words when no sentence ends in time
 
 </details>
 
@@ -2195,7 +2198,29 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/catalog/application/__tests__/sitemap.spec.ts` (3)
+### `src/catalog/application/__tests__/readableBody.spec.ts` (11)
+
+**Vérifie** : Le texte et les liens écrits dans chaque page pour les moteurs de recherche.
+
+**Simule** : catalogue fabriqué, données écrites dans le test.
+
+<details><summary>Les tests</summary>
+
+- writes the title, the headings and the text of a course
+- links a course to its subject, the courses it cites and its chapter
+- lists every course of a subject under its chapter
+- lists the courses of a school year only
+- lists the paths of each subject that has some
+- says what a page made outside the catalog is about
+- lists the subjects on the home page
+- leaves the pages kept out of search engines empty
+- names each linked course once, without its anchor
+- fills the element the application mounts on
+- refuses a page without that element
+
+</details>
+
+### `src/catalog/application/__tests__/sitemap.spec.ts` (4)
 
 **Vérifie** : Le plan du site pour Google (sitemap.xml).
 
@@ -2205,6 +2230,7 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 - lists the address of every indexed page
 - leaves out the pages kept out of search engines
+- dates the pages whose last change is known, and no other
 - escapes the characters XML reserves
 
 </details>

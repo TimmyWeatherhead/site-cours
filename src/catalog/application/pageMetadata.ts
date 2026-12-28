@@ -9,6 +9,7 @@
  * `description` of the root index.md. The search page and the
  * error page are kept out of search engines (`noindex`). The tab title
  * follows the one the site sets once loaded (pageTitle.ts): `<page> · <site>`.
+ * The description read by search engines is shortened (searchDescription).
  */
 import type { CatalogDocument } from './contentDocuments.ts'
 import { gradeTitle } from './gradeCourses.ts'
@@ -69,6 +70,11 @@ const PROJECT_MAP_SHARE = {
     'Les documents d’un projet, du besoin à la mise en service\u00a0: qui les écrit, qui les valide et dans quel ordre.',
   image: 'project',
 } as const
+
+/** Search results show about this many characters of a description. */
+export const SEARCH_DESCRIPTION_LENGTH = 160
+/** Below this, whole sentences say too little: the next one is cut instead. */
+const SHORTEST_DESCRIPTION = 70
 
 const SEARCH_TITLE = 'Recherche'
 const NOT_FOUND_TITLE = 'Page introuvable'
@@ -198,7 +204,7 @@ export function renderMetadata(metadata: PageMetadata, site: SiteIdentity): stri
     `<title>${escapeHtml(metadata.title)}</title>`,
     metadata.description === undefined
       ? undefined
-      : meta('name', 'description', metadata.description),
+      : meta('name', 'description', searchDescription(metadata.description)),
     meta('name', 'robots', robotsDirectives(metadata.indexed)),
     meta('name', TDM_RESERVATION.name, TDM_RESERVATION.content),
     metadata.indexed && address !== undefined
@@ -221,6 +227,21 @@ export function renderMetadata(metadata: PageMetadata, site: SiteIdentity): stri
         ]),
   ]
   return tags.filter((tag) => tag !== undefined).join('\n    ')
+}
+
+/**
+ * The start of a description that fits in a search result: its first whole
+ * sentences, else its first words followed by `…`.
+ */
+export function searchDescription(text: string): string {
+  if (text.length <= SEARCH_DESCRIPTION_LENGTH) return text
+  const sentences = [...text.matchAll(/[.!?](?=\s)/g)]
+    .map((end) => end.index + 1)
+    .filter((end) => end >= SHORTEST_DESCRIPTION && end <= SEARCH_DESCRIPTION_LENGTH)
+  const lastSentence = sentences[sentences.length - 1]
+  if (lastSentence !== undefined) return text.slice(0, lastSentence)
+  const words = text.slice(0, SEARCH_DESCRIPTION_LENGTH).replace(/\s+\S*$/, '')
+  return `${words.replace(/[\s,;:.(«–-]+$/, '')}…`
 }
 
 /** Puts the tags in place of the `<title>` of the page. */

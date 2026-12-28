@@ -39,6 +39,17 @@ describe('renderSitemap', () => {
     expect(sitemap).not.toContain('404')
   })
 
+  it('dates the pages whose last change is known, and no other', () => {
+    const sitemap = renderSitemap(
+      [page(''), page('cours/a')],
+      siteUrl,
+      new Map([['cours/a', '2026-12-28T09:00:00+01:00']]),
+    )
+
+    expect(sitemap).toContain('/cours/a</loc><lastmod>2026-12-28T09:00:00+01:00</lastmod></url>')
+    expect(sitemap.match(/<lastmod>/g)).toHaveLength(1)
+  })
+
   it('escapes the characters XML reserves', () => {
     expect(renderSitemap([page('cours/a&b')], siteUrl)).toContain(
       '<loc>https://ada.github.io/site-cours/cours/a&amp;b</loc>',

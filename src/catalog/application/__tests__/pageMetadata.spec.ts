@@ -5,6 +5,8 @@ import {
   pageMetadata,
   renderMetadata,
   SHARE_IMAGES,
+  SEARCH_DESCRIPTION_LENGTH,
+  searchDescription,
   siteNameOf,
   withMetadata,
 } from '../pageMetadata.ts'
@@ -281,5 +283,24 @@ describe('languageOf', () => {
   it('reads the language of the page', () => {
     expect(languageOf('<!DOCTYPE html>\n<html lang="fr" data-theme="dark">')).toBe('fr')
     expect(languageOf('<html>')).toBeUndefined()
+  })
+})
+
+describe('searchDescription', () => {
+  const sentence = `${'Une phrase de cours assez longue pour compter. '.repeat(2)}`.trim()
+
+  it('leaves a short description as it is', () => {
+    expect(searchDescription('Les 14 diagrammes UML.')).toBe('Les 14 diagrammes UML.')
+  })
+
+  it('keeps the first whole sentences that fit', () => {
+    expect(searchDescription(`${sentence} ${'mot '.repeat(40)}fin.`)).toBe(sentence)
+  })
+
+  it('cuts between two words when no sentence ends in time', () => {
+    const short = searchDescription('mesure '.repeat(40))
+
+    expect(short.length).toBeLessThanOrEqual(SEARCH_DESCRIPTION_LENGTH + 1)
+    expect(short).toMatch(/mesure…$/)
   })
 })

@@ -1,7 +1,8 @@
 /**
  * Writes, in the built site, one page per address that can be opened
  * directly (see src/catalog/application/staticPages.ts), each with its own
- * metadata (pageMetadata.ts) and structured data (structuredData.ts), then
+ * metadata (pageMetadata.ts), structured data (structuredData.ts) and, in its
+ * body, its text and links (readableBody.ts), then
  * sitemap.xml (sitemap.ts), which lists the indexed ones, and the manifest
  * of the installable site (webManifest.ts). GitHub Pages
  * serves each course and subject with the HTTP status 200, and search
@@ -17,8 +18,17 @@
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
-import { CATALOG_FILE, CONTENT_FOLDER } from '../src/catalog/application/contentDocuments.ts'
-import type { CatalogDocument } from '../src/catalog/application/contentDocuments.ts'
+import {
+  CATALOG_FILE,
+  CONTENT_FOLDER,
+  courseContentPath,
+  SEARCH_INDEX_FILE,
+} from '../src/catalog/application/contentDocuments.ts'
+import type {
+  CatalogDocument,
+  CourseDocument,
+  SearchIndexDocument,
+} from '../src/catalog/application/contentDocuments.ts'
 import {
   languageOf,
   pageMetadata,
@@ -27,6 +37,11 @@ import {
   siteNameOf,
   withMetadata,
 } from '../src/catalog/application/pageMetadata.ts'
+import {
+  linkedCourses,
+  readableBody,
+  withReadableBody,
+} from '../src/catalog/application/readableBody.ts'
 import { renderSitemap, SITEMAP_FILE } from '../src/catalog/application/sitemap.ts'
 import { HOME_FILE, staticPages } from '../src/catalog/application/staticPages.ts'
 import { readSiteConfig, SITE_CONFIG_FILE } from '../src/config/siteConfig.ts'
@@ -51,6 +66,13 @@ if (siteName === undefined) {
   process.exit(1)
 }
 const language = languageOf(template)
+const base = siteUrl === undefined ? '/' : new URL(siteUrl).pathname
+
+const readContent = async <T>(file: string): Promise<T> =>
+  JSON.parse(await readFile(resolve(siteRoot, CONTENT_FOLDER, file), 'utf8')) as T
+const searchIndex = await readContent<SearchIndexDocument>(SEARCH_INDEX_FILE)
+const sectionsById = new Map(searchIndex.courses.map(({ id, sections }) => [id, sections]))
+const lastChanges = new Map<string, string>()
 
 const { config, problems } = readSiteConfig(await readFile(SITE_CONFIG_FILE, 'utf8'))
 if (problems.length > 0) {
@@ -63,6 +85,22 @@ const allMetadata: PageMetadata[] = []
 for (const page of pages) {
   const metadata = pageMetadata(page, catalog, siteName)
   allMetadata.push(metadata)
+  const course =
+    page.kind === 'course'
+      ? await readContent<CourseDocument>(courseContentPath(page.courseId))
+      : undefined
+  if (course?.updatedAt) lastChanges.set(metadata.path, course.updatedAt)
+  const body = readableBody(
+    page,
+    catalog,
+    base,
+    course && {
+      toc: course.toc,
+      sections: sectionsById.get(course.id) ?? [],
+      linkedCourses: linkedCourses(course.html),
+    },
+    metadata,
+  )
   const target = resolve(siteRoot, page.file)
   await mkdir(dirname(target), { recursive: true })
   const tags = [
@@ -80,7 +118,7 @@ for (const page of pages) {
   ]
   await writeFile(
     target,
-    withMetadata(template, tags.filter((tag) => tag !== '').join('\n    ')),
+    withReadableBody(withMetadata(template, tags.filter((tag) => tag !== '').join('\n    ')), body),
     'utf8',
   )
 }
@@ -91,7 +129,11 @@ await writeFile(
 )
 // The sitemap lists public addresses: none without the address of the site.
 if (siteUrl !== undefined) {
-  await writeFile(resolve(siteRoot, SITEMAP_FILE), renderSitemap(allMetadata, siteUrl), 'utf8')
+  await writeFile(
+    resolve(siteRoot, SITEMAP_FILE),
+    renderSitemap(allMetadata, siteUrl, lastChanges),
+    'utf8',
+  )
 }
 console.log(
   `Pages pré-générées : ${pages.length}${siteUrl === undefined ? ', sans adresse publique' : ` pour ${siteUrl}`}.`,
