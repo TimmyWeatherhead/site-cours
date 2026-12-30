@@ -2,15 +2,13 @@
 /**
  * The four entries of the course site (navigation/domain/mainNav.ts), the one
  * of the open page marked, then « Plus », which leads to all the other pages.
- * A computer has room for « Projet industriel » too, the page that professionals
- * come for (asked by Timmy on 2026-12-27); on a phone it is the first of « Plus ». `bar`: fixed at the bottom of a phone or a tablet,
+ * `bar`: fixed at the bottom of a phone or a tablet,
  * with an icon above each name, slid away while the reader goes down the page.
  * Else a line of links, for the header of a computer. « Réviser » carries the
  * number of exercises to do again today (use case R2).
  */
 import { RouterLink, useRoute } from 'vue-router'
 import { MAIN_ENTRIES, mainEntryOfPath, type MainEntryId } from '../domain/mainNav.ts'
-import { PROJECT_MAP_ROUTE } from '../../catalog/application/contentPaths.ts'
 import MoreMenu from './MoreMenu.vue'
 
 defineProps<{ dueCount: number; bar?: boolean; tucked?: boolean }>()
@@ -48,9 +46,6 @@ function currentMark(id: MainEntryId, entryRoute: string) {
           {{ dueCount > 1 ? 'exercices' : 'exercice' }} à refaire aujourd'hui</span
         ></span
       >
-    </RouterLink>
-    <RouterLink v-if="!bar" :to="PROJECT_MAP_ROUTE" class="main-entry project-entry">
-      <span class="entry-name" data-label="Projet industriel">Projet industriel</span>
     </RouterLink>
     <MoreMenu :bar="bar" :tucked="tucked" />
   </nav>

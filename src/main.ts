@@ -21,12 +21,6 @@ import { createHttpContentRepository } from './catalog/infrastructure/http/httpC
 import { listenForInstall, startOffline } from './app/offline/offline.ts'
 import { readingGuideSourceKey } from './reading/ui/readingGuideSource.ts'
 import { careerGuideSourceKey } from './careers/ui/careerGuideSource.ts'
-import type { ProjectMapSource } from './projectMap/application/ports/projectMapSource.ts'
-import { browserProjectProgressStore } from './projectMap/infrastructure/browserProjectProgressStore.ts'
-import {
-  projectMapSourceKey,
-  projectProgressStoreKey,
-} from './projectMap/ui/projectMapDependencies.ts'
 import { CONTENT_FOLDER } from './catalog/application/contentDocuments.ts'
 import { createHttpExerciseIndexSource } from './exercises/infrastructure/httpExerciseIndexSource.ts'
 import { browserTrainingStore } from './exercises/infrastructure/browserTrainingStore.ts'
@@ -58,12 +52,6 @@ const courseSearch: CourseSearch = async (query, filters) => {
   return (await search)(query, filters)
 }
 
-// The map of a project is downloaded when its page is opened.
-const projectMapSource: ProjectMapSource = {
-  loadProjectMap: async () =>
-    (await import('./projectMap/infrastructure/projectMapFile.ts')).projectMap,
-}
-
 const ready = () => pageIsReady(document)
 softenPageChanges(router, document, ready)
 softenArrival(
@@ -93,11 +81,6 @@ app.provide(
     () => window.sessionStorage,
   ),
 )
-app.provide(projectMapSourceKey, projectMapSource)
-app.provide(
-  projectProgressStoreKey,
-  browserProjectProgressStore(() => window.localStorage),
-)
 
 app.mount('#app')
 lockPrinting(window)
@@ -119,7 +102,6 @@ if (import.meta.env.PROD) {
         if (typeof component === 'function') void (component as () => Promise<unknown>)()
       }
       void import('./catalog/infrastructure/search/miniSearchTextSearch.ts')
-      void projectMapSource.loadProjectMap()
     },
     { once: true },
   )

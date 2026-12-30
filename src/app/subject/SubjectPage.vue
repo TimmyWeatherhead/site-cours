@@ -29,9 +29,7 @@ import GradePicker from '../../catalog/ui/GradePicker.vue'
 import { setPageTitle } from '../../catalog/ui/pageTitle.ts'
 import { useCatalog } from '../../catalog/ui/useCatalog.ts'
 import { useVisitorGrade } from '../../catalog/ui/visitorGrade.ts'
-import { helpsProjects } from '../../navigation/domain/menuSections.ts'
 import BackToCourses from '../../navigation/ui/BackToCourses.vue'
-import ProjectLink from '../../navigation/ui/ProjectLink.vue'
 import ErrorNotice from '../errors/ErrorNotice.vue'
 import { courseState, courseToResume } from '../progress/readingProgress.ts'
 import { useReadingProgress } from '../progress/useReadingProgress.ts'
@@ -199,7 +197,6 @@ onBeforeUnmount(() => setPageTitle())
         </div>
       </header>
       <div class="band">
-        <ProjectLink v-if="helpsProjects(subject)" />
         <GradePicker
           v-if="grades.length > 0"
           :choices="grades"

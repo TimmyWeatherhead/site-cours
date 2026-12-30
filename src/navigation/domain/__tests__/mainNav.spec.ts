@@ -20,7 +20,6 @@ describe('the four entries of the site (N5)', () => {
     ['/reviser', 'review'],
     ['/recherche', 'search'],
     ['/mentions-legales', undefined],
-    ['/projet-industriel', undefined],
   ])('the page %s belongs to %s', (path, entry) => {
     expect(mainEntryOfPath(path)).toBe(entry)
   })

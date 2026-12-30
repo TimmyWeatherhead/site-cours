@@ -18,7 +18,6 @@ import {
   COURSE_ROUTE,
   gradeAddress,
   PATHS_ROUTE,
-  PROJECT_MAP_ROUTE,
   subjectAddress,
   TRAINING_ROUTE,
 } from './contentPaths.ts'
@@ -66,11 +65,7 @@ export function readableBody(
         paragraph(catalog.description),
         list(catalog.subjects.map(({ id, name }) => link(subjectAddress(id), name))),
         list(gradeChoices(catalog).map(({ id, name }) => link(gradeAddress(id), gradeTitle(name)))),
-        list([
-          link(PATHS_ROUTE, 'Parcours'),
-          link(PROJECT_MAP_ROUTE, 'Projet industriel'),
-          link(TRAINING_ROUTE, "S'entraîner"),
-        ]),
+        list([link(PATHS_ROUTE, 'Parcours'), link(TRAINING_ROUTE, "S'entraîner")]),
       ])
     case 'subject': {
       const subject = catalog.subjects.find(({ id }) => id === page.subjectId)

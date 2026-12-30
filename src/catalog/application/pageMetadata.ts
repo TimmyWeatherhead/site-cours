@@ -25,8 +25,6 @@ export interface PageMetadata {
   readonly description?: string
   /** Text of the preview of a shared link, when it is not the description. */
   readonly shareDescription?: string
-  /** Image of that preview; the one of the site when none is named. */
-  readonly image?: keyof typeof SHARE_IMAGES
   /** Address of the page relative to the site: `cours/informatique/uml/uml2`. */
   readonly path: string
   /** Open Graph type: a course is an article, any other page the website. */
@@ -41,35 +39,18 @@ export interface SiteIdentity {
   readonly url?: string
 }
 
-/**
- * Images of the preview of a shared link, at the root of the site (1.91:1
- * ratio; chosen by Timmy on 2026-12-28): the courses with the
- * industrial project, and the phases of a project for the page that professionals come for. Timmy's home
- * page shows the first one too.
- */
+/** Image of the preview of a shared link, at the root of the site (1.91:1 ratio). Timmy's home page shows it too. */
 export const SHARE_IMAGE_SIZE = { width: 1200, height: 630 } as const
-export const SHARE_IMAGES = {
-  site: {
-    file: 'partage.png',
-    alt: 'Timmy Weatherhead : des cours gratuits et les étapes d’un projet industriel',
-  },
-  project: {
-    file: 'partage-projet-industriel.png',
-    alt: 'Les étapes d’un projet industriel, du besoin à la mise en service',
-  },
+export const SHARE_IMAGE = {
+  file: 'partage.png',
+  alt: 'Timmy Weatherhead : des cours gratuits',
 } as const
 
 /** The words of the previews; Timmy's home page has the same, without the number of courses. */
 const homeShare = (courseCount: number) => ({
-  shareTitle: 'Timmy Weatherhead\u00a0: cours et projet industriel',
-  shareDescription: `${courseCount} cours de la 3e à bac\u00a0+5, et les documents d’un projet industriel, étape par étape. Gratuit et sans compte.`,
+  shareTitle: 'Timmy Weatherhead\u00a0: cours gratuits',
+  shareDescription: `${courseCount} cours de la 3e à bac\u00a0+5, avec des exercices corrigés. Gratuit et sans compte.`,
 })
-const PROJECT_MAP_SHARE = {
-  shareTitle: 'Projet industriel\u00a0: qui écrit quoi, étape par étape',
-  shareDescription:
-    'Les documents d’un projet, du besoin à la mise en service\u00a0: qui les écrit, qui les valide et dans quel ordre.',
-  image: 'project',
-} as const
 
 /** Search results show about this many characters of a description. */
 export const SEARCH_DESCRIPTION_LENGTH = 160
@@ -83,15 +64,12 @@ const REVIEW_TITLE = 'Réviser'
 const TRAINING_TITLE = "S'entraîner"
 const PATHS_TITLE = 'Parcours'
 const CAREERS_TITLE = 'Métiers'
-const PROJECT_MAP_TITLE = 'Projet industriel'
 const PATHS_DESCRIPTION =
   'Les parcours de chaque matière : par où commencer et dans quel ordre lire.'
 const TRAINING_DESCRIPTION =
   'Des exercices tirés des cours, un par un, avec leur solution : choisis ta classe, ta matière et la difficulté.'
 const CAREERS_DESCRIPTION =
   'Les cours utiles à un métier, selon le secteur, la fonction et le poste choisis.'
-const PROJECT_MAP_DESCRIPTION =
-  'Les documents d’un projet industriel, du besoin à la fin de la garantie : lesquels, qui les écrit et dans quel ordre.'
 
 export function pageMetadata(
   page: StaticPage,
@@ -163,15 +141,6 @@ export function pageMetadata(
         type: 'website',
         indexed: true,
       }
-    case 'project-map':
-      return {
-        ...titled(PROJECT_MAP_TITLE),
-        ...PROJECT_MAP_SHARE,
-        description: PROJECT_MAP_DESCRIPTION,
-        path,
-        type: 'website',
-        indexed: true,
-      }
     case 'search':
       return { ...titled(SEARCH_TITLE), path, type: 'website', indexed: false }
     case 'review':
@@ -198,7 +167,7 @@ export function renderMetadata(metadata: PageMetadata, site: SiteIdentity): stri
     `<meta ${key}="${name}" content="${escapeHtml(content)}">`
 
   const shared = metadata.shareDescription ?? metadata.description
-  const image = SHARE_IMAGES[metadata.image ?? 'site']
+  const image = SHARE_IMAGE
 
   const tags = [
     `<title>${escapeHtml(metadata.title)}</title>`,

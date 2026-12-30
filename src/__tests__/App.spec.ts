@@ -66,7 +66,6 @@ describe('App', () => {
       '/s-entrainer',
       '/reviser',
       '/recherche',
-      '/projet-industriel',
     ])
     expect(app.find('header .main-nav .more-button').text()).toBe('Plus')
     expect(app.findAll('.main-nav')).toHaveLength(1)

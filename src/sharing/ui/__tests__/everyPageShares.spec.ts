@@ -12,7 +12,6 @@ const PAGES = [
   'src/catalog/ui/CourseTools.vue',
   'src/catalog/ui/PathsPage.vue',
   'src/catalog/ui/SearchPage.vue',
-  'src/projectMap/ui/ProjectMapPage.vue',
 ]
 
 describe('every page can be shared', () => {

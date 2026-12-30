@@ -18,7 +18,6 @@ import {
   COURSE_ROUTE,
   gradeAddress,
   PATHS_ROUTE,
-  PROJECT_MAP_ROUTE,
   LEGAL_ROUTE,
   REVIEW_ROUTE,
   SEARCH_ROUTE,
@@ -46,15 +45,7 @@ export type StaticPage =
   | { readonly kind: 'grade'; readonly file: string; readonly gradeId: string }
   | {
       readonly kind:
-        | 'home'
-        | 'paths'
-        | 'careers'
-        | 'project-map'
-        | 'search'
-        | 'review'
-        | 'training'
-        | 'legal'
-        | 'not-found'
+        'home' | 'paths' | 'careers' | 'search' | 'review' | 'training' | 'legal' | 'not-found'
       readonly file: string
     }
 
@@ -90,7 +81,6 @@ export function staticPages(
     ...grades,
     { kind: 'paths', file: pageFile(PATHS_ROUTE) },
     ...(careers ? [careersPage] : []),
-    { kind: 'project-map', file: pageFile(PROJECT_MAP_ROUTE) },
     { kind: 'search', file: pageFile(SEARCH_ROUTE) },
     { kind: 'review', file: pageFile(REVIEW_ROUTE) },
     { kind: 'training', file: pageFile(TRAINING_ROUTE) },

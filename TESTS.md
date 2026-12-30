@@ -1444,19 +1444,17 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 
 </details>
 
-### `src/app/shareImage/__tests__/shareImage.spec.ts` (5)
+### `src/app/shareImage/__tests__/shareImage.spec.ts` (3)
 
-**Vérifie** : Les deux images de partage (réseaux sociaux) dessinées à la publication : celle du site et celle de Projet industriel.
+**Vérifie** : L'image de partage (réseaux sociaux) dessinée à la publication.
 
 **Simule** : catalogue de cours fabriqué pour le test.
 
 <details><summary>Les tests</summary>
 
 - counts the courses of the catalog
-- names « Projet industriel » on its band, with a chevron per phase
 - carries the cube of the logo, the name of the site, its font and its colours
 - escapes the name of the site
-- draws a chevron per phase of the project, under its title
 
 </details>
 
@@ -2153,7 +2151,6 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - leaves out the description of a subject that has none
 - names the home page after the site
 - describes the home page by the description of the site
-- presents « Projet industriel » with its own words and its own image
 - shares the words written for the preview, and describes the page to search engines
 - keeps the search page and the error page out of search engines
 - titles the legal notice, kept out of search engines
@@ -3338,7 +3335,6 @@ Tous écrits avec **Vitest**. Le titre de chaque test est en anglais, comme le c
 - src/catalog/ui/CourseTools.vue has one share button
 - src/catalog/ui/PathsPage.vue has one share button
 - src/catalog/ui/SearchPage.vue has one share button
-- src/projectMap/ui/ProjectMapPage.vue has one share button
 
 </details>
 
@@ -3768,200 +3764,6 @@ La fiche vient du composant [nouveautes](https://github.com/TimmyWeatherhead/nou
 - B5: finds the result again, then takes other exercises
 - leaves the result aside for a visitor who comes to train
 - takes the place of a session under way, once started
-
-</details>
-
-## Projet industriel (carte des documents)
-
-### `src/projectMap/application/__tests__/draftingBrief.spec.ts` (2)
-
-**Vérifie** : La consigne à copier pour une IA : document, personnes, documents d'entrée, méthode et règles.
-
-**Simule** : aucune : fonction pure, petite carte écrite pour les tests.
-
-<details><summary>Les tests</summary>
-
-- gives the document, its people, its method and its rules
-- names only the documents of this project, and what to watch for
-
-</details>
-
-### `src/projectMap/application/__tests__/projectComparison.spec.ts` (2)
-
-**Vérifie** : Ce qu'un type de projet ajoute à la carte générale et ce qu'il en retire.
-
-**Simule** : aucune : fonction pure, petite carte écrite pour les tests.
-
-<details><summary>Les tests</summary>
-
-- says what a kind of project adds to the general map and takes away
-- compares every kind, domain by domain
-
-</details>
-
-### `src/projectMap/application/__tests__/projectCourses.spec.ts` (2)
-
-**Vérifie** : Les cours publiés, à la première phase où chacun sert, avec les documents de ce projet.
-
-**Simule** : aucune : fonction pure, petite carte écrite pour les tests.
-
-<details><summary>Les tests</summary>
-
-- puts a published course at the first phase where it helps
-- counts only the documents of this project
-
-</details>
-
-### `src/projectMap/application/__tests__/projectView.spec.ts` (8)
-
-**Vérifie** : La carte vue par le visiteur : documents de son type de projet, numéros, filtres, fiche d'un document, tableau « qui écrit quoi ».
-
-**Simule** : aucune : fonction pure, petite carte écrite pour les tests.
-
-<details><summary>Les tests</summary>
-
-- shows the general map without a type, numbered as on the whole map
-- adapts the documents and the words of the phases to the kind of project
-- takes the traits chosen one by one before those of the kind of project
-- filters by actor, decisive document and words, and keeps the numbers
-- links a document to the ones of this project only
-- puts each document in the row of its author, and its number where it is approved
-- shows as a helper only an actor with few documents of their own
-- leaves out the teams and the actors with nothing shown
-
-</details>
-
-### `src/projectMap/domain/__tests__/documentMap.spec.ts` (8)
-
-**Vérifie** : Les règles de la carte : quand un document est utile, rôle de chacun, mots des phases ; une carte fausse est refusée.
-
-**Simule** : aucune : fonction pure, petite carte écrite pour les tests.
-
-<details><summary>Les tests</summary>
-
-- needs a document without condition in every project
-- needs a conditional document only with all its traits, one of its choices and its size
-- gives every role of an actor, the author first
-- finds a project type by its id, and nothing for an unknown one
-- finds the domain of a project type
-- changes the words of a phase when the project lacks the trait
-- refuses a map that breaks a rule
-- refuses a decision that waits for a document written later
-
-</details>
-
-### `src/projectMap/domain/__tests__/projectProgress.spec.ts` (4)
-
-**Vérifie** : Les documents cochés, à part pour chaque type de projet, et leur sauvegarde relue.
-
-**Simule** : aucune : fonction pure.
-
-<details><summary>Les tests</summary>
-
-- ticks a document of one kind of project, and takes the tick back
-- forgets one project and keeps the others
-- reads back what it wrote
-- reads nothing, a damaged save or another version as empty
-
-</details>
-
-### `src/projectMap/infrastructure/__tests__/browserProjectProgressStore.spec.ts` (2)
-
-**Vérifie** : Les coches gardées dans le navigateur, et un navigateur qui refuse de garder.
-
-**Simule** : faux stockage en mémoire.
-
-<details><summary>Les tests</summary>
-
-- keeps the ticks between two visits
-- works without storage: nothing is kept, nothing breaks
-
-</details>
-
-### `src/projectMap/infrastructure/__tests__/projectMapFile.spec.ts` (4)
-
-**Vérifie** : La vraie carte (`projectMap.json`) : besoin, spécification et budget dans tous les types de projet, aucune phase vide.
-
-**Simule** : rien : le fichier du site est lu.
-
-<details><summary>Les tests</summary>
-
-- starts every kind of project with the need and its specification
-- gives every kind of project a budget
-- leaves no phase empty
-- names courses by their id, as the address of a course does
-
-</details>
-
-### `src/projectMap/application/__tests__/projectSummaries.spec.ts` (2)
-
-**Vérifie** : Le résumé de chaque type de projet, publié pour la page d'accueil de Timmy.
-
-**Simule** : aucune : fonction pure.
-
-<details><summary>Les tests</summary>
-
-- count the documents of each phase, for the general project and each kind
-- name the decisive documents and what to watch
-
-</details>
-
-### `src/projectMap/ui/__tests__/ProjectMapPage.spec.ts` (19)
-
-**Vérifie** : La page Projet industriel : étapes en chevrons et leurs documents, liste par métier, carte adaptée à la largeur, type gardé dans l'adresse, coches, recherche, fiches d'un document et d'un jalon, accessibilité (axe).
-
-**Simule** : faux `matchMedia` et `showModal` ; carte, catalogue et stockage en mémoire ; routeur en mémoire ; composant monté dans jsdom (@vue/test-utils).
-
-<details><summary>Les tests</summary>
-
-- leads back to all the courses
-- lists every actor, folded, with what they write and approve
-- opens on the first phase to do; a chevron shows the documents of another
-- stays on the phase when its last document is ticked
-- writes the kind of project in the address and shows its documents
-- ticks a document, keeps it, and asks before clearing
-- finds a document in any phase, and says when nothing fits
-- opens a document with its published courses only; « back » closes it
-- opens the document of a shared address, and closes it on the same page
-- draws the map: documents by actor and phase, bright only where the filters look
-- puts the phases one above the other to unfold, where eight columns do not fit
-- unfolds the phase of the open document on a small screen
-- shows the exchanges of a document on the map, and closes it on a second click
-- opens a gate with its question and its evidence
-- adds one thing to the project from the filters
-- copies the instruction for an AI
-- ends by saying that it comes from courses and binds nobody
-- offers to try again when the map cannot be loaded
-- has no accessibility fault, sheet open or closed
-
-</details>
-
-### `src/projectMap/ui/__tests__/projectAddress.spec.ts` (2)
-
-**Vérifie** : Les choix de la page écrits dans l'adresse, pour partager une carte.
-
-**Simule** : aucune : fonction pure.
-
-<details><summary>Les tests</summary>
-
-- reads back the choices it wrote
-- leaves out what it does not know
-
-</details>
-
-### `src/projectMap/ui/__tests__/wires.spec.ts` (5)
-
-**Vérifie** : Le tracé des traits entre deux documents de la carte.
-
-**Simule** : aucune : fonction pure.
-
-<details><summary>Les tests</summary>
-
-- leaves by the right and arrives on the left of a later document
-- goes straight down to the document just below
-- goes round by the left when the document is further down the same column
-- sets apart the lines that arrive side by side
-- keeps finite numbers when the two documents are level
 
 </details>
 
@@ -4493,7 +4295,6 @@ La fiche vient du composant [nouveautes](https://github.com/TimmyWeatherhead/nou
 
 - reach every page of the site that needs no value
 - leave Métiers out when the admin switched the page off
-- lead to the industrial project from the subjects that help to run one
 
 </details>
 

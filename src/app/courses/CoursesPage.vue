@@ -2,7 +2,7 @@
 /**
  * Page « Cours », the way into the site (use cases N1, N2 and N7): the school
  * years, the plan of the subjects, the course to take up again if any, then
- * the other ways in (Projet industriel, Parcours, Tips). With a school year, chosen or
+ * the other ways in (Parcours, Tips). With a school year, chosen or
  * named by the address (`/classe/terminale`), the plan counts only its courses.
  */
 import { computed, nextTick, onBeforeUnmount, watch, watchEffect } from 'vue'
@@ -11,7 +11,6 @@ import {
   COURSE_ROUTE,
   GRADE_QUERY,
   gradeAddress,
-  PROJECT_MAP_ROUTE,
   subjectAddress,
   TIPS_ANCHOR,
 } from '../../catalog/application/contentPaths.ts'
@@ -29,7 +28,6 @@ import { setPageTitle } from '../../catalog/ui/pageTitle.ts'
 import { useCatalog } from '../../catalog/ui/useCatalog.ts'
 import { useVisitorGrade } from '../../catalog/ui/visitorGrade.ts'
 import { PAGES_UNDER_THE_PLAN } from '../../navigation/domain/menuSections.ts'
-import ProjectLink from '../../navigation/ui/ProjectLink.vue'
 import ResumeCard from '../progress/ResumeCard.vue'
 import CoursePlan from './CoursePlan.vue'
 import ShareButton from '../../sharing/ui/ShareButton.vue'
@@ -51,8 +49,6 @@ const subjects = computed(() =>
 const courseCount = computed(() =>
   all.value.reduce((total, subject) => total + countCourses(subject), 0),
 )
-/** « Projet industriel » has its own band above the others. */
-const otherPages = PAGES_UNDER_THE_PLAN.filter((page) => page.route !== PROJECT_MAP_ROUTE)
 const tips = computed(() => tipSheets(all.value))
 
 const addressOfGrade = (gradeId: string | null) => (gradeId === null ? '/' : gradeAddress(gradeId))
@@ -103,10 +99,9 @@ onBeforeUnmount(() => setPageTitle())
       <p v-if="courseCount === 0">Aucun cours n'est publié pour l'instant.</p>
       <CoursePlan v-else :subjects="subjects" :address-of="addressOfSubject" />
       <ResumeCard :catalog="catalog" />
-      <ProjectLink />
 
       <ul class="other-ways" aria-label="Autres entrées">
-        <li v-for="page in otherPages" :key="page.route">
+        <li v-for="page in PAGES_UNDER_THE_PLAN" :key="page.route">
           <RouterLink :to="page.route" class="way">
             <span class="way-name">{{ page.label }}</span>
             <span class="way-purpose">{{ page.purpose }}</span>

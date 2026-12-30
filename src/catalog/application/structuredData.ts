@@ -103,7 +103,6 @@ export function structuredData(
       ]
     case 'paths':
     case 'careers':
-    case 'project-map':
     case 'search':
     case 'review':
     case 'training':

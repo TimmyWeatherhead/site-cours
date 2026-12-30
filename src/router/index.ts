@@ -4,7 +4,6 @@ import {
   COURSE_ROUTE,
   GRADE_ROUTE,
   PATHS_ROUTE,
-  PROJECT_MAP_ROUTE,
   LEGAL_ROUTE,
   REVIEW_ROUTE,
   SEARCH_ROUTE,
@@ -43,12 +42,6 @@ const router = createRouter({
       component: () => import('../catalog/ui/PathsPage.vue'),
     },
     ...(SITE_SETTINGS.careers ? [CAREERS_PAGE] : []),
-    {
-      path: PROJECT_MAP_ROUTE,
-      name: 'project-map',
-      component: () => import('../projectMap/ui/ProjectMapPage.vue'),
-      meta: { keepsScroll: true },
-    },
     {
       path: `${SUBJECT_ROUTE}/:subject`,
       name: 'subject',

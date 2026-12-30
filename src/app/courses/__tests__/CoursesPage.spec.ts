@@ -27,7 +27,6 @@ describe('page « Cours » (N1, N2, N7)', () => {
   it('leads to the other ways in under the plan, the tip sheets folded', async () => {
     const { page, texts } = await openPage('/')
     expect(texts('.way-name')).toEqual(expect.arrayContaining(['Parcours', 'Tips']))
-    expect(page.find('.project-link').attributes('href')).toBe('/projet-industriel')
     expect(page.find('details.tips').attributes('open')).toBeUndefined()
     expect(page.find('details.tips a').attributes('href')).toBe('/cours/maths/tips/3eme')
   })

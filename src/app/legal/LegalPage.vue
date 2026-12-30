@@ -132,9 +132,9 @@ const licenceLink = computed(() => (licence.value ? licenceUrl(licence.value) : 
       <li>
         Tes réglages (thème, taille du texte, sommaire ouvert, voix et vitesse de lecture), ta
         progression de lecture, tes notes d'exercices et leurs rappels, la réponse que tu écris
-        pendant un exercice, les documents cochés de la page « Projet industriel » et les cours
-        gardés hors ligne restent dans ton navigateur et ne sont jamais envoyés. La partie « Mes
-        données » de la page « Réviser » montre ce qui est gardé et permet d'effacer ta progression.
+        pendant un exercice et les cours gardés hors ligne restent dans ton navigateur et ne sont
+        jamais envoyés. La partie « Mes données » de la page « Réviser » montre ce qui est gardé et
+        permet d'effacer ta progression.
       </li>
       <li>Si tu écris à l'adresse de contact, ton adresse et ton message servent à te répondre.</li>
       <li>

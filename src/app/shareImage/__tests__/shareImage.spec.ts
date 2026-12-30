@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CatalogDocument } from '../../../catalog/application/contentDocuments.ts'
-import { projectImageHtml, siteImageHtml } from '../shareImage.ts'
+import { siteImageHtml } from '../shareImage.ts'
 
 const subject = (id: string, name: string, count: number) => ({
   id,
@@ -46,15 +46,10 @@ const site = {
 }
 
 describe('siteImageHtml', () => {
-  const html = siteImageHtml(catalog, 5, site)
+  const html = siteImageHtml(catalog, site)
 
   it('counts the courses of the catalog', () => {
     expect(html).toContain('<h1>4 cours<br />gratuits</h1>')
-  })
-
-  it('names « Projet industriel » on its band, with a chevron per phase', () => {
-    expect(html).toContain('+ Projet industriel')
-    expect(html.match(/class="step"/g)).toHaveLength(5)
   })
 
   it('carries the cube of the logo, the name of the site, its font and its colours', () => {
@@ -65,16 +60,6 @@ describe('siteImageHtml', () => {
   })
 
   it('escapes the name of the site', () => {
-    expect(siteImageHtml(catalog, 5, { ...site, name: 'A <i>' })).toContain('A <b>&lt;i&gt;</b>')
-  })
-})
-
-describe('projectImageHtml', () => {
-  it('draws a chevron per phase of the project, under its title', () => {
-    const html = projectImageHtml(5, site)
-    expect(html.match(/class="step"/g)).toHaveLength(5)
-    expect(html).toContain('<h1>Projet industriel</h1>')
-    expect(html).toContain('Qui écrit quoi, du besoin à la mise en service')
-    expect(html).toContain('Ada <b>Lovelace</b>')
+    expect(siteImageHtml(catalog, { ...site, name: 'A <i>' })).toContain('A <b>&lt;i&gt;</b>')
   })
 })

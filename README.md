@@ -15,8 +15,6 @@ avec les cours d'un dépôt séparé, `Cours`.
   un cours, rappels pour les exercices à revoir.
 - **Reprendre** : favoris et progression, gardés dans le navigateur, sans compte.
 - **Essayer le code** : les exemples Python s'exécutent dans la page.
-- **Suivre un projet industriel** : les étapes, les documents et les intervenants, reliés
-  aux cours.
 - **Lire partout** : téléphone d'abord, thèmes sombre et clair, taille du texte réglable,
   appli installable, lecture hors ligne et annonce des nouveautés.
 
@@ -56,8 +54,7 @@ npm run dev
 
 ## Architecture
 
-Le code de `src/` est découpé par sujet (`catalog`, `reading`, `exercises`, `favorites`,
-`projectMap`…), et chaque sujet en couches `domain`, `application`, `infrastructure` et `ui`,
+Le code de `src/` est découpé par sujet (`catalog`, `reading`, `exercises`, `favorites`…), et chaque sujet en couches `domain`, `application`, `infrastructure` et `ui`,
 selon ses besoins. Le dossier `app/` assemble les pages.
 Les dépendances vont vers l'intérieur (`ui → application → domain`). ESLint le vérifie pour
 `catalog` et `exercises`, qui ne peuvent pas non plus importer l'un de l'autre.

@@ -40,7 +40,7 @@ describe('MoreMenu', () => {
     await button.trigger('click')
     expect(opened()).toBe(true)
     expect(menu.findAll('.panel a').map((link) => link.text())).toEqual(
-      expect.arrayContaining(['Physique', 'Parcours', 'Projet industriel', 'Tips', 'Mes données']),
+      expect.arrayContaining(['Physique', 'Parcours', 'Tips', 'Mes données']),
     )
     expect((await axe.run(menu.element)).violations).toEqual([])
     menu.unmount()

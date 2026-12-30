@@ -28,8 +28,6 @@ export const LEGAL_ROUTE = '/mentions-legales'
 export const PATHS_ROUTE = '/parcours'
 /** Tab « Métiers » of the home page: the courses a career needs. */
 export const CAREERS_ROUTE = '/metiers'
-/** Address of the map of the documents of an industrial project. */
-export const PROJECT_MAP_ROUTE = '/projet-industriel'
 /** Address of the « Réviser » page: progress kept in the browser (3). */
 export const REVIEW_ROUTE = '/reviser'
 /** Address of « S'entraîner »: exercises of the courses, one after the other. */

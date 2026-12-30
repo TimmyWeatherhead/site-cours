@@ -115,18 +115,18 @@ describe('readableBody', () => {
   })
 
   it('says what a page made outside the catalog is about', () => {
-    const map = { kind: 'project-map', file: 'projet-industriel.html' } as const
+    const training = { kind: 'training', file: 's-entrainer.html' } as const
     const metadata = {
-      title: 'Projet',
-      shareTitle: 'Projet industriel',
-      description: 'Les documents.',
-      path: 'projet-industriel',
+      title: 'Entraînement',
+      shareTitle: 'Entraînement',
+      description: 'Des exercices.',
+      path: 's-entrainer',
       type: 'website',
       indexed: true,
     } as const
 
-    expect(readableBody(map, catalog, '/', undefined, metadata)).toBe(
-      '<main class="readable-text"><h1>Projet industriel</h1>\n<p>Les documents.</p></main>',
+    expect(readableBody(training, catalog, '/', undefined, metadata)).toBe(
+      '<main class="readable-text"><h1>Entraînement</h1>\n<p>Des exercices.</p></main>',
     )
   })
 
